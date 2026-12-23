@@ -7,7 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
    Юниверсал Моторс — Build Mode / планировщик пространства
    ============================================================ */
 const GRID = 50, HALF = 25, WALL_H = 2.5, WALL_T = 0.2;
-const STORAGE_KEY = 'um_build_mode_v2';
+const STORAGE_KEY = 'um_build_mode_v3';
 
 const OBJECT_META = {};
 const CATALOG = [
@@ -118,14 +118,15 @@ const FLOOR_BY_ID = Object.fromEntries(CATALOG.filter(x => x.cat === 'floors').m
 const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => x.cat !== 'walls' && x.cat !== 'floors').map(x => [x.kind, x]));
 
 /* ---------- state ---------- */
-let state = { walls: [], floors: {}, objects: [], nextId: 1 };
+let state = { walls: [], floors: [], objects: [], nextId: 1 };
 let tool = 'select';
 let selectedId = null, selectedWallId = null, selectedFloorKey = null;
 let currentWall = CATALOG.find(x => x.id === 'wall_light');
 let currentFloor = CATALOG.find(x => x.id === 'floor_oak');
 let currentObject = null; // { catalogId, kind, color }
 let ghostRot = 0, ghostScale = 1;
-let wallStart = null, wallHover = null;
+let wallStart = null, wallHover = null, wallExact = null, wallLastPoint = null;
+let floorDraw = null, floorPreview = null;
 let painting = false, paintBefore = null, paintChanged = false;
 let dragging = null, pointerDown = null;
 let history = [], histIndex = -1, restoring = false;
@@ -141,6 +142,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const gridToWorld = (g) => g - HALF;
 const cellCenter = (c) => c - HALF + 0.5;
 const cellKey = (x, z) => x + ',' + z;
+const snapFree = (v) => Math.round(v * 20) / 20;
 const deg = (r) => r * Math.PI / 180;
 
 /* ---------- renderer / scene ---------- */
@@ -213,6 +215,7 @@ const grid = new THREE.GridHelper(GRID, GRID, 0x938a7c, 0xb9b0a2);
 grid.position.y = 0.005;
 grid.material.transparent = true;
 grid.material.opacity = 0.8;
+grid.visible = false;
 scene.add(grid);
 
 {
@@ -221,7 +224,7 @@ scene.add(grid);
     new THREE.Vector3(-H, 0.02, -H), new THREE.Vector3(H, 0.02, -H),
     new THREE.Vector3(H, 0.02, H), new THREE.Vector3(-H, 0.02, H), new THREE.Vector3(-H, 0.02, -H)
   ];
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.45 }));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.22 }));
   scene.add(line);
 }
 
@@ -619,7 +622,7 @@ function buildObject(kindRaw, color) {
 function rebuildWalls() {
   disposeGroup(wallsGroup);
   for (const w of state.walls) {
-    const x1 = gridToWorld(w.x1), z1 = gridToWorld(w.z1), x2 = gridToWorld(w.x2), z2 = gridToWorld(w.z2);
+    const x1 = w.x1, z1 = w.z1, x2 = w.x2, z2 = w.z2;
     const dx = x2 - x1, dz = z2 - z1;
     const len = Math.hypot(dx, dz);
     if (len < 0.01) continue;
@@ -629,17 +632,18 @@ function rebuildWalls() {
       material = new THREE.MeshStandardMaterial({ color: new THREE.Color(matKey), roughness: 0.88 });
       material.userData.cached = true; wallMatCache.set(matKey, material);
     }
-    const horiz = Math.abs(dx) >= Math.abs(dz);
-    const geo = horiz ? new THREE.BoxGeometry(len + WALL_T, WALL_H, WALL_T) : new THREE.BoxGeometry(WALL_T, WALL_H, len + WALL_T);
+    const rotY = Math.atan2(-dz, dx);
+    const geo = new THREE.BoxGeometry(len + WALL_T, WALL_H, WALL_T);
     const mesh = new THREE.Mesh(geo, material);
     mesh.position.set((x1 + x2) / 2, WALL_H / 2, (z1 + z2) / 2);
+    mesh.rotation.y = rotY;
     mesh.castShadow = true; mesh.receiveShadow = true;
     mesh.userData.wallId = w.id;
     wallsGroup.add(mesh);
     const trimMat = wallMatCache.get('__trim__') || (() => { const m = new THREE.MeshStandardMaterial({ color: 0xf8f5ef, roughness: 0.82 }); m.userData.cached = true; wallMatCache.set('__trim__', m); return m; })();
-    const trimGeo = horiz ? new THREE.BoxGeometry(len + WALL_T + 0.02, 0.1, WALL_T + 0.035) : new THREE.BoxGeometry(WALL_T + 0.035, 0.1, len + WALL_T + 0.02);
-    const trim = new THREE.Mesh(trimGeo, trimMat);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T + 0.02, 0.1, WALL_T + 0.035), trimMat);
     trim.position.set((x1 + x2) / 2, 0.05, (z1 + z2) / 2);
+    trim.rotation.y = rotY;
     trim.castShadow = true; trim.receiveShadow = true; trim.userData.wallId = w.id;
     wallsGroup.add(trim);
   }
@@ -668,37 +672,34 @@ function makeFloorTexture(item) {
   tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
   return tex;
 }
-function floorMaterialFor(id) {
+function floorMaterialFor(id, w = 1, d = 1) {
   const item = FLOOR_BY_ID[id] || FLOOR_BY_ID.floor_oak;
-  let m = floorMatCache.get(item.id);
+  const key = item.id + '|' + w.toFixed(2) + '|' + d.toFixed(2);
+  let m = floorMatCache.get(key);
   if (!m) {
-    m = new THREE.MeshStandardMaterial({ map: makeFloorTexture(item), roughness: item.roughness ?? 0.7, metalness: 0.02 });
+    const tex = makeFloorTexture(item);
+    tex.repeat.set(Math.max(1, w), Math.max(1, d));
+    m = new THREE.MeshStandardMaterial({ map: tex, roughness: item.roughness ?? 0.7, metalness: 0.02 });
     m.envMapIntensity = 0.45;
-    m.userData.cached = true; floorMatCache.set(item.id, m);
+    m.userData.cached = true; floorMatCache.set(key, m);
   }
   return m;
 }
 function rebuildFloors() {
   disposeGroup(floorsGroup);
-  for (const key of Object.keys(state.floors)) {
-    const [cx, cz] = key.split(',').map(Number);
-    if (!isFinite(cx) || !isFinite(cz) || cx < 0 || cx >= GRID || cz < 0 || cz >= GRID) continue;
-    const tile = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.045, 0.98), floorMaterialFor(state.floors[key]));
-    tile.position.set(cellCenter(cx), 0.0225, cellCenter(cz));
+  for (const f of state.floors) {
+    const x1 = Math.min(f.x1, f.x2), x2 = Math.max(f.x1, f.x2);
+    const z1 = Math.min(f.z1, f.z2), z2 = Math.max(f.z1, f.z2);
+    const w = x2 - x1, d = z2 - z1;
+    if (w < 0.05 || d < 0.05) continue;
+    const tile = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), floorMaterialFor(f.mat, w, d));
+    tile.position.set((x1 + x2) / 2, 0.02, (z1 + z2) / 2);
     tile.receiveShadow = true; tile.castShadow = false;
-    tile.userData.floorKey = key;
+    tile.userData.floorId = f.id;
     floorsGroup.add(tile);
   }
 }
-function updateOneFloorTile(key) {
-  const existing = floorsGroup.children.find(c => c.userData.floorKey === key);
-  if (existing) { floorsGroup.remove(existing); existing.geometry.dispose(); }
-  if (!state.floors[key]) return;
-  const [cx, cz] = key.split(',').map(Number);
-  const tile = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.045, 0.98), floorMaterialFor(state.floors[key]));
-  tile.position.set(cellCenter(cx), 0.0225, cellCenter(cz)); tile.receiveShadow = true; tile.userData.floorKey = key;
-  floorsGroup.add(tile);
-}
+function updateOneFloorTile() { rebuildFloors(); }
 function rebuildObjects() {
   disposeGroup(objectsGroup);
   for (const o of state.objects) {
@@ -729,7 +730,7 @@ function updateSelectionVisual() {
     target = wallsGroup.children.find(c => c.userData.wallId === selectedWallId) || null;
     if (!target) { selectedWallId = null; }
   } else if (selectedFloorKey) {
-    target = floorsGroup.children.find(c => c.userData.floorKey === selectedFloorKey) || null;
+    target = floorsGroup.children.find(c => c.userData.floorId === selectedFloorKey) || null;
     if (!target) { selectedFloorKey = null; }
   }
   if (!target) { const w = $('rotWheel'); if (w) w.hidden = true; return; }
@@ -828,8 +829,8 @@ document.querySelectorAll('.cat-tab').forEach(tab => tab.addEventListener('click
   currentCat = tab.dataset.cat; searchQuery = ''; $('catalogSearch').value = '';
   document.querySelectorAll('.cat-tab').forEach(t => t.classList.toggle('active', t === tab));
   const hints = {
-    walls: 'Выберите материал стены, затем кликните по сетке: первый клик — начало, второй — конец стены.',
-    floors: 'Выберите покрытие пола и закрашивайте клетки кликом или протягиванием.',
+    walls: 'Выберите материал стены, кликните начало и конец на плане — или введите точную длину в метрах и сантиметрах.',
+    floors: 'Выберите покрытие пола и протяните мышь по диагонали — пол ляжет свободным прямоугольником без привязки к клеткам.',
     tables: '10 форм столов: прямоугольные, круглые, овальные, угловые, барные, журнальные и консоль.',
     chairs: 'Стулья, барные стулья, кресла, скамья и пуф. Кликните по клетке, чтобы поставить.',
     soft: 'Диваны, кресла-кровати и кровати разных размеров и форм.',
@@ -868,35 +869,53 @@ function clearWallHelpers() {
   if (wallHoverMarker) { scene.remove(wallHoverMarker); wallHoverMarker.geometry.dispose(); wallHoverMarker.material.dispose(); wallHoverMarker = null; }
   if (floorHover) { scene.remove(floorHover); floorHover.geometry.dispose(); floorHover.material.dispose(); floorHover = null; }
 }
-function updateFloorHover(cell) {
-  if (floorHover) { scene.remove(floorHover); floorHover.geometry.dispose(); floorHover.material.dispose(); floorHover = null; }
-  if (tool !== 'floor' || !cell || !cell.inside) return;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.94), new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.position.set(cellCenter(cell.cx), 0.06, cellCenter(cell.cz));
-  floorHover = m; scene.add(m);
+function hideWallPanel() { const p = $('wallPanel'); if (p) p.hidden = true; }
+function setWallPanelValues(len, angle) {
+  $('buildWallM').value = Math.floor(len + 1e-6);
+  $('buildWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
+  $('buildWallAngle').value = Math.round(((angle % 360) + 360) % 360);
+}
+function drawWallGhost(end) {
+  if (wallGhost) { scene.remove(wallGhost); wallGhost.geometry.dispose(); wallGhost.material.dispose(); wallGhost = null; }
+  if (!wallStart || !end) return;
+  const dx = end.x - wallStart.x, dz = end.z - wallStart.z;
+  const len = Math.hypot(dx, dz);
+  if (len < 0.03) return;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, WALL_H, WALL_T), new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.3, depthWrite: false }));
+  mesh.position.set((wallStart.x + end.x) / 2, WALL_H / 2, (wallStart.z + end.z) / 2);
+  mesh.rotation.y = Math.atan2(-dz, dx);
+  wallGhost = mesh; scene.add(mesh);
 }
 function updateWallPreview(vertex) {
-  if (wallHoverMarker) { scene.remove(wallHoverMarker); wallHoverMarker.geometry.dispose(); wallHoverMarker.material.dispose(); wallHoverMarker = null; }
-  if (wallGhost) { scene.remove(wallGhost); wallGhost.geometry.dispose(); wallGhost.material.dispose(); wallGhost = null; }
-  if (tool !== 'wall') return;
-  if (!vertex || !vertex.inside) { if (wallStartMarker) { scene.remove(wallStartMarker); wallStartMarker.geometry.dispose(); wallStartMarker.material.dispose(); wallStartMarker = null; } return; }
-  if (!wallStart) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 20), new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.85 }));
-    m.position.set(gridToWorld(vertex.x), 0.07, gridToWorld(vertex.z)); wallStartMarker = m; scene.add(m); return;
+  if (tool !== 'wall') { clearWallHelpers(); hideWallPanel(); return; }
+  if (!wallStart) { drawWallGhost(null); return; }
+  const end = wallExact ? wallEndFromExact(wallStart) : constrainWallEnd(wallStart, vertex || wallStart);
+  drawWallGhost(end);
+  if (!wallExact) {
+    const len = Math.hypot(end.x - wallStart.x, end.z - wallStart.z);
+    let angle = Math.atan2(end.z - wallStart.z, end.x - wallStart.x) * 180 / Math.PI;
+    setWallPanelValues(len, angle);
   }
-  if (!wallStartMarker) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 20), new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.85 }));
-    m.position.set(gridToWorld(wallStart.x), 0.07, gridToWorld(wallStart.z)); wallStartMarker = m; scene.add(m);
-  }
-  const end = constrainWallEnd(wallStart, vertex);
-  if (end.x === wallStart.x && end.z === wallStart.z) return;
-  const x1 = gridToWorld(wallStart.x), z1 = gridToWorld(wallStart.z), x2 = gridToWorld(end.x), z2 = gridToWorld(end.z);
-  const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
-  const horiz = Math.abs(dx) >= Math.abs(dz);
-  const geo = horiz ? new THREE.BoxGeometry(len, WALL_H, WALL_T + 0.04) : new THREE.BoxGeometry(WALL_T + 0.04, WALL_H, len);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.38, depthWrite: false }));
-  mesh.position.set((x1 + x2) / 2, WALL_H / 2, (z1 + z2) / 2);
-  wallGhost = mesh; scene.add(mesh);
+}
+function readBuildWallExact() {
+  const m = Number(String($('buildWallM').value).replace(',', '.')) || 0;
+  const cm = Number(String($('buildWallCm').value).replace(',', '.')) || 0;
+  const ang = Number(String($('buildWallAngle').value).replace(',', '.')) || 0;
+  return { len: Math.max(0.05, m + cm / 100), angleDeg: ((ang % 360) + 360) % 360 };
+}
+function finishWall(end) {
+  if (!wallStart) return false;
+  const start = wallStart;
+  const len = Math.hypot(end.x - start.x, end.z - start.z);
+  if (len < 0.05) { showToast('Слишком короткая стена', 'warn'); return false; }
+  const ok = addWallSegment(start, end);
+  wallStart = null; wallExact = null; wallLastPoint = null;
+  clearWallHelpers(); hideWallPanel();
+  if (ok) {
+    rebuildWalls(); record(); updateStats(); updateInspector(); syncToolButtons();
+    showToast('Стена добавлена: ' + len.toFixed(2).replace('.', ',') + ' м', 'ok');
+  } else syncToolButtons();
+  return ok;
 }
 
 /* ---------- raycast helpers ---------- */
@@ -915,12 +934,12 @@ function groundHit(e) {
   updateNdc(e);
   const p = new THREE.Vector3();
   if (!raycaster.ray.intersectPlane(groundPlane, p)) return null;
-  const cx = Math.floor(p.x + HALF), cz = Math.floor(p.z + HALF);
-  return { x: p.x, z: p.z, cx, cz, inside: cx >= 0 && cx < GRID && cz >= 0 && cz < GRID };
+  const inside = p.x >= -HALF && p.x <= HALF && p.z >= -HALF && p.z <= HALF;
+  return { x: p.x, z: p.z, cx: Math.floor(p.x + HALF), cz: Math.floor(p.z + HALF), inside };
 }
 function vertexHit(e) {
   const g = groundHit(e); if (!g) return null;
-  const x = clamp(Math.round(g.x + HALF), 0, GRID), z = clamp(Math.round(g.z + HALF), 0, GRID);
+  const x = clamp(snapFree(g.x), -HALF, HALF), z = clamp(snapFree(g.z), -HALF, HALF);
   return { x, z, inside: g.inside };
 }
 function pickObject(e) {
@@ -940,7 +959,7 @@ function pickAny(e) {
     while (o) {
       if (o.userData && o.userData.itemId) return { type: 'object', id: o.userData.itemId };
       if (o.userData && o.userData.wallId) return { type: 'wall', id: o.userData.wallId };
-      if (o.userData && o.userData.floorKey) return { type: 'floor', key: o.userData.floorKey };
+      if (o.userData && o.userData.floorId) return { type: 'floor', id: o.userData.floorId };
       o = o.parent;
     }
   }
@@ -949,28 +968,45 @@ function pickAny(e) {
 
 /* ---------- walls ---------- */
 function constrainWallEnd(start, vertex) {
-  const dx = Math.abs(vertex.x - start.x), dz = Math.abs(vertex.z - start.z);
-  if (dx >= dz) return { x: vertex.x, z: start.z };
-  return { x: start.x, z: vertex.z };
+  return { x: clamp(snapFree(vertex.x), -HALF, HALF), z: clamp(snapFree(vertex.z), -HALF, HALF) };
 }
 function wallExists(x1, z1, x2, z2) {
-  return state.walls.some(w => (w.x1 === x1 && w.z1 === z1 && w.x2 === x2 && w.z2 === z2) || (w.x1 === x2 && w.z1 === z2 && w.x2 === x1 && w.z2 === z1));
+  return state.walls.some(w => (Math.hypot(w.x1 - x1, w.z1 - z1) < 0.02 && Math.hypot(w.x2 - x2, w.z2 - z2) < 0.02)
+    || (Math.hypot(w.x1 - x2, w.z1 - z2) < 0.02 && Math.hypot(w.x2 - x1, w.z2 - z1) < 0.02));
 }
 function addWallSegment(start, end) {
-  if (start.x === end.x && start.z === end.z) return false;
+  const len = Math.hypot(end.x - start.x, end.z - start.z);
+  if (len < 0.05) return false;
   if (wallExists(start.x, start.z, end.x, end.z)) { showToast('Такая стена уже есть', 'warn'); return false; }
   state.walls.push({ id: state.nextId++, x1: start.x, z1: start.z, x2: end.x, z2: end.z, color: currentWall.color });
   return true;
 }
+function wallLengthAngle(w) {
+  const len = Math.hypot(w.x2 - w.x1, w.z2 - w.z1);
+  let angle = Math.atan2(w.z2 - w.z1, w.x2 - w.x1) * 180 / Math.PI;
+  angle = ((angle % 360) + 360) % 360;
+  return { len, angle };
+}
+function wallEndFromExact(start) {
+  const len = Math.max(0.05, wallExact?.len || 0.05);
+  const a = deg(wallExact?.angleDeg || 0);
+  return { x: clamp(start.x + Math.cos(a) * len, -HALF, HALF), z: clamp(start.z + Math.sin(a) * len, -HALF, HALF) };
+}
 
-/* ---------- floors ---------- */
-function paintAtClient(e) {
-  const g = groundHit(e); if (!g || !g.inside) return;
-  const key = cellKey(g.cx, g.cz);
-  const id = currentFloor.id;
-  if (state.floors[key] === id) return;
-  state.floors[key] = id; paintChanged = true;
-  updateOneFloorTile(key); updateStats();
+/* ---------- floors (свободные прямоугольные зоны) ---------- */
+function clearFloorPreview() {
+  if (floorPreview) { scene.remove(floorPreview); floorPreview.geometry.dispose(); floorPreview.material.dispose(); floorPreview = null; }
+}
+function updateFloorPreview() {
+  clearFloorPreview();
+  if (!floorDraw) return;
+  const x1 = Math.min(floorDraw.x1, floorDraw.x2), x2 = Math.max(floorDraw.x1, floorDraw.x2);
+  const z1 = Math.min(floorDraw.z1, floorDraw.z2), z2 = Math.max(floorDraw.z1, floorDraw.z2);
+  const w = Math.max(0.02, x2 - x1), d = Math.max(0.02, z2 - z1);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 0.04, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(currentFloor.color), transparent: true, opacity: 0.55, depthWrite: false }));
+  m.scale.set(w, 1, d); m.position.set((x1 + x2) / 2, 0.065, (z1 + z2) / 2);
+  floorPreview = m; scene.add(m);
+  $('statusPill').innerHTML = `Пол · ${w.toFixed(2).replace('.', ',')} × ${d.toFixed(2).replace('.', ',')} м`;
 }
 
 /* ---------- object placement / collision ---------- */
@@ -984,7 +1020,7 @@ function pointSegDist(px, pz, x1, z1, x2, z2) {
 }
 function wallCollision(x, z, radius) {
   for (const w of state.walls) {
-    const d = pointSegDist(x, z, gridToWorld(w.x1), gridToWorld(w.z1), gridToWorld(w.x2), gridToWorld(w.z2));
+    const d = pointSegDist(x, z, w.x1, w.z1, w.x2, w.z2);
     if (d < radius + WALL_T / 2 + 0.02) return true;
   }
   return false;
@@ -1037,8 +1073,8 @@ function syncToolButtons() {
   document.querySelectorAll('.toolbar .tool[data-tool]').forEach(b => b.classList.toggle('active', b.id === map[tool]));
   const labels = {
     select: 'Выбор · кликните объект или пустое место',
-    wall: 'Стена · кликните начало, затем конец' + (wallStart ? ' · выберите конец' : ''),
-    floor: 'Пол · ' + currentFloor.name + ' · кликайте или ведите по клеткам',
+    wall: wallStart ? 'Стена · задайте длину или кликните конец' : 'Стена · кликните начало стены',
+    floor: 'Пол · ' + currentFloor.name + ' · протяните мышь по площади пола',
     place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · коснитесь клетки' : 'Объект · выберите в каталоге'),
     eyedropper: 'Пипетка · кликните объект, чтобы скопировать тип и цвет',
     hammer: 'Кувалда · кликните объект, стену или пол, чтобы удалить'
@@ -1050,7 +1086,8 @@ function setTool(next) {
   if (next === 'catalog') { openCatalog(); return; }
   if (!['select', 'wall', 'floor', 'place', 'eyedropper', 'hammer'].includes(next)) return;
   tool = next;
-  wallStart = null; clearWallHelpers();
+  wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel();
+  floorDraw = null; clearFloorPreview();
   if (floorHover) { scene.remove(floorHover); floorHover.geometry.dispose(); floorHover.material.dispose(); floorHover = null; }
   clearGhost();
   controls.enabled = (tool !== 'floor');
@@ -1089,14 +1126,14 @@ function selectFloor(key) {
 function updateInspector() {
   const obj = objectById(selectedId);
   const wall = state.walls.find(w => w.id === selectedWallId);
-  const floorId = selectedFloorKey ? state.floors[selectedFloorKey] : null;
-  const floor = floorId ? FLOOR_BY_ID[floorId] : null;
+  const floor = selectedFloorKey ? state.floors.find(f => f.id === selectedFloorKey) : null;
+  const floorItem = floor ? FLOOR_BY_ID[floor.mat] : null;
   inspectorSync = true;
-  const show = (id, v) => { const el = $(id); if (el) el.style.display = v ? '' : 'none'; };
+  const show = (id, v) => { const el = $(id); if (el) el.hidden = !v; };
   if (!obj && !wall && !floor) {
     $('inspectorEmpty').hidden = false; $('inspectorBody').hidden = true;
     $('inspectorTitle').textContent = 'Объект';
-    $('insDelete').textContent = 'Удалить объект';
+    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false);
     inspectorSync = false; return;
   }
   $('inspectorEmpty').hidden = true; $('inspectorBody').hidden = false;
@@ -1109,20 +1146,28 @@ function updateInspector() {
     $('insScale').value = obj.scale ?? 1;
     $('insScaleLabel').textContent = (obj.scale ?? 1).toFixed(1).replace('.', ',');
     $('insColor').value = obj.color; $('insColorText').textContent = String(obj.color).toUpperCase();
-    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', true); show('insColorBlock', true);
+    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', true); show('insColorBlock', true); show('insWallBlock', false);
     $('insDelete').textContent = 'Удалить объект';
+    $('insNote').textContent = 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.';
   } else if (wall) {
     const wItem = CATALOG.find(x => x.cat === 'walls' && x.color === wall.color);
+    const { len, angle } = wallLengthAngle(wall);
     $('inspectorTitle').textContent = 'Стена';
     $('insKind').textContent = 'Стена' + (wItem ? ' · ' + wItem.name : '');
     $('insColor').value = wall.color || '#eee9df'; $('insColorText').textContent = String(wall.color || '#eee9df').toUpperCase();
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true);
+    $('insWallM').value = Math.floor(len + 1e-6);
+    $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
+    $('insWallAngle').value = Math.round(angle);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true);
     $('insDelete').textContent = 'Удалить стену';
+    $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
   } else {
+    const w = Math.abs(floor.x2 - floor.x1), d = Math.abs(floor.z2 - floor.z1);
     $('inspectorTitle').textContent = 'Пол';
-    $('insKind').textContent = floor ? 'Пол · ' + floor.name : 'Пол';
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false);
+    $('insKind').textContent = floorItem ? `Пол · ${floorItem.name} · ${w.toFixed(2).replace('.', ',')}×${d.toFixed(2).replace('.', ',')} м` : 'Пол';
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false);
     $('insDelete').textContent = 'Удалить пол';
+    $('insNote').textContent = 'Пол — свободная прямоугольная зона без привязки к клеткам. Размер и материал указаны в типе.';
   }
   inspectorSync = false;
 }
@@ -1166,6 +1211,23 @@ $('insScale').addEventListener('input', () => {
   updateInspectorObject(o => { o.scale = s; }, false);
 });
 $('insScale').addEventListener('change', () => { if (!inspectorSync) record(); });
+function applyInspectorWallDims() {
+  if (inspectorSync) return;
+  const wall = state.walls.find(w => w.id === selectedWallId); if (!wall) return;
+  const m = Number(String($('insWallM').value).replace(',', '.')) || 0;
+  const cm = Number(String($('insWallCm').value).replace(',', '.')) || 0;
+  const ang = Number(String($('insWallAngle').value).replace(',', '.')) || 0;
+  const len = m + cm / 100;
+  if (!(len > 0.05)) { updateInspector(); return; }
+  const a = deg(ang);
+  const nx = clamp(wall.x1 + Math.cos(a) * len, -HALF, HALF);
+  const nz = clamp(wall.z1 + Math.sin(a) * len, -HALF, HALF);
+  if (Math.hypot(nx - wall.x1, nz - wall.z1) < 0.05) { updateInspector(); return; }
+  wall.x2 = nx; wall.z2 = nz;
+  rebuildWalls(); updateSelectionVisual(); updateStats(); updateInspector(); record();
+  showToast('Размер стены изменён');
+}
+['insWallM', 'insWallCm', 'insWallAngle'].forEach(id => $(id).addEventListener('change', applyInspectorWallDims));
 $('insColor').addEventListener('input', () => {
   if (inspectorSync) return;
   const color = $('insColor').value;
@@ -1205,15 +1267,15 @@ function deleteSelected() {
     selectedWallId = null;
     rebuildWalls(); updateInspector();
   } else if (selectedFloorKey) {
-    delete state.floors[selectedFloorKey]; const key = selectedFloorKey; selectedFloorKey = null;
-    updateOneFloorTile(key); updateSelectionVisual(); updateInspector();
+    state.floors = state.floors.filter(f => f.id !== selectedFloorKey); selectedFloorKey = null;
+    rebuildFloors(); updateSelectionVisual(); updateInspector();
   } else return;
   record(); updateStats(); syncInspectorButtons(); showToast('Удалено');
 }
 function syncInspectorButtons() {
   const hasObj = !!objectById(selectedId);
   const hasWall = !!state.walls.find(w => w.id === selectedWallId);
-  const hasFloor = !!(selectedFloorKey && state.floors[selectedFloorKey]);
+  const hasFloor = !!(selectedFloorKey && state.floors.some(f => f.id === selectedFloorKey));
   $('insDelete').disabled = !(hasObj || hasWall || hasFloor);
   $('btnRotate').disabled = !hasObj && !(tool === 'place' && currentObject);
   $('btnColor').disabled = !hasObj && !hasWall && !(tool === 'place' && currentObject);
@@ -1225,7 +1287,7 @@ function snapshot() {
 }
 function setStateFromData(data) {
   state.walls = Array.isArray(data.walls) ? data.walls : [];
-  state.floors = data.floors && typeof data.floors === 'object' ? data.floors : {};
+  state.floors = Array.isArray(data.floors) ? data.floors : [];
   state.objects = (Array.isArray(data.objects) ? data.objects : []).map(o => {
     if (typeof o.x === 'number' && typeof o.z === 'number') return o;
     return { ...o, x: cellCenter(o.cx ?? 25), z: cellCenter(o.cz ?? 25) };
@@ -1235,6 +1297,7 @@ function setStateFromData(data) {
 function computeNextId() {
   let max = 0;
   state.walls.forEach(w => max = Math.max(max, w.id || 0));
+  state.floors.forEach(f => max = Math.max(max, f.id || 0));
   state.objects.forEach(o => max = Math.max(max, o.id || 0));
   return max + 1;
 }
@@ -1243,7 +1306,7 @@ function restoreSnapshot(snapStr) {
   try { setStateFromData(JSON.parse(snapStr)); } catch (e) { console.warn(e); }
   if (selectedId && !objectById(selectedId)) selectedId = null;
   if (selectedWallId && !state.walls.find(w => w.id === selectedWallId)) selectedWallId = null;
-  if (selectedFloorKey && !state.floors[selectedFloorKey]) selectedFloorKey = null;
+  if (selectedFloorKey && !state.floors.some(f => f.id === selectedFloorKey)) selectedFloorKey = null;
   rebuildAll(); updateInspector(); syncInspectorButtons(); syncToolButtons();
   if (ghostGroup) { buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.x, ghostCell.z); }
   restoring = false;
@@ -1339,7 +1402,7 @@ $('importFile').addEventListener('change', (e) => {
 });
 
 function clearPlot() {
-  state.walls = []; state.floors = {}; state.objects = []; state.nextId = 1;
+  state.walls = []; state.floors = []; state.objects = []; state.nextId = 1;
   selectedId = null; selectedWallId = null; selectedFloorKey = null; wallStart = null; clearWallHelpers();
   rebuildAll(); record(); updateInspector();
   showToast('Участок очищен');
@@ -1347,9 +1410,9 @@ function clearPlot() {
 
 /* ---------- stats / toast ---------- */
 function updateStats() {
-  const floorCount = Object.keys(state.floors).length;
+  const floorArea = state.floors.reduce((s, f) => s + Math.max(0, Math.abs((f.x2 - f.x1) * (f.z2 - f.z1))), 0);
   const pl = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return n + ' ' + (m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c); };
-  $('inspectorStats').textContent = `Участок ${GRID}×${GRID} · ${pl(state.walls.length, 'стена', 'стены', 'стен')} · ${floorCount} клеток пола · ${pl(state.objects.length, 'объект', 'объекта', 'объектов')}`;
+  $('inspectorStats').textContent = `Участок ${GRID}×${GRID} · ${pl(state.walls.length, 'стена', 'стены', 'стен')} · пол ${floorArea.toFixed(1).replace('.', ',')} м² · ${pl(state.objects.length, 'объект', 'объекта', 'объектов')}`;
 }
 function showToast(msg, type = '') {
   const el = $('toast');
@@ -1490,17 +1553,17 @@ function deleteAtClient(e, allowStructure = true) {
     rebuildWalls(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
   }
   if (hit.type === 'floor') {
-    if (!state.floors[hit.key]) return false;
-    delete state.floors[hit.key];
-    if (selectedFloorKey === hit.key) { selectedFloorKey = null; updateInspector(); }
-    updateOneFloorTile(hit.key); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
+    const idx = state.floors.findIndex(f => f.id === hit.id); if (idx < 0) return false;
+    state.floors.splice(idx, 1);
+    if (selectedFloorKey === hit.id) { selectedFloorKey = null; updateInspector(); }
+    rebuildFloors(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
   }
   return false;
 }
 
 /* ---------- pointer interaction ---------- */
 function isUiTarget(target) {
-  return !!(target && target.closest && target.closest('.panel, .topbar, .bottombar, .mobile-tabs, .toast, input, button, select'));
+  return !!(target && target.closest && target.closest('.panel, .topbar, .bottombar, .mobile-tabs, .toast, .wall-panel, .rot-wheel, input, button, select'));
 }
 function onPointerDown(e) {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -1515,8 +1578,12 @@ function onPointerDown(e) {
   }
   if (tool === 'floor') {
     controls.enabled = false;
-    painting = true; paintBefore = snapshot(); paintChanged = false;
-    paintAtClient(e);
+    const g = groundHit(e);
+    if (g && g.inside) {
+      const x = snapFree(g.x), z = snapFree(g.z);
+      floorDraw = { x1: x, z1: z, x2: x, z2: z };
+      updateFloorPreview();
+    }
     e.preventDefault();
     return;
   }
@@ -1531,7 +1598,7 @@ function onPointerDown(e) {
     }
   }
   if (tool === 'place') { updateGhostFromEvent(e); }
-  if (tool === 'wall') { updateWallPreview(vertexHit(e)); }
+  if (tool === 'wall') { if (wallStart) updateWallPreview(vertexHit(e)); }
 }
 function onPointerMove(e) {
   if (hammering) {
@@ -1544,7 +1611,14 @@ function onPointerMove(e) {
   if (pointerDown) {
     if (Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 7) pointerDown.moved = true;
   }
-  if (painting) { paintAtClient(e); return; }
+  if (floorDraw) {
+    const g = groundHit(e); if (!g) return;
+    floorDraw.x2 = clamp(snapFree(g.x), -HALF, HALF);
+    floorDraw.z2 = clamp(snapFree(g.z), -HALF, HALF);
+    if (pointerDown) pointerDown.moved = true;
+    updateFloorPreview();
+    return;
+  }
   if (dragging) {
     if (!pointerDown || !pointerDown.moved) return;
     dragging.moved = true;
@@ -1561,8 +1635,10 @@ function onPointerMove(e) {
   }
   if (e.pointerType === 'mouse') {
     if (tool === 'place') updateGhostFromEvent(e);
-    else if (tool === 'floor') updateFloorHover(groundHit(e));
-    else if (tool === 'wall') updateWallPreview(vertexHit(e));
+    else if (tool === 'wall' && wallStart) {
+      const v = vertexHit(e); wallLastPoint = v;
+      if (!wallExact) updateWallPreview(v);
+    }
   }
 }
 function onPointerUp(e) {
@@ -1572,11 +1648,18 @@ function onPointerUp(e) {
     syncToolButtons();
     return;
   }
-  if (painting) {
-    painting = false; controls.enabled = (tool !== 'floor');
-    if (paintChanged) { record(); paintChanged = false; }
-    else { paintBefore = null; }
-    pointerDown = null;
+  if (floorDraw) {
+    const d = floorDraw; floorDraw = null; clearFloorPreview();
+    controls.enabled = (tool !== 'floor'); pointerDown = null;
+    const x1 = Math.min(d.x1, d.x2), x2 = Math.max(d.x1, d.x2);
+    const z1 = Math.min(d.z1, d.z2), z2 = Math.max(d.z1, d.z2);
+    const w = x2 - x1, dep = z2 - z1;
+    if (w >= 0.1 && dep >= 0.1) {
+      state.floors.push({ id: state.nextId++, x1, z1, x2, z2, mat: currentFloor.id });
+      rebuildFloors(); record(); updateStats();
+      showToast(`Пол добавлен: ${w.toFixed(2).replace('.', ',')} × ${dep.toFixed(2).replace('.', ',')} м`, 'ok');
+    } else showToast('Протяните мышь, чтобы задать площадь пола', 'warn');
+    syncToolButtons();
     return;
   }
   if (dragging) {
@@ -1603,28 +1686,19 @@ function handleTap(e) {
     const v = vertexHit(e);
     if (!v || !v.inside) return;
     if (!wallStart) {
-      wallStart = { x: v.x, z: v.z };
-      showToast('Начало стены: выберите конец');
-      updateWallPreview(v);
+      wallStart = { x: v.x, z: v.z }; wallExact = null; wallLastPoint = v;
+      $('wallPanel').hidden = false; setWallPanelValues(0, 0);
+      updateWallPreview(v); syncToolButtons();
+      showToast('Начало стены: кликните конец или введите длину в панели');
       return;
     }
-    const end = constrainWallEnd(wallStart, v);
-    if (end.x === wallStart.x && end.z === wallStart.z) {
-      showToast('Выберите другую точку для конца стены', 'warn');
-      return;
-    }
-    const ok = addWallSegment(wallStart, end);
-    if (ok) {
-      wallStart = end;
-      rebuildWalls(); record(); updateStats();
-      showToast('Стена добавлена. Кликните следующую точку или Esc');
-    }
-    updateWallPreview(v);
+    const end = wallExact ? wallEndFromExact(wallStart) : constrainWallEnd(wallStart, v);
+    finishWall(end);
     return;
   }
   if (tool === 'place') {
     const g = groundHit(e);
-    if (!g || !g.inside) { showToast('Кликните по клетке внутри участка', 'warn'); return; }
+    if (!g || !g.inside) { showToast('Кликните внутри участка', 'warn'); return; }
     placeObjectAt(g.x, g.z);
     return;
   }
@@ -1642,8 +1716,9 @@ function handleTap(e) {
     }
     const h = pickAny(e);
     if (h && h.type === 'floor') {
-      const fid = state.floors[h.key];
-      if (fid && FLOOR_BY_ID[fid]) { currentFloor = FLOOR_BY_ID[fid]; setTool('floor'); showToast('Скопирован пол: ' + currentFloor.name); return; }
+      const f = state.floors.find(x => x.id === h.id);
+      const fid = f ? f.mat : null;
+      if (fid && FLOOR_BY_ID[fid]) { currentFloor = FLOOR_BY_ID[fid]; clearSelection(); setTool('floor'); showToast('Скопирован пол: ' + currentFloor.name); return; }
     }
     if (h && h.type === 'wall') {
       const w = state.walls.find(x => x.id === h.id);
@@ -1665,8 +1740,8 @@ function handleTap(e) {
       if (selectedWallId === hit.id) selectedWallId = null;
       rebuildWalls(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Стена удалена');
     } else if (hit.type === 'floor') {
-      delete state.floors[hit.key]; if (selectedFloorKey === hit.key) selectedFloorKey = null;
-      updateOneFloorTile(hit.key); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Пол удалён');
+      state.floors = state.floors.filter(f => f.id !== hit.id); if (selectedFloorKey === hit.id) selectedFloorKey = null;
+      rebuildFloors(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Пол удалён');
     }
     return;
   }
@@ -1675,15 +1750,30 @@ function handleTap(e) {
     if (!hit) clearSelection();
     else if (hit.type === 'object') selectObject(hit.id);
     else if (hit.type === 'wall') selectWall(hit.id);
-    else if (hit.type === 'floor') selectFloor(hit.key);
+    else if (hit.type === 'floor') selectFloor(hit.id);
   }
 }
 
 renderer.domElement.addEventListener('pointerdown', onPointerDown, true);
 window.addEventListener('pointermove', onPointerMove);
 window.addEventListener('pointerup', onPointerUp);
-window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; painting = false; hammering = false; controls.enabled = (tool !== 'floor'); });
+window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; floorDraw = null; clearFloorPreview(); hammering = false; controls.enabled = (tool !== 'floor'); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+
+['buildWallM', 'buildWallCm', 'buildWallAngle'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    if (!wallStart) return;
+    wallExact = readBuildWallExact();
+    drawWallGhost(wallEndFromExact(wallStart));
+  });
+  $(id).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && wallStart) { e.preventDefault(); wallExact = readBuildWallExact(); finishWall(wallEndFromExact(wallStart)); }
+  });
+});
+$('buildWallBtn').addEventListener('click', () => {
+  if (!wallStart) return;
+  wallExact = readBuildWallExact(); finishWall(wallEndFromExact(wallStart));
+});
 
 /* ---------- keyboard ---------- */
 window.addEventListener('keydown', (e) => {
@@ -1696,7 +1786,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
   if (k === 'escape') {
-    if (wallStart) { wallStart = null; clearWallHelpers(); syncToolButtons(); showToast('Построение стены отменено'); return; }
+    if (wallStart) { wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel(); syncToolButtons(); showToast('Построение стены отменено'); return; }
     if (document.querySelector('.panel.open')) { closeMobilePanels(); return; }
     if (tool !== 'select') { setTool('select'); return; }
     selectObject(null); return;
@@ -1724,12 +1814,12 @@ $('mobInspector').addEventListener('click', () => { if ($('inspectorPanel').clas
 
 /* ---------- demo / init ---------- */
 function demoState() {
-  const walls = [], floors = {}, objects = [];
+  const walls = [], floors = [], objects = [];
   let id = 1;
   const wallColor = '#eee9df';
-  const rect = [[22, 22, 29, 22], [29, 22, 29, 29], [29, 29, 22, 29], [22, 29, 22, 22]];
+  const rect = [[-3, -3, 4, -3], [4, -3, 4, 4], [4, 4, -3, 4], [-3, 4, -3, -3]];
   rect.forEach(([x1, z1, x2, z2]) => walls.push({ id: id++, x1, z1, x2, z2, color: wallColor }));
-  for (let x = 22; x <= 28; x++) for (let z = 22; z <= 28; z++) floors[cellKey(x, z)] = 'floor_oak';
+  floors.push({ id: id++, x1: -3, z1: -3, x2: 4, z2: 4, mat: 'floor_oak' });
   const add = (kind, cx, cz, rot = 0, color = null, scale = 1) => objects.push({ id: id++, kind, x: cellCenter(cx), z: cellCenter(cz), rot, scale, color: color || OBJECT_META[kind].color });
   add('table_rect', 25, 24);
   add('chair', 25, 25, 180);

@@ -245,3 +245,25 @@ button:disabled { opacity: 0.38; cursor: default; pointer-events: none; }
   padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,.82); font-size: 7.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #4a4339;
   white-space: nowrap; pointer-events: none;
 }
+
+/* ---------- wall dimensions ---------- */
+.wall-dims { display: flex; flex-direction: column; gap: 9px; }
+.dim-row { display: flex; align-items: center; gap: 6px; }
+.dim-row input { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; outline: none; }
+.dim-row input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(233, 0, 28, 0.1); }
+.dim-row span { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; flex: 0 0 auto; }
+.wall-panel {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 28; width: 330px; max-width: calc(100% - 24px);
+  padding: 12px 14px 11px; border-radius: 15px; background: rgba(255, 255, 255, 0.97); border: 1px solid var(--line);
+  box-shadow: 0 14px 36px rgba(56, 44, 28, 0.2); color: var(--ink);
+}
+.wp-title { font-size: 9.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin-bottom: 8px; }
+.wp-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 10.5px; color: var(--muted); }
+.wp-row label { flex: 0 0 48px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 9.5px; }
+.wp-row input { width: 70px; height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; outline: none; }
+.wp-row input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(233, 0, 28, 0.1); }
+.wp-row span { font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.wp-row button { margin-left: auto; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--red); background: var(--red); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; }
+.wp-row button:hover { background: #c90018; }
+.wp-hint { font-size: 9.5px; line-height: 1.35; color: var(--dim); }
+@media (max-width: 900px) { .wall-panel { top: 46px; } }
