@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Юниверсал Моторс — Планировщик пространства</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <div class="brand-name">Юниверсал Моторс</div>
+        <div class="brand-sub">Планировщик пространства · Build Mode</div>
+      </div>
+    </div>
+    <div class="toolbar-wrap">
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Инструменты">
+        <button type="button" class="tool active" data-tool="select" id="toolSelect" title="Выбор (H)"><span class="ico">↖</span><span>Выбор</span></button>
+        <button type="button" class="tool" data-tool="wall" id="toolWall" title="Стена (B)"><span class="ico">▥</span><span>Стена</span></button>
+        <button type="button" class="tool" data-tool="floor" id="toolFloor" title="Пол (F)"><span class="ico">▦</span><span>Пол</span></button>
+        <button type="button" class="tool" data-tool="catalog" id="toolObject" title="Объект из каталога"><span class="ico">▣</span><span>Объект</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool" data-tool="eyedropper" id="toolEyedropper" title="Пипетка (E)"><span class="ico">◉</span><span>Пипетка</span></button>
+        <button type="button" class="tool" data-tool="hammer" id="toolHammer" title="Кувалда (K)"><span class="ico">✕</span><span>Кувалда</span></button>
+        <button type="button" class="tool" data-action="rotate" id="btnRotate" title="Повернуть на 90° (R)"><span class="ico">↻</span><span>Поворот</span></button>
+        <button type="button" class="tool" data-action="color" id="btnColor" title="Сменить цвет"><span class="ico">◐</span><span>Цвет</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool" data-action="undo" id="btnUndo" title="Отменить"><span class="ico">↶</span><span>Отменить</span></button>
+        <button type="button" class="tool" data-action="redo" id="btnRedo" title="Повторить"><span class="ico">↷</span><span>Повторить</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool" data-action="save" id="btnSave" title="Сохранить"><span class="ico">▼</span><span>Сохранить</span></button>
+        <button type="button" class="tool" data-action="load" id="btnLoad" title="Загрузить"><span class="ico">▲</span><span>Загрузить</span></button>
+        <button type="button" class="tool" data-action="export" id="btnExport" title="Экспорт JSON"><span class="ico">⇩</span><span>Экспорт</span></button>
+        <button type="button" class="tool" data-action="import" id="btnImport" title="Импорт JSON"><span class="ico">⇧</span><span>Импорт</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool" data-action="camera" id="btnCamera" title="Сбросить камеру"><span class="ico">⌂</span><span>Камера</span></button>
+        <button type="button" class="tool" data-action="top" id="btnTop" title="Вид сверху"><span class="ico">⬒</span><span>Сверху</span></button>
+        <button type="button" class="tool" data-action="clear" id="btnClear" title="Очистить участок"><span class="ico">⌫</span><span>Очистить</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+    <div id="viewport" aria-label="3D-участок"></div>
+
+    <aside class="panel catalog-panel" id="catalogPanel">
+      <div class="panel-head">
+        <div>
+          <div class="kicker">Каталог</div>
+          <h2>Постройка</h2>
+        </div>
+        <button type="button" class="panel-close" id="catalogClose" aria-label="Закрыть каталог">×</button>
+      </div>
+      <div class="search-wrap"><input type="search" id="catalogSearch" placeholder="Поиск объекта…" autocomplete="off"></div>
+      <div class="cat-tabs" id="catTabs">
+        <button type="button" class="cat-tab active" data-cat="walls">Стены</button>
+        <button type="button" class="cat-tab" data-cat="floors">Полы</button>
+        <button type="button" class="cat-tab" data-cat="furniture">Мебель</button>
+        <button type="button" class="cat-tab" data-cat="decor">Декор</button>
+        <button type="button" class="cat-tab" data-cat="light">Освещение</button>
+      </div>
+      <div class="cat-hint" id="catHint">Выберите материал стены, затем кликните по сетке: первый клик — начало, второй — конец стены.</div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </aside>
+
+    <aside class="panel inspector-panel" id="inspectorPanel">
+      <div class="panel-head">
+        <div>
+          <div class="kicker">Инспектор</div>
+          <h2 id="inspectorTitle">Объект</h2>
+        </div>
+        <button type="button" class="panel-close" id="inspectorClose" aria-label="Закрыть инспектор">×</button>
+      </div>
+      <div id="inspectorEmpty" class="inspector-empty">
+        <div class="empty-icon">◇</div>
+        <p>Выберите объект на участке, чтобы изменить его положение, поворот, размер и цвет.</p>
+      </div>
+      <div id="inspectorBody" class="inspector-body" hidden>
+        <div class="field-row"><span>Тип</span><strong id="insKind">—</strong></div>
+        <div class="field-grid">
+          <label>X (клетка)<input type="number" id="insX" min="1" max="20" step="1"></label>
+          <label>Z (клетка)<input type="number" id="insZ" min="1" max="20" step="1"></label>
+        </div>
+        <label class="field-block">Поворот
+          <div class="rot-row">
+            <button type="button" id="insRotL">↺</button>
+            <select id="insRot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
+            <button type="button" id="insRotR">↻</button>
+          </div>
+        </label>
+        <label class="field-block">Масштаб <span id="insScaleLabel">1.0</span>
+          <input type="range" id="insScale" min="0.5" max="2" step="0.1" value="1">
+        </label>
+        <label class="field-block">Цвет
+          <div class="color-row"><input type="color" id="insColor" value="#8b6a45"><span id="insColorText">#8b6a45</span></div>
+        </label>
+        <button type="button" class="danger-btn" id="insDelete">Удалить объект</button>
+        <div class="ins-note">Перетаскивайте объект по сетке мышью или пальцем. R — поворот на 90°.</div>
+      </div>
+      <div class="inspector-stats" id="inspectorStats">Участок 20×20 · 0 стен · 0 объектов</div>
+    </aside>
+
+    <div class="mobile-tabs" id="mobileTabs">
+      <button type="button" id="mobCatalog">Каталог</button>
+      <button type="button" id="mobInspector">Объект</button>
+    </div>
+
+    <div class="status-pill" id="statusPill">Выбор</div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <footer class="bottombar">
+    <span><b>ЛКМ</b> — выбрать / поставить</span>
+    <span><b>Alt + ЛКМ / СКМ</b> — вращать камеру</span>
+    <span><b>ПКМ</b> — сдвиг</span>
+    <span><b>Колесо</b> — зум</span>
+    <span><b>R</b> — поворот</span>
+    <span><b>Delete</b> — удалить</span>
+    <span><b>Esc</b> — отмена инструмента</span>
+    <span class="desk-keys"><b>H</b> выбор · <b>B</b> стена · <b>F</b> пол · <b>E</b> пипетка · <b>K</b> кувалда</span>
+    <span class="autosave" id="autosave">Автосохранение включено</span>
+  </footer>
+</div>
+
+<input type="color" id="globalColor" class="visually-hidden" value="#E9001C" aria-label="Выбрать цвет">
+<input type="file" id="importFile" accept="application/json,.json" class="visually-hidden">
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
