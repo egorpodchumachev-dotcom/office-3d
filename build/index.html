@@ -84,13 +84,13 @@
       <div id="inspectorBody" class="inspector-body" hidden>
         <div class="field-row"><span>Тип</span><strong id="insKind">—</strong></div>
         <div class="field-grid" id="insPosFields">
-          <label>X (клетка)<input type="number" id="insX" min="1" max="20" step="1"></label>
-          <label>Z (клетка)<input type="number" id="insZ" min="1" max="20" step="1"></label>
+          <label>X (м)<input type="number" id="insX" min="-24.75" max="24.75" step="0.1"></label>
+          <label>Z (м)<input type="number" id="insZ" min="-24.75" max="24.75" step="0.1"></label>
         </div>
         <label class="field-block" id="insRotBlock">Поворот
           <div class="rot-row">
             <button type="button" id="insRotL">↺</button>
-            <select id="insRot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
+            <input type="number" id="insRot" min="0" max="359" step="1" value="0">
             <button type="button" id="insRotR">↻</button>
           </div>
         </label>
@@ -101,9 +101,9 @@
           <div class="color-row"><input type="color" id="insColor" value="#8b6a45"><span id="insColorText">#8b6a45</span></div>
         </label>
         <button type="button" class="danger-btn" id="insDelete">Удалить</button>
-        <div class="ins-note">Перетаскивайте объект по сетке мышью или пальцем. R — поворот на 90°.</div>
+        <div class="ins-note">Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.</div>
       </div>
-      <div class="inspector-stats" id="inspectorStats">Участок 20×20 · 0 стен · 0 объектов</div>
+      <div class="inspector-stats" id="inspectorStats">Участок 50×50 · 0 стен · 0 объектов</div>
     </aside>
 
     <div class="mobile-tabs" id="mobileTabs">
@@ -111,6 +111,18 @@
       <button type="button" id="mobInspector">Объект</button>
     </div>
 
+    <div class="rot-wheel" id="rotWheel" hidden>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="43" fill="rgba(255,255,255,.94)" stroke="#E9001C" stroke-width="2.5"/>
+        <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(233,0,28,.35)" stroke-width="1.8" stroke-dasharray="3.5 4"/>
+        <path d="M50 10 A40 40 0 0 1 84 28" fill="none" stroke="#1f1e1c" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="86,26 78,25 83,34" fill="#1f1e1c"/>
+        <path d="M50 90 A40 40 0 0 1 16 72" fill="none" stroke="#1f1e1c" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="14,74 22,75 17,66" fill="#1f1e1c"/>
+        <circle cx="50" cy="50" r="7" fill="#E9001C"/>
+        <circle cx="50" cy="50" r="2.2" fill="#fff"/>
+      </svg>
+    </div>
     <div class="status-pill" id="statusPill">Выбор</div>
     <div class="toast" id="toast"></div>
   </div>
@@ -120,7 +132,8 @@
     <span><b>Alt + ЛКМ / СКМ</b> — вращать камеру</span>
     <span><b>ПКМ</b> — сдвиг</span>
     <span><b>Колесо</b> — зум</span>
-    <span><b>R</b> — поворот</span>
+    <span><b>Колесо у предмета</b> — поворот</span>
+    <span><b>R</b> — поворот на 90°</span>
     <span><b>Delete</b> — удалить</span>
     <span><b>Esc</b> — отмена инструмента</span>
     <span class="desk-keys"><b>H</b> выбор · <b>B</b> стена · <b>F</b> пол · <b>E</b> пипетка · <b>K</b> кувалда</span>

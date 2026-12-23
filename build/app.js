@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ============================================================
    Юниверсал Моторс — Build Mode / планировщик пространства
    ============================================================ */
-const GRID = 20, HALF = 10, WALL_H = 2.5, WALL_T = 0.2;
-const STORAGE_KEY = 'um_build_mode_v1';
+const GRID = 50, HALF = 25, WALL_H = 2.5, WALL_T = 0.2;
+const STORAGE_KEY = 'um_build_mode_v2';
 
 const OBJECT_META = {};
 const CATALOG = [
@@ -132,6 +134,7 @@ let currentCat = 'walls';
 let searchQuery = '';
 let inspectorSync = false;
 let toastTimer = null;
+let hammering = false, hammerDeleted = 0, hammerChanged = false;
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -148,14 +151,19 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.12;
 viewport.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#e9e4db');
+scene.background = new THREE.Color('#ece7df');
+try {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
+} catch (_) {}
 
-const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 160);
-camera.position.set(window.innerWidth <= 900 ? 16.5 : 8.5, window.innerWidth <= 900 ? 18.5 : 10, window.innerWidth <= 900 ? 22 : 11.5);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 220);
+camera.position.set(window.innerWidth <= 900 ? 15 : 6.8, window.innerWidth <= 900 ? 17 : 8.2, window.innerWidth <= 900 ? 20 : 9.2);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -164,52 +172,56 @@ controls.rotateSpeed = 0.55;
 controls.zoomSpeed = 0.85;
 controls.panSpeed = 0.8;
 controls.screenSpacePanning = true;
-controls.minDistance = 5;
-controls.maxDistance = 44;
+controls.minDistance = 2.5;
+controls.maxDistance = 110;
 controls.maxPolarAngle = Math.PI * 0.492;
 controls.minPolarAngle = 0.08;
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-controls.target.set(window.innerWidth <= 900 ? 0 : -0.5, 0.55, window.innerWidth <= 900 ? 0 : -0.5);
+controls.target.set(0.5, 0.55, 0.5);
 controls.update();
 
 // lights
-scene.add(new THREE.HemisphereLight(0xfff8ef, 0x9c9384, 1.2));
-const sun = new THREE.DirectionalLight(0xfff2e0, 2.3);
-sun.position.set(12, 20, 10);
+scene.add(new THREE.HemisphereLight(0xfff9f0, 0x8f8576, 0.58));
+const sun = new THREE.DirectionalLight(0xfff0d8, 3.8);
+sun.position.set(12, 18, 9);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
-sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
-sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
-sun.shadow.bias = -0.0008;
+sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 75;
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xdbe8f5, 0.55);
-fill.position.set(-12, 8, -8);
+const fill = new THREE.DirectionalLight(0xdbe8f5, 0.38);
+fill.position.set(-14, 9, -10);
 scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffe6c4, 0.35);
+rim.position.set(-4, 6, 14);
+scene.add(rim);
 
 // ground + grid (light studio)
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(GRID, GRID),
-  new THREE.MeshStandardMaterial({ color: 0xded8cf, roughness: 0.96, metalness: 0.0 })
+  new THREE.MeshStandardMaterial({ color: 0xe2dcd3, roughness: 0.96, metalness: 0.0 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.01;
 ground.receiveShadow = true;
 scene.add(ground);
 
-const grid = new THREE.GridHelper(GRID, GRID, 0x9f9688, 0xbdb4a6);
+const grid = new THREE.GridHelper(GRID, GRID, 0x938a7c, 0xb9b0a2);
 grid.position.y = 0.005;
 grid.material.transparent = true;
-grid.material.opacity = 0.95;
+grid.material.opacity = 0.8;
 scene.add(grid);
 
 {
+  const H = HALF;
   const pts = [
-    new THREE.Vector3(-10, 0.02, -10), new THREE.Vector3(10, 0.02, -10),
-    new THREE.Vector3(10, 0.02, 10), new THREE.Vector3(-10, 0.02, 10), new THREE.Vector3(-10, 0.02, -10)
+    new THREE.Vector3(-H, 0.02, -H), new THREE.Vector3(H, 0.02, -H),
+    new THREE.Vector3(H, 0.02, H), new THREE.Vector3(-H, 0.02, H), new THREE.Vector3(-H, 0.02, -H)
   ];
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.6 }));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.45 }));
   scene.add(line);
 }
 
@@ -234,19 +246,39 @@ function disposeGroup(g) {
 }
 
 /* ---------- builders ---------- */
-function mat(color, roughness = 0.72, metalness = 0) {
-  return new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness, metalness });
+let blobShadowTex = null;
+function getBlobShadowTexture() {
+  if (blobShadowTex) return blobShadowTex;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(35,27,18,0.42)'); gr.addColorStop(0.55, 'rgba(35,27,18,0.18)'); gr.addColorStop(1, 'rgba(35,27,18,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  blobShadowTex = new THREE.CanvasTexture(c); return blobShadowTex;
+}
+function addBlobShadow(g, radius) {
+  const r = Math.max(0.18, Math.min(radius || 0.3, 1.6));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.7, r * 2.7), new THREE.MeshBasicMaterial({ map: getBlobShadowTexture(), transparent: true, depthWrite: false, opacity: 0.78 }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.014; m.renderOrder = 1; m.userData.isBlob = true;
+  m.raycast = () => {};
+  g.add(m);
+}
+function mat(color, roughness = 0.68, metalness = 0) {
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness, metalness });
+  m.envMapIntensity = 0.65; return m;
 }
 function addBox(g, w, h, d, material, x, y, z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  const r = Math.min(w, h, d) * 0.3;
+  const geo = r > 0.006 ? new RoundedBoxGeometry(w, h, d, 3, Math.min(r, Math.min(w, h, d) * 0.46)) : new THREE.BoxGeometry(w, h, d);
+  const m = new THREE.Mesh(geo, material);
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
 }
-function addCyl(g, rt, rb, h, material, x, y, z, seg = 18) {
+function addCyl(g, rt, rb, h, material, x, y, z, seg = 28) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), material);
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
 }
 function addSphere(g, r, material, x, y, z, sx = 1, sy = 1, sz = 1) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), material);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), material);
   m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
 }
 function addLight(g, color = 0xffc98a, y = 1.5, intensity = 4.2) {
@@ -296,6 +328,9 @@ function makeSofa(g, width, seats, main, darkWood, white) {
   const cw = (width - 0.36) / seats;
   for (let i = 0; i < seats; i++) addBox(g, cw - 0.035, 0.12, 0.58, mat(main.color.getStyle(), 0.84), -width / 2 + 0.18 + cw * (i + 0.5), 0.48, 0.03);
   [[-width / 2 + 0.12, -0.3], [width / 2 - 0.12, -0.3], [-width / 2 + 0.12, 0.3], [width / 2 - 0.12, 0.3]].forEach(([x, z]) => addBox(g, 0.05, 0.18, 0.05, darkWood, x, 0.09, z));
+  const pil1 = addBox(g, 0.34, 0.32, 0.13, mat('#e9dfd0', 0.92), -width / 2 + 0.34, 0.6, -0.13); pil1.rotation.y = 0.35; pil1.rotation.z = -0.1;
+  const pil2 = addBox(g, 0.32, 0.3, 0.13, mat('#b46457', 0.9), width / 2 - 0.34, 0.59, -0.13); pil2.rotation.y = -0.3; pil2.rotation.z = 0.08;
+  for (let i = 0; i < seats; i++) { const bx = -width / 2 + 0.18 + (width - 0.36) / seats * (i + 0.5); [-0.14, 0.14].forEach(z => { const btn = addSphere(g, 0.028, mat(main.color.getStyle(), 0.85), bx + (z > 0 ? 0.14 : -0.14), 0.585, z + 0.06, 1, 0.45, 1); btn.castShadow = false; }); }
 }
 function buildSeat(g, kind, main, darkWood, metal, white, dark) {
   if (kind === 'chair' || kind === 'chair_soft') {
@@ -328,6 +363,7 @@ function buildSeat(g, kind, main, darkWood, metal, white, dark) {
     const back = addBox(g, w, low ? 0.52 : 0.58, 0.16, main, 0, low ? 0.55 : 0.72, -d / 2 + 0.1); back.rotation.x = low ? -0.18 : -0.08;
     [-1, 1].forEach(s => addBox(g, 0.15, low ? 0.32 : 0.4, d, main, s * (w / 2 - 0.03), low ? 0.38 : 0.48, 0));
     [[-w / 2 + 0.1, -d / 2 + 0.1], [w / 2 - 0.1, -d / 2 + 0.1], [-w / 2 + 0.1, d / 2 - 0.1], [w / 2 - 0.1, d / 2 - 0.1]].forEach(([x, z]) => addBox(g, 0.045, 0.16, 0.045, darkWood, x, 0.08, z));
+    if (kind !== 'chair_arm') { const pil = addBox(g, 0.32, 0.3, 0.13, mat('#e4d8c7', 0.92), 0.02, low ? 0.56 : 0.6, -d / 2 + 0.23); pil.rotation.x = low ? -0.12 : -0.05; }
   } else if (kind === 'bench') {
     addBox(g, 1.4, 0.08, 0.42, main, 0, 0.46, 0);
     [[-0.62, -0.15], [0.62, -0.15], [-0.62, 0.15], [0.62, 0.15]].forEach(([x, z]) => addBox(g, 0.05, 0.44, 0.05, darkWood, x, 0.22, z));
@@ -361,6 +397,7 @@ function buildBed(g, kind, main, darkWood, metal, white, dark) {
     const pw = w > 1.4 ? 0.56 : 0.62;
     if (w > 1.4) { addBox(g, pw, 0.12, 0.34, white, -w * 0.22, 0.54, -l * 0.32); addBox(g, pw, 0.12, 0.34, white, w * 0.22, 0.54, -l * 0.32); }
     else addBox(g, pw, 0.12, 0.34, white, 0, 0.54, -l * 0.32);
+    addBox(g, w - 0.2, 0.07, 0.3, mat('#b46457', 0.9), 0, 0.585, l * 0.32);
   };
   if (kind === 'bed_single') make(0.95, 1.95);
   else if (kind === 'bed_double') make(1.55, 2.0);
@@ -455,12 +492,13 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
     addCyl(g, 0.68, 0.68, 0.025, main, 0, 0.015, 0, 36);
     addCyl(g, 0.54, 0.54, 0.027, mat(main.color.getStyle(), 0.95), 0, 0.019, 0, 36);
   } else if (kind === 'plant_fig') {
-    addCyl(g, 0.22, 0.17, 0.38, mat('#3b3632', 0.8), 0, 0.19, 0, 22);
-    addCyl(g, 0.035, 0.045, 1.25, mat('#5b4330', 0.9), 0, 0.95, 0, 10);
-    for (let i = 0; i < 7; i++) {
-      const a = i * 0.9, r = 0.22 + (i % 2) * 0.08;
-      const leaf = addSphere(g, 0.2, main, Math.sin(a) * r, 1.15 + (i % 3) * 0.18, Math.cos(a) * r, 0.55, 1.35, 0.28);
-      leaf.rotation.y = a; leaf.rotation.z = Math.sin(a) * 0.5;
+    addCyl(g, 0.22, 0.17, 0.38, mat('#3b3632', 0.8), 0, 0.19, 0, 26);
+    addCyl(g, 0.235, 0.235, 0.045, mat('#4a433c', 0.78), 0, 0.385, 0, 26);
+    addCyl(g, 0.035, 0.045, 1.25, mat('#5b4330', 0.9), 0, 0.95, 0, 12);
+    for (let i = 0; i < 10; i++) {
+      const a = i * 0.72, r = 0.18 + (i % 3) * 0.07;
+      const leaf = addSphere(g, 0.19 + (i % 2) * 0.02, i % 3 === 0 ? mat(main.color.getStyle(), 0.7) : main, Math.sin(a) * r, 1.02 + (i % 4) * 0.16, Math.cos(a) * r, 0.58, 1.4, 0.26);
+      leaf.rotation.y = a; leaf.rotation.z = Math.sin(a) * 0.55;
     }
   } else if (kind === 'plant_slim') {
     addCyl(g, 0.16, 0.13, 0.42, mat('#d7d1c6', 0.8), 0, 0.21, 0, 20);
@@ -572,6 +610,8 @@ function buildObject(kindRaw, color) {
   else if (['rug_rect', 'rug_round', 'plant_fig', 'plant_slim', 'tree', 'bush', 'vase', 'vase_floor', 'mirror', 'sculpture', 'basket', 'floor_clock'].includes(kind)) buildDecor(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('lamp')) buildLamp(g, kind, main, darkWood, metal, white, dark);
   else addBox(g, 0.8, 0.8, 0.8, main, 0, 0.4, 0);
+  const meta = OBJECT_META[kindRaw] || OBJECT_META[kind];
+  if (meta && !['rug_rect', 'rug_round'].includes(kind)) addBlobShadow(g, meta.radius || 0.4);
   return g;
 }
 
@@ -596,14 +636,44 @@ function rebuildWalls() {
     mesh.castShadow = true; mesh.receiveShadow = true;
     mesh.userData.wallId = w.id;
     wallsGroup.add(mesh);
+    const trimMat = wallMatCache.get('__trim__') || (() => { const m = new THREE.MeshStandardMaterial({ color: 0xf8f5ef, roughness: 0.82 }); m.userData.cached = true; wallMatCache.set('__trim__', m); return m; })();
+    const trimGeo = horiz ? new THREE.BoxGeometry(len + WALL_T + 0.02, 0.1, WALL_T + 0.035) : new THREE.BoxGeometry(WALL_T + 0.035, 0.1, len + WALL_T + 0.02);
+    const trim = new THREE.Mesh(trimGeo, trimMat);
+    trim.position.set((x1 + x2) / 2, 0.05, (z1 + z2) / 2);
+    trim.castShadow = true; trim.receiveShadow = true; trim.userData.wallId = w.id;
+    wallsGroup.add(trim);
   }
 }
 
+function makeFloorTexture(item) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = item.color; x.fillRect(0, 0, 256, 256);
+  const tile = /floor_(gray|slate|concrete|terracotta)/.test(item.id);
+  if (tile) {
+    x.strokeStyle = 'rgba(0,0,0,0.14)'; x.lineWidth = 2;
+    for (let i = 0; i <= 256; i += 128) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
+    for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},0.025)`; x.fillRect((i * 37) % 256, (i * 67) % 256, 10, 3); }
+  } else {
+    for (let y = 0; y <= 256; y += 32) {
+      x.strokeStyle = 'rgba(50,30,12,0.13)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke();
+      x.strokeStyle = 'rgba(255,240,210,0.08)'; x.beginPath(); x.moveTo(0, y + 2); x.lineTo(256, y + 2); x.stroke();
+      for (let k = 0; k < 5; k++) { x.strokeStyle = 'rgba(40,24,10,0.06)'; x.beginPath(); const yy = y + 5 + k * 5; x.moveTo(0, yy); x.bezierCurveTo(70, yy + ((k % 2) ? 2 : -2), 170, yy + ((k % 2) ? -2 : 2), 256, yy); x.stroke(); }
+      const seam = ((y / 32) % 2) * 96 + 32; x.strokeStyle = 'rgba(40,25,10,0.12)'; x.beginPath(); x.moveTo(seam, y); x.lineTo(seam, y + 32); x.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
+  return tex;
+}
 function floorMaterialFor(id) {
   const item = FLOOR_BY_ID[id] || FLOOR_BY_ID.floor_oak;
   let m = floorMatCache.get(item.id);
   if (!m) {
-    m = new THREE.MeshStandardMaterial({ color: new THREE.Color(item.color), roughness: item.roughness ?? 0.7, metalness: 0.02 });
+    m = new THREE.MeshStandardMaterial({ map: makeFloorTexture(item), roughness: item.roughness ?? 0.7, metalness: 0.02 });
+    m.envMapIntensity = 0.45;
     m.userData.cached = true; floorMatCache.set(item.id, m);
   }
   return m;
@@ -633,7 +703,7 @@ function rebuildObjects() {
   disposeGroup(objectsGroup);
   for (const o of state.objects) {
     const g = buildObject(o.kind, o.color);
-    g.position.set(cellCenter(o.cx), 0, cellCenter(o.cz));
+    g.position.set(o.x, 0, o.z);
     g.rotation.y = deg(o.rot || 0);
     g.scale.setScalar(o.scale ?? 1);
     g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -662,10 +732,11 @@ function updateSelectionVisual() {
     target = floorsGroup.children.find(c => c.userData.floorKey === selectedFloorKey) || null;
     if (!target) { selectedFloorKey = null; }
   }
-  if (!target) return;
+  if (!target) { const w = $('rotWheel'); if (w) w.hidden = true; return; }
   selectionBox = new THREE.BoxHelper(target, 0xE9001C);
   selectionBox.material.depthTest = false; selectionBox.material.transparent = true; selectionBox.material.opacity = 0.98;
   selectionBox.renderOrder = 50; scene.add(selectionBox);
+  positionRotationWheel();
 }
 
 /* ---------- catalog ---------- */
@@ -780,7 +851,7 @@ function buildGhostForCurrent() {
   const g = buildObject(currentObject.kind, currentObject.color);
   const c = new THREE.Color(currentObject.color);
   g.traverse(o => {
-    if (o.isLight) { o.visible = false; return; }
+    if (o.isLight || o.userData.isBlob) { o.visible = false; return; }
     if (o.isMesh) {
       o.material = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5, depthWrite: false });
       o.castShadow = false; o.receiveShadow = false;
@@ -911,44 +982,42 @@ function pointSegDist(px, pz, x1, z1, x2, z2) {
   t = clamp(t, 0, 1);
   return Math.hypot(px - (x1 + t * dx), pz - (z1 + t * dz));
 }
-function wallCollision(cx, cz, radius) {
-  const px = cellCenter(cx), pz = cellCenter(cz);
+function wallCollision(x, z, radius) {
   for (const w of state.walls) {
-    const d = pointSegDist(px, pz, gridToWorld(w.x1), gridToWorld(w.z1), gridToWorld(w.x2), gridToWorld(w.z2));
+    const d = pointSegDist(x, z, gridToWorld(w.x1), gridToWorld(w.z1), gridToWorld(w.x2), gridToWorld(w.z2));
     if (d < radius + WALL_T / 2 + 0.02) return true;
   }
   return false;
 }
-function overlapsAny(cx, cz, kind, scale, ignoreId = null) {
+function overlapsAny(x, z, kind, scale, ignoreId = null) {
   const r = (OBJECT_META[kind]?.radius || 0.4) * scale;
-  const px = cellCenter(cx), pz = cellCenter(cz);
   for (const o of state.objects) {
     if (o.id === ignoreId) continue;
     const or = (OBJECT_META[o.kind]?.radius || 0.4) * (o.scale ?? 1);
-    if (Math.hypot(px - cellCenter(o.cx), pz - cellCenter(o.cz)) < r + or - 0.08) return true;
+    if (Math.hypot(x - o.x, z - o.z) < (r + or) * 0.72) return true;
   }
   return false;
 }
-function placeObjectAt(cx, cz) {
-  if (!currentObject) return;
+const boundObj = (v) => clamp(v, -HALF + 0.25, HALF - 0.25);
+function placeObjectAt(x, z) {
+  if (!currentObject) return false;
   const scale = ghostScale;
-  const r = (OBJECT_META[currentObject.kind]?.radius || 0.4) * scale;
-  if (wallCollision(cx, cz, r)) { showToast('Нельзя ставить в стену — выберите другое место', 'error'); return false; }
-  const overlap = overlapsAny(cx, cz, currentObject.kind, scale);
-  const obj = { id: state.nextId++, kind: currentObject.kind, cx, cz, rot: ghostRot, scale, color: currentObject.color };
+  x = boundObj(x); z = boundObj(z);
+  const overlap = overlapsAny(x, z, currentObject.kind, scale);
+  const obj = { id: state.nextId++, kind: currentObject.kind, x, z, rot: ghostRot, scale, color: currentObject.color };
   state.objects.push(obj);
   rebuildObjects(); record(); updateStats();
   selectObject(obj.id);
-  showToast((overlap ? 'Объекты пересекаются. ' : '') + (OBJECT_META[obj.kind]?.name || 'Объект') + ' установлен' + (overlap ? '' : ''), overlap ? 'warn' : 'ok');
-  updateGhostPositionFromCell(cx, cz);
+  showToast((overlap ? 'Объекты пересекаются. ' : '') + (OBJECT_META[obj.kind]?.name || 'Объект') + ' установлен', overlap ? 'warn' : 'ok');
+  updateGhostPositionFromCell(x, z);
   return true;
 }
 
 /* ---------- ghost positioning ---------- */
-let ghostCell = { cx: 9, cz: 9 };
-function updateGhostPositionFromCell(cx, cz) {
+let ghostCell = { x: 0.5, z: 0.5 };
+function updateGhostPositionFromCell(x, z) {
   if (ghostGroup) {
-    ghostGroup.position.set(cellCenter(cx), 0.03, cellCenter(cz));
+    ghostGroup.position.set(x, 0.03, z);
     ghostGroup.rotation.y = deg(ghostRot);
     ghostGroup.scale.setScalar(ghostScale);
   }
@@ -958,8 +1027,8 @@ function updateGhostFromEvent(e) {
   const g = groundHit(e); if (!g) return;
   if (!g.inside) { if (ghostGroup) ghostGroup.visible = false; return; }
   if (ghostGroup) ghostGroup.visible = true;
-  ghostCell = { cx: g.cx, cz: g.cz };
-  updateGhostPositionFromCell(g.cx, g.cz);
+  ghostCell = { x: g.x, z: g.z };
+  updateGhostPositionFromCell(g.x, g.z);
 }
 
 /* ---------- tool management ---------- */
@@ -987,18 +1056,17 @@ function setTool(next) {
   controls.enabled = (tool !== 'floor');
   if (tool === 'place' && currentObject) {
     buildGhostForCurrent();
-    const c = ghostCell; ghostGroup.visible = true;
-    updateGhostPositionFromCell(c.cx, c.cz);
-    updateGhostPreviewValidity(c.cx, c.cz);
+    const c = ghostCell; if (ghostGroup) ghostGroup.visible = true;
+    updateGhostPositionFromCell(c.x, c.z);
+    updateGhostPreviewValidity(c.x, c.z);
   }
   if (tool === 'select') updateSelectionVisual();
   syncToolButtons();
   if (window.innerWidth <= 900) closeMobilePanels(false);
 }
-function updateGhostPreviewValidity(cx, cz) {
+function updateGhostPreviewValidity(x, z) {
   if (!ghostGroup || !currentObject) return;
-  const blocked = wallCollision(cx, cz, (OBJECT_META[currentObject.kind]?.radius || 0.4) * ghostScale);
-  ghostGroup.traverse(o => { if (o.isMesh && o.material) { o.material.color.set(blocked ? '#ff3b4e' : currentObject.color); } });
+  ghostGroup.traverse(o => { if (o.isMesh && !o.userData.isBlob && o.material) o.material.color.set(currentObject.color); });
 }
 
 /* ---------- selection / inspector ---------- */
@@ -1036,8 +1104,8 @@ function updateInspector() {
     const meta = OBJECT_META[obj.kind] || { name: 'Объект' };
     $('inspectorTitle').textContent = meta.name;
     $('insKind').textContent = meta.name;
-    $('insX').value = obj.cx + 1; $('insZ').value = obj.cz + 1;
-    $('insRot').value = String(((obj.rot % 360) + 360) % 360);
+    $('insX').value = obj.x.toFixed(2); $('insZ').value = obj.z.toFixed(2);
+    $('insRot').value = String(Math.round(((obj.rot % 360) + 360) % 360));
     $('insScale').value = obj.scale ?? 1;
     $('insScaleLabel').textContent = (obj.scale ?? 1).toFixed(1).replace('.', ',');
     $('insColor').value = obj.color; $('insColorText').textContent = String(obj.color).toUpperCase();
@@ -1063,7 +1131,7 @@ function updateInspectorObject(mutator, rec = true) {
   mutator(obj);
   const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
   if (g) {
-    g.position.set(cellCenter(obj.cx), 0, cellCenter(obj.cz));
+    g.position.set(obj.x, 0, obj.z);
     g.rotation.y = deg(obj.rot || 0);
     g.scale.setScalar(obj.scale ?? 1);
   }
@@ -1074,18 +1142,20 @@ function updateInspectorObject(mutator, rec = true) {
 $('insX').addEventListener('change', () => {
   if (inspectorSync) return;
   const obj = objectById(selectedId); if (!obj) return;
-  const cx = clamp(Math.round(Number($('insX').value)) - 1, 0, GRID - 1);
-  if (wallCollision(cx, obj.cz, (OBJECT_META[obj.kind]?.radius || 0.4) * (obj.scale ?? 1))) { showToast('Там стена — выберите другую клетку', 'error'); updateInspector(); return; }
-  updateInspectorObject(o => { o.cx = cx; });
+  let v = Number(String($('insX').value).replace(',', '.'));
+  if (!isFinite(v)) { updateInspector(); return; }
+  v = clamp(v, -HALF + 0.25, HALF - 0.25);
+  updateInspectorObject(o => { o.x = v; }); updateInspector();
 });
 $('insZ').addEventListener('change', () => {
   if (inspectorSync) return;
   const obj = objectById(selectedId); if (!obj) return;
-  const cz = clamp(Math.round(Number($('insZ').value)) - 1, 0, GRID - 1);
-  if (wallCollision(obj.cx, cz, (OBJECT_META[obj.kind]?.radius || 0.4) * (obj.scale ?? 1))) { showToast('Там стена — выберите другую клетку', 'error'); updateInspector(); return; }
-  updateInspectorObject(o => { o.cz = cz; });
+  let v = Number(String($('insZ').value).replace(',', '.'));
+  if (!isFinite(v)) { updateInspector(); return; }
+  v = clamp(v, -HALF + 0.25, HALF - 0.25);
+  updateInspectorObject(o => { o.z = v; }); updateInspector();
 });
-$('insRot').addEventListener('change', () => { if (!inspectorSync) updateInspectorObject(o => { o.rot = Number($('insRot').value) || 0; }); });
+$('insRot').addEventListener('change', () => { if (!inspectorSync) updateInspectorObject(o => { o.rot = ((Number(String($('insRot').value).replace(',', '.')) || 0) % 360 + 360) % 360; }); updateInspector(); });
 $('insRotL').addEventListener('click', () => rotateSelected(-90));
 $('insRotR').addEventListener('click', () => rotateSelected(90));
 $('insScale').addEventListener('input', () => {
@@ -1156,7 +1226,10 @@ function snapshot() {
 function setStateFromData(data) {
   state.walls = Array.isArray(data.walls) ? data.walls : [];
   state.floors = data.floors && typeof data.floors === 'object' ? data.floors : {};
-  state.objects = Array.isArray(data.objects) ? data.objects : [];
+  state.objects = (Array.isArray(data.objects) ? data.objects : []).map(o => {
+    if (typeof o.x === 'number' && typeof o.z === 'number') return o;
+    return { ...o, x: cellCenter(o.cx ?? 25), z: cellCenter(o.cz ?? 25) };
+  });
   state.nextId = data.nextId || computeNextId();
 }
 function computeNextId() {
@@ -1172,7 +1245,7 @@ function restoreSnapshot(snapStr) {
   if (selectedWallId && !state.walls.find(w => w.id === selectedWallId)) selectedWallId = null;
   if (selectedFloorKey && !state.floors[selectedFloorKey]) selectedFloorKey = null;
   rebuildAll(); updateInspector(); syncInspectorButtons(); syncToolButtons();
-  if (ghostGroup) { buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.cx, ghostCell.cz); }
+  if (ghostGroup) { buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.x, ghostCell.z); }
   restoring = false;
 }
 function initHistory() {
@@ -1275,7 +1348,8 @@ function clearPlot() {
 /* ---------- stats / toast ---------- */
 function updateStats() {
   const floorCount = Object.keys(state.floors).length;
-  $('inspectorStats').textContent = `Участок 20×20 · ${state.walls.length} стен · ${floorCount} клеток пола · ${state.objects.length} объектов`;
+  const pl = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return n + ' ' + (m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c); };
+  $('inspectorStats').textContent = `Участок ${GRID}×${GRID} · ${pl(state.walls.length, 'стена', 'стены', 'стен')} · ${floorCount} клеток пола · ${pl(state.objects.length, 'объект', 'объекта', 'объектов')}`;
 }
 function showToast(msg, type = '') {
   const el = $('toast');
@@ -1318,7 +1392,7 @@ $('globalColor').addEventListener('input', (e) => {
     const wall = state.walls.find(w => w.id === selectedWallId); if (!wall) return;
     wall.color = color; rebuildWalls(); updateSelectionVisual(); updateInspector();
   } else if (tool === 'place' && currentObject) {
-    currentObject.color = color; buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.cx, ghostCell.cz);
+    currentObject.color = color; buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.x, ghostCell.z);
   }
 });
 $('globalColor').addEventListener('change', () => { if (selectedId || selectedWallId || (tool === 'place' && currentObject)) record(); });
@@ -1326,14 +1400,102 @@ $('globalColor').addEventListener('change', () => { if (selectedId || selectedWa
 /* ---------- camera ---------- */
 function resetCamera() {
   const mobile = window.innerWidth <= 900;
-  camera.position.set(mobile ? 16.5 : 8.5, mobile ? 18.5 : 10, mobile ? 22 : 11.5);
-  controls.target.set(mobile ? 0 : -0.5, 0.55, mobile ? 0 : -0.5);
+  camera.position.set(mobile ? 15 : 6.8, mobile ? 17 : 8.2, mobile ? 20 : 9.2);
+  controls.target.set(0.5, 0.55, 0.5);
   controls.update();
 }
 function topView() {
-  camera.position.set(0, 29, 0.01);
+  camera.position.set(0, 52, 0.01);
   controls.target.set(0, 0, 0);
   controls.update();
+}
+
+/* ---------- interactive rotation wheel ---------- */
+let wheelDrag = null;
+function projectToClient(x, y, z) {
+  const v = new THREE.Vector3(x, y, z).project(camera);
+  const r = renderer.domElement.getBoundingClientRect();
+  return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height };
+}
+function positionRotationWheel() {
+  const el = $('rotWheel'); if (!el) return;
+  const obj = objectById(selectedId);
+  if (!obj) { el.hidden = true; return; }
+  const ws = $('workspace').getBoundingClientRect();
+  const p = projectToClient(obj.x, 0.02, obj.z);
+  let left = p.x - ws.left;
+  let top = p.y - ws.top + 24;
+  left = clamp(left, 44, Math.max(44, ws.width - 44));
+  top = clamp(top, 44, Math.max(44, ws.height - 104));
+  el.style.left = left + 'px';
+  el.style.top = top + 'px';
+  el.hidden = false;
+}
+function applyObjectRotation(obj) {
+  const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
+  if (g) g.rotation.y = deg(obj.rot || 0);
+  updateSelectionVisual(); updateInspector(); positionRotationWheel();
+}
+(function initRotWheel() {
+  const el = $('rotWheel'); if (!el) return;
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const obj = objectById(selectedId); if (!obj) return;
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+    wheelDrag = { cx, cy, lastAngle: angle, changed: false };
+    controls.enabled = false;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!wheelDrag) return;
+    e.preventDefault(); e.stopPropagation();
+    const obj = objectById(selectedId); if (!obj) return;
+    const angle = Math.atan2(e.clientY - wheelDrag.cy, e.clientX - wheelDrag.cx);
+    let delta = (angle - wheelDrag.lastAngle) * 180 / Math.PI;
+    while (delta > 180) delta -= 360; while (delta < -180) delta += 360;
+    wheelDrag.lastAngle = angle;
+    if (Math.abs(delta) < 0.001) return;
+    wheelDrag.changed = true;
+    obj.rot = ((obj.rot || 0) + delta + 360) % 360;
+    applyObjectRotation(obj);
+  });
+  const finish = (e) => {
+    if (!wheelDrag) return;
+    const changed = wheelDrag.changed; wheelDrag = null; controls.enabled = (tool !== 'floor');
+    try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (changed) { record(); const o = objectById(selectedId); showToast('Поворот: ' + Math.round(o ? (o.rot || 0) : 0) + '°'); }
+    positionRotationWheel();
+  };
+  el.addEventListener('pointerup', finish);
+  el.addEventListener('pointercancel', finish);
+})();
+
+function deleteAtClient(e, allowStructure = true) {
+  const hit = pickAny(e); if (!hit) return false;
+  if (hit.type === 'object') {
+    const idx = state.objects.findIndex(o => o.id === hit.id); if (idx < 0) return false;
+    state.objects.splice(idx, 1);
+    const grp = objectsGroup.children.find(c => c.userData.itemId === hit.id);
+    if (grp) { objectsGroup.remove(grp); disposeGroup(grp); }
+    if (selectedId === hit.id) { selectedId = null; updateInspector(); }
+    hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
+  }
+  if (!allowStructure) return false;
+  if (hit.type === 'wall') {
+    const idx = state.walls.findIndex(w => w.id === hit.id); if (idx < 0) return false;
+    state.walls.splice(idx, 1);
+    if (selectedWallId === hit.id) { selectedWallId = null; updateInspector(); }
+    rebuildWalls(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
+  }
+  if (hit.type === 'floor') {
+    if (!state.floors[hit.key]) return false;
+    delete state.floors[hit.key];
+    if (selectedFloorKey === hit.key) { selectedFloorKey = null; updateInspector(); }
+    updateOneFloorTile(hit.key); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
+  }
+  return false;
 }
 
 /* ---------- pointer interaction ---------- */
@@ -1344,6 +1506,13 @@ function onPointerDown(e) {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (isUiTarget(e.target)) return;
   pointerDown = { x: e.clientX, y: e.clientY, moved: false, pointerType: e.pointerType };
+  if (tool === 'hammer') {
+    controls.enabled = false; hammering = true; hammerDeleted = 0; hammerChanged = false;
+    deleteAtClient(e, true);
+    if (hammerDeleted) $('statusPill').innerHTML = 'Кувалда · удалено: ' + hammerDeleted;
+    e.preventDefault();
+    return;
+  }
   if (tool === 'floor') {
     controls.enabled = false;
     painting = true; paintBefore = snapshot(); paintChanged = false;
@@ -1357,7 +1526,7 @@ function onPointerDown(e) {
       selectObject(hit.id);
       const g = groundHit(e);
       const obj = objectById(hit.id);
-      dragging = { id: hit.id, startCx: obj.cx, startCz: obj.cz, startX: g ? g.x : 0, startZ: g ? g.z : 0, moved: false };
+      dragging = { id: hit.id, startX: obj.x, startZ: obj.z, grabX: g ? g.x : obj.x, grabZ: g ? g.z : obj.z, moved: false };
       controls.enabled = false;
     }
   }
@@ -1365,6 +1534,13 @@ function onPointerDown(e) {
   if (tool === 'wall') { updateWallPreview(vertexHit(e)); }
 }
 function onPointerMove(e) {
+  if (hammering) {
+    if (deleteAtClient(e, false)) {
+      if (pointerDown) pointerDown.moved = true;
+      $('statusPill').innerHTML = 'Кувалда · удалено: ' + hammerDeleted;
+    }
+    return;
+  }
   if (pointerDown) {
     if (Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 7) pointerDown.moved = true;
   }
@@ -1374,15 +1550,13 @@ function onPointerMove(e) {
     dragging.moved = true;
     const g = groundHit(e); if (!g) return;
     const obj = objectById(dragging.id); if (!obj) return;
-    const dx = Math.round(g.x - dragging.startX), dz = Math.round(g.z - dragging.startZ);
-    const cx = clamp(dragging.startCx + dx, 0, GRID - 1), cz = clamp(dragging.startCz + dz, 0, GRID - 1);
-    if (cx === obj.cx && cz === obj.cz) return;
-    const r = (OBJECT_META[obj.kind]?.radius || 0.4) * (obj.scale ?? 1);
-    if (wallCollision(cx, cz, r)) return;
-    obj.cx = cx; obj.cz = cz;
+    const x = boundObj(dragging.startX + (g.x - dragging.grabX));
+    const z = boundObj(dragging.startZ + (g.z - dragging.grabZ));
+    if (x === obj.x && z === obj.z) return;
+    obj.x = x; obj.z = z;
     const grp = objectsGroup.children.find(c => c.userData.itemId === obj.id);
-    if (grp) grp.position.set(cellCenter(cx), 0, cellCenter(cz));
-    updateSelectionVisual(); updateInspector();
+    if (grp) grp.position.set(x, 0, z);
+    updateSelectionVisual(); updateInspector(); positionRotationWheel();
     return;
   }
   if (e.pointerType === 'mouse') {
@@ -1392,6 +1566,12 @@ function onPointerMove(e) {
   }
 }
 function onPointerUp(e) {
+  if (hammering) {
+    hammering = false; controls.enabled = (tool !== 'floor'); pointerDown = null;
+    if (hammerChanged) { record(); updateStats(); syncInspectorButtons(); showToast('Удалено: ' + hammerDeleted); }
+    syncToolButtons();
+    return;
+  }
   if (painting) {
     painting = false; controls.enabled = (tool !== 'floor');
     if (paintChanged) { record(); paintChanged = false; }
@@ -1405,7 +1585,7 @@ function onPointerUp(e) {
       record();
       const obj = objectById(d.id);
       if (obj) {
-        if (overlapsAny(obj.cx, obj.cz, obj.kind, obj.scale ?? 1, obj.id)) showToast('Объекты пересекаются', 'warn');
+        if (overlapsAny(obj.x, obj.z, obj.kind, obj.scale ?? 1, obj.id)) showToast('Объекты пересекаются', 'warn');
         else showToast((OBJECT_META[obj.kind]?.name || 'Объект') + ' перемещён');
       }
     } else if (!objectById(d.id)) { /* deleted */ }
@@ -1445,7 +1625,7 @@ function handleTap(e) {
   if (tool === 'place') {
     const g = groundHit(e);
     if (!g || !g.inside) { showToast('Кликните по клетке внутри участка', 'warn'); return; }
-    placeObjectAt(g.cx, g.cz);
+    placeObjectAt(g.x, g.z);
     return;
   }
   if (tool === 'eyedropper') {
@@ -1502,7 +1682,7 @@ function handleTap(e) {
 renderer.domElement.addEventListener('pointerdown', onPointerDown, true);
 window.addEventListener('pointermove', onPointerMove);
 window.addEventListener('pointerup', onPointerUp);
-window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; painting = false; controls.enabled = (tool !== 'floor'); });
+window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; painting = false; hammering = false; controls.enabled = (tool !== 'floor'); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- keyboard ---------- */
@@ -1546,21 +1726,22 @@ $('mobInspector').addEventListener('click', () => { if ($('inspectorPanel').clas
 function demoState() {
   const walls = [], floors = {}, objects = [];
   let id = 1;
-  const wallColor = '#e8e3d9';
-  const rect = [[6, 6, 13, 6], [13, 6, 13, 13], [13, 13, 6, 13], [6, 13, 6, 6]];
+  const wallColor = '#eee9df';
+  const rect = [[22, 22, 29, 22], [29, 22, 29, 29], [29, 29, 22, 29], [22, 29, 22, 22]];
   rect.forEach(([x1, z1, x2, z2]) => walls.push({ id: id++, x1, z1, x2, z2, color: wallColor }));
-  for (let x = 6; x <= 12; x++) for (let z = 6; z <= 12; z++) floors[cellKey(x, z)] = 'floor_oak';
-  const add = (kind, cx, cz, rot = 0, color = null, scale = 1) => objects.push({ id: id++, kind, cx, cz, rot, scale, color: color || OBJECT_META[kind].color });
-  add('table_rect', 9, 8);
-  add('chair', 9, 9, 180);
-  add('sofa2', 10, 11, 0);
-  add('shelf', 7, 7, 0);
-  add('lamp', 11, 7);
-  add('rug_rect', 10, 9);
-  add('vase', 8, 7);
+  for (let x = 22; x <= 28; x++) for (let z = 22; z <= 28; z++) floors[cellKey(x, z)] = 'floor_oak';
+  const add = (kind, cx, cz, rot = 0, color = null, scale = 1) => objects.push({ id: id++, kind, x: cellCenter(cx), z: cellCenter(cz), rot, scale, color: color || OBJECT_META[kind].color });
+  add('table_rect', 25, 24);
+  add('chair', 25, 25, 180);
+  add('chair_soft', 24, 23, 0);
+  add('sofa2', 26, 27, 0);
+  add('shelf', 23, 24, 0);
+  add('lamp', 27, 23);
+  add('rug_rect', 26, 25);
+  add('vase', 24, 25);
+  add('plant_fig', 27, 26);
   return { walls, floors, objects, nextId: id };
 }
-
 function initState() {
   let loaded = false;
   const raw = localStorage.getItem(STORAGE_KEY);
@@ -1610,6 +1791,7 @@ function animate() {
     ghostGroup.rotation.y = deg(ghostRot);
     ghostGroup.scale.setScalar(ghostScale);
   }
+  positionRotationWheel();
   renderer.render(scene, camera);
 }
 
