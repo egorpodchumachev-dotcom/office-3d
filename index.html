@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рабочий кабинет — 3D-макет</title>
+<style>
+  :root { --red: #E9001C; --ink: #17171a; --paper: rgba(255,255,255,.88); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #e9e4db; }
+  body { font-family: Arial, 'Helvetica Neue', sans-serif; color: var(--ink); }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; }
+  .vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 46%, rgba(50,42,32,.16) 100%); }
+  .hud { position: fixed; top: 22px; left: 24px; pointer-events: none; }
+  .hud .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: #5e5a53; }
+  .hud .kicker::before { content: ""; width: 9px; height: 9px; background: var(--red); display: block; }
+  .hud h1 { margin-top: 8px; font-family: Impact, 'Arial Narrow', Arial, sans-serif; font-weight: 400; font-size: clamp(28px, 4.2vw, 52px); line-height: .95; letter-spacing: .5px; text-transform: uppercase; color: #1b1b1d; }
+  .hud h1 em { font-style: normal; color: var(--red); }
+  .hud .sub { margin-top: 9px; font-size: 12px; line-height: 1.45; color: #6f6a61; }
+  .viewbar { position: fixed; right: 22px; top: 22px; display: flex; gap: 6px; padding: 5px; background: var(--paper); border: 1px solid rgba(0,0,0,.08); border-radius: 999px; box-shadow: 0 10px 30px rgba(50,40,28,.12); backdrop-filter: blur(12px); }
+  .viewbar button { border: 0; background: transparent; color: #45423d; font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: .3px; padding: 9px 14px; border-radius: 999px; cursor: pointer; transition: .18s; }
+  .viewbar button:hover { background: rgba(0,0,0,.06); }
+  .viewbar button.active { background: var(--ink); color: #fff; }
+  .hint { position: fixed; left: 24px; bottom: 20px; font-size: 11px; line-height: 1.5; color: #6f6a61; background: rgba(255,255,255,.62); border: 1px solid rgba(0,0,0,.06); padding: 8px 12px; border-radius: 10px; backdrop-filter: blur(10px); pointer-events: none; }
+  .hint b { color: #2c2b29; font-weight: 700; }
+  .badge { position: fixed; right: 24px; bottom: 20px; display: flex; align-items: center; gap: 9px; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #5c5851; pointer-events: none; }
+  .badge span { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--red); color: #fff; font-family: Impact, 'Arial Narrow', Arial, sans-serif; font-weight: 400; font-size: 15px; letter-spacing: .5px; box-shadow: 0 8px 22px rgba(233,0,28,.28); }
+  .loader { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #e9e4db; transition: opacity .45s; z-index: 10; }
+  .loader.hidden { opacity: 0; pointer-events: none; }
+  .loader .box { text-align: center; }
+  .loader .spin { width: 34px; height: 34px; margin: 0 auto 12px; border: 3px solid rgba(0,0,0,.12); border-top-color: var(--red); border-radius: 50%; animation: sp 0.9s linear infinite; }
+  .loader p { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #6f6a61; }
+  .error { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px; background: #e9e4db; z-index: 20; text-align: center; font-size: 14px; line-height: 1.6; color: #333; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (max-width: 700px) {
+    .hud { top: 16px; left: 16px; }
+    .hud .sub { max-width: 220px; font-size: 11px; }
+    .viewbar { top: auto; bottom: 70px; right: 50%; transform: translateX(50%); }
+    .hint { left: 14px; bottom: 14px; font-size: 10px; max-width: 230px; }
+    .badge { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="vignette"></div>
+
+<div class="hud">
+  <div class="kicker">Юниверсал Моторс · тестовый макет</div>
+  <h1>Рабочий <em>кабинет</em></h1>
+  <div class="sub">3,0 × 4,0 × 2,7 м · стол, кресло руководителя, 2 кресла для гостей, шкаф, окно, дверь</div>
+</div>
+
+<div class="viewbar" role="group" aria-label="Вид">
+  <button data-view="iso" class="active">3D</button>
+  <button data-view="top">Сверху</button>
+  <button data-view="front">Спереди</button>
+</div>
+
+<div class="hint"><b>Вращайте</b> мышью · колесо — масштаб · правая кнопка — сдвиг</div>
+<div class="badge"><span>3D</span> интерактивный вид</div>
+
+<div class="loader" id="loader"><div class="box"><div class="spin"></div><p>Собираем кабинет…</p></div></div>
+<div class="error" id="error">Не удалось запустить 3D-графику. Обновите страницу или откройте её в Chrome / Яндекс Браузере.</div>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+try {
+const app = document.getElementById('app');
+const W = 3.0, D = 4.0, H = 2.7;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e9e4db');
+
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+const TARGET = new THREE.Vector3(0, 1.08, -0.12);
+camera.position.set(4.95, 4.15, 5.9);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.rotateSpeed = 0.55;
+controls.zoomSpeed = 0.8;
+controls.panSpeed = 0.7;
+controls.minDistance = 2.2;
+controls.maxDistance = 13;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.update();
+
+// ---------- textures ----------
+function woodTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#b89a76'; x.fillRect(0, 0, 512, 512);
+  const rows = 8;
+  for (let i = 0; i < rows; i++) {
+    const y = i * 512 / rows;
+    x.fillStyle = i % 2 ? '#ad8d68' : '#bd9e79';
+    x.fillRect(0, y, 512, 512 / rows - 2);
+    x.strokeStyle = 'rgba(70,45,22,.22)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(0, y); x.lineTo(512, y); x.stroke();
+    const off = (i % 3) * 150 + 60;
+    [off, off + 300].forEach(sx => {
+      x.strokeStyle = 'rgba(70,45,22,.16)'; x.beginPath(); x.moveTo(sx, y); x.lineTo(sx, y + 512 / rows); x.stroke();
+    });
+  }
+  for (let i = 0; i < 55; i++) {
+    x.strokeStyle = `rgba(80,52,26,${0.03 + Math.random() * 0.05})`;
+    x.beginPath(); const yy = Math.random() * 512; x.moveTo(0, yy);
+    x.bezierCurveTo(150, yy + Math.random() * 8 - 4, 340, yy + Math.random() * 8 - 4, 512, yy); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3.4, 4.4);
+  return t;
+}
+
+function artTexture() {
+  const c = document.createElement('canvas'); c.width = 420; c.height = 560;
+  const x = c.getContext('2d');
+  x.fillStyle = '#efeae1'; x.fillRect(0, 0, 420, 560);
+  x.fillStyle = '#1c1c1f'; x.beginPath(); x.arc(135, 200, 96, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#E9001C'; x.fillRect(244, 118, 86, 86);
+  x.fillStyle = '#1c1c1f'; x.fillRect(70, 370, 280, 8);
+  x.fillRect(70, 398, 170, 8);
+  x.fillStyle = '#c8bfb1'; x.beginPath(); x.moveTo(90, 470); x.lineTo(330, 470); x.lineTo(250, 330); x.closePath(); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// ---------- materials ----------
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1eee7, roughness: 0.96, metalness: 0, side: THREE.FrontSide });
+const wallAccent = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide });
+const floorMat = new THREE.MeshStandardMaterial({ map: woodTexture(), color: 0xffffff, roughness: 0.62, metalness: 0.02, side: THREE.DoubleSide });
+const darkMat = new THREE.MeshStandardMaterial({ color: 0x242427, roughness: 0.46, metalness: 0.18 });
+const darkSoft = new THREE.MeshStandardMaterial({ color: 0x2f2f33, roughness: 0.8, metalness: 0.02 });
+const metalMat = new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.32, metalness: 0.85 });
+const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.82 });
+const cabinetMat = new THREE.MeshStandardMaterial({ color: 0xded9cf, roughness: 0.72 });
+const cabinetFront = new THREE.MeshStandardMaterial({ color: 0xece7dd, roughness: 0.62 });
+const redMat = new THREE.MeshStandardMaterial({ color: 0xE9001C, roughness: 0.5, metalness: 0.05 });
+const plantPot = new THREE.MeshStandardMaterial({ color: 0x35322e, roughness: 0.8 });
+const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f6f46, roughness: 0.85 });
+const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x537f54, roughness: 0.85 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xbfe0ee, roughness: 0.05, metalness: 0, transmission: 0.55, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
+const curtainMat = new THREE.MeshStandardMaterial({ color: 0xfbf8f1, roughness: 1, transparent: true, opacity: 0.86, side: THREE.DoubleSide });
+
+const room = new THREE.Group();
+scene.add(room);
+
+function box(w, h, d, mat, x, y, z, parent = room) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+function cyl(rt, rb, h, mat, x, y, z, seg = 24, parent = room) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+
+// ---------- floor / base ----------
+box(W + 0.22, 0.14, D + 0.22, new THREE.MeshStandardMaterial({ color: 0x26262a, roughness: 0.78 }), 0, -0.08, -0.02);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0); floor.receiveShadow = true; room.add(floor);
+
+// shadow catcher under base
+const catcher = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.16 }));
+catcher.rotation.x = -Math.PI / 2; catcher.position.y = -0.155; catcher.receiveShadow = true; scene.add(catcher);
+
+// ---------- walls (one-sided: invisible from outside, visible inside) ----------
+const backWall = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat);
+backWall.position.set(0, H / 2, -D / 2); backWall.receiveShadow = true; room.add(backWall);
+
+const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallMat);
+leftWall.rotation.y = Math.PI / 2; leftWall.position.set(-W / 2, H / 2, 0); leftWall.receiveShadow = true; room.add(leftWall);
+
+const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallMat);
+rightWall.rotation.y = -Math.PI / 2; rightWall.position.set(W / 2, H / 2, 0); rightWall.receiveShadow = true; room.add(rightWall);
+
+// dark accent panel on back wall behind desk
+const accent = new THREE.Mesh(new THREE.PlaneGeometry(1.92, H), wallAccent);
+accent.position.set(0.32, H / 2, -D / 2 + 0.008); room.add(accent);
+
+// baseboards
+const baseMat = new THREE.MeshStandardMaterial({ color: 0xfaf8f2, roughness: 0.8 });
+box(W, 0.09, 0.025, baseMat, 0, 0.045, -D / 2 + 0.013);
+box(0.025, 0.09, D, baseMat, -W / 2 + 0.013, 0.045, 0);
+box(0.025, 0.09, D, baseMat, W / 2 - 0.013, 0.045, 0);
+
+// ---------- window on left wall ----------
+const winZ = -0.35, winW = 1.62, winH = 1.42, sillY = 0.94;
+const wx = -W / 2 + 0.012;
+const frameMat = whiteMat;
+// frame
+box(0.035, winH + 0.12, 0.07, frameMat, wx, sillY + winH / 2, winZ - winW / 2 - 0.035);
+box(0.035, winH + 0.12, 0.07, frameMat, wx, sillY + winH / 2, winZ + winW / 2 + 0.035);
+box(0.035, 0.07, winW + 0.14, frameMat, wx, sillY - 0.035, winZ);
+box(0.035, 0.07, winW + 0.14, frameMat, wx, sillY + winH + 0.035, winZ);
+box(0.03, winH, 0.045, frameMat, wx, sillY + winH / 2, winZ);
+box(0.08, 0.035, winW + 0.24, frameMat, wx + 0.025, sillY - 0.075, winZ); // sill
+const glass = new THREE.Mesh(new THREE.PlaneGeometry(winW, winH), glassMat);
+glass.rotation.y = Math.PI / 2; glass.position.set(wx + 0.006, sillY + winH / 2, winZ); room.add(glass);
+// soft daylight panel outside
+const skyPanel = new THREE.Mesh(new THREE.PlaneGeometry(winW + 0.8, winH + 0.8), new THREE.MeshBasicMaterial({ color: 0xeaf4fb }));
+skyPanel.rotation.y = Math.PI / 2; skyPanel.position.set(-W / 2 - 0.38, sillY + winH / 2, winZ); room.add(skyPanel);
+
+// curtains
+function curtain(zCenter, width, side) {
+  const g = new THREE.Group();
+  const geo = new THREE.PlaneGeometry(width, 2.12, 10, 1);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i);
+    pos.setZ(i, Math.sin((px / width) * Math.PI * 7) * 0.035);
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, curtainMat);
+  m.rotation.y = Math.PI / 2; m.position.set(-W / 2 + 0.085, 1.92, zCenter); m.castShadow = false; m.receiveShadow = true;
+  g.add(m); room.add(g);
+}
+curtain(winZ - winW / 2 - 0.06, 0.34);
+curtain(winZ + winW / 2 + 0.06, 0.34);
+// curtain rod
+cyl(0.018, 0.018, 2.1, metalMat, -W / 2 + 0.08, 2.73, winZ); // vertical? rotate below
+// proper rod along z
+const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, winW + 0.7, 12), metalMat);
+rod.rotation.x = Math.PI / 2; rod.position.set(-W / 2 + 0.085, 2.68, winZ); room.add(rod);
+
+// ---------- door on right wall (near front) ----------
+const doorZ = 1.28, doorW = 0.9, doorH = 2.08;
+box(0.035, doorH + 0.1, 0.085, frameMat, W / 2 - 0.018, doorH / 2, doorZ - doorW / 2 - 0.04);
+box(0.035, doorH + 0.1, 0.085, frameMat, W / 2 - 0.018, doorH / 2, doorZ + doorW / 2 + 0.04);
+box(0.035, 0.085, doorW + 0.16, frameMat, W / 2 - 0.018, doorH + 0.04, doorZ);
+const doorMat = new THREE.MeshStandardMaterial({ color: 0x40342b, roughness: 0.6 });
+box(0.055, doorH, doorW, doorMat, W / 2 - 0.06, doorH / 2, doorZ);
+box(0.065, 0.62, 0.56, new THREE.MeshStandardMaterial({ color: 0x4a3b30, roughness: 0.55 }), W / 2 - 0.062, 1.12, doorZ); // panel
+// handle
+const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.13, 12), metalMat);
+handle.rotation.z = Math.PI / 2; handle.position.set(W / 2 - 0.105, 1.02, doorZ - 0.32); room.add(handle);
+box(0.03, 0.035, 0.13, metalMat, W / 2 - 0.09, 1.02, doorZ - 0.27);
+
+// ---------- rug ----------
+const rugMat = new THREE.MeshStandardMaterial({ color: 0xd8d1c4, roughness: 0.98 });
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 2.35), rugMat);
+rug.rotation.x = -Math.PI / 2; rug.position.set(0.35, 0.006, -0.28); rug.receiveShadow = true; room.add(rug);
+const rugInner = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 2.18), new THREE.MeshStandardMaterial({ color: 0xe4ded3, roughness: 0.98 }));
+rugInner.rotation.x = -Math.PI / 2; rugInner.position.set(0.35, 0.0075, -0.28); rugInner.receiveShadow = true; room.add(rugInner);
+
+// ---------- desk ----------
+const deskX = 0.32, deskZ = -0.98, deskW = 1.78, deskD = 0.78, deskTopY = 0.76;
+box(deskW, 0.055, deskD, darkMat, deskX, deskTopY, deskZ);
+// legs
+[-1, 1].forEach(s => {
+  const lx = deskX + s * (deskW / 2 - 0.09);
+  box(0.045, 0.72, 0.045, darkMat, lx, 0.36, deskZ - deskD / 2 + 0.09);
+  box(0.045, 0.72, 0.045, darkMat, lx, 0.36, deskZ + deskD / 2 - 0.09);
+  box(0.045, 0.04, deskD - 0.18, darkMat, lx, 0.11, deskZ);
+});
+// drawer pedestal right
+box(0.44, 0.66, 0.62, new THREE.MeshStandardMaterial({ color: 0x2c2c30, roughness: 0.5, metalness: 0.1 }), deskX + deskW / 2 - 0.3, 0.36, deskZ - 0.02);
+for (let i = 0; i < 3; i++) {
+  box(0.37, 0.165, 0.025, new THREE.MeshStandardMaterial({ color: 0x36363b, roughness: 0.55 }), deskX + deskW / 2 - 0.3, 0.17 + i * 0.19, deskZ + 0.30);
+  box(0.13, 0.015, 0.03, metalMat, deskX + deskW / 2 - 0.3, 0.24 + i * 0.145, deskZ + 0.32);
+}
+// leather desk pad
+box(0.72, 0.008, 0.42, new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.7 }), deskX - 0.35, deskTopY + 0.034, deskZ + 0.12);
+
+// monitor
+const monitor = new THREE.Group(); room.add(monitor);
+const screenBody = box(0.64, 0.38, 0.035, darkMat, deskX + 0.30, 1.19, deskZ - 0.18, monitor);
+const screenMat = new THREE.MeshStandardMaterial({ color: 0x16202a, roughness: 0.22, metalness: 0.1, emissive: 0x1a3348, emissiveIntensity: 0.55 });
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.585, 0.325), screenMat);
+screen.position.set(deskX + 0.30, 1.19, deskZ - 0.16); monitor.add(screen);
+// screen content: subtle lines
+const screenCanvas = document.createElement('canvas'); screenCanvas.width = 512; screenCanvas.height = 288;
+const sx = screenCanvas.getContext('2d');
+sx.fillStyle = '#0f1c26'; sx.fillRect(0, 0, 512, 288);
+sx.fillStyle = '#233c4e'; sx.fillRect(0, 0, 512, 34);
+sx.fillStyle = '#E9001C'; sx.fillRect(18, 10, 50, 14);
+sx.fillStyle = '#4b6b80'; for (let i = 0; i < 4; i++) sx.fillRect(22, 62 + i * 44, 200 - i * 25, 12);
+sx.fillStyle = '#29465a'; sx.fillRect(286, 54, 196, 180);
+sx.strokeStyle = '#6a97b0'; sx.lineWidth = 3; sx.beginPath(); sx.moveTo(300, 200); sx.lineTo(350, 140); sx.lineTo(395, 165); sx.lineTo(465, 84); sx.stroke();
+const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace;
+screen.material = new THREE.MeshBasicMaterial({ map: screenTex });
+// stand
+box(0.05, 0.26, 0.05, darkMat, deskX + 0.30, 0.93, deskZ - 0.22, monitor);
+box(0.26, 0.022, 0.17, darkMat, deskX + 0.30, 0.80, deskZ - 0.2, monitor);
+// keyboard & mouse
+box(0.44, 0.018, 0.14, new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 0.55 }), deskX - 0.34, deskTopY + 0.032, deskZ + 0.15);
+const mouse = new THREE.Mesh(new THREE.SphereGeometry(0.045, 18, 12), darkMat); mouse.scale.set(1, 0.55, 1.35); mouse.position.set(deskX + 0.03, deskTopY + 0.045, deskZ + 0.16); mouse.castShadow = true; room.add(mouse);
+// papers / notebook / mug
+box(0.24, 0.02, 0.32, whiteMat, deskX + 0.62, deskTopY + 0.038, deskZ + 0.11);
+box(0.17, 0.015, 0.23, new THREE.MeshStandardMaterial({ color: 0xdad3c7, roughness: 0.8 }), deskX - 0.68, deskTopY + 0.04, deskZ + 0.08);
+cyl(0.045, 0.038, 0.1, new THREE.MeshStandardMaterial({ color: 0xf2f0eb, roughness: 0.5 }), deskX + 0.56, deskTopY + 0.08, deskZ - 0.2);
+// desk lamp
+const lampGroup = new THREE.Group(); room.add(lampGroup);
+cyl(0.085, 0.095, 0.025, darkMat, deskX - 0.76, deskTopY + 0.045, deskZ - 0.16, 24, lampGroup);
+const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 10), metalMat);
+arm.position.set(deskX - 0.76, deskTopY + 0.25, deskZ - 0.16); arm.rotation.z = -0.2; lampGroup.add(arm);
+const shade = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.13, 22, 1, true), new THREE.MeshStandardMaterial({ color: 0x26262a, roughness: 0.6, side: THREE.DoubleSide }));
+shade.position.set(deskX - 0.69, deskTopY + 0.46, deskZ - 0.14); shade.rotation.z = -0.55; lampGroup.add(shade);
+
+// ---------- executive chair ----------
+function officeChair(x, z, rotY = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY; room.add(g);
+  const seatMat = darkSoft;
+  // base star
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 2 / 5;
+    const leg = box(0.045, 0.035, 0.32, darkMat, Math.sin(a) * 0.16, 0.075, Math.cos(a) * 0.16, g);
+    leg.rotation.y = a;
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.045, 14), new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.8 }));
+    wheel.rotation.z = Math.PI / 2; wheel.position.set(Math.sin(a) * 0.32, 0.035, Math.cos(a) * 0.32); g.add(wheel);
+  }
+  cyl(0.045, 0.05, 0.38, metalMat, 0, 0.29, 0, 14, g);
+  // seat
+  const seat = box(0.5, 0.09, 0.48, seatMat, 0, 0.49, 0, g);
+  const back = box(0.48, 0.68, 0.075, seatMat, 0, 0.92, -0.23, g);
+  back.rotation.x = -0.08;
+  // red piping
+  box(0.018, 0.5, 0.02, redMat, -0.2, 0.93, -0.275, g);
+  box(0.018, 0.5, 0.02, redMat, 0.2, 0.93, -0.275, g);
+  // armrests
+  [-1, 1].forEach(s => {
+    box(0.055, 0.23, 0.055, darkMat, s * 0.29, 0.61, -0.03, g);
+    box(0.07, 0.045, 0.34, darkSoft, s * 0.29, 0.74, 0.0, g);
+  });
+  return g;
+}
+officeChair(0.32, -1.61, 0); // facing +z toward room
+
+// ---------- guest chairs ----------
+function guestChair(x, z, rotY = 0, color = 0xb6aea1) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY; room.add(g);
+  const fabric = new THREE.MeshStandardMaterial({ color, roughness: 0.95 });
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x3a3128, roughness: 0.65 });
+  // legs
+  [[-0.23, -0.21], [0.23, -0.21], [-0.23, 0.21], [0.23, 0.21]].forEach(p => {
+    const l = cyl(0.022, 0.018, 0.42, legMat, p[0], 0.21, p[1], 10, g);
+    l.rotation.x = p[1] > 0 ? -0.07 : 0.07;
+  });
+  box(0.54, 0.1, 0.52, fabric, 0, 0.46, 0, g);
+  const back = box(0.54, 0.5, 0.09, fabric, 0, 0.78, -0.25, g);
+  back.rotation.x = -0.13;
+  // arms
+  [-1, 1].forEach(s => {
+    box(0.055, 0.24, 0.05, legMat, s * 0.295, 0.58, -0.02, g);
+    box(0.07, 0.04, 0.42, legMat, s * 0.295, 0.71, 0.0, g);
+  });
+  return g;
+}
+guestChair(-0.12, 0.25, 0); // facing desk (-z)
+guestChair(0.78, 0.25, 0);
+
+// ---------- cabinet on right wall ----------
+const cabX = 1.17, cabZ = -1.08, cabW = 0.46, cabLen = 1.25, cabH = 2.12;
+box(cabW, cabH, cabLen, cabinetMat, cabX, cabH / 2, cabZ);
+// doors (facing -x, i.e. into room)
+const frontX = cabX - cabW / 2 - 0.008;
+const doorW2 = cabLen / 2 - 0.025;
+[-1, 1].forEach(s => {
+  const d = box(0.02, cabH - 0.16, doorW2, cabinetFront, frontX, cabH / 2, cabZ + s * (cabLen / 4));
+  const h = box(0.022, 0.18, 0.018, metalMat, frontX - 0.016, 1.08, cabZ + s * 0.07);
+});
+// cabinet top decor
+cyl(0.07, 0.085, 0.16, new THREE.MeshStandardMaterial({ color: 0xdcd7ce, roughness: 0.7 }), cabX, cabH + 0.09, cabZ - 0.35, 18);
+const topPlant = new THREE.Group(); topPlant.position.set(cabX, cabH + 0.2, cabZ + 0.25); room.add(topPlant);
+for (let i = 0; i < 5; i++) {
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), i % 2 ? leafMat : leafMat2);
+  leaf.scale.set(0.55, 1.1, 0.45); leaf.position.set((i - 2) * 0.035, 0.08 + i * 0.035, (i % 2) * 0.03); leaf.castShadow = true; topPlant.add(leaf);
+}
+// books on cabinet? small stack
+box(0.24, 0.045, 0.17, new THREE.MeshStandardMaterial({ color: 0x7a2e25, roughness: 0.8 }), cabX, cabH + 0.025, cabZ + 0.47);
+
+// ---------- plant in front-left corner ----------
+const plant = new THREE.Group(); plant.position.set(-1.14, 0, 1.5); room.add(plant);
+cyl(0.17, 0.13, 0.34, plantPot, 0, 0.17, 0, 24, plant);
+for (let i = 0; i < 9; i++) {
+  const a = i * 0.85, r = 0.11 + (i % 3) * 0.035;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.55 + (i % 2) * 0.25, 8), leafMat);
+  stem.position.set(Math.sin(a) * 0.08, 0.54 + (i % 2) * 0.1, Math.cos(a) * 0.08); stem.rotation.z = Math.sin(a) * 0.35; stem.rotation.x = Math.cos(a) * 0.28; stem.castShadow = true; plant.add(stem);
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), i % 2 ? leafMat : leafMat2);
+  leaf.scale.set(0.55, 1.2, 0.3);
+  leaf.position.set(Math.sin(a) * (0.18 + r), 0.87 + (i % 2) * 0.12, Math.cos(a) * (0.18 + r));
+  leaf.rotation.y = a; leaf.rotation.z = Math.sin(a) * 0.5; leaf.castShadow = true; plant.add(leaf);
+}
+
+// ---------- wall art on back wall ----------
+const art = new THREE.Group(); art.position.set(1.0, 1.55, -D / 2 + 0.035); room.add(art);
+box(0.64, 0.84, 0.035, new THREE.MeshStandardMaterial({ color: 0x1f1f22, roughness: 0.6 }), 0, 0, 0, art);
+const artCanvas = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.76), new THREE.MeshStandardMaterial({ map: artTexture(), roughness: 0.85 }));
+artCanvas.position.z = 0.019; art.add(artCanvas);
+
+// small shelf / credenza? low side table near guest chairs
+box(0.5, 0.42, 0.42, new THREE.MeshStandardMaterial({ color: 0x35312d, roughness: 0.6 }), -0.95, 0.25, 0.2);
+box(0.52, 0.035, 0.44, darkMat, -0.95, 0.48, 0.2);
+cyl(0.05, 0.055, 0.2, new THREE.MeshStandardMaterial({ color: 0xcfc8bc, roughness: 0.5 }), -0.95, 0.6, 0.2, 18); // small vase
+
+// ---------- ceiling pendant ----------
+const pend = new THREE.Group(); pend.position.set(0.32, 2.32, -0.72); room.add(pend);
+const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.38, 8), darkMat); cord.position.y = 0.19; pend.add(cord);
+const shadeMesh = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x242427, roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide }));
+shadeMesh.position.y = -0.02; pend.add(shadeMesh);
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe0aa }));
+bulb.position.y = -0.1; pend.add(bulb);
+
+// ---------- lighting ----------
+const hemi = new THREE.HemisphereLight(0xfff8ec, 0x8c8375, 1.15); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2df, 2.6);
+sun.position.set(-4.5, 5.2, 2.4); sun.target.position.set(0.1, 0.8, -0.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -5; sun.shadow.camera.right = 5; sun.shadow.camera.top = 5; sun.shadow.camera.bottom = -5;
+sun.shadow.camera.near = 0.5; sun.shadow.camera.far = 18; sun.shadow.bias = -0.0007; sun.shadow.normalBias = 0.025;
+scene.add(sun); scene.add(sun.target);
+const fill = new THREE.DirectionalLight(0xdbe8f5, 0.55); fill.position.set(4, 3, 4); scene.add(fill);
+const warm = new THREE.PointLight(0xffd7a3, 16, 5.5, 2); warm.position.set(0.32, 2.15, -0.72); warm.castShadow = true; warm.shadow.mapSize.set(1024, 1024); scene.add(warm);
+
+// ---------- camera presets ----------
+const views = {
+  iso: { pos: new THREE.Vector3(4.95, 4.15, 5.9), target: TARGET.clone() },
+  top: { pos: new THREE.Vector3(0.0, 8.4, 0.01), target: new THREE.Vector3(0.0, 0.2, 0.0) },
+  front: { pos: new THREE.Vector3(0.0, 2.25, 6.7), target: new THREE.Vector3(0.0, 1.15, -0.25) }
+};
+let transition = null;
+function setView(name) {
+  const v = views[name]; if (!v) return;
+  transition = { t: 0, fromPos: camera.position.clone(), toPos: v.pos.clone(), fromTarget: controls.target.clone(), toTarget: v.target.clone() };
+  document.querySelectorAll('.viewbar button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+}
+document.querySelectorAll('.viewbar button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+
+// ---------- resize ----------
+function resize() {
+  const w = app.clientWidth || window.innerWidth, h = app.clientHeight || window.innerHeight;
+  camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(app);
+
+// ---------- render loop ----------
+const clock = new THREE.Clock();
+let firstFrame = true;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (transition) {
+    transition.t = Math.min(1, transition.t + dt * 1.45);
+    const e = 1 - Math.pow(1 - transition.t, 3);
+    camera.position.lerpVectors(transition.fromPos, transition.toPos, e);
+    controls.target.lerpVectors(transition.fromTarget, transition.toTarget, e);
+    if (transition.t >= 1) transition = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  if (firstFrame) { firstFrame = false; document.getElementById('loader').classList.add('hidden'); }
+}
+resize();
+animate();
+
+// expose for debugging
+window.__office3d = { scene, camera, renderer, setView };
+} catch (err) {
+  console.error(err);
+  document.getElementById('loader').style.display = 'none';
+  document.getElementById('error').style.display = 'flex';
+}
+</script>
+</body>
+</html>
