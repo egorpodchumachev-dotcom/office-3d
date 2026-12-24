@@ -2,166 +2,336 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Конструктор кабинета — 3D</title>
-<style>
-  :root { --red:#E9001C; --ink:#17171a; --paper:rgba(255,255,255,.92); --muted:#77726a; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html, body { width:100%; height:100%; overflow:hidden; background:#e9e4db; }
-  body { font-family:Arial, 'Helvetica Neue', sans-serif; color:var(--ink); }
-  #app { position:fixed; inset:0; }
-  canvas { display:block; width:100%; height:100%; outline:none; touch-action:none; }
-  .vignette { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at 46% 42%, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 46%, rgba(50,42,32,.15) 100%); z-index:1; }
-  .hud { position:fixed; top:20px; left:24px; pointer-events:none; z-index:3; }
-  .kicker { display:inline-flex; align-items:center; gap:8px; font-size:10px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase; color:#5e5a53; }
-  .kicker::before { content:""; width:9px; height:9px; background:var(--red); display:block; }
-  .hud h1 { margin-top:7px; font-family:Impact, 'Arial Narrow', Arial, sans-serif; font-weight:400; font-size:clamp(27px,3.8vw,46px); line-height:.96; letter-spacing:.5px; text-transform:uppercase; color:#1b1b1d; }
-  .hud h1 em { font-style:normal; color:var(--red); }
-  .hud .sub { margin-top:8px; font-size:12px; line-height:1.45; color:#6f6a61; max-width:420px; }
-  .viewbar { position:fixed; right:342px; top:20px; display:flex; gap:5px; padding:4px; background:var(--paper); border:1px solid rgba(0,0,0,.08); border-radius:999px; box-shadow:0 10px 30px rgba(50,40,28,.12); backdrop-filter:blur(12px); z-index:5; }
-  .viewbar button { border:0; background:transparent; color:#45423d; font-family:inherit; font-size:11px; font-weight:700; padding:8px 13px; border-radius:999px; cursor:pointer; transition:.18s; white-space:nowrap; }
-  .viewbar button:hover { background:rgba(0,0,0,.06); }
-  .viewbar button.active { background:var(--ink); color:#fff; }
-  .hint { position:fixed; left:24px; bottom:18px; font-size:11px; line-height:1.5; color:#6f6a61; background:rgba(255,255,255,.68); border:1px solid rgba(0,0,0,.06); padding:8px 12px; border-radius:10px; backdrop-filter:blur(10px); pointer-events:none; z-index:3; }
-  .hint b { color:#2c2b29; }
-  /* right constructor panel */
-  .panel { position:fixed; top:18px; right:18px; bottom:18px; width:310px; z-index:6; background:var(--paper); border:1px solid rgba(0,0,0,.08); border-radius:18px; box-shadow:0 22px 60px rgba(50,40,28,.2); backdrop-filter:blur(16px); padding:16px 16px 14px; overflow-y:auto; overscroll-behavior:contain; }
-  .panel::-webkit-scrollbar { width:6px; }
-  .panel::-webkit-scrollbar-thumb { background:rgba(0,0,0,.15); border-radius:99px; }
-  .panel h2 { margin-top:5px; font-family:Impact, 'Arial Narrow', Arial, sans-serif; font-weight:400; font-size:27px; line-height:1; text-transform:uppercase; letter-spacing:.4px; }
-  .panel section { margin-top:16px; padding-top:14px; border-top:1px solid rgba(0,0,0,.09); }
-  .panel h3 { font-size:10px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; color:#5e5a53; margin-bottom:10px; }
-  .dim-row { margin-top:10px; }
-  .dim-row .top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; font-weight:700; color:#3d3a35; }
-  .dim-row .top span { color:var(--red); font-variant-numeric:tabular-nums; }
-  .dim-row input[type=range] { width:100%; margin-top:7px; accent-color:var(--red); height:18px; cursor:pointer; }
-  .dim-row .num { width:70px; height:28px; border:1px solid #d8d3ca; border-radius:7px; background:#fff; padding:0 7px; font-family:inherit; font-size:12px; font-weight:700; color:#2c2b29; }
-  .catalog { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
-  .catalog button { border:1px solid #ddd7ce; background:rgba(255,255,255,.74); border-radius:10px; padding:9px 8px; display:flex; align-items:center; gap:7px; font-family:inherit; font-size:11.5px; font-weight:600; color:#2f2d2a; cursor:pointer; text-align:left; line-height:1.2; transition:.16s; }
-  .catalog button:hover { border-color:var(--red); background:#fff; transform:translateY(-1px); box-shadow:0 5px 14px rgba(50,40,28,.08); }
-  .catalog button .ico { width:22px; height:22px; flex:none; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; background:#f0ece5; font-size:14px; }
-  .catalog-wide { grid-template-columns:1fr 1fr; }
-  .catalog-wide button { padding:11px 9px; font-size:12px; }
-  .selected { display:none; }
-  .selected.show { display:block; }
-  .sel-name { font-size:13px; font-weight:800; margin-bottom:9px; }
-  .sel-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
-  .sel-actions button { border:1px solid #d9d3c9; background:#fff; border-radius:9px; padding:8px 6px; font-family:inherit; font-size:11px; font-weight:700; cursor:pointer; }
-  .sel-actions button:hover { border-color:#bdb6aa; }
-  .sel-actions .danger { color:var(--red); border-color:rgba(233,0,28,.25); }
-  .sel-actions .danger:hover { background:#fff4f5; border-color:var(--red); }
-  .sel-actions .wide { grid-column:1/-1; }
-  .muted { margin-top:8px; font-size:10.5px; line-height:1.45; color:#858078; }
-  .reset { margin-top:16px; width:100%; border:0; background:var(--ink); color:#fff; border-radius:10px; padding:11px 10px; font-family:inherit; font-size:11.5px; font-weight:700; letter-spacing:.3px; cursor:pointer; transition:.18s; }
-  .reset:hover { background:var(--red); }
-  .reset-note { margin-top:6px; font-size:10px; color:#8a857d; text-align:center; }
-  .loader { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#e9e4db; transition:opacity .45s; z-index:20; }
-  .loader.hidden { opacity:0; pointer-events:none; }
-  .loader .spin { width:34px; height:34px; margin:0 auto 12px; border:3px solid rgba(0,0,0,.12); border-top-color:var(--red); border-radius:50%; animation:sp .9s linear infinite; }
-  .loader p { text-align:center; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#6f6a61; }
-  .error { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:30px; background:#e9e4db; z-index:30; text-align:center; font-size:14px; line-height:1.6; color:#333; }
-  @keyframes sp { to { transform:rotate(360deg); } }
-  @media (max-width:1100px) {
-    .viewbar { right:18px; top:78px; }
-  }
-  @media (max-width:760px) {
-    .hud { top:14px; left:14px; }
-    .hud h1 { font-size:27px; }
-    .hud .sub { font-size:10.5px; max-width:230px; }
-    .viewbar { top:14px; right:12px; padding:3px; }
-    .viewbar button { padding:7px 10px; font-size:10px; }
-    .panel { top:auto; left:10px; right:10px; bottom:10px; width:auto; max-height:48vh; border-radius:15px; padding:13px 13px 12px; }
-    .catalog { grid-template-columns:1fr 1fr 1fr; }
-    .catalog button { padding:8px 6px; font-size:10.5px; flex-direction:column; gap:4px; text-align:center; }
-    .hint { display:none; }
-  }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Юниверсал Моторс — Планировщик пространства</title>
+<link rel="icon" href="assets/logo-logistics.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#E9001C">
+<link rel="stylesheet" href="styles.css?v=20261224-4">
 </head>
 <body>
-<div id="app"></div>
-<div class="vignette"></div>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo-logistics.png" alt="Логотип Юниверсал Моторс">
+      <div>
+        <div class="brand-name">Юниверсал Моторс</div>
+        <div class="brand-sub" id="brandSub">Планировщик пространства · Build Mode</div>
+        <div class="view-badge" id="viewBadge" hidden>Режим просмотра</div>
+      </div>
+    </div>
+    <div class="toolbar-wrap">
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Инструменты">
+        <div class="level-switch" id="levelSwitch" role="group" aria-label="Этажи">
+          <span class="level-label">Этаж</span>
+          <button type="button" class="level-btn" id="lvlAll" data-level="all" hidden>Все</button>
+          <button type="button" class="level-btn active" id="lvl0" data-level="0">1 этаж</button>
+          <button type="button" class="level-btn" id="lvl1" data-level="1">2 этаж</button>
+          <button type="button" class="level-btn underlay-btn" id="btnUnderlay" hidden title="Показать контуры нижнего этажа">Подложка</button>
+        </div>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool catalog-toggle" id="catalogToggle" title="Открыть / скрыть каталог"><span class="ico">☰</span><span>Каталог</span></button>
+        <button type="button" class="tool calc-tool" id="btnCalc" title="Калькулятор материалов"><span class="ico">∑</span><span>Калькулятор</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool active" data-tool="select" id="toolSelect" title="Выбор (H)"><span class="ico">↖</span><span>Выбор</span></button>
+        <button type="button" class="tool" data-tool="wall" id="toolWall" title="Стена (B)"><span class="ico">▥</span><span>Стена</span></button>
+        <button type="button" class="tool" data-tool="floor" id="toolFloor" title="Пол (F)"><span class="ico">▦</span><span>Пол</span></button>
+        <button type="button" class="tool" data-tool="catalog" id="toolObject" title="Объект из каталога"><span class="ico">▣</span><span>Объект</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool" data-tool="eyedropper" id="toolEyedropper" title="Пипетка (E)"><span class="ico">◉</span><span>Пипетка</span></button>
+        <button type="button" class="tool" data-tool="hammer" id="toolHammer" title="Кувалда (K)"><span class="ico">✕</span><span>Кувалда</span></button>
+        <button type="button" class="tool" data-action="rotate" id="btnRotate" title="Повернуть на 90° (R)"><span class="ico">↻</span><span>Поворот</span></button>
+        <button type="button" class="tool" data-action="color" id="btnColor" title="Сменить цвет"><span class="ico">◐</span><span>Цвет</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool" data-action="undo" id="btnUndo" title="Отменить"><span class="ico">↶</span><span>Отменить</span></button>
+        <button type="button" class="tool" data-action="redo" id="btnRedo" title="Повторить"><span class="ico">↷</span><span>Повторить</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool" data-action="save" id="btnSave" title="Сохранить и получить ссылку"><span class="ico">▼</span><span>Сохранить</span></button>
+        <button type="button" class="tool share-tool" data-action="share" id="btnShare" title="Получить ссылку для просмотра"><span class="ico">🔗</span><span>Ссылка</span></button>
+        <button type="button" class="tool" data-action="load" id="btnLoad" title="Загрузить"><span class="ico">▲</span><span>Загрузить</span></button>
+        <button type="button" class="tool" data-action="export" id="btnExport" title="Экспорт проекта в PDF (вид сверху)"><span class="ico">⇩</span><span>Экспорт</span></button>
+        <button type="button" class="tool" data-action="import" id="btnImport" title="Импорт JSON"><span class="ico">⇧</span><span>Импорт</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool" data-action="camera" id="btnCamera" title="Сбросить камеру"><span class="ico">⌂</span><span>Камера</span></button>
+        <button type="button" class="tool" data-action="top" id="btnTop" title="Вид сверху"><span class="ico">⬒</span><span>Сверху</span></button>
+        <button type="button" class="tool" data-action="dims" id="btnDims" title="Показать/скрыть размеры на плане"><span class="ico">↔</span><span>Размеры</span></button>
+        <button type="button" class="tool walk-tool" data-action="walk" id="btnWalk" title="Вид от первого лица — прогулка по объекту"><span class="ico">👁</span><span>3D-прогулка</span></button>
+        <button type="button" class="tool" data-action="projects" id="btnProjects" title="Мои проекты"><span class="ico">🗂</span><span>Проекты</span></button>
+        <button type="button" class="tool preview-tool" data-action="preview" id="btnPreview" title="Режим просмотра: все этажи, без редактирования"><span class="ico">▣</span><span>Просмотр</span></button>
+        <button type="button" class="tool" data-action="clear" id="btnClear" title="Очистить участок"><span class="ico">⌫</span><span>Очистить</span></button>
+      </div>
+    </div>
+  </header>
 
-<div class="hud">
-  <div class="kicker">Юниверсал Моторс · 3D-конструктор</div>
-  <h1>Рабочий <em>кабинет</em></h1>
-  <div class="sub" id="summary">3,0 × 4,0 × 2,7 м · меняйте размеры стен, добавляйте мебель, двери и окна</div>
+  <div class="workspace" id="workspace">
+    <div id="viewport" aria-label="3D-участок"></div>
+
+    <aside class="panel catalog-panel" id="catalogPanel">
+      <div class="panel-head">
+        <div class="panel-head-title">
+          <button type="button" class="panel-back" id="catBack" aria-label="Назад к разделам" hidden>←</button>
+          <div>
+            <div class="kicker">Каталог</div>
+            <h2 id="catalogTitle">Разделы</h2>
+          </div>
+        </div>
+        <button type="button" class="panel-close" id="catalogClose" aria-label="Скрыть каталог">×</button>
+      </div>
+      <div class="catalog-menu" id="catalogMenu"></div>
+      <div class="catalog-sub" id="catalogSub" hidden>
+        <div class="search-wrap"><input type="search" id="catalogSearch" placeholder="Поиск в разделе…" autocomplete="off"></div>
+        <div class="cat-hint" id="catHint"></div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </div>
+    </aside>
+
+    <aside class="panel inspector-panel" id="inspectorPanel">
+      <div class="panel-head">
+        <div>
+          <div class="kicker">Инспектор</div>
+          <h2 id="inspectorTitle">Объект</h2>
+        </div>
+        <button type="button" class="panel-close" id="inspectorClose" aria-label="Закрыть инспектор">×</button>
+      </div>
+      <div id="inspectorEmpty" class="inspector-empty">
+        <div class="empty-icon">◇</div>
+        <p>Выберите объект на участке, чтобы изменить его положение, поворот, размер и цвет.</p>
+      </div>
+      <div id="inspectorBody" class="inspector-body" hidden>
+        <div class="field-row"><span>Тип</span><strong id="insKind">—</strong></div>
+        <div class="wall-dims" id="insWallBlock" hidden>
+          <div class="field-block">Длина стены
+            <div class="dim-row"><input type="number" id="insWallM" min="0" max="60" step="1"><span>м</span><input type="number" id="insWallCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <label class="field-block">Угол
+            <div class="dim-row"><input type="number" id="insWallAngle" min="0" max="359" step="1"><span>°</span></div>
+          </label>
+        </div>
+        <div class="wall-dims" id="insOpeningBlock" hidden>
+          <div class="field-block">Ширина
+            <div class="dim-row"><input type="number" id="insOpeningWM" min="0" max="20" step="1"><span>м</span><input type="number" id="insOpeningWCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block">Высота
+            <div class="dim-row"><input type="number" id="insOpeningHM" min="0" max="10" step="1"><span>м</span><input type="number" id="insOpeningHCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <button type="button" class="move-btn" id="insOpeningMove">✥ Переместить</button>
+          <button type="button" class="move-btn" id="insOpeningFlip" hidden>⇄ На другую сторону стены</button>
+        </div>
+        <div class="wall-dims" id="insTransportBlock" hidden>
+          <div class="field-block">Ширина
+            <div class="dim-row"><input type="number" id="insObjWM" min="0" max="10" step="1"><span>м</span><input type="number" id="insObjWCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block">Длина
+            <div class="dim-row"><input type="number" id="insObjLM" min="0" max="20" step="1"><span>м</span><input type="number" id="insObjLCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+        </div>
+        <div class="wall-dims" id="insStorageBlock" hidden>
+          <div class="field-block"><span id="insStorWLabel">Ширина (вдоль стены)</span>
+            <div class="dim-row"><input type="number" id="insStorWM" min="0" max="15" step="1"><span>м</span><input type="number" id="insStorWCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block"><span id="insStorDLabel">Толщина (глубина)</span>
+            <div class="dim-row"><input type="number" id="insStorDM" min="0" max="5" step="1"><span>м</span><input type="number" id="insStorDCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block"><span id="insStorHLabel">Длина (высота)</span>
+            <div class="dim-row"><input type="number" id="insStorHM" min="0" max="3" step="1"><span>м</span><input type="number" id="insStorHCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+        </div>
+        <div class="wall-dims" id="insElevBlock" hidden>
+          <div class="field-block">Высота над полом
+            <div class="dim-row"><input type="number" id="insElevM" min="0" max="3" step="1"><span>м</span><input type="number" id="insElevCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+        </div>
+        <div class="field-grid" id="insPosFields">
+          <label>X (м)<input type="number" id="insX" min="-24.75" max="24.75" step="0.1"></label>
+          <label>Z (м)<input type="number" id="insZ" min="-24.75" max="24.75" step="0.1"></label>
+        </div>
+        <label class="field-block" id="insRotBlock">Поворот
+          <div class="rot-row">
+            <button type="button" id="insRotL">↺</button>
+            <input type="number" id="insRot" min="0" max="359" step="1" value="0">
+            <button type="button" id="insRotR">↻</button>
+          </div>
+        </label>
+        <label class="field-block" id="insScaleBlock">Масштаб <span id="insScaleLabel">1.0</span>
+          <input type="range" id="insScale" min="0.5" max="2" step="0.1" value="1">
+        </label>
+        <label class="field-block" id="insColorBlock">Цвет
+          <div class="color-row"><input type="color" id="insColor" value="#8b6a45"><span id="insColorText">#8b6a45</span></div>
+        </label>
+        <button type="button" class="move-btn" id="insDuplicate">⧉ Дублировать</button>
+        <button type="button" class="danger-btn" id="insDelete">Удалить</button>
+        <div class="ins-note" id="insNote">Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.</div>
+      </div>
+      <div class="inspector-stats" id="inspectorStats">Участок 50×50 · 0 стен · 0 объектов</div>
+    </aside>
+
+    <div class="mobile-tabs" id="mobileTabs">
+      <button type="button" id="mobCatalog">Каталог</button>
+      <button type="button" id="mobInspector">Объект</button>
+    </div>
+
+    <div class="wall-panel" id="wallPanel" hidden>
+      <div class="wp-title">Стена · точный размер</div>
+      <div class="wp-row"><label>Длина</label><input type="number" id="buildWallM" min="0" max="60" step="1"><span>м</span><input type="number" id="buildWallCm" min="0" max="99" step="1"><span>см</span></div>
+      <div class="wp-row"><label>Угол</label><input type="number" id="buildWallAngle" min="0" max="359" step="1" value="0"><span>°</span><button type="button" id="buildWallBtn">Построить</button></div>
+      <div class="wp-hint">Кликните вторую точку на плане или введите длину вручную.</div>
+    </div>
+    <div class="rot-wheel" id="rotWheel" hidden>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="43" fill="rgba(255,255,255,.94)" stroke="#E9001C" stroke-width="2.5"/>
+        <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(233,0,28,.35)" stroke-width="1.8" stroke-dasharray="3.5 4"/>
+        <path d="M50 10 A40 40 0 0 1 84 28" fill="none" stroke="#1f1e1c" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="86,26 78,25 83,34" fill="#1f1e1c"/>
+        <path d="M50 90 A40 40 0 0 1 16 72" fill="none" stroke="#1f1e1c" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="14,74 22,75 17,66" fill="#1f1e1c"/>
+        <circle cx="50" cy="50" r="7" fill="#E9001C"/>
+        <circle cx="50" cy="50" r="2.2" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="walk-hud" id="walkHud" hidden>
+      <div class="walk-crosshair"></div>
+      <div class="walk-tip"><b>WASD</b> — идти · <b>Мышь</b> — смотреть · <b>Shift</b> — быстрее · <b>Esc</b> — выйти</div>
+      <button type="button" class="walk-exit" id="walkExit">Выйти из прогулки</button>
+    </div>
+    <div class="status-pill" id="statusPill">Выбор</div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <footer class="bottombar">
+    <span><b>ЛКМ</b> — выбрать / поставить</span>
+    <span><b>Alt + ЛКМ / СКМ</b> — вращать камеру</span>
+    <span><b>ПКМ</b> — сдвиг</span>
+    <span><b>Колесо</b> — зум</span>
+    <span><b>Колесо у предмета</b> — поворот</span>
+    <span><b>R</b> — поворот на 90°</span>
+    <span><b>Delete</b> — удалить</span>
+    <span><b>Esc</b> — отмена инструмента</span>
+    <span class="desk-keys"><b>H</b> выбор · <b>B</b> стена · <b>F</b> пол · <b>E</b> пипетка · <b>K</b> кувалда</span>
+    <span class="room-metrics" id="roomMetrics">Площадь помещения: <b>0,0 м²</b> · Периметр: <b>0,0 м</b></span>
+    <span class="autosave" id="autosave">Автосохранение включено</span>
+  </footer>
 </div>
 
-<div class="viewbar" role="group" aria-label="Вид">
-  <button data-view="iso" class="active">3D</button>
-  <button data-view="top">Сверху</button>
-  <button data-view="front">Спереди</button>
+
+<div class="modal-backdrop" id="calcModal" hidden>
+  <div class="calc-modal" role="dialog" aria-modal="true" aria-labelledby="calcTitle">
+    <div class="calc-head">
+      <div>
+        <div class="kicker">Калькулятор</div>
+        <h2 id="calcTitle">Расчёт материалов для помещения</h2>
+      </div>
+      <button type="button" class="calc-close" id="calcClose" aria-label="Закрыть">×</button>
+    </div>
+    <div class="calc-body">
+      <div class="calc-grid">
+        <section class="calc-block">
+          <h3>1. Размеры помещения</h3>
+          <div class="calc-fields three">
+            <label>Длина, м<input type="number" id="calcLen" value="4" min="0.1" max="100" step="0.1"></label>
+            <label>Ширина, м<input type="number" id="calcWid" value="3" min="0.1" max="100" step="0.1"></label>
+            <label>Высота, м<input type="number" id="calcHeight" value="2.5" min="0.5" max="20" step="0.1"></label>
+          </div>
+          <button type="button" class="link-btn" id="calcFromPlan">Взять размеры из плана</button>
+          <div class="calc-room-info" id="calcRoomInfo"></div>
+        </section>
+        <section class="calc-block">
+          <h3>2. Материал</h3>
+          <div class="calc-material-tabs" role="tablist">
+            <button type="button" class="calc-mat active" data-mat="wallpaper">Обои</button>
+            <button type="button" class="calc-mat" data-mat="tile">Плитка</button>
+            <button type="button" class="calc-mat" data-mat="laminate">Ламинат</button>
+          </div>
+          <div class="calc-mat-fields" id="calcFieldsWallpaper">
+            <div class="calc-fields two">
+              <label>Ширина рулона, см<input type="number" id="calcWpW" value="53" min="1" max="500" step="1"></label>
+              <label>Длина рулона, см<input type="number" id="calcWpL" value="1005" min="10" max="5000" step="1"></label>
+            </div>
+            <label class="calc-pack">Рулонов в упаковке, шт<input type="number" id="calcWpPack" value="1" min="1" max="100" step="1"></label>
+          </div>
+          <div class="calc-mat-fields" id="calcFieldsTile" hidden>
+            <label class="calc-surface">Поверхность
+              <select id="calcTileSurface">
+                <option value="floor">Пол</option>
+                <option value="walls">Стены</option>
+                <option value="both">Пол и стены</option>
+              </select>
+            </label>
+            <div class="calc-fields two">
+              <label>Ширина плитки, см<input type="number" id="calcTileW" value="30" min="1" max="300" step="1"></label>
+              <label>Высота плитки, см<input type="number" id="calcTileH" value="60" min="1" max="300" step="1"></label>
+            </div>
+            <label class="calc-pack">Плиток в упаковке, шт<input type="number" id="calcTilePack" value="8" min="1" max="1000" step="1"></label>
+          </div>
+          <div class="calc-mat-fields" id="calcFieldsLaminate" hidden>
+            <div class="calc-fields two">
+              <label>Длина доски, см<input type="number" id="calcLamL" value="138" min="10" max="500" step="1"></label>
+              <label>Ширина доски, см<input type="number" id="calcLamW" value="19" min="1" max="200" step="1"></label>
+            </div>
+            <label class="calc-pack">Досок в упаковке, шт<input type="number" id="calcLamPack" value="8" min="1" max="100" step="1"></label>
+          </div>
+          <label class="calc-stock">Запас на подрезку, %<input type="number" id="calcStock" value="10" min="0" max="50" step="1"></label>
+        </section>
+      </div>
+      <div class="calc-result" id="calcResult" aria-live="polite"></div>
+    </div>
+    <div class="calc-foot">
+      <button type="button" class="calc-btn" id="calcReset">Сбросить</button>
+      <button type="button" class="calc-btn calc-primary" id="calcGo">Рассчитать</button>
+    </div>
+  </div>
 </div>
 
-<div class="hint"><b>Кликните</b> предмет и перетащите · <b>R</b> — повернуть · <b>Delete</b> — удалить</div>
-
-<div class="panel" id="panel">
-  <div class="kicker">Конструктор</div>
-  <h2>Настройки</h2>
-
-  <section>
-    <h3>Размеры комнаты</h3>
-    <div class="dim-row">
-      <div class="top"><label for="wNum">Ширина (X)</label><span id="wLabel">3,0 м</span></div>
-      <input type="range" id="wRange" min="2" max="8" step="0.1" value="3">
-      <input type="number" class="num" id="wNum" min="2" max="8" step="0.1" value="3">
+<div class="modal-backdrop" id="shareModal" hidden>
+  <div class="calc-modal share-modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="calc-head">
+      <div>
+        <div class="kicker">Ссылка на проект</div>
+        <h2 id="shareTitle">Отправить проект для просмотра</h2>
+      </div>
+      <button type="button" class="calc-close" id="shareClose" aria-label="Закрыть">×</button>
     </div>
-    <div class="dim-row">
-      <div class="top"><label for="dNum">Длина (Z)</label><span id="dLabel">4,0 м</span></div>
-      <input type="range" id="dRange" min="2" max="10" step="0.1" value="4">
-      <input type="number" class="num" id="dNum" min="2" max="10" step="0.1" value="4">
+    <div class="calc-body share-body">
+      <p class="share-desc">Получатель откроет проект в режиме просмотра: сможет вращать и масштабировать сцену, смотреть объекты и скачать PDF. Редактировать, перетаскивать и сохранять изменения он не сможет, а твой проект в браузере останется нетронутым.</p>
+      <textarea id="shareLink" readonly spellcheck="false" rows="4" aria-label="Ссылка на проект"></textarea>
+      <div class="share-info" id="shareInfo"></div>
     </div>
-    <div class="dim-row">
-      <div class="top"><label for="hNum">Высота стен</label><span id="hLabel">2,7 м</span></div>
-      <input type="range" id="hRange" min="2.2" max="4" step="0.1" value="2.7">
-      <input type="number" class="num" id="hNum" min="2.2" max="4" step="0.1" value="2.7">
+    <div class="calc-foot">
+      <button type="button" class="calc-btn" id="shareOpen">Открыть предпросмотр</button>
+      <div class="share-actions">
+        <button type="button" class="calc-btn" id="shareClose2">Закрыть</button>
+        <button type="button" class="calc-btn calc-primary" id="shareCopy">Копировать ссылку</button>
+      </div>
     </div>
-  </section>
-
-  <section>
-    <h3>Мебель и декор</h3>
-    <div class="catalog" id="catalogDecor">
-      <button data-kind="desk"><span class="ico">🖥</span>Стол</button>
-      <button data-kind="execChair"><span class="ico">🪑</span>Кресло рук.</button>
-      <button data-kind="guestChair"><span class="ico">🪑</span>Кресло гост.</button>
-      <button data-kind="sofa"><span class="ico">🛋</span>Диван</button>
-      <button data-kind="cabinet"><span class="ico">🗄</span>Шкаф</button>
-      <button data-kind="shelf"><span class="ico">📚</span>Стеллаж</button>
-      <button data-kind="sideTable"><span class="ico">☕</span>Столик</button>
-      <button data-kind="floorLamp"><span class="ico">💡</span>Торшер</button>
-      <button data-kind="plant"><span class="ico">🌿</span>Растение</button>
-      <button data-kind="rug"><span class="ico">▦</span>Ковёр</button>
-      <button data-kind="vase"><span class="ico">🏺</span>Ваза</button>
-      <button data-kind="picture"><span class="ico">🖼</span>Картина</button>
-    </div>
-  </section>
-
-  <section>
-    <h3>Двери и окна</h3>
-    <div class="catalog catalog-wide" id="catalogOpenings">
-      <button data-kind="door"><span class="ico">🚪</span>Дверь</button>
-      <button data-kind="window"><span class="ico">🪟</span>Окно</button>
-    </div>
-  </section>
-
-  <section class="selected" id="selPanel">
-    <h3>Выбранный объект</h3>
-    <div class="sel-name" id="selName"></div>
-    <div class="sel-actions" id="selActions">
-      <button id="rotL">↺ Повернуть</button>
-      <button id="rotR">↻ Повернуть</button>
-      <button id="wallBtn" class="wide" hidden>Сменить стену</button>
-      <button id="delBtn" class="danger wide">Удалить</button>
-    </div>
-    <div class="muted" id="selHint">Перетаскивайте объект мышью по полу.</div>
-  </section>
-
-  <button class="reset" id="resetBtn">Сбросить макет</button>
-  <div class="reset-note">Тестовый конструктор · размеры в метрах</div>
+  </div>
 </div>
 
-<div class="loader" id="loader"><div><div class="spin"></div><p>Собираем конструктор…</p></div></div>
-<div class="error" id="error">Не удалось запустить 3D-графику. Откройте страницу в Chrome / Яндекс Браузере с включённым WebGL.</div>
+<div class="modal-backdrop" id="projectsModal" hidden>
+  <div class="calc-modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle">
+    <div class="calc-head">
+      <div>
+        <div class="kicker">Проекты</div>
+        <h2 id="projectsTitle">Мои проекты</h2>
+      </div>
+      <button type="button" class="calc-close" id="projectsClose" aria-label="Закрыть">×</button>
+    </div>
+    <div class="calc-body">
+      <div class="project-save-row">
+        <input type="text" id="projectName" placeholder="Название проекта (например, Офис на Зацепе)" autocomplete="off">
+        <button type="button" class="calc-btn calc-primary" id="projectSave">Сохранить текущий</button>
+      </div>
+      <div class="project-list" id="projectList"></div>
+      <div class="project-note" id="projectNote">Проекты хранятся в этом браузере. Текущая работа по-прежнему автосохраняется.</div>
+    </div>
+    <div class="calc-foot">
+      <button type="button" class="calc-btn" id="projectNew">Новый проект</button>
+      <button type="button" class="calc-btn" id="projectsClose2">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<input type="color" id="globalColor" class="visually-hidden" value="#E9001C" aria-label="Выбрать цвет">
+<input type="file" id="importFile" accept="application/json,.json" class="visually-hidden">
 
 <script type="importmap">
 { "imports": {
@@ -169,714 +339,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-try {
-const app = document.getElementById('app');
-const DEFAULTS = {
-  W: 3.0, D: 4.0, H: 2.7,
-  items: [
-    { kind: 'desk', x: 0.32, z: -0.98, rot: 0 },
-    { kind: 'execChair', x: 0.32, z: -1.61, rot: 0 },
-    { kind: 'guestChair', x: -0.12, z: 0.25, rot: 0 },
-    { kind: 'guestChair', x: 0.78, z: 0.25, rot: 0 },
-    { kind: 'cabinet', x: 1.24, z: -1.32, rot: 0 },
-    { kind: 'plant', x: -1.14, z: 1.5, rot: 0 },
-    { kind: 'rug', x: 0.35, z: -0.28, rot: 0 },
-    { kind: 'sideTable', x: -0.95, z: 0.2, rot: 0 },
-    { kind: 'window', wall: 'left', t: -0.5 },
-    { kind: 'door', wall: 'left', t: 1.33 },
-    { kind: 'picture', wall: 'back', t: -0.98, y: 1.55 }
-  ]
-};
-const state = { W: DEFAULTS.W, D: DEFAULTS.D, H: DEFAULTS.H, items: [] };
-let nextId = 1;
-
-const LABELS = {
-  desk: 'Стол руководителя', execChair: 'Кресло руководителя', guestChair: 'Кресло для гостей',
-  sofa: 'Диван', cabinet: 'Шкаф', shelf: 'Стеллаж', sideTable: 'Журнальный столик',
-  floorLamp: 'Торшер', plant: 'Растение', rug: 'Ковёр', vase: 'Ваза', picture: 'Картина',
-  door: 'Дверь', window: 'Окно'
-};
-const WALL_ITEMS = new Set(['door', 'window', 'picture']);
-const HALF_SPAN = { window: 0.95, door: 0.52, picture: 0.38 };
-const WALL_LABEL = { left: 'левая', right: 'правая', back: 'задняя' };
-
-// ---------- renderer / scene ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
-app.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#e9e4db');
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 120);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.065;
-controls.rotateSpeed = 0.55; controls.zoomSpeed = 0.8; controls.panSpeed = 0.7;
-controls.minDistance = 2.0; controls.maxDistance = 18; controls.maxPolarAngle = Math.PI * 0.495;
-
-let currentView = 'iso';
-const viewTarget = new THREE.Vector3();
-function getViews() {
-  const { W, D, H } = state;
-  return {
-    iso: { pos: new THREE.Vector3(W / 2 + 3.4, H + 1.55, D / 2 + 4.25), target: new THREE.Vector3(0, H * 0.4, 0) },
-    top: { pos: new THREE.Vector3(0, Math.max(W, D) * 1.45 + 2.0, 0.01), target: new THREE.Vector3(0, 0.15, 0) },
-    front: { pos: new THREE.Vector3(0, H * 0.85, D / 2 + 4.9), target: new THREE.Vector3(0, H * 0.44, -0.2) }
-  };
-}
-function applyViewInstant(name) {
-  const v = getViews()[name]; if (!v) return;
-  camera.position.copy(v.pos); controls.target.copy(v.target); controls.update();
-}
-applyViewInstant('iso');
-
-// ---------- textures ----------
-function woodTexture() {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-  const x = c.getContext('2d');
-  x.fillStyle = '#b89a76'; x.fillRect(0, 0, 512, 512);
-  const rows = 8;
-  for (let i = 0; i < rows; i++) {
-    const y = i * 512 / rows;
-    x.fillStyle = i % 2 ? '#ad8d68' : '#bd9e79'; x.fillRect(0, y, 512, 512 / rows - 2);
-    x.strokeStyle = 'rgba(70,45,22,.22)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y); x.lineTo(512, y); x.stroke();
-    const off = (i % 3) * 150 + 60;
-    [off, off + 300].forEach(sx => { x.strokeStyle = 'rgba(70,45,22,.16)'; x.beginPath(); x.moveTo(sx, y); x.lineTo(sx, y + 512 / rows); x.stroke(); });
-  }
-  for (let i = 0; i < 55; i++) {
-    x.strokeStyle = `rgba(80,52,26,${0.03 + Math.random() * 0.05})`;
-    x.beginPath(); const yy = Math.random() * 512; x.moveTo(0, yy);
-    x.bezierCurveTo(150, yy + Math.random() * 8 - 4, 340, yy + Math.random() * 8 - 4, 512, yy); x.stroke();
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
-}
-function artTexture() {
-  const c = document.createElement('canvas'); c.width = 420; c.height = 560;
-  const x = c.getContext('2d');
-  x.fillStyle = '#efeae1'; x.fillRect(0, 0, 420, 560);
-  x.fillStyle = '#1c1c1f'; x.beginPath(); x.arc(135, 200, 96, 0, Math.PI * 2); x.fill();
-  x.fillStyle = '#E9001C'; x.fillRect(244, 118, 86, 86);
-  x.fillStyle = '#1c1c1f'; x.fillRect(70, 370, 280, 8); x.fillRect(70, 398, 170, 8);
-  x.fillStyle = '#c8bfb1'; x.beginPath(); x.moveTo(90, 470); x.lineTo(330, 470); x.lineTo(250, 330); x.closePath(); x.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-
-// ---------- materials ----------
-const M = {
-  wall: new THREE.MeshStandardMaterial({ color: 0xf1eee7, roughness: 0.96, side: THREE.FrontSide }),
-  accent: new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide }),
-  floor: new THREE.MeshStandardMaterial({ map: woodTexture(), color: 0xffffff, roughness: 0.62, metalness: 0.02, side: THREE.DoubleSide }),
-  dark: new THREE.MeshStandardMaterial({ color: 0x242427, roughness: 0.46, metalness: 0.18 }),
-  darkSoft: new THREE.MeshStandardMaterial({ color: 0x2f2f33, roughness: 0.8, metalness: 0.02 }),
-  metal: new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.32, metalness: 0.85 }),
-  white: new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.82 }),
-  cabinet: new THREE.MeshStandardMaterial({ color: 0xded9cf, roughness: 0.72 }),
-  cabinetFront: new THREE.MeshStandardMaterial({ color: 0xece7dd, roughness: 0.62 }),
-  red: new THREE.MeshStandardMaterial({ color: 0xE9001C, roughness: 0.5, metalness: 0.05 }),
-  pot: new THREE.MeshStandardMaterial({ color: 0x35322e, roughness: 0.8 }),
-  leaf: new THREE.MeshStandardMaterial({ color: 0x3f6f46, roughness: 0.85 }),
-  leaf2: new THREE.MeshStandardMaterial({ color: 0x537f54, roughness: 0.85 }),
-  glass: new THREE.MeshPhysicalMaterial({ color: 0xbfe0ee, roughness: 0.05, metalness: 0, transmission: 0.55, transparent: true, opacity: 0.42, side: THREE.DoubleSide }),
-  curtain: new THREE.MeshStandardMaterial({ color: 0xfbf8f1, roughness: 1, transparent: true, opacity: 0.86, side: THREE.DoubleSide }),
-  fabric: new THREE.MeshStandardMaterial({ color: 0xb6aea1, roughness: 0.95 }),
-  fabricLight: new THREE.MeshStandardMaterial({ color: 0xd7d0c4, roughness: 0.98 })
-};
-
-const roomRoot = new THREE.Group(); scene.add(roomRoot);
-const shellGroup = new THREE.Group(); roomRoot.add(shellGroup);
-const itemsGroup = new THREE.Group(); roomRoot.add(itemsGroup);
-
-function box(parent, w, h, d, mat, x, y, z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
-}
-function cyl(parent, rt, rb, h, mat, x, y, z, seg = 20) {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
-  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
-}
-function clearGroup(g) {
-  while (g.children.length) {
-    const c = g.children.pop();
-    c.traverse && c.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-  }
-}
-
-// ---------- room shell ----------
-const pendant = new THREE.Group(); roomRoot.add(pendant);
-let warmLight, sunLight, fillLight, hemi;
-function buildShell() {
-  clearGroup(shellGroup);
-  const { W, D, H } = state;
-  // platform
-  box(shellGroup, W + 0.22, 0.14, D + 0.22, new THREE.MeshStandardMaterial({ color: 0x26262a, roughness: 0.78 }), 0, -0.08, 0);
-  // floor
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M.floor);
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; shellGroup.add(floor);
-  M.floor.map.repeat.set(W / 0.95, D / 0.95);
-  // walls
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), M.wall); back.position.set(0, H / 2, -D / 2); back.receiveShadow = true; shellGroup.add(back);
-  const left = new THREE.Mesh(new THREE.PlaneGeometry(D, H), M.wall); left.rotation.y = Math.PI / 2; left.position.set(-W / 2, H / 2, 0); left.receiveShadow = true; shellGroup.add(left);
-  const right = new THREE.Mesh(new THREE.PlaneGeometry(D, H), M.wall); right.rotation.y = -Math.PI / 2; right.position.set(W / 2, H / 2, 0); right.receiveShadow = true; shellGroup.add(right);
-  // accent behind desk
-  const aw = Math.min(1.92, W - 0.3);
-  const ax = Math.max(-W / 2 + aw / 2 + 0.02, Math.min(W / 2 - aw / 2 - 0.02, 0.32));
-  const accent = new THREE.Mesh(new THREE.PlaneGeometry(aw, H), M.accent); accent.position.set(ax, H / 2, -D / 2 + 0.008); shellGroup.add(accent);
-  // baseboards
-  box(shellGroup, W, 0.09, 0.025, M.white, 0, 0.045, -D / 2 + 0.013);
-  box(shellGroup, 0.025, 0.09, D, M.white, -W / 2 + 0.013, 0.045, 0);
-  box(shellGroup, 0.025, 0.09, D, M.white, W / 2 - 0.013, 0.045, 0);
-  // pendant over desk
-  pendant.position.set(ax, H - 0.38, Math.max(-D / 2 + 0.7, -0.72));
-  if (warmLight) { warmLight.position.set(ax, H - 0.55, pendant.position.z); }
-  if (sunLight) {
-    const b = Math.max(W, D) / 2 + 2.2;
-    sunLight.shadow.camera.left = -b; sunLight.shadow.camera.right = b; sunLight.shadow.camera.top = b; sunLight.shadow.camera.bottom = -b;
-    sunLight.shadow.camera.updateProjectionMatrix();
-  }
-}
-function buildPendant() {
-  cyl(pendant, 0.008, 0.008, 0.38, M.dark, 0, 0.19, 0, 8);
-  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x242427, roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide }));
-  shade.position.y = -0.02; shade.castShadow = true; pendant.add(shade);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe0aa })); bulb.position.y = -0.1; pendant.add(bulb);
-}
-
-// ---------- builders (local coords, origin at floor center / wall center) ----------
-const builders = {};
-
-builders.desk = function () {
-  const g = new THREE.Group();
-  const W = 1.78, D = 0.78;
-  box(g, W, 0.055, D, M.dark, 0, 0.76, 0);
-  [-1, 1].forEach(s => {
-    box(g, 0.045, 0.72, 0.045, M.dark, s * (W / 2 - 0.09), 0.36, -D / 2 + 0.09);
-    box(g, 0.045, 0.72, 0.045, M.dark, s * (W / 2 - 0.09), 0.36, D / 2 - 0.09);
-    box(g, 0.045, 0.04, D - 0.18, M.dark, s * (W / 2 - 0.09), 0.11, 0);
-  });
-  box(g, 0.44, 0.66, 0.62, new THREE.MeshStandardMaterial({ color: 0x2c2c30, roughness: 0.5, metalness: 0.1 }), W / 2 - 0.30, 0.36, -0.02);
-  for (let i = 0; i < 3; i++) {
-    box(g, 0.37, 0.165, 0.025, new THREE.MeshStandardMaterial({ color: 0x36363b, roughness: 0.55 }), W / 2 - 0.30, 0.17 + i * 0.19, 0.30);
-    box(g, 0.13, 0.015, 0.03, M.metal, W / 2 - 0.30, 0.24 + i * 0.145, 0.32);
-  }
-  box(g, 0.72, 0.008, 0.42, new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.7 }), -0.35, 0.794, 0.12);
-  // monitor
-  box(g, 0.64, 0.38, 0.035, M.dark, 0.30, 1.19, -0.18);
-  const sc = document.createElement('canvas'); sc.width = 512; sc.height = 288; const sx = sc.getContext('2d');
-  sx.fillStyle = '#0f1c26'; sx.fillRect(0, 0, 512, 288); sx.fillStyle = '#233c4e'; sx.fillRect(0, 0, 512, 34);
-  sx.fillStyle = '#E9001C'; sx.fillRect(18, 10, 50, 14);
-  sx.fillStyle = '#4b6b80'; for (let i = 0; i < 4; i++) sx.fillRect(22, 62 + i * 44, 200 - i * 25, 12);
-  sx.fillStyle = '#29465a'; sx.fillRect(286, 54, 196, 180);
-  sx.strokeStyle = '#6a97b0'; sx.lineWidth = 3; sx.beginPath(); sx.moveTo(300, 200); sx.lineTo(350, 140); sx.lineTo(395, 165); sx.lineTo(465, 84); sx.stroke();
-  const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.585, 0.325), new THREE.MeshBasicMaterial({ map: st })); screen.position.set(0.30, 1.19, -0.158); g.add(screen);
-  box(g, 0.05, 0.26, 0.05, M.dark, 0.30, 0.93, -0.22); box(g, 0.26, 0.022, 0.17, M.dark, 0.30, 0.80, -0.2);
-  // keyboard/mouse/papers/mug
-  box(g, 0.44, 0.018, 0.14, new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 0.55 }), -0.34, 0.79, 0.15);
-  const mouse = new THREE.Mesh(new THREE.SphereGeometry(0.045, 18, 12), M.dark); mouse.scale.set(1, 0.55, 1.35); mouse.position.set(0.03, 0.805, 0.16); mouse.castShadow = true; g.add(mouse);
-  box(g, 0.24, 0.02, 0.32, M.white, 0.62, 0.795, 0.11);
-  box(g, 0.17, 0.015, 0.23, new THREE.MeshStandardMaterial({ color: 0xdad3c7, roughness: 0.8 }), -0.68, 0.797, 0.08);
-  cyl(g, 0.045, 0.038, 0.1, new THREE.MeshStandardMaterial({ color: 0xf2f0eb, roughness: 0.5 }), 0.56, 0.84, -0.2);
-  // lamp
-  cyl(g, 0.085, 0.095, 0.025, M.dark, -0.76, 0.80, -0.16, 24);
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 10), M.metal); arm.position.set(-0.76, 1.0, -0.16); arm.rotation.z = -0.2; arm.castShadow = true; g.add(arm);
-  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.13, 22, 1, true), new THREE.MeshStandardMaterial({ color: 0x26262a, roughness: 0.6, side: THREE.DoubleSide })); shade.position.set(-0.69, 1.21, -0.14); shade.rotation.z = -0.55; shade.castShadow = true; g.add(shade);
-  return g;
-};
-
-function chairBase(g, withPiping) {
-  for (let i = 0; i < 5; i++) {
-    const a = i * Math.PI * 2 / 5;
-    const leg = box(g, 0.045, 0.035, 0.32, M.dark, Math.sin(a) * 0.16, 0.075, Math.cos(a) * 0.16); leg.rotation.y = a;
-    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.045, 14), new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.8 }));
-    wheel.rotation.z = Math.PI / 2; wheel.position.set(Math.sin(a) * 0.32, 0.035, Math.cos(a) * 0.32); g.add(wheel);
-  }
-  cyl(g, 0.045, 0.05, 0.38, M.metal, 0, 0.29, 0, 14);
-  box(g, 0.5, 0.09, 0.48, M.darkSoft, 0, 0.49, 0);
-  const back = box(g, 0.48, 0.68, 0.075, M.darkSoft, 0, 0.92, -0.23); back.rotation.x = -0.08;
-  if (withPiping) { box(g, 0.018, 0.5, 0.02, M.red, -0.2, 0.93, -0.275); box(g, 0.018, 0.5, 0.02, M.red, 0.2, 0.93, -0.275); }
-  [-1, 1].forEach(s => { box(g, 0.055, 0.23, 0.055, M.dark, s * 0.29, 0.61, -0.03); box(g, 0.07, 0.045, 0.34, M.darkSoft, s * 0.29, 0.74, 0); });
-}
-builders.execChair = function () { const g = new THREE.Group(); chairBase(g, true); return g; };
-
-function guestChairLocal() {
-  const g = new THREE.Group();
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x3a3128, roughness: 0.65 });
-  [[-0.23, -0.21], [0.23, -0.21], [-0.23, 0.21], [0.23, 0.21]].forEach(p => {
-    const l = cyl(g, 0.022, 0.018, 0.42, legMat, p[0], 0.21, p[1], 10); l.rotation.x = p[1] > 0 ? -0.07 : 0.07;
-  });
-  box(g, 0.54, 0.1, 0.52, M.fabric, 0, 0.46, 0);
-  const back = box(g, 0.54, 0.5, 0.09, M.fabric, 0, 0.78, -0.25); back.rotation.x = -0.13;
-  [-1, 1].forEach(s => { box(g, 0.055, 0.24, 0.05, legMat, s * 0.295, 0.58, -0.02); box(g, 0.07, 0.04, 0.42, legMat, s * 0.295, 0.71, 0); });
-  return g;
-}
-builders.guestChair = guestChairLocal;
-
-builders.cabinet = function () {
-  const g = new THREE.Group(); const H = 2.12, L = 1.25, Wd = 0.46;
-  box(g, Wd, H, L, M.cabinet, 0, H / 2, 0);
-  const fx = -Wd / 2 - 0.008, dw = L / 2 - 0.025;
-  [-1, 1].forEach(s => { box(g, 0.02, H - 0.16, dw, M.cabinetFront, fx, H / 2, s * (L / 4)); box(g, 0.022, 0.18, 0.018, M.metal, fx - 0.016, 1.08, s * 0.07); });
-  cyl(g, 0.07, 0.085, 0.16, new THREE.MeshStandardMaterial({ color: 0xdcd7ce, roughness: 0.7 }), 0, H + 0.09, -L * 0.28, 18);
-  for (let i = 0; i < 5; i++) { const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), i % 2 ? M.leaf : M.leaf2); leaf.scale.set(0.55, 1.1, 0.45); leaf.position.set((i - 2) * 0.035, H + 0.28 + i * 0.035, L * 0.2 + (i % 2) * 0.03); leaf.castShadow = true; g.add(leaf); }
-  box(g, 0.24, 0.045, 0.17, new THREE.MeshStandardMaterial({ color: 0x7a2e25, roughness: 0.8 }), 0, H + 0.025, L * 0.38);
-  return g;
-};
-
-builders.plant = function () {
-  const g = new THREE.Group();
-  cyl(g, 0.17, 0.13, 0.34, M.pot, 0, 0.17, 0, 24);
-  for (let i = 0; i < 9; i++) {
-    const a = i * 0.85, r = 0.11 + (i % 3) * 0.035;
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.55 + (i % 2) * 0.25, 8), M.leaf); stem.position.set(Math.sin(a) * 0.08, 0.54 + (i % 2) * 0.1, Math.cos(a) * 0.08); stem.rotation.z = Math.sin(a) * 0.35; stem.rotation.x = Math.cos(a) * 0.28; stem.castShadow = true; g.add(stem);
-    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), i % 2 ? M.leaf : M.leaf2); leaf.scale.set(0.55, 1.2, 0.3); leaf.position.set(Math.sin(a) * (0.18 + r), 0.87 + (i % 2) * 0.12, Math.cos(a) * (0.18 + r)); leaf.rotation.y = a; leaf.rotation.z = Math.sin(a) * 0.5; leaf.castShadow = true; g.add(leaf);
-  }
-  return g;
-};
-
-builders.rug = function () {
-  const g = new THREE.Group();
-  const a = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 2.35), M.fabricLight); a.rotation.x = -Math.PI / 2; a.receiveShadow = true; a.userData.noPick = true; g.add(a);
-  const b = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 2.18), new THREE.MeshStandardMaterial({ color: 0xe4ded3, roughness: 0.98 })); b.rotation.x = -Math.PI / 2; b.position.y = 0.002; b.receiveShadow = true; b.userData.noPick = true; g.add(b);
-  return g;
-};
-
-builders.sideTable = function () {
-  const g = new THREE.Group();
-  box(g, 0.5, 0.42, 0.42, new THREE.MeshStandardMaterial({ color: 0x35312d, roughness: 0.6 }), 0, 0.21, 0);
-  box(g, 0.52, 0.035, 0.44, M.dark, 0, 0.44, 0);
-  cyl(g, 0.05, 0.055, 0.2, new THREE.MeshStandardMaterial({ color: 0xcfc8bc, roughness: 0.5 }), 0, 0.56, 0, 18);
-  return g;
-};
-
-builders.floorLamp = function () {
-  const g = new THREE.Group();
-  cyl(g, 0.15, 0.17, 0.035, M.dark, 0, 0.02, 0, 24);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 1.55, 12), M.metal); pole.position.y = 0.8; pole.castShadow = true; g.add(pole);
-  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.33, 0.34, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xf2e9d8, roughness: 0.9, side: THREE.DoubleSide, emissive: 0x4a3218, emissiveIntensity: 0.25 })); shade.position.y = 1.62; shade.castShadow = true; g.add(shade);
-  return g;
-};
-
-builders.sofa = function () {
-  const g = new THREE.Group();
-  const fabric = new THREE.MeshStandardMaterial({ color: 0x878b84, roughness: 0.95 });
-  const fabric2 = new THREE.MeshStandardMaterial({ color: 0x969a92, roughness: 0.95 });
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x2c2620, roughness: 0.7 });
-  [[-0.72, -0.3], [0.72, -0.3], [-0.72, 0.3], [0.72, 0.3]].forEach(p => box(g, 0.05, 0.18, 0.05, legMat, p[0], 0.09, p[1]));
-  box(g, 1.68, 0.26, 0.82, fabric, 0, 0.31, 0);
-  box(g, 1.68, 0.55, 0.18, fabric, 0, 0.7, -0.32);
-  [-0.42, 0.42].forEach(x => { box(g, 0.76, 0.15, 0.6, fabric2, x, 0.51, 0.04); const b = box(g, 0.68, 0.36, 0.14, fabric2, x, 0.8, -0.24); b.rotation.x = -0.14; });
-  [-1, 1].forEach(s => box(g, 0.16, 0.42, 0.82, fabric, s * 0.84, 0.54, 0));
-  return g;
-};
-
-builders.shelf = function () {
-  const g = new THREE.Group(); const W = 0.92, H = 1.72, D = 0.32;
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6f604f, roughness: 0.75 });
-  [-1, 1].forEach(s => box(g, 0.035, H, D, wood, s * (W / 2 - 0.02), H / 2, 0));
-  for (let i = 0; i < 5; i++) box(g, W, 0.032, D, wood, 0, 0.04 + i * (H - 0.1) / 4, 0);
-  box(g, W, H, 0.02, wood, 0, H / 2, -D / 2 + 0.01);
-  const colors = [0x7a2e25, 0x2f4a5c, 0xbfa16b, 0xddd6c8, 0x4b5a43, 0x8d5b3f];
-  for (let r = 0; r < 4; r++) {
-    const yBase = 0.06 + r * (H - 0.1) / 4 + 0.035;
-    let x = -W / 2 + 0.09;
-    while (x < W / 2 - 0.12) {
-      const bw = 0.035 + Math.random() * 0.035, bh = 0.2 + Math.random() * 0.12;
-      box(g, bw, bh, 0.2, new THREE.MeshStandardMaterial({ color: colors[Math.floor(Math.random() * colors.length)], roughness: 0.85 }), x + bw / 2, yBase + bh / 2, 0.02);
-      x += bw + 0.012;
-      if (Math.random() > 0.82) x += 0.1;
-    }
-  }
-  return g;
-};
-
-builders.vase = function () {
-  const g = new THREE.Group();
-  cyl(g, 0.09, 0.12, 0.4, new THREE.MeshStandardMaterial({ color: 0xcbc0ae, roughness: 0.55 }), 0, 0.2, 0, 24);
-  cyl(g, 0.055, 0.085, 0.14, new THREE.MeshStandardMaterial({ color: 0xcbc0ae, roughness: 0.55 }), 0, 0.44, 0, 24);
-  return g;
-};
-
-builders.picture = function () {
-  const g = new THREE.Group();
-  box(g, 0.64, 0.84, 0.035, new THREE.MeshStandardMaterial({ color: 0x1f1f22, roughness: 0.6 }), 0, 0, -0.02);
-  const c = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.76), new THREE.MeshStandardMaterial({ map: artTexture(), roughness: 0.85 })); c.position.z = 0.002; g.add(c);
-  return g;
-};
-
-builders.window = function () {
-  const g = new THREE.Group();
-  const ww = 1.62, wh = 1.42;
-  box(g, ww + 0.14, 0.07, 0.05, M.white, 0, wh / 2 + 0.035, 0);
-  box(g, ww + 0.14, 0.07, 0.05, M.white, 0, -wh / 2 - 0.035, 0);
-  box(g, 0.07, wh + 0.12, 0.05, M.white, -ww / 2 - 0.035, 0, 0);
-  box(g, 0.07, wh + 0.12, 0.05, M.white, ww / 2 + 0.035, 0, 0);
-  box(g, 0.045, wh, 0.045, M.white, 0, 0, 0);
-  box(g, ww + 0.24, 0.035, 0.1, M.white, 0, -wh / 2 - 0.075, 0.04);
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), M.glass); glass.position.z = 0.008; g.add(glass);
-  // curtains
-  [-1, 1].forEach(s => {
-    const geo = new THREE.PlaneGeometry(0.34, wh + 0.62, 10, 1); const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin((pos.getX(i) / 0.34) * Math.PI * 7) * 0.03);
-    geo.computeVertexNormals();
-    const cur = new THREE.Mesh(geo, M.curtain); cur.position.set(s * (ww / 2 + 0.09), 0.1, 0.07); cur.receiveShadow = true; g.add(cur);
-  });
-  // rod
-  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, ww + 0.7, 12), M.metal); rod.rotation.z = Math.PI / 2; rod.position.set(0, wh / 2 + 0.42, 0.07); g.add(rod);
-  return g;
-};
-
-builders.door = function () {
-  const g = new THREE.Group(); const dw = 0.9, dh = 2.08;
-  box(g, 0.085, dh + 0.1, 0.05, M.white, -dw / 2 - 0.04, 0, 0);
-  box(g, 0.085, dh + 0.1, 0.05, M.white, dw / 2 + 0.04, 0, 0);
-  box(g, dw + 0.16, 0.085, 0.05, M.white, 0, dh / 2 + 0.04, 0);
-  const doorMat = new THREE.MeshStandardMaterial({ color: 0x40342b, roughness: 0.6 });
-  box(g, dw, dh, 0.055, doorMat, 0, 0, 0.02);
-  box(g, 0.56, 0.62, 0.065, new THREE.MeshStandardMaterial({ color: 0x4a3b30, roughness: 0.55 }), 0, 0.08, 0.02);
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.13, 12), M.metal); handle.rotation.z = Math.PI / 2; handle.position.set(dw / 2 - 0.12, 0.0, 0.07); g.add(handle);
-  return g;
-};
-
-// ---------- build items ----------
-const itemObjects = new Map();
-let selectedId = null;
-
-function wallPosition(item) {
-  const { W, D, H } = state;
-  const half = HALF_SPAN[item.kind] || 0.4;
-  const span = item.wall === 'back' ? W / 2 : D / 2;
-  const lim = Math.max(0.15, span - half - 0.12);
-  item.t = Math.max(-lim, Math.min(lim, item.t || 0));
-  if (item.wall === 'left') return { x: -W / 2 + 0.025, y: 0, z: item.t, ry: Math.PI / 2 };
-  if (item.wall === 'right') return { x: W / 2 - 0.025, y: 0, z: item.t, ry: -Math.PI / 2 };
-  return { x: item.t, y: 0, z: -D / 2 + 0.025, ry: 0 };
-}
-function applyItemTransform(item, g) {
-  if (WALL_ITEMS.has(item.kind)) {
-    const p = wallPosition(item);
-    g.position.set(p.x, 0, p.z); g.rotation.y = p.ry;
-    if (item.kind === 'window') {
-      const wh = 1.42;
-      const cy = Math.max(wh / 2 + 0.28, Math.min(1.65, state.H - 0.28 - wh / 2));
-      g.position.y = cy;
-    } else if (item.kind === 'door') {
-      g.position.y = Math.min(1.04, state.H / 2);
-    } else {
-      g.position.y = Math.min(item.y || 1.55, state.H - 0.45);
-    }
-  } else {
-    g.position.set(item.x, item.kind === 'rug' ? 0.007 : 0, item.z);
-    g.rotation.y = item.rot || 0;
-  }
-}
-function clampFloorItem(item) {
-  const { W, D } = state;
-  const m = 0.12;
-  item.x = Math.max(-W / 2 + m, Math.min(W / 2 - m, item.x));
-  item.z = Math.max(-D / 2 + m, Math.min(D / 2 - m, item.z));
-}
-function rebuildItems() {
-  clearGroup(itemsGroup); itemObjects.clear();
-  for (const item of state.items) {
-    const g = builders[item.kind] ? builders[item.kind]() : null;
-    if (!g) continue;
-    if (!WALL_ITEMS.has(item.kind)) clampFloorItem(item); else wallPosition(item);
-    g.userData.itemId = item.id; g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    if (item.kind === 'rug') g.traverse(o => { if (o.isMesh) o.userData.noPick = true; });
-    applyItemTransform(item, g);
-    itemsGroup.add(g); itemObjects.set(item.id, g);
-  }
-  updateHighlight(); updateSelectionUI();
-}
-
-// ---------- selection / drag ----------
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-const dragPlane = new THREE.Plane();
-const tmpVec = new THREE.Vector3();
-let drag = null;
-let highlight = null;
-
-function findItemId(obj) {
-  let o = obj;
-  while (o) { if (o.userData && o.userData.itemId) return o.userData.itemId; o = o.parent; }
-  return null;
-}
-function pickAt(e) {
-  const r = renderer.domElement.getBoundingClientRect();
-  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-  raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObjects(itemsGroup.children, true);
-  for (const h of hits) {
-    if (h.object.userData.noPick) continue;
-    if (h.object.material && h.object.material.transparent && h.object.material.opacity < 0.5) continue;
-    const id = findItemId(h.object);
-    if (id) return { id, point: h.point };
-  }
-  return null;
-}
-function updateHighlight() {
-  if (highlight) { scene.remove(highlight); highlight.geometry.dispose(); highlight.material.dispose(); highlight = null; }
-  const item = state.items.find(x => x.id === selectedId);
-  const g = item && itemObjects.get(item.id);
-  if (!g) return;
-  highlight = new THREE.BoxHelper(g, 0xE9001C);
-  highlight.material.depthTest = false; highlight.material.transparent = true; highlight.material.opacity = 0.95; highlight.renderOrder = 999;
-  scene.add(highlight);
-}
-function updateSelectionUI() {
-  const panel = document.getElementById('selPanel');
-  const item = state.items.find(x => x.id === selectedId);
-  if (!item) { panel.classList.remove('show'); return; }
-  panel.classList.add('show');
-  document.getElementById('selName').textContent = LABELS[item.kind] || 'Объект';
-  const wall = WALL_ITEMS.has(item.kind);
-  document.querySelectorAll('#selActions button').forEach(b => b.style.display = '');
-  document.getElementById('rotL').style.display = wall ? 'none' : '';
-  document.getElementById('rotR').style.display = wall ? 'none' : '';
-  document.getElementById('wallBtn').hidden = !wall;
-  if (wall) document.getElementById('wallBtn').textContent = 'Стена: ' + WALL_LABEL[item.wall] + ' — сменить';
-  document.getElementById('selHint').textContent = wall ? 'Перетаскивайте объект вдоль стены мышью.' : 'Перетаскивайте объект мышью по полу; R — повернуть.';
-}
-
-renderer.domElement.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
-  const hit = pickAt(e);
-  if (!hit) {
-    // click on empty space: let orbit work, clear selection on click (not drag)
-    drag = { empty: true, x: e.clientX, y: e.clientY, moved: false };
-    return;
-  }
-  const item = state.items.find(x => x.id === hit.id); if (!item) return;
-  selectedId = item.id;
-  updateHighlight(); updateSelectionUI();
-  drag = { id: item.id, empty: false, x: e.clientX, y: e.clientY, moved: false, offset: new THREE.Vector3() };
-  if (WALL_ITEMS.has(item.kind)) {
-    const p = wallPosition(item);
-    const normal = item.wall === 'back' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
-    dragPlane.setFromNormalAndCoplanarPoint(normal, new THREE.Vector3(p.x, 0, p.z));
-  } else {
-    const g = itemObjects.get(item.id);
-    dragPlane.set(new THREE.Vector3(0, 1, 0), 0);
-    const pt = new THREE.Vector3();
-    raycaster.ray.intersectPlane(dragPlane, pt);
-    drag.offset.set((g ? g.position.x : item.x) - pt.x, 0, (g ? g.position.z : item.z) - pt.z);
-  }
-  controls.enabled = false;
-  e.preventDefault();
-});
-window.addEventListener('pointermove', (e) => {
-  if (!drag) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (Math.hypot(dx, dy) > 4) drag.moved = true;
-  if (drag.empty || !drag.moved) return;
-  const item = state.items.find(x => x.id === drag.id); if (!item) return;
-  const r = renderer.domElement.getBoundingClientRect();
-  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1; pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-  raycaster.setFromCamera(pointer, camera);
-  const pt = new THREE.Vector3();
-  if (!raycaster.ray.intersectPlane(dragPlane, pt)) return;
-  const g = itemObjects.get(item.id); if (!g) return;
-  if (WALL_ITEMS.has(item.kind)) {
-    if (item.wall === 'back') item.t += (pt.x - (item.t)); else item.t += (pt.z - item.t);
-    wallPosition(item); applyItemTransform(item, g);
-  } else {
-    item.x = pt.x + drag.offset.x; item.z = pt.z + drag.offset.z;
-    clampFloorItem(item); g.position.set(item.x, item.kind === 'rug' ? 0.007 : 0, item.z);
-  }
-  if (highlight) highlight.update();
-});
-window.addEventListener('pointerup', (e) => {
-  if (!drag) return;
-  const wasEmpty = drag.empty, moved = drag.moved;
-  drag = null; controls.enabled = true;
-  if (wasEmpty && !moved) { selectedId = null; updateHighlight(); updateSelectionUI(); }
-  else if (!wasEmpty) updateHighlight();
-});
-// stop orbit from starting when we grabbed an item
-renderer.domElement.addEventListener('pointerdown', (e) => { if (drag && !drag.empty) { e.stopImmediatePropagation(); } }, true);
-
-// ---------- keyboard ----------
-window.addEventListener('keydown', (e) => {
-  const tag = (e.target && e.target.tagName || '').toLowerCase();
-  if (tag === 'input' || tag === 'textarea') return;
-  const item = state.items.find(x => x.id === selectedId); if (!item) return;
-  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
-  else if ((e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') && !WALL_ITEMS.has(item.kind)) {
-    e.preventDefault(); rotateSelected(e.shiftKey ? -Math.PI / 4 : Math.PI / 4);
-  }
-});
-function rotateSelected(delta) {
-  const item = state.items.find(x => x.id === selectedId); const g = item && itemObjects.get(item.id); if (!item || !g || WALL_ITEMS.has(item.kind)) return;
-  item.rot = (item.rot || 0) + delta; g.rotation.y = item.rot; updateHighlight();
-}
-function deleteSelected() {
-  if (!selectedId) return;
-  state.items = state.items.filter(x => x.id !== selectedId);
-  selectedId = null; rebuildItems();
-}
-
-// ---------- add items ----------
-function findWall(kind) {
-  const preferred = kind === 'door' ? ['left', 'back', 'right'] : kind === 'window' ? ['left', 'back', 'right'] : ['back', 'left', 'right'];
-  const used = new Set(state.items.filter(x => WALL_ITEMS.has(x.kind) && x.kind === kind).map(x => x.wall));
-  return preferred.find(w => !used.has(w)) || preferred[0];
-}
-const counter = {};
-function addItem(kind) {
-  if (!LABELS[kind] || !builders[kind]) return;
-  const item = { id: nextId++, kind };
-  if (WALL_ITEMS.has(kind)) {
-    item.wall = findWall(kind); item.t = 0;
-    if (kind === 'picture') item.y = 1.55;
-    // если на стене уже что-то стоит — сдвигаем
-    const same = state.items.filter(x => WALL_ITEMS.has(x.kind) && x.wall === item.wall);
-    if (same.length) item.t = ((same.length % 2 ? 1 : -1) * Math.min(1.35, 0.75 * Math.ceil(same.length / 2)));
-  } else {
-    counter[kind] = (counter[kind] || 0) + 1;
-    const n = counter[kind] - 1;
-    item.x = -Math.min(state.W / 2 - 0.35, 0.4 + n * 0.25);
-    item.z = Math.min(state.D / 2 - 0.4, 0.55 + (n % 3) * 0.35);
-    item.rot = 0;
-    // rugs under everything, closer to center
-    if (kind === 'rug') { item.x = 0.2; item.z = -0.2; }
-  }
-  state.items.push(item);
-  selectedId = item.id;
-  rebuildItems();
-  const g = itemObjects.get(item.id);
-  if (g) { g.updateMatrixWorld(true); }
-  // move camera slightly? no
-}
-document.querySelectorAll('#catalogDecor button, #catalogOpenings button').forEach(btn => {
-  btn.addEventListener('click', () => addItem(btn.dataset.kind));
-});
-
-// ---------- panel actions ----------
-document.getElementById('rotL').addEventListener('click', () => rotateSelected(-Math.PI / 4));
-document.getElementById('rotR').addEventListener('click', () => rotateSelected(Math.PI / 4));
-document.getElementById('delBtn').addEventListener('click', deleteSelected);
-document.getElementById('wallBtn').addEventListener('click', () => {
-  const item = state.items.find(x => x.id === selectedId); if (!item || !WALL_ITEMS.has(item.kind)) return;
-  const order = ['left', 'back', 'right']; item.wall = order[(order.indexOf(item.wall) + 1) % order.length]; item.t = 0;
-  const g = itemObjects.get(item.id); if (g) applyItemTransform(item, g); updateHighlight(); updateSelectionUI();
-});
-
-// ---------- dimensions ----------
-let rebuildQueued = false;
-function queueRebuild() {
-  if (rebuildQueued) return; rebuildQueued = true;
-  requestAnimationFrame(() => {
-    rebuildQueued = false;
-    buildShell(); rebuildItems();
-  });
-}
-function fmtDim(v) { return (Math.round(v * 10) / 10).toFixed(1).replace('.', ',') + ' м'; }
-function updateDimUI() {
-  document.getElementById('wRange').value = state.W; document.getElementById('wNum').value = state.W;
-  document.getElementById('dRange').value = state.D; document.getElementById('dNum').value = state.D;
-  document.getElementById('hRange').value = state.H; document.getElementById('hNum').value = state.H;
-  document.getElementById('wLabel').textContent = fmtDim(state.W);
-  document.getElementById('dLabel').textContent = fmtDim(state.D);
-  document.getElementById('hLabel').textContent = fmtDim(state.H);
-  document.getElementById('summary').textContent = `${fmtDim(state.W)} × ${fmtDim(state.D)} × ${fmtDim(state.H)} · меняйте размеры стен, добавляйте мебель, двери и окна`;
-}
-function setDim(key, value) {
-  const limits = { W: [2, 8], D: [2, 10], H: [2.2, 4] };
-  value = Math.max(limits[key][0], Math.min(limits[key][1], Math.round(Number(value) * 10) / 10 || limits[key][0]));
-  if (!isFinite(value)) return;
-  if (state[key] === value) { updateDimUI(); return; }
-  state[key] = value;
-  for (const it of state.items) { if (WALL_ITEMS.has(it.kind)) wallPosition(it); else clampFloorItem(it); }
-  updateDimUI(); queueRebuild();
-}
-[['W', 'wRange'], ['W', 'wNum'], ['D', 'dRange'], ['D', 'dNum'], ['H', 'hRange'], ['H', 'hNum']].forEach(([key, id]) => {
-  const el = document.getElementById(id);
-  el.addEventListener('input', () => setDim(key, el.value));
-  el.addEventListener('change', () => setDim(key, el.value));
-});
-document.getElementById('resetBtn').addEventListener('click', resetAll);
-
-function resetAll() {
-  state.W = DEFAULTS.W; state.D = DEFAULTS.D; state.H = DEFAULTS.H;
-  state.items = DEFAULTS.items.map(it => ({ ...it }));
-  selectedId = null; nextId = 1;
-  state.items.forEach(it => { it.id = nextId++; });
-  updateDimUI(); buildShell(); rebuildItems();
-  document.querySelectorAll('.viewbar button').forEach(b => b.classList.toggle('active', b.dataset.view === 'iso'));
-  setView('iso');
-}
-
-// ---------- camera view buttons ----------
-let transition = null;
-function setView(name) {
-  const v = getViews()[name]; if (!v) return; currentView = name;
-  transition = { t: 0, fp: camera.position.clone(), tp: v.pos.clone(), ft: controls.target.clone(), tt: v.target.clone() };
-  document.querySelectorAll('.viewbar button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-}
-document.querySelectorAll('.viewbar button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-
-// ---------- scene setup ----------
-buildPendant();
-buildShell();
-
-// lights
-hemi = new THREE.HemisphereLight(0xfff8ec, 0x8c8375, 1.15); scene.add(hemi);
-sunLight = new THREE.DirectionalLight(0xfff2df, 2.6); sunLight.position.set(-4.5, 5.2, 2.4); sunLight.target.position.set(0.1, 0.8, -0.2); sunLight.castShadow = true; sunLight.shadow.mapSize.set(2048, 2048); sunLight.shadow.camera.near = 0.5; sunLight.shadow.camera.far = 20; sunLight.shadow.bias = -0.0007; sunLight.shadow.normalBias = 0.025; scene.add(sunLight); scene.add(sunLight.target);
-fillLight = new THREE.DirectionalLight(0xdbe8f5, 0.55); fillLight.position.set(4, 3, 4); scene.add(fillLight);
-warmLight = new THREE.PointLight(0xffd7a3, 16, 5.5, 2); warmLight.position.set(0.32, 2.15, -0.72); warmLight.castShadow = true; warmLight.shadow.mapSize.set(1024, 1024); scene.add(warmLight);
-
-// shadow catcher
-const catcher = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.ShadowMaterial({ opacity: 0.16 })); catcher.rotation.x = -Math.PI / 2; catcher.position.y = -0.155; catcher.receiveShadow = true; scene.add(catcher);
-
-// init items with IDs
-state.items = DEFAULTS.items.map(it => ({ ...it, id: nextId++ }));
-updateDimUI(); buildShell(); rebuildItems();
-
-// resize
-function resize() {
-  const w = app.clientWidth || window.innerWidth, h = app.clientHeight || window.innerHeight;
-  camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
-}
-window.addEventListener('resize', resize);
-if (window.ResizeObserver) new ResizeObserver(resize).observe(app);
-resize();
-
-// render loop
-const clock = new THREE.Clock(); let firstFrame = true;
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  if (transition) {
-    transition.t = Math.min(1, transition.t + dt * 1.45);
-    const e = 1 - Math.pow(1 - transition.t, 3);
-    camera.position.lerpVectors(transition.fp, transition.tp, e); controls.target.lerpVectors(transition.ft, transition.tt, e);
-    if (transition.t >= 1) transition = null;
-  }
-  controls.update();
-  if (highlight) highlight.update();
-  renderer.render(scene, camera);
-  if (firstFrame) { firstFrame = false; document.getElementById('loader').classList.add('hidden'); }
-}
-animate();
-
-window.__office3d = { state, scene, camera, renderer, addItem, setView, setDim };
-} catch (err) {
-  console.error(err);
-  document.getElementById('loader').style.display = 'none';
-  document.getElementById('error').style.display = 'flex';
-}
-</script>
+<script type="module" src="app.js?v=20261224-4"></script>
 </body>
 </html>
