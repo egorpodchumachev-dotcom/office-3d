@@ -322,14 +322,44 @@ grid.material.opacity = 0.8;
 grid.visible = false;
 scene.add(grid);
 
+let plotBoundaryLine = null, outsideHintGroup = null, outsideHintRoomLine = null, outsideHintActive = false;
 {
   const H = HALF;
   const pts = [
     new THREE.Vector3(-H, 0.02, -H), new THREE.Vector3(H, 0.02, -H),
     new THREE.Vector3(H, 0.02, H), new THREE.Vector3(-H, 0.02, H), new THREE.Vector3(-H, 0.02, -H)
   ];
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.22 }));
-  scene.add(line);
+  plotBoundaryLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.22 }));
+  scene.add(plotBoundaryLine);
+}
+function rectLoopPoints(minX, maxX, minZ, maxZ, y) {
+  return [
+    new THREE.Vector3(minX, y, minZ), new THREE.Vector3(maxX, y, minZ),
+    new THREE.Vector3(maxX, y, maxZ), new THREE.Vector3(minX, y, maxZ)
+  ];
+}
+function updateOutsideHint(x, z, forceHide = false) {
+  const b = getRoomBounds();
+  const outside = !forceHide && !!b && (x < b.minX - 0.03 || x > b.maxX + 0.03 || z < b.minZ - 0.03 || z > b.maxZ + 0.03);
+  if (!outside) {
+    if (outsideHintGroup) outsideHintGroup.visible = false;
+    if (plotBoundaryLine) plotBoundaryLine.material.opacity = 0.22;
+    if (outsideHintActive) { outsideHintActive = false; if (String($('statusPill').innerHTML).indexOf('Вне комнаты') === 0) syncToolButtons(); }
+    return;
+  }
+  if (!outsideHintGroup) {
+    outsideHintGroup = new THREE.Group();
+    const plotLoop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rectLoopPoints(-HALF, HALF, -HALF, HALF, 0.075)), new THREE.LineBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.95, depthTest: false }));
+    plotLoop.renderOrder = 6; outsideHintGroup.add(plotLoop);
+    outsideHintRoomLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rectLoopPoints(-1, 1, -1, 1, 0.085)), new THREE.LineBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.98, depthTest: false }));
+    outsideHintRoomLine.renderOrder = 7; outsideHintGroup.add(outsideHintRoomLine);
+    scene.add(outsideHintGroup);
+  }
+  outsideHintRoomLine.geometry.dispose();
+  outsideHintRoomLine.geometry = new THREE.BufferGeometry().setFromPoints(rectLoopPoints(b.minX - 0.05, b.maxX + 0.05, b.minZ - 0.05, b.maxZ + 0.05, 0.085));
+  outsideHintGroup.visible = true;
+  if (plotBoundaryLine) plotBoundaryLine.material.opacity = 0.95;
+  if (!outsideHintActive) { outsideHintActive = true; $('statusPill').innerHTML = 'Вне комнаты · свободное размещение'; }
 }
 
 const floorsGroup = new THREE.Group(); scene.add(floorsGroup);
@@ -2238,21 +2268,26 @@ function getRoomBounds() {
 }
 function objectExtents(spec) {
   const meta = OBJECT_BY_KIND[spec.kind] || {};
-  const bw = spec.w || meta.baseW || meta.footW, bl = spec.l || meta.baseL || meta.footL;
+  const explicitW = spec.w || meta.baseW, explicitL = spec.l || meta.baseL;
+  const bw = explicitW || meta.footW, bl = explicitL || meta.footL;
   if (bw && bl) {
+    const k = (explicitW && explicitL) ? 1 : (spec.scale ?? 1);
     const a = deg(spec.rot || 0), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
-    return { ex: (bw * c + bl * s) / 2, ez: (bw * s + bl * c) / 2 };
+    return { ex: (bw * c + bl * s) / 2 * k, ez: (bw * s + bl * c) / 2 * k };
   }
   const r = (OBJECT_META[spec.kind]?.radius || 0.4) * (spec.scale ?? 1);
   return { ex: r, ez: r };
 }
-function clampToRoom(x, z, spec) {
+function clampToRoom(x, z, spec, prev = null) {
   const { ex, ez } = objectExtents(spec);
   const limX = Math.max(0.05, HALF - ex), limZ = Math.max(0.05, HALF - ez);
   x = clamp(x, -limX, limX); z = clamp(z, -limZ, limZ);
   if (!state.walls.length) return { x, z };
   // Предмет можно ставить в любом месте участка (в т.ч. вне комнаты), но его габарит
   // не должен пересекать стены: выталкиваем footprint из толщины каждой стены.
+  // Если задана предыдущая позиция prev — не даём случайно «перепрыгнуть» стену:
+  // для перехода на другую сторону нужно утянуть предмет за стену дальше порога.
+  const CROSS_T = 0.45;
   for (let iter = 0; iter < 6; iter++) {
     let moved = false;
     for (const w of state.walls) {
@@ -2268,7 +2303,15 @@ function clampToRoom(x, z, spec) {
       if (Math.abs(along) >= len / 2 + eu) continue;
       const want = WALL_T / 2 + en + 0.001;
       if (Math.abs(normal) >= want) continue;
-      const dir = normal >= 0 ? 1 : -1;
+      let dir = normal >= 0 ? 1 : -1;
+      if (prev) {
+        const pn = (prev.x - cx) * nx + (prev.z - cz) * nz;
+        const ps = pn > 0.001 ? 1 : (pn < -0.001 ? -1 : dir);
+        if (ps !== dir) {
+          const across = -ps * normal; // насколько цель ушла на чужую сторону от оси стены
+          if (across < CROSS_T) dir = ps;
+        }
+      }
       const delta = dir * want - normal;
       x += nx * delta; z += nz * delta; moved = true;
     }
@@ -2920,11 +2963,12 @@ function updateGhostPositionFromCell(x, z) {
 function updateGhostFromEvent(e) {
   if (tool !== 'place' || !currentObject) return;
   const g = placementPoint(e); if (!g) return;
-  if (!g.inside) { if (ghostGroup) ghostGroup.visible = false; return; }
+  if (!g.inside) { if (ghostGroup) ghostGroup.visible = false; updateOutsideHint(0, 0, true); return; }
   if (ghostGroup) ghostGroup.visible = true;
   const cp = clampToRoom(g.x, g.z, { kind: currentObject.kind, rot: ghostRot, scale: ghostScale, w: currentObject.w, l: currentObject.l });
   ghostCell = { x: cp.x, z: cp.z };
   updateGhostPositionFromCell(cp.x, cp.z);
+  updateOutsideHint(cp.x, cp.z);
 }
 
 /* ---------- tool management ---------- */
@@ -2947,6 +2991,7 @@ function syncToolButtons() {
 function setTool(next) {
   if (next === 'catalog') { openCatalog(); return; }
   if (!['select', 'wall', 'floor', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening'].includes(next)) return;
+  updateOutsideHint(0, 0, true);
   tool = next;
   wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel();
   floorDraw = null; clearFloorPreview();
@@ -3209,8 +3254,9 @@ function updateInspector() {
 }
 function updateInspectorObject(mutator, rec = true) {
   const obj = objectById(selectedId); if (!obj) return false;
+  const prevX = obj.x, prevZ = obj.z;
   mutator(obj);
-  const cp = clampToRoom(obj.x, obj.z, obj);
+  const cp = clampToRoom(obj.x, obj.z, obj, { x: prevX, z: prevZ });
   if (cp.x !== obj.x || cp.z !== obj.z) { obj.x = cp.x; obj.z = cp.z; updateInspector(); }
   const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
   if (g) {
@@ -4143,19 +4189,15 @@ function onPointerMove(e) {
     dragging.moved = true;
     const g = groundHit(e); if (!g) return;
     const obj = objectById(dragging.id); if (!obj) return;
-    let c = clampToRoom(dragging.startX + (g.x - dragging.grabX), dragging.startZ + (g.z - dragging.grabZ), obj);
+    let c = clampToRoom(dragging.startX + (g.x - dragging.grabX), dragging.startZ + (g.z - dragging.grabZ), obj, { x: obj.x, z: obj.z });
     let nx = c.x, nz = c.z;
-    if (pathCrossesWall(obj.x, obj.z, nx, nz)) {
-      const cx = clampToRoom(nx, obj.z, obj);
-      if (!pathCrossesWall(obj.x, obj.z, cx.x, obj.z)) { nx = cx.x; nz = obj.z; }
-      else { const cz = clampToRoom(obj.x, nz, obj); if (!pathCrossesWall(obj.x, obj.z, obj.x, cz.z)) { nx = obj.x; nz = cz.z; } else { nx = obj.x; nz = obj.z; } }
-    }
     const elev = isElevKind(obj.kind);
     const nY = elev ? (findTableTopAt(nx, nz, obj.id) ?? 0) : objectBaseY(obj);
     if (Math.abs(nx - obj.x) < 0.0001 && Math.abs(nz - obj.z) < 0.0001 && (!elev || Math.abs(nY - (obj.y || 0)) < 0.0001)) return;
     obj.x = nx; obj.z = nz; if (elev) obj.y = nY;
     const grp = objectsGroup.children.find(c2 => c2.userData.itemId === obj.id);
     if (grp) grp.position.set(nx, objectBaseY(obj), nz);
+    updateOutsideHint(nx, nz);
     updateSelectionVisual(); updateInspector(); positionRotationWheel();
     return;
   }
@@ -4203,6 +4245,7 @@ function onPointerUp(e) {
   }
   if (dragging) {
     const d = dragging; dragging = null; controls.enabled = (tool !== 'floor');
+    updateOutsideHint(0, 0, true);
     if (d.moved) {
       record();
       const obj = objectById(d.id);
