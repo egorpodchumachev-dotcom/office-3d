@@ -100,28 +100,28 @@ const CATALOG = [
   { id: 'daybed',     cat: 'soft', kind: 'daybed',     group: 'Кровати', name: 'Кушетка',              color: '#90958f', radius: 0.76 },
 
   /* ----- хранение ----- */
-  { id: 'wardrobe',      cat: 'storage', kind: 'wardrobe',      group: 'Хранение', name: 'Шкаф',              color: '#8a7763', radius: 0.56 },
-  { id: 'wardrobe_wide', cat: 'storage', kind: 'wardrobe_wide', group: 'Хранение', name: 'Шкаф широкий',      color: '#9b8770', radius: 0.92 },
-  { id: 'dresser',       cat: 'storage', kind: 'dresser',       group: 'Хранение', name: 'Комод',             color: '#9c8267', radius: 0.66 },
-  { id: 'shelf',         cat: 'storage', kind: 'shelf',         group: 'Хранение', name: 'Стеллаж',           color: '#7a604a', radius: 0.52 },
-  { id: 'bookshelf',     cat: 'storage', kind: 'bookshelf',     group: 'Хранение', name: 'Библиотека',        color: '#6f5945', radius: 0.78 },
-  { id: 'cabinet',       cat: 'storage', kind: 'cabinet',       group: 'Хранение', name: 'Тумба с дверцами',  color: '#a08a70', radius: 0.60 },
-  { id: 'sideboard',     cat: 'storage', kind: 'sideboard',     group: 'Хранение', name: 'Сервант',           color: '#84705a', radius: 0.84 },
-  { id: 'tv_stand',      cat: 'storage', kind: 'tv_stand',      group: 'Хранение', name: 'ТВ-тумба',          color: '#5e554b', radius: 0.80 },
-  { id: 'rack',          cat: 'storage', kind: 'rack',          group: 'Хранение', name: 'Вешалка',           color: '#6e5a46', radius: 0.26 },
-  { id: 'chest',         cat: 'storage', kind: 'chest',         group: 'Хранение', name: 'Сундук',            color: '#7f6043', radius: 0.56 },
+  { id: 'wardrobe',      cat: 'storage', kind: 'wardrobe',      group: 'Хранение', name: 'Шкаф',              color: '#8a7763', radius: 0.56, baseW: 1.02, baseL: 0.54, baseH: 2.08 },
+  { id: 'wardrobe_wide', cat: 'storage', kind: 'wardrobe_wide', group: 'Хранение', name: 'Шкаф широкий',      color: '#9b8770', radius: 0.92, baseW: 1.75, baseL: 0.54, baseH: 2.08 },
+  { id: 'dresser',       cat: 'storage', kind: 'dresser',       group: 'Хранение', name: 'Комод',             color: '#9c8267', radius: 0.66, baseW: 1.2, baseL: 0.5, baseH: 0.85 },
+  { id: 'shelf',         cat: 'storage', kind: 'shelf',         group: 'Хранение', name: 'Стеллаж',           color: '#7a604a', radius: 0.52, baseW: 1.0, baseL: 0.34, baseH: 1.84 },
+  { id: 'bookshelf',     cat: 'storage', kind: 'bookshelf',     group: 'Хранение', name: 'Библиотека',        color: '#6f5945', radius: 0.78, baseW: 1.45, baseL: 0.34, baseH: 1.84 },
+  { id: 'cabinet',       cat: 'storage', kind: 'cabinet',       group: 'Хранение', name: 'Тумба с дверцами',  color: '#a08a70', radius: 0.60, baseW: 1.1, baseL: 0.45, baseH: 0.95 },
+  { id: 'sideboard',     cat: 'storage', kind: 'sideboard',     group: 'Хранение', name: 'Сервант',           color: '#84705a', radius: 0.84, baseW: 1.6, baseL: 0.45, baseH: 0.72 },
+  { id: 'tv_stand',      cat: 'storage', kind: 'tv_stand',      group: 'Хранение', name: 'ТВ-тумба',          color: '#5e554b', radius: 0.80, baseW: 1.5, baseL: 0.4, baseH: 0.46 },
+  { id: 'rack',          cat: 'storage', kind: 'rack',          group: 'Хранение', name: 'Вешалка',           color: '#6e5a46', radius: 0.26, baseW: 0.5, baseL: 0.56, baseH: 1.78 },
+  { id: 'chest',         cat: 'storage', kind: 'chest',         group: 'Хранение', name: 'Сундук',            color: '#7f6043', radius: 0.56, baseW: 1.04, baseL: 0.54, baseH: 0.58 },
 
   /* ----- витрины и стеллажи ----- */
-  { id: 'vitrine_tall',    cat: 'storage', kind: 'vitrine_tall',    group: 'Витрины', name: 'Витрина высокая',    color: '#7a6a56', radius: 0.58 },
-  { id: 'vitrine_wide',    cat: 'storage', kind: 'vitrine_wide',    group: 'Витрины', name: 'Витрина широкая',    color: '#8d7b64', radius: 0.95 },
-  { id: 'vitrine_counter', cat: 'storage', kind: 'vitrine_counter', group: 'Витрины', name: 'Витрина-прилавок',   color: '#6d5d4a', radius: 0.78 },
-  { id: 'vitrine_round',   cat: 'storage', kind: 'vitrine_round',   group: 'Витрины', name: 'Витрина круглая',    color: '#8a7660', radius: 0.55 },
-  { id: 'vitrine_corner',  cat: 'storage', kind: 'vitrine_corner',  group: 'Витрины', name: 'Витрина угловая',    color: '#77654f', radius: 0.72 },
-  { id: 'shelf_tall',      cat: 'storage', kind: 'shelf_tall',      group: 'Стеллажи', name: 'Стеллаж высокий',   color: '#7a604a', radius: 0.52 },
-  { id: 'shelf_low',       cat: 'storage', kind: 'shelf_low',       group: 'Стеллажи', name: 'Стеллаж низкий',    color: '#9b8268', radius: 0.55 },
-  { id: 'shelf_open',      cat: 'storage', kind: 'shelf_open',      group: 'Стеллажи', name: 'Стеллаж открытый',  color: '#6f5945', radius: 0.86 },
-  { id: 'shelf_glass',     cat: 'storage', kind: 'shelf_glass',     group: 'Стеллажи', name: 'Стеллаж со стеклом',color: '#5f646a', radius: 0.8 },
-  { id: 'shelf_corner',    cat: 'storage', kind: 'shelf_corner',    group: 'Стеллажи', name: 'Стеллаж угловой',   color: '#846b51', radius: 0.85 },
+  { id: 'vitrine_tall',    cat: 'storage', kind: 'vitrine_tall',    group: 'Витрины', name: 'Витрина высокая',    color: '#7a6a56', radius: 0.58, baseW: 0.92, baseL: 0.52, baseH: 2.06 },
+  { id: 'vitrine_wide',    cat: 'storage', kind: 'vitrine_wide',    group: 'Витрины', name: 'Витрина широкая',    color: '#8d7b64', radius: 0.95, baseW: 1.72, baseL: 0.52, baseH: 2.06 },
+  { id: 'vitrine_counter', cat: 'storage', kind: 'vitrine_counter', group: 'Витрины', name: 'Витрина-прилавок',   color: '#6d5d4a', radius: 0.78, baseW: 1.51, baseL: 0.73, baseH: 1.56 },
+  { id: 'vitrine_round',   cat: 'storage', kind: 'vitrine_round',   group: 'Витрины', name: 'Витрина круглая',    color: '#8a7660', radius: 0.55, baseW: 0.94, baseL: 0.94, baseH: 1.9 },
+  { id: 'vitrine_corner',  cat: 'storage', kind: 'vitrine_corner',  group: 'Витрины', name: 'Витрина угловая',    color: '#77654f', radius: 0.72, baseW: 1.25, baseL: 0.52, baseH: 2.06 },
+  { id: 'shelf_tall',      cat: 'storage', kind: 'shelf_tall',      group: 'Стеллажи', name: 'Стеллаж высокий',   color: '#7a604a', radius: 0.52, baseW: 0.9, baseL: 0.38, baseH: 2.18 },
+  { id: 'shelf_low',       cat: 'storage', kind: 'shelf_low',       group: 'Стеллажи', name: 'Стеллаж низкий',    color: '#9b8268', radius: 0.55, baseW: 0.9, baseL: 0.38, baseH: 0.85 },
+  { id: 'shelf_open',      cat: 'storage', kind: 'shelf_open',      group: 'Стеллажи', name: 'Стеллаж открытый',  color: '#6f5945', radius: 0.86, baseW: 1.75, baseL: 0.38, baseH: 1.88 },
+  { id: 'shelf_glass',     cat: 'storage', kind: 'shelf_glass',     group: 'Стеллажи', name: 'Стеллаж со стеклом',color: '#5f646a', radius: 0.8, baseW: 1.2, baseL: 0.38, baseH: 1.88 },
+  { id: 'shelf_corner',    cat: 'storage', kind: 'shelf_corner',    group: 'Стеллажи', name: 'Стеллаж угловой',   color: '#846b51', radius: 0.85, baseW: 1.45, baseL: 1.45, baseH: 1.88 },
 
   /* ----- транспорт ----- */
   { id: 'moto_classic',      cat: 'transport', kind: 'moto_classic',      group: 'Мотоциклы',    name: 'Мотоцикл классик',      color: '#7a2f2a', baseW: 0.82, baseL: 2.15, radius: 1.05 },
@@ -399,8 +399,9 @@ function buildTable(g, kind, main, darkWood, metal, white, dark) {
     const s = kind === 'table_corner_r' ? 1 : -1;
     addBox(g, 1.7, 0.07, 0.75, main, 0, 0.76, -0.4);
     addBox(g, 0.75, 0.07, 1.3, main, s * 0.475, 0.76, 0.35);
-    [[-0.82, -0.75], [0.82, -0.75], [-0.82, 0.13], [s * 0.82, 0.13], [0.12 * s, 0.95]].forEach(([x, z]) => addBox(g, 0.055, 0.72, 0.055, darkWood, x, 0.36, z));
+    [[-0.82, -0.75], [0.82, -0.75], [-0.82, -0.14], [0.82, -0.14], [s * 0.82, 0.14], [s * 0.13, 0.93]].forEach(([x, z]) => addBox(g, 0.055, 0.72, 0.055, darkWood, x, 0.36, z));
     addBox(g, 1.5, 0.05, 0.05, darkWood, 0, 0.68, -0.75);
+    addBox(g, 0.05, 0.05, 1.2, darkWood, s * 0.475, 0.68, 0.35);
   } else if (kind === 'table_bar') {
     addBox(g, 0.95, 0.07, 0.5, main, 0, 1.04, 0);
     [[-0.39, -0.17], [0.39, -0.17], [-0.39, 0.17], [0.39, 0.17]].forEach(([x, z]) => addBox(g, 0.045, 1.0, 0.045, darkWood, x, 0.5, z));
@@ -2055,6 +2056,13 @@ function refreshOpeningGroup(o) {
 }
 function objectScaleFor(o) {
   const meta = OBJECT_BY_KIND[o.kind] || {};
+  if (meta.baseH) {
+    return {
+      x: meta.baseW ? (o.w ? o.w / meta.baseW : (o.scale ?? 1)) : (o.scale ?? 1),
+      y: o.h ? o.h / meta.baseH : (o.scale ?? 1),
+      z: meta.baseL ? (o.l ? o.l / meta.baseL : (o.scale ?? 1)) : (o.scale ?? 1)
+    };
+  }
   if (meta.baseW && meta.baseL) return { x: (o.w || meta.baseW) / meta.baseW, y: o.scale ?? 1, z: (o.l || meta.baseL) / meta.baseL };
   return { x: o.scale ?? 1, y: o.scale ?? 1, z: o.scale ?? 1 };
 }
@@ -2362,7 +2370,7 @@ function chooseCatalog(id) {
     currentOpening = item; currentObject = null; setTool('opening');
     showToast(item.name + ': кликните по стене, чтобы установить');
   } else {
-    currentObject = { catalogId: item.id, kind: item.kind, color: item.color, baseW: item.baseW || null, baseL: item.baseL || null };
+    currentObject = { catalogId: item.id, kind: item.kind, color: item.color, baseW: item.baseW || null, baseL: item.baseL || null, baseH: item.baseH || null };
     ghostRot = 0; ghostScale = 1; setTool('place');
     showToast(item.name + ': кликните по плану, чтобы поставить');
   }
@@ -2392,7 +2400,10 @@ function buildGhostForCurrent() {
       o.castShadow = false; o.receiveShadow = false;
     }
   });
-  if (currentObject.baseW && currentObject.baseL) g.scale.set((currentObject.w || currentObject.baseW) / currentObject.baseW, ghostScale, (currentObject.l || currentObject.baseL) / currentObject.baseL);
+  if (currentObject.baseW && currentObject.baseL) {
+    const gy = currentObject.baseH ? ((currentObject.h || currentObject.baseH) / currentObject.baseH) : ghostScale;
+    g.scale.set((currentObject.w || currentObject.baseW) / currentObject.baseW, gy, (currentObject.l || currentObject.baseL) / currentObject.baseL);
+  }
   else g.scale.setScalar(ghostScale);
   g.rotation.y = deg(ghostRot);
   ghostGroup = g;
@@ -2725,7 +2736,7 @@ function placeObjectAt(x, z) {
   const overlap = overlapsAny(x, z, currentObject.kind, scale);
   const item = OBJECT_BY_KIND[currentObject.kind];
   const obj = { id: state.nextId++, kind: currentObject.kind, x, z, rot: ghostRot, scale, color: currentObject.color };
-  if (item && item.baseW && item.baseL) { obj.w = currentObject.w || item.baseW; obj.l = currentObject.l || item.baseL; }
+  if (item && item.baseW && item.baseL) { obj.w = currentObject.w || item.baseW; obj.l = currentObject.l || item.baseL; if (item.baseH) obj.h = currentObject.h || item.baseH; }
   if (item && item.elev) obj.y = findTableTopAt(x, z) ?? 0;
   state.objects.push(obj);
   rebuildObjects(); record(); updateStats();
@@ -2943,7 +2954,7 @@ function updateInspector() {
   if (!obj && !wall && !floor && !opening) {
     $('inspectorEmpty').hidden = false; $('inspectorBody').hidden = true;
     $('inspectorTitle').textContent = 'Объект';
-    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insElevBlock', false);
+    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false);
     inspectorSync = false; return;
   }
   $('inspectorEmpty').hidden = true; $('inspectorBody').hidden = false;
@@ -2957,20 +2968,27 @@ function updateInspector() {
     $('insScaleLabel').textContent = (obj.scale ?? 1).toFixed(1).replace('.', ',');
     $('insColor').value = obj.color; $('insColorText').textContent = String(obj.color).toUpperCase();
     const itemMeta = OBJECT_BY_KIND[obj.kind] || meta;
-    const hasSize = !!(itemMeta.baseW && itemMeta.baseL);
+    const hasStoreDims = !!(itemMeta.baseW && itemMeta.baseL && itemMeta.baseH);
+    const hasSize = !!(itemMeta.baseW && itemMeta.baseL && !itemMeta.baseH);
     const hasElev = !!itemMeta.elev;
-    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', !hasSize); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize); show('insElevBlock', hasElev);
+    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', !hasSize && !hasStoreDims); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize); show('insStorageBlock', hasStoreDims); show('insElevBlock', hasElev);
+    const fillMC = (mId, cId, v) => { $(mId).value = Math.floor(v + 1e-6); $(cId).value = Math.min(99, Math.max(0, Math.round((v - Math.floor(v + 1e-6)) * 100))); };
     if (hasElev) {
       const oy = obj.y || 0;
       $('insElevM').value = Math.floor(oy + 1e-6); $('insElevCm').value = Math.min(99, Math.max(0, Math.round((oy - Math.floor(oy + 1e-6)) * 100)));
     }
     if (hasSize) {
       const ow = obj.w || itemMeta.baseW, ol = obj.l || itemMeta.baseL;
-      $('insObjWM').value = Math.floor(ow + 1e-6); $('insObjWCm').value = Math.min(99, Math.max(0, Math.round((ow - Math.floor(ow + 1e-6)) * 100)));
-      $('insObjLM').value = Math.floor(ol + 1e-6); $('insObjLCm').value = Math.min(99, Math.max(0, Math.round((ol - Math.floor(ol + 1e-6)) * 100)));
+      fillMC('insObjWM', 'insObjWCm', ow); fillMC('insObjLM', 'insObjLCm', ol);
+    }
+    if (hasStoreDims) {
+      const sm = obj.scale ?? 1;
+      fillMC('insStorWM', 'insStorWCm', obj.w || itemMeta.baseW * sm);
+      fillMC('insStorDM', 'insStorDCm', obj.l || itemMeta.baseL * sm);
+      fillMC('insStorHM', 'insStorHCm', obj.h || itemMeta.baseH * sm);
     }
     $('insDelete').textContent = 'Удалить объект';
-    $('insNote').textContent = hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.');
+    $('insNote').textContent = hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? 'Шкаф/стеллаж: ширина — вдоль стены, толщина — глубина, длина — высота. Размеры меняются отдельно, предмет прижимается к стене.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.'));
   } else if (wall) {
     const wItem = CATALOG.find(x => x.cat === 'walls' && x.color === wall.color);
     const { len, angle } = wallLengthAngle(wall);
@@ -2980,7 +2998,7 @@ function updateInspector() {
     $('insWallM').value = Math.floor(len + 1e-6);
     $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
     $('insWallAngle').value = Math.round(angle);
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false); show('insElevBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false);
     $('insDelete').textContent = 'Удалить стену';
     $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
   } else if (opening) {
@@ -2991,14 +3009,14 @@ function updateInspector() {
     $('insOpeningWM').value = Math.floor(opening.width + 1e-6); $('insOpeningWCm').value = Math.min(99, Math.max(0, Math.round((opening.width - Math.floor(opening.width + 1e-6)) * 100)));
     $('insOpeningHM').value = Math.floor(opening.height + 1e-6); $('insOpeningHCm').value = Math.min(99, Math.max(0, Math.round((opening.height - Math.floor(opening.height + 1e-6)) * 100)));
     $('insColor').value = opening.color || '#2b2d31'; $('insColorText').textContent = String(opening.color || '#2b2d31').toUpperCase();
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insElevBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false);
     $('insDelete').textContent = isWallDec ? 'Удалить декор' : (isDoor ? 'Удалить дверь' : 'Удалить окно');
     $('insNote').textContent = isWallDec ? 'Настенный декор можно перетаскивать по стене мышью; ширина, высота и цвет меняются здесь.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Дверь или окно можно перетаскивать мышью вдоль стены или на другую стену.';
   } else {
     const w = Math.abs(floor.x2 - floor.x1), d = Math.abs(floor.z2 - floor.z1);
     $('inspectorTitle').textContent = 'Пол';
     $('insKind').textContent = floorItem ? `Пол · ${floorItem.name} · ${w.toFixed(2).replace('.', ',')}×${d.toFixed(2).replace('.', ',')} м` : 'Пол';
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insElevBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false);
     $('insDelete').textContent = 'Удалить пол';
     $('insNote').textContent = 'Пол — свободная прямоугольная зона без привязки к клеткам. Размер и материал указаны в типе.';
   }
@@ -3119,6 +3137,21 @@ function applyObjectSize() {
   showToast('Размеры: ' + obj.w.toFixed(2).replace('.', ',') + ' × ' + obj.l.toFixed(2).replace('.', ',') + ' м');
 }
 ['insObjWM', 'insObjWCm', 'insObjLM', 'insObjLCm'].forEach(id => $(id).addEventListener('change', applyObjectSize));
+function applyStorageSize() {
+  if (inspectorSync) return;
+  const obj = objectById(selectedId); if (!obj) return;
+  const meta = OBJECT_BY_KIND[obj.kind] || {};
+  if (!meta.baseH) return;
+  const readM = (mId, cId) => (Number(String($(mId).value).replace(',', '.')) || 0) + (Number(String($(cId).value).replace(',', '.')) || 0) / 100;
+  const nw = clamp(readM('insStorWM', 'insStorWCm'), 0.2, 15);
+  const nd = clamp(readM('insStorDM', 'insStorDCm'), 0.08, 5);
+  const nh = clamp(readM('insStorHM', 'insStorHCm'), 0.1, WALL_H);
+  obj.w = nw; obj.l = nd; obj.h = nh;
+  const cp = clampToRoom(obj.x, obj.z, obj); obj.x = cp.x; obj.z = cp.z;
+  updateInspectorObject(o => {}, true); updateInspector();
+  showToast('Размеры: ширина ' + nw.toFixed(2).replace('.', ',') + ' × толщина ' + nd.toFixed(2).replace('.', ',') + ' × длина ' + nh.toFixed(2).replace('.', ',') + ' м');
+}
+['insStorWM', 'insStorWCm', 'insStorDM', 'insStorDCm', 'insStorHM', 'insStorHCm'].forEach(id => $(id).addEventListener('change', applyStorageSize));
 $('insDelete').addEventListener('click', deleteSelected);
 
 function rotateSelected(delta) {
