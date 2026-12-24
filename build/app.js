@@ -220,7 +220,7 @@ let ghostRot = 0, ghostScale = 1;
 let wallStart = null, wallHover = null, wallExact = null, wallLastPoint = null;
 let floorDraw = null, floorPreview = null;
 let painting = false, paintBefore = null, paintChanged = false;
-let dragging = null, pointerDown = null;
+let dragging = null, draggingOpening = null, pointerDown = null;
 let history = [], histIndex = -1, restoring = false;
 let dirty = false, autosaveTimer = null;
 let currentCat = 'walls';
@@ -1696,12 +1696,21 @@ function rebuildOpenings() {
     const effW = Math.min(o.width || 0.9, Math.max(0.25, len - 0.06));
     const halfT = (effW / 2 + 0.02) / len;
     const tt = halfT >= 0.5 ? 0.5 : clamp(o.t ?? 0.5, halfT, 1 - halfT);
+    o.t = tt;
     const g = buildOpening({ ...o, width: effW });
     g.position.set(w.x1 + dx * tt, 0, w.z1 + dz * tt);
     g.rotation.y = Math.atan2(-dz, dx);
     g.userData.openingId = o.id;
     openingsGroup.add(g);
   }
+}
+function refreshOpeningGroup(o) {
+  const w = state.walls.find(x => x.id === o.wallId); if (!w) return null;
+  const g = openingsGroup.children.find(c => c.userData.openingId === o.id); if (!g) return null;
+  const dx = w.x2 - w.x1, dz = w.z2 - w.z1;
+  g.position.set(w.x1 + dx * (o.t ?? 0.5), 0, w.z1 + dz * (o.t ?? 0.5));
+  g.rotation.y = Math.atan2(-dz, dx);
+  return g;
 }
 function objectScaleFor(o) {
   const meta = OBJECT_BY_KIND[o.kind] || {};
@@ -2436,7 +2445,7 @@ function placeOpeningFromEvent(e) {
   const item = currentOpening;
   const o = { id: state.nextId++, cat: item.cat, type: item.kind, style: item.style, name: item.name, color: item.color, width: pl.width, height: Math.min(item.height || 2.1, WALL_H - (item.sill || 0)), sill: item.sill || 0, wallId: pl.wall.id, t: pl.t };
   state.openings.push(o);
-  rebuildWalls(); rebuildOpenings(); clearOpeningGhost(); record(); updateStats(); selectOpening(o.id);
+  rebuildWalls(); rebuildOpenings(); clearOpeningGhost(); record(); updateStats(); selectOpening(o.id); setTool('select');
   showToast(item.name + ' установлен: ' + o.width.toFixed(2).replace('.', ',') + ' × ' + o.height.toFixed(2).replace('.', ',') + ' м', 'ok');
   return true;
 }
@@ -2523,7 +2532,7 @@ function updateInspector() {
     $('insColor').value = opening.color || '#2b2d31'; $('insColorText').textContent = String(opening.color || '#2b2d31').toUpperCase();
     show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insElevBlock', false);
     $('insDelete').textContent = isWallDec ? 'Удалить декор' : (isDoor ? 'Удалить дверь' : 'Удалить окно');
-    $('insNote').textContent = isWallDec ? 'Настенный декор привязан к стене: ширину, высоту и цвет можно менять.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Дверь или окно привязаны к стене.';
+    $('insNote').textContent = isWallDec ? 'Настенный декор можно перетаскивать по стене мышью; ширина, высота и цвет меняются здесь.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Дверь или окно можно перетаскивать мышью вдоль стены или на другую стену.';
   } else {
     const w = Math.abs(floor.x2 - floor.x1), d = Math.abs(floor.z2 - floor.z1);
     $('inspectorTitle').textContent = 'Пол';
@@ -3051,6 +3060,15 @@ function onPointerDown(e) {
       const obj = objectById(hit.id);
       dragging = { id: hit.id, startX: obj.x, startZ: obj.z, grabX: g ? g.x : obj.x, grabZ: g ? g.z : obj.z, moved: false };
       controls.enabled = false;
+    } else {
+      const h = pickAny(e);
+      if (h && h.type === 'opening') {
+        selectOpening(h.id);
+        draggingOpening = { id: h.id, moved: false };
+        controls.enabled = false;
+        e.preventDefault();
+        return;
+      }
     }
   }
   if (tool === 'place') { updateGhostFromEvent(e); }
@@ -3073,6 +3091,25 @@ function onPointerMove(e) {
     floorDraw.z2 = clamp(snapFree(g.z), -HALF, HALF);
     if (pointerDown) pointerDown.moved = true;
     updateFloorPreview();
+    return;
+  }
+  if (draggingOpening) {
+    if (!pointerDown || !pointerDown.moved) return;
+    draggingOpening.moved = true;
+    const o = state.openings.find(x => x.id === draggingOpening.id); if (!o) return;
+    const hit = wallHitAtClient(e);
+    let wall = null, point = null;
+    if (hit) { wall = hit.wall; point = hit.point; }
+    else {
+      const g = groundHit(e); const w = state.walls.find(x => x.id === o.wallId);
+      if (g && w) { wall = w; point = new THREE.Vector3(g.x, 1.0, g.z); }
+    }
+    if (!wall || !point) return;
+    const pl = openingPlacement({ width: o.width || o.width === 0 ? o.width : 0.9, height: o.height, sill: o.sill }, wall, point);
+    if (!pl) return;
+    if (o.wallId === wall.id && Math.abs((o.t ?? 0.5) - pl.t) < 0.0004) return;
+    o.wallId = wall.id; o.t = pl.t;
+    refreshOpeningGroup(o); updateSelectionVisual();
     return;
   }
   if (dragging) {
@@ -3124,6 +3161,17 @@ function onPointerUp(e) {
       showToast(`Пол добавлен: ${w.toFixed(2).replace('.', ',')} × ${dep.toFixed(2).replace('.', ',')} м`, 'ok');
     } else showToast('Протяните мышь, чтобы задать площадь пола', 'warn');
     syncToolButtons();
+    return;
+  }
+  if (draggingOpening) {
+    const d = draggingOpening; draggingOpening = null; controls.enabled = (tool !== 'floor'); pointerDown = null;
+    if (d.moved) {
+      const o = state.openings.find(x => x.id === d.id);
+      rebuildWalls();
+      if (o) refreshOpeningGroup(o);
+      updateSelectionVisual(); updateInspector(); record();
+      showToast((o && o.name ? o.name : 'Проём') + ' перемещён');
+    }
     return;
   }
   if (dragging) {
@@ -3240,7 +3288,7 @@ function handleTap(e) {
 renderer.domElement.addEventListener('pointerdown', onPointerDown, true);
 window.addEventListener('pointermove', onPointerMove);
 window.addEventListener('pointerup', onPointerUp);
-window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; floorDraw = null; clearFloorPreview(); hammering = false; controls.enabled = (tool !== 'floor'); });
+window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; draggingOpening = null; floorDraw = null; clearFloorPreview(); hammering = false; controls.enabled = (tool !== 'floor'); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
 ['buildWallM', 'buildWallCm', 'buildWallAngle'].forEach(id => {
