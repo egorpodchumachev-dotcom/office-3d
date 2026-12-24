@@ -7,7 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
    Юниверсал Моторс — Build Mode / планировщик пространства
    ============================================================ */
 const GRID = 50, HALF = 25, WALL_H = 2.5, WALL_T = 0.2;
-const STORAGE_KEY = 'um_build_mode_v4';
+const STORAGE_KEY = 'um_build_mode_v5';
 
 const OBJECT_META = {};
 const CATALOG = [
@@ -55,16 +55,20 @@ const CATALOG = [
   { id: 'window_vitrage',   cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно-витраж', style: 'vitrage', color: '#2b2d31', width: 2.6, height: 2.0, sill: 0.4, radius: 0.4 },
 
   /* ----- столы: 10 форм ----- */
-  { id: 'table_rect',       cat: 'tables', kind: 'table_rect',       group: 'Столы', name: 'Стол прямоугольный', color: '#8b6a45', radius: 0.72 },
-  { id: 'table_square',     cat: 'tables', kind: 'table_square',     group: 'Столы', name: 'Стол квадратный',    color: '#9a7a54', radius: 0.55 },
-  { id: 'table_round',      cat: 'tables', kind: 'table_round',      group: 'Столы', name: 'Стол круглый',       color: '#8b6a45', radius: 0.68 },
-  { id: 'table_oval',       cat: 'tables', kind: 'table_oval',       group: 'Столы', name: 'Стол овальный',      color: '#a58a68', radius: 0.68 },
-  { id: 'table_corner_l',   cat: 'tables', kind: 'table_corner_l',   group: 'Столы', name: 'Стол угловой левый', color: '#7f6244', radius: 0.95 },
-  { id: 'table_corner_r',   cat: 'tables', kind: 'table_corner_r',   group: 'Столы', name: 'Стол угловой правый',color: '#7f6244', radius: 0.95 },
-  { id: 'table_bar',        cat: 'tables', kind: 'table_bar',        group: 'Столы', name: 'Стол барный',        color: '#6d5640', radius: 0.52 },
-  { id: 'table_coffee',     cat: 'tables', kind: 'table_coffee',     group: 'Столы', name: 'Стол журнальный',    color: '#9c7d59', radius: 0.58 },
-  { id: 'table_conference', cat: 'tables', kind: 'table_conference', group: 'Столы', name: 'Стол конференц',     color: '#775b3e', radius: 1.05 },
-  { id: 'table_semi',       cat: 'tables', kind: 'table_semi',       group: 'Столы', name: 'Стол-консоль',       color: '#a3835e', radius: 0.62 },
+  { id: 'table_rect',       cat: 'tables', kind: 'table_rect',       group: 'Столы', name: 'Стол прямоугольный', color: '#8b6a45', baseW: 1.3, baseL: 0.75, radius: 0.72 },
+  { id: 'table_square',     cat: 'tables', kind: 'table_square',     group: 'Столы', name: 'Стол квадратный',    color: '#9a7a54', baseW: 0.95, baseL: 0.95, radius: 0.55 },
+  { id: 'table_round',      cat: 'tables', kind: 'table_round',      group: 'Столы', name: 'Стол круглый',       color: '#8b6a45', baseW: 1.36, baseL: 1.36, radius: 0.68 },
+  { id: 'table_oval',       cat: 'tables', kind: 'table_oval',       group: 'Столы', name: 'Стол овальный',      color: '#a58a68', baseW: 1.44, baseL: 0.92, radius: 0.68 },
+  { id: 'table_corner_l',   cat: 'tables', kind: 'table_corner_l',   group: 'Столы', name: 'Стол угловой левый', color: '#7f6244', baseW: 1.7, baseL: 1.78, radius: 0.95 },
+  { id: 'table_corner_r',   cat: 'tables', kind: 'table_corner_r',   group: 'Столы', name: 'Стол угловой правый',color: '#7f6244', baseW: 1.7, baseL: 1.78, radius: 0.95 },
+  { id: 'table_bar',        cat: 'tables', kind: 'table_bar',        group: 'Столы', name: 'Стол барный',        color: '#6d5640', baseW: 0.95, baseL: 0.5, radius: 0.52 },
+  { id: 'table_coffee',     cat: 'tables', kind: 'table_coffee',     group: 'Столы', name: 'Стол журнальный',    color: '#9c7d59', baseW: 1.0, baseL: 0.58, radius: 0.58 },
+  { id: 'table_conference', cat: 'tables', kind: 'table_conference', group: 'Столы', name: 'Стол конференц',     color: '#775b3e', baseW: 2.0, baseL: 0.9, radius: 1.05 },
+  { id: 'table_semi',       cat: 'tables', kind: 'table_semi',       group: 'Столы', name: 'Стол-консоль',       color: '#a3835e', baseW: 1.44, baseL: 0.72, radius: 0.62 },
+  { id: 'table_director_long', cat: 'tables', kind: 'table_director_long', group: 'Столы', name: 'Стол руководителя длинный', color: '#6d5038', baseW: 2.4, baseL: 1.0, radius: 1.35 },
+  { id: 'table_staff',         cat: 'tables', kind: 'table_staff',         group: 'Столы', name: 'Стол сотрудника прямоугольный', color: '#8a6a47', baseW: 1.4, baseL: 0.7, radius: 0.82 },
+  { id: 'table_regular',       cat: 'tables', kind: 'table_regular',       group: 'Столы', name: 'Стол прямоугольный обычный', color: '#9a7a54', baseW: 1.2, baseL: 0.7, radius: 0.72 },
+  { id: 'table_semi_office',   cat: 'tables', kind: 'table_semi_office',   group: 'Столы', name: 'Стол полукруглый офисный', color: '#8b6a45', baseW: 1.7, baseL: 0.85, radius: 0.98 },
 
   /* ----- стулья и мягкая мебель ----- */
   { id: 'chair',       cat: 'chairs', kind: 'chair',       group: 'Стулья', name: 'Стул прямой',       color: '#b5a58f', radius: 0.36 },
@@ -76,6 +80,11 @@ const CATALOG = [
   { id: 'chair_soft',  cat: 'chairs', kind: 'chair_soft',  group: 'Стулья', name: 'Стул мягкий',       color: '#8d6f63', radius: 0.38 },
   { id: 'chair_arm',   cat: 'chairs', kind: 'chair_arm',   group: 'Стулья', name: 'Стул с подлокотниками', color: '#7c6b5a', radius: 0.44 },
   { id: 'stool_square',cat: 'chairs', kind: 'stool_square',group: 'Стулья', name: 'Табурет квадратный',color: '#a58c70', radius: 0.30 },
+  { id: 'chair_director', cat: 'chairs', kind: 'chair_director', group: 'Офисные кресла', name: 'Кресло руководителя', color: '#3d2f28', radius: 0.55 },
+  { id: 'chair_office',   cat: 'chairs', kind: 'chair_office',   group: 'Офисные кресла', name: 'Кресло сотрудника', color: '#484b50', radius: 0.50 },
+  { id: 'chair_ergo',     cat: 'chairs', kind: 'chair_ergo',     group: 'Офисные кресла', name: 'Кресло эргономичное', color: '#35383d', radius: 0.52 },
+  { id: 'chair_operator', cat: 'chairs', kind: 'chair_operator', group: 'Офисные кресла', name: 'Кресло оператора', color: '#585d63', radius: 0.50 },
+  { id: 'chair_visitor',  cat: 'chairs', kind: 'chair_visitor',  group: 'Офисные кресла', name: 'Кресло посетителя', color: '#7c6a58', radius: 0.46 },
   { id: 'pouf',        cat: 'chairs', kind: 'pouf',        group: 'Пуфы',   name: 'Пуф',               color: '#8a6f5c', radius: 0.32 },
 
   { id: 'sofa2',  cat: 'soft', kind: 'sofa2',  group: 'Диваны', name: 'Диван 2-местный', color: '#7d838a', radius: 0.86 },
@@ -135,6 +144,14 @@ const CATALOG = [
   { id: 'plant_cactus',cat: 'decor', kind: 'plant_cactus',group: 'Растения', name: 'Кактус в горшке',  color: '#4f8f58', radius: 0.30 },
   { id: 'plant_orchid',cat: 'decor', kind: 'plant_orchid',group: 'Растения', name: 'Орхидея',          color: '#d8a6c4', radius: 0.32 },
   { id: 'decor_books', cat: 'decor', kind: 'decor_books', group: 'Декор', name: 'Стопка книг',         color: '#7a3d35', radius: 0.28 },
+  { id: 'flower_roses',     cat: 'decor', kind: 'flower_roses',     group: 'Цветы', name: 'Горшок с розами',        color: '#c9555d', radius: 0.34 },
+  { id: 'flower_daisies',   cat: 'decor', kind: 'flower_daisies',   group: 'Цветы', name: 'Ромашки в горшке',       color: '#f0ede4', radius: 0.32 },
+  { id: 'flower_sunflowers',cat: 'decor', kind: 'flower_sunflowers',group: 'Цветы', name: 'Подсолнухи',             color: '#e6b83c', radius: 0.34 },
+  { id: 'flower_lavender',  cat: 'decor', kind: 'flower_lavender',  group: 'Цветы', name: 'Лаванда в горшке',       color: '#8e7bb8', radius: 0.30 },
+  { id: 'wall_flowers_box',   cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Настенный ящик с цветами', style: 'wf_box', color: '#6d4c35', width: 0.85, height: 0.5, sill: 1.35, radius: 0.3 },
+  { id: 'wall_flowers_pots',  cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Настенные горшочки с цветами', style: 'wf_pots', color: '#b89d7a', width: 0.9, height: 0.5, sill: 1.35, radius: 0.3 },
+  { id: 'wall_flowers_basket',cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Подвесное кашпо с цветами', style: 'wf_basket', color: '#9e7d56', width: 0.55, height: 0.8, sill: 1.25, radius: 0.3 },
+  { id: 'wall_flowers_shelf', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Полка с цветами и вазой', style: 'wf_shelf', color: '#e6e0d5', width: 0.85, height: 0.75, sill: 1.2, radius: 0.3 },
   { id: 'vase',        cat: 'decor', kind: 'vase',        group: 'Декор', name: 'Ваза',                color: '#c1a789', radius: 0.20 },
   { id: 'vase_floor',  cat: 'decor', kind: 'vase_floor',  group: 'Декор', name: 'Напольная ваза',      color: '#b59b7e', radius: 0.26 },
   { id: 'mirror',      cat: 'decor', kind: 'mirror',      group: 'Декор', name: 'Зеркало',             color: '#b9a17f', radius: 0.30 },
@@ -152,7 +169,12 @@ const CATALOG = [
   { id: 'lamp_red',      cat: 'light', kind: 'lamp_red',      group: 'Свет', name: 'Лампа красный абажур', color: '#E9001C', radius: 0.28 },
   { id: 'lamp_small',    cat: 'light', kind: 'lamp_small',    group: 'Свет', name: 'Лампа низкая',       color: '#f0c36b', radius: 0.22 },
   { id: 'lamp_twin',     cat: 'light', kind: 'lamp_twin',     group: 'Свет', name: 'Лампа с двумя плафонами', color: '#e6cf9e', radius: 0.36 },
-  { id: 'lamp_lantern',  cat: 'light', kind: 'lamp_lantern',  group: 'Свет', name: 'Фонарь напольный',   color: '#e6c584', radius: 0.26 }
+  { id: 'lamp_lantern',  cat: 'light', kind: 'lamp_lantern',  group: 'Свет', name: 'Фонарь напольный',   color: '#e6c584', radius: 0.26 },
+  { id: 'ceil_panel',   cat: 'light', kind: 'ceil_panel',   group: 'Потолочный свет', name: 'Офисная потолочная панель 60×60', color: '#f7f4ec', radius: 0.45, ceil: true },
+  { id: 'ceil_linear',  cat: 'light', kind: 'ceil_linear',  group: 'Потолочный свет', name: 'Потолочный светильник линейный', color: '#f2efe8', radius: 0.80, ceil: true },
+  { id: 'ceil_ring',    cat: 'light', kind: 'ceil_ring',    group: 'Потолочный свет', name: 'Кольцевой потолочный светильник', color: '#f5f0e4', radius: 0.55, ceil: true },
+  { id: 'ceil_disc',    cat: 'light', kind: 'ceil_disc',    group: 'Потолочный свет', name: 'Потолочный светильник-диск', color: '#f3eee5', radius: 0.45, ceil: true },
+  { id: 'ceil_pendant', cat: 'light', kind: 'ceil_pendant', group: 'Потолочный свет', name: 'Офисный подвесной светильник', color: '#e9e2d3', radius: 0.48, ceil: true },
 ];
 
 for (const it of CATALOG) {
@@ -372,6 +394,39 @@ function buildTable(g, kind, main, darkWood, metal, white, dark) {
     const top = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.06, 28, 1, false, 0, Math.PI), main);
     top.position.set(0, 0.76, 0); top.rotation.y = Math.PI / 2; top.castShadow = true; top.receiveShadow = true; g.add(top);
     [[-0.55, -0.05], [0.55, -0.05], [0, -0.05]].forEach(([x, z]) => addBox(g, 0.05, 0.72, 0.05, darkWood, x, 0.36, z));
+  } else if (kind === 'table_director_long') {
+    // длинный стол руководителя 2.4 × 1.0
+    addBox(g, 2.4, 0.07, 1.0, main, 0, 0.76, 0);
+    const wMat = mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, -0.02, -0.06).getStyle(), 0.7);
+    [-0.92, 0.92].forEach(x => { addBox(g, 0.46, 0.68, 0.82, wMat, x, 0.38, 0); addBox(g, 0.5, 0.06, 0.86, darkWood, x, 0.03, 0); });
+    addBox(g, 1.38, 0.42, 0.06, wMat, 0, 0.55, -0.4);
+    addBox(g, 0.5, 0.03, 0.03, metal, 0.92, 0.55, 0.415); addBox(g, 0.05, 0.16, 0.035, metal, 0.92, 0.56, 0.43);
+    addBox(g, 0.5, 0.03, 0.03, metal, 0.92, 0.36, 0.415); addBox(g, 0.05, 0.16, 0.035, metal, 0.92, 0.37, 0.43);
+    addCyl(g, 0.065, 0.065, 0.012, mat('#2c2d30', 0.5), -0.55, 0.8, -0.25, 20);
+    addBox(g, 0.62, 0.025, 0.3, darkWood, 0, 0.805, 0.12);
+    addBox(g, 0.3, 0.03, 0.22, mat('#e8e1d5', 0.9), -0.1, 0.825, 0.12);
+  } else if (kind === 'table_staff') {
+    // стол сотрудника 1.4 × 0.7
+    addBox(g, 1.4, 0.06, 0.7, main, 0, 0.75, 0);
+    addBox(g, 1.3, 0.06, 0.04, darkWood, 0, 0.67, -0.3);
+    [[-0.63, -0.28], [0.63, -0.28], [-0.63, 0.28], [0.63, 0.28]].forEach(([x, z]) => addBox(g, 0.055, 0.72, 0.055, metal, x, 0.36, z));
+    addBox(g, 0.44, 0.56, 0.56, mat('#dcd5c9', 0.65), 0.42, 0.34, 0.0);
+    [0.2, 0.34, 0.48].forEach(y => { addBox(g, 0.4, 0.12, 0.02, mat('#ece7de', 0.6), 0.42, y, 0.29); addBox(g, 0.14, 0.018, 0.025, metal, 0.42, y, 0.31); });
+    addCyl(g, 0.055, 0.055, 0.012, mat('#2c2d30', 0.5), -0.35, 0.79, -0.16, 18);
+    addBox(g, 0.24, 0.18, 0.015, mat('#2b2c2f', 0.5), -0.08, 0.83, 0.06).rotation.x = -0.32;
+  } else if (kind === 'table_regular') {
+    // обычный прямоугольный стол 1.2 × 0.7
+    addBox(g, 1.2, 0.06, 0.7, main, 0, 0.75, 0);
+    tableLegs(g, 1.2, 0.7, 0.72, darkWood, 0.1);
+    addBox(g, 1.02, 0.06, 0.045, darkWood, 0, 0.67, -0.27); addBox(g, 1.02, 0.06, 0.045, darkWood, 0, 0.67, 0.27);
+    addBox(g, 0.05, 0.06, 0.54, darkWood, -0.51, 0.67, 0); addBox(g, 0.05, 0.06, 0.54, darkWood, 0.51, 0.67, 0);
+  } else if (kind === 'table_semi_office') {
+    // полукруглый офисный стол 1.7 × 0.85
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.06, 40, 1, false, -Math.PI / 2, Math.PI), main);
+    top.position.set(0, 0.75, -0.425); top.castShadow = true; top.receiveShadow = true; g.add(top);
+    addBox(g, 1.42, 0.38, 0.055, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, -0.05).getStyle(), 0.7), 0, 0.55, -0.38);
+    [[-0.58, -0.3], [0.58, -0.3], [0, -0.36]].forEach(([x, z]) => addBox(g, 0.055, 0.72, 0.055, darkWood, x, 0.36, z));
+    const trim = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.018, 8, 40, Math.PI), metal); trim.rotation.x = -Math.PI / 2; trim.rotation.z = Math.PI; trim.position.set(0, 0.78, -0.425); g.add(trim);
   }
 }
 function makeSofa(g, width, seats, main, darkWood, white) {
@@ -385,7 +440,65 @@ function makeSofa(g, width, seats, main, darkWood, white) {
   const pil2 = addBox(g, 0.32, 0.3, 0.13, mat('#b46457', 0.9), width / 2 - 0.34, 0.59, -0.13); pil2.rotation.y = -0.3; pil2.rotation.z = 0.08;
   for (let i = 0; i < seats; i++) { const bx = -width / 2 + 0.18 + (width - 0.36) / seats * (i + 0.5); [-0.14, 0.14].forEach(z => { const btn = addSphere(g, 0.028, mat(main.color.getStyle(), 0.85), bx + (z > 0 ? 0.14 : -0.14), 0.585, z + 0.06, 1, 0.45, 1); btn.castShadow = false; }); }
 }
+function buildOfficeChair(g, kind, main, darkWood, metal, white, dark) {
+  const chrome = mat('#b8bcc1', 0.26, 0.88);
+  const darkMetal = mat('#25262a', 0.48, 0.55);
+  const fabric = mat(main.color.getStyle(), 0.86);
+  const fabric2 = mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.07).getStyle(), 0.88);
+  const isVisitor = kind === 'chair_visitor';
+  const isDirector = kind === 'chair_director';
+  const isErgo = kind === 'chair_ergo';
+  const isOffice = kind === 'chair_office';
+  if (isVisitor) {
+    // посетительский стул на металлическом каркасе
+    [-1, 1].forEach(s => {
+      addTube(g, s * 0.27, 0.02, 0.24, s * 0.27, 0.56, 0.24, 0.024, chrome);
+      addTube(g, s * 0.27, 0.02, -0.24, s * 0.27, 0.56, -0.24, 0.024, chrome);
+      addTube(g, s * 0.27, 0.02, 0.24, s * 0.27, 0.02, -0.24, 0.024, chrome);
+      addTube(g, s * 0.27, 0.56, 0.24, s * 0.27, 0.56, -0.24, 0.024, chrome);
+      addTube(g, s * 0.27, 0.56, -0.24, s * 0.27, 0.96, -0.23, 0.024, chrome);
+      addTube(g, s * 0.27, 0.56, 0.24, s * 0.27, 0.64, 0.0, 0.022, chrome);
+    });
+    addBox(g, 0.54, 0.1, 0.5, fabric, 0, 0.56, 0);
+    addBox(g, 0.5, 0.5, 0.09, fabric, 0, 0.83, -0.22).rotation.x = -0.1;
+    return;
+  }
+  // 5-звёздное основание с колёсиками
+  addCyl(g, 0.045, 0.055, 0.1, darkMetal, 0, 0.06, 0, 16);
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 2 / 5 + 0.31;
+    const ex = Math.cos(a) * 0.33, ez = Math.sin(a) * 0.33;
+    addTube(g, Math.cos(a) * 0.04, 0.08, Math.sin(a) * 0.04, ex, 0.075, ez, 0.026, chrome, 10);
+    addSphere(g, 0.048, mat('#1c1d1f', 0.92), ex, 0.048, ez);
+    addSphere(g, 0.024, chrome, ex, 0.062, ez);
+  }
+  addCyl(g, 0.035, 0.045, 0.28, chrome, 0, 0.22, 0, 16);
+  addCyl(g, 0.06, 0.07, 0.06, darkMetal, 0, 0.37, 0, 16);
+  addBox(g, 0.42, 0.05, 0.34, darkMetal, 0, 0.42, 0);
+  // сиденье
+  addBox(g, 0.58, 0.12, 0.56, fabric, 0, 0.52, 0.02);
+  addBox(g, 0.54, 0.06, 0.5, fabric2, 0, 0.585, 0.03);
+  // спинка
+  if (isDirector) {
+    const bk = addBox(g, 0.62, 0.86, 0.14, fabric, 0, 1.0, -0.27); bk.rotation.x = -0.07;
+    addBox(g, 0.46, 0.18, 0.12, fabric2, 0, 1.48, -0.3);
+    addBox(g, 0.06, 0.25, 0.06, darkMetal, 0, 1.36, -0.31);
+    [-1, 1].forEach(s => { addBox(g, 0.04, 0.05, 0.05, darkMetal, s * 0.3, 0.68, -0.1); addBox(g, 0.04, 0.16, 0.04, darkMetal, s * 0.3, 0.76, -0.1); addBox(g, 0.1, 0.07, 0.44, fabric2, s * 0.3, 0.86, 0); });
+  } else if (isErgo) {
+    const bk = addBox(g, 0.56, 0.84, 0.09, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.05).getStyle(), 0.76), 0, 1.03, -0.26); bk.rotation.x = -0.06;
+    addBox(g, 0.4, 0.16, 0.08, fabric2, 0, 1.5, -0.28);
+    addBox(g, 0.06, 0.22, 0.06, darkMetal, 0, 1.4, -0.28);
+    addBox(g, 0.42, 0.1, 0.1, fabric2, 0, 0.8, -0.24);
+    [-1, 1].forEach(s => { addBox(g, 0.04, 0.04, 0.05, darkMetal, s * 0.29, 0.66, -0.08); addBox(g, 0.04, 0.15, 0.04, darkMetal, s * 0.29, 0.74, -0.08); addBox(g, 0.09, 0.06, 0.42, fabric2, s * 0.29, 0.84, 0); });
+  } else {
+    const hBack = isOffice ? 0.68 : 0.58;
+    const bk = addBox(g, 0.56, hBack, 0.11, fabric, 0, 0.58 + hBack / 2 + 0.08, -0.26); bk.rotation.x = -0.08;
+    addBox(g, 0.46, 0.06, 0.045, darkMetal, 0, 0.58 + hBack + 0.06, -0.27);
+    [-1, 1].forEach(s => { addBox(g, 0.035, 0.045, 0.05, darkMetal, s * 0.29, 0.66, -0.08); addBox(g, 0.035, 0.14, 0.035, darkMetal, s * 0.29, 0.74, -0.08); addBox(g, 0.09, 0.055, 0.4, fabric2, s * 0.29, 0.83, 0); });
+  }
+}
 function buildSeat(g, kind, main, darkWood, metal, white, dark) {
+  if (['chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor'].includes(kind)) { buildOfficeChair(g, kind, main, darkWood, metal, white, dark); return; }
   if (kind === 'chair' || kind === 'chair_soft') {
     [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]].forEach(([x, z]) => addBox(g, 0.04, 0.45, 0.04, darkWood, x, 0.225, z));
     if (kind === 'chair_soft') {
@@ -633,6 +746,31 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
       const b = addBox(g, bw, bh, bd, mat(cols[i], 0.86), (i % 2 ? 0.025 : -0.015), 0.025 + i * 0.055, (i % 2 ? -0.015 : 0.02)); b.rotation.y = (i - 2) * 0.09;
       addBox(g, bw - 0.012, bh, 0.012, mat('#eadfc9', 0.9), (i % 2 ? 0.025 : -0.015), 0.025 + i * 0.055, (i % 2 ? -0.015 : 0.02) + bd / 2 * Math.cos((i - 2) * 0.09));
     }
+  } else if (kind.startsWith('flower_')) {
+    const leaf = mat('#3f7a4b', 0.72), leaf2 = mat('#5a8f56', 0.76), stem = mat('#4c7a44', 0.86);
+    const ceramic = kind === 'flower_lavender' ? mat('#d8d2c7', 0.55, 0.1) : mat('#c8b8a5', 0.7);
+    addLathe(g, [[0.001, 0], [0.14, 0], [0.18, 0.03], [0.19, 0.16], [0.17, 0.24], [0.175, 0.27], [0.15, 0.27], [0.001, 0.24]], ceramic, 28);
+    addCyl(g, 0.16, 0.16, 0.02, mat('#4b3b2a', 0.95), 0, 0.255, 0, 22);
+    const bloom = (x, y, z, colr, r = 0.075, petals = 6) => {
+      for (let p = 0; p < petals; p++) { const a = p * Math.PI * 2 / petals; const pm = addSphere(g, r, mat(colr, 0.78), x + Math.cos(a) * r * 0.75, y + Math.sin(a) * 0.3 * r, z + Math.sin(a) * r * 0.75, 1.25, 0.45, 0.9); pm.rotation.y = a; pm.rotation.z = Math.cos(a) * 0.2; }
+      addSphere(g, r * 0.42, mat('#e6b84a', 0.75), x, y + 0.012, z, 1, 0.8, 1);
+    };
+    if (kind === 'flower_roses') {
+      for (let i = 0; i < 7; i++) { const a = i * 1.9, rr = 0.12 + (i % 3) * 0.05; addTube(g, a * 0.02, 0.26, 0, Math.sin(a) * rr, 0.52 + (i % 3) * 0.07, Math.cos(a) * rr, 0.01, stem); }
+      for (let i = 0; i < 10; i++) { const a = i * 1.3, rr = 0.14 + (i % 3) * 0.07; const lf = addSphere(g, 0.13, i % 2 ? leaf : leaf2, Math.sin(a) * rr, 0.45 + (i % 3) * 0.06, Math.cos(a) * rr, 0.62, 1.15, 0.3); lf.rotation.y = a; lf.rotation.z = 0.35 * Math.sin(a); }
+      [[0, 0.68, 0, 0.12], [-0.16, 0.58, 0.06, 0.1], [0.15, 0.6, -0.07, 0.1], [0.02, 0.57, 0.16, 0.09], [-0.06, 0.56, -0.15, 0.09], [0.18, 0.52, 0.1, 0.085]].forEach(([x, y, z, r]) => {
+        for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3; addSphere(g, r * 0.58, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, p % 2 ? 0.04 : -0.03).getStyle(), 0.72), x + Math.cos(a) * r * 0.45, y, z + Math.sin(a) * r * 0.45, 1.1, 0.65, 0.9); }
+        addSphere(g, r * 0.4, mat('#b33a44', 0.72), x, y + 0.025, z);
+      });
+    } else if (kind === 'flower_daisies') {
+      for (let i = 0; i < 9; i++) { const a = i * 1.75, rr = 0.08 + (i % 3) * 0.055, topY = 0.48 + (i % 4) * 0.075; addTube(g, Math.sin(a) * 0.03, 0.26, Math.cos(a) * 0.03, Math.sin(a) * rr, topY, Math.cos(a) * rr, 0.008, stem); bloom(Math.sin(a) * rr, topY + 0.03, Math.cos(a) * rr, main.color.getStyle(), 0.062, 9); }
+      for (let i = 0; i < 8; i++) { const a = i * 1.6, rr = 0.13 + (i % 2) * 0.06; const lf = addSphere(g, 0.1, i % 2 ? leaf : leaf2, Math.sin(a) * rr, 0.37 + (i % 3) * 0.04, Math.cos(a) * rr, 0.55, 1.1, 0.32); lf.rotation.y = a; }
+    } else if (kind === 'flower_sunflowers') {
+      [0, 1, 2].forEach(i => { const x = (i - 1) * 0.13, z = (i % 2 ? -0.07 : 0.08); const h = 0.95 + (i === 1 ? 0.2 : 0); addTube(g, x * 0.2, 0.26, z * 0.2, x, h, z, 0.014, stem); for (let l = 0; l < 4; l++) { const lf = addSphere(g, 0.14, l % 2 ? leaf : leaf2, x + (l % 2 ? 0.1 : -0.1), 0.42 + l * 0.12, z, 0.5, 1.15, 0.3); lf.rotation.z = (l % 2 ? 1 : -1) * 0.55; lf.rotation.y = l * 0.7; } const fy = h + 0.03; for (let p = 0; p < 12; p++) { const a = p * Math.PI / 6; const petal = addSphere(g, 0.075, mat(main.color.getStyle(), 0.76), x + Math.cos(a) * 0.11, fy, z + Math.sin(a) * 0.11, 1.35, 0.35, 0.65); petal.rotation.y = -a; } addSphere(g, 0.105, mat('#5a3d24', 0.86), x, fy + 0.02, z, 1, 0.5, 1); });
+    } else {
+      for (let i = 0; i < 11; i++) { const a = i * 1.4, rr = 0.1 + (i % 3) * 0.05, topY = 0.5 + (i % 4) * 0.07; addTube(g, Math.sin(a) * 0.02, 0.26, Math.cos(a) * 0.02, Math.sin(a) * rr, topY, Math.cos(a) * rr, 0.007, stem); for (let s = 0; s < 4; s++) addSphere(g, 0.032, mat(main.color.getStyle(), 0.8), Math.sin(a) * rr, topY + 0.02 + s * 0.045, Math.cos(a) * rr, 1.1, 1.3, 1.1); }
+      for (let i = 0; i < 8; i++) { const a = i * 1.8, lf = addSphere(g, 0.1, i % 2 ? leaf : leaf2, Math.sin(a) * 0.1, 0.38 + (i % 3) * 0.04, Math.cos(a) * 0.1, 0.36, 1.6, 0.28); lf.rotation.y = a; lf.rotation.z = 0.3 * Math.sin(a); }
+    }
   } else if (kind === 'floor_clock') {
     addBox(g, 0.52, 1.85, 0.3, main, 0, 0.93, 0);
     addCyl(g, 0.2, 0.2, 0.04, white, 0, 1.65, 0.17, 28).rotation.x = Math.PI / 2;
@@ -714,6 +852,67 @@ function buildOpening(o, ghost = false) {
   const isDoor = o.cat === 'doors' || o.type === 'door';
   const style = o.style || 'office_glass';
   const col = o.color || item.color || '#2b2d31';
+  if (style.startsWith('wf_')) {
+    const woodMat = ghost ? new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.35 }) : mat(col, 0.72, 0.04);
+    const darkFrame = ghost ? woodMat : mat('#2a2c30', 0.45, 0.45);
+    const base = sill;
+    const stemMat = mat('#4c7a44', 0.85);
+    const leafMat = mat('#3f7a4b', 0.72);
+    const leafMat2 = mat('#5a8f56', 0.75);
+    const addFlower = (x, y, z, colr, r = 0.055) => {
+      for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3; const petal = addSphere(g, r, mat(colr, 0.78), x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8, z, 1.15, 0.7, 0.9); petal.rotation.z = a; }
+      addSphere(g, r * 0.45, mat('#e5b84a', 0.75), x, y, z + 0.01);
+    };
+    const addLeaves = (cx, cy, ww, hh, n = 9) => {
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.4, rr = ww * (0.18 + (i % 3) * 0.12);
+        const lf = addSphere(g, 0.09 + (i % 2) * 0.025, i % 2 ? leafMat : leafMat2, cx + Math.sin(a) * rr, cy + (i % 4) * hh * 0.14, Math.cos(a) * 0.06 * (i % 2 ? 1 : -1), 0.6, 1.0, 0.35);
+        lf.rotation.z = Math.sin(a) * 0.7; lf.rotation.x = 0.3;
+      }
+    };
+    if (style === 'wf_box') {
+      addBox(g, w, 0.22, 0.26, woodMat, 0, base + 0.11, 0);
+      addBox(g, w + 0.04, 0.045, 0.3, woodMat, 0, base + 0.235, 0);
+      [-1, 0, 1].forEach(k => { addTube(g, k * (w * 0.36), base - 0.02, 0, k * (w * 0.36), base + 0.02, 0.12, 0.02, darkFrame); });
+      addCyl(g, w * 0.46, w * 0.46, 0.02, mat('#4b3b2a', 0.95), 0, base + 0.255, 0, 20).scale.z = 0.22;
+      addLeaves(0, base + 0.3, w * 0.7, h * 0.7, 11);
+      const cols = ['#c94c5a', '#e08b4a', '#e4c64c', '#e7a4bf', '#f0e8dc'];
+      for (let i = 0; i < 7; i++) addFlower(-w * 0.38 + (w * 0.76) * i / 6, base + 0.36 + (i % 3) * h * 0.14, (i % 2 ? 0.05 : -0.04), cols[i % cols.length], 0.052);
+    } else if (style === 'wf_pots') {
+      addBox(g, w, 0.045, 0.26, woodMat, 0, base + 0.02, 0);
+      [-0.3, 0, 0.3].forEach((kx, i) => {
+        const px = kx * w;
+        addCyl(g, 0.095, 0.075, 0.16, i % 2 ? mat('#d9d2c5', 0.8) : mat('#b8826a', 0.8), px, base + 0.12, 0, 20);
+        addCyl(g, 0.085, 0.085, 0.018, mat('#4b3b2a', 0.95), px, base + 0.2, 0, 18);
+        addLeaves(px, base + 0.26, 0.16, 0.28, 5);
+        addFlower(px - 0.03, base + 0.36, 0, ['#c94c5a', '#e7a4bf', '#e4c64c'][i], 0.048);
+        addFlower(px + 0.05, base + 0.42, 0.02, ['#e08b4a', '#f0e8dc', '#c94c5a'][i], 0.044);
+      });
+    } else if (style === 'wf_basket') {
+      addBox(g, 0.32, 0.05, 0.34, darkFrame, 0, base + h - 0.03, 0);
+      addTube(g, 0, base + h - 0.05, 0, 0, base + h * 0.52, 0.22, 0.014, darkFrame);
+      addTube(g, 0, base + h * 0.52, 0.22, 0, base + h * 0.3, 0.18, 0.012, darkFrame);
+      [-0.16, 0, 0.16].forEach(x => addTube(g, x, base + h * 0.48, 0.2, x * 0.7, base + h * 0.3, 0.08 + Math.abs(x) * 0.2, 0.012, darkFrame));
+      addLathe(g, [[0.001, 0], [0.16, 0], [0.22, 0.08], [0.24, 0.2], [0.23, 0.28], [0.21, 0.28], [0.2, 0.08], [0.001, 0.05]], woodMat, 24).position.set(0, base + h * 0.18, 0.08);
+      addLeaves(0, base + h * 0.42, 0.28, 0.34, 8);
+      ['#c94c5a', '#e7a4bf', '#e4c64c', '#e08b4a', '#c94c5a'].forEach((c, i) => addFlower(-0.18 + i * 0.09, base + h * 0.48 - (i % 2) * 0.14, 0.04 + (i % 2) * 0.08, c, 0.046));
+      for (let i = 0; i < 5; i++) addSphere(g, 0.055, i % 2 ? leafMat : leafMat2, -0.16 + i * 0.08, base + h * 0.26 + (i % 2) * 0.08, 0.1, 0.7, 1.2, 0.4);
+    } else {
+      // wf_shelf
+      addBox(g, w, 0.05, 0.26, darkFrame, 0, base + 0.03, 0);
+      [-0.36, 0.36].forEach(sx => addBox(g, 0.045, 0.16, 0.32, darkFrame, sx * w, base - 0.07, 0));
+      // ваза с цветами
+      const glazed = new THREE.MeshStandardMaterial({ color: new THREE.Color('#d8c7af'), roughness: 0.25, metalness: 0.05, envMapIntensity: 1.1 });
+      addLathe(g, [[0.001, 0], [0.06, 0], [0.09, 0.08], [0.085, 0.2], [0.045, 0.28], [0.055, 0.32], [0.001, 0.31]], glazed, 24).position.set(-w * 0.22, base + 0.06, 0.02);
+      for (let i = 0; i < 5; i++) { addTube(g, -w * 0.22 + (i - 2) * 0.012, base + 0.35, 0.02, -w * 0.22 + (i - 2) * 0.07, base + 0.58 + (i % 2) * 0.07, 0.02 + (i % 2 ? 0.05 : -0.03), 0.008, stemMat); }
+      for (let i = 0; i < 5; i++) addFlower(-w * 0.22 + (i - 2) * 0.07, base + 0.6 + (i % 2) * 0.07, 0.02 + (i % 2 ? 0.05 : -0.03), ['#c94c5a', '#e7a4bf', '#e4c64c', '#e08b4a', '#f0e8dc'][i], 0.05);
+      addCyl(g, 0.085, 0.07, 0.14, mat('#d9d2c5', 0.8), w * 0.22, base + 0.14, 0.02, 20);
+      addLeaves(w * 0.22, base + 0.28, 0.16, 0.28, 6);
+      addFlower(w * 0.2, base + 0.43, 0.02, '#e7a4bf', 0.045);
+      addFlower(w * 0.27, base + 0.38, 0.01, '#c94c5a', 0.042);
+    }
+    return g;
+  }
   const frameMat = ghost ? new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.35 }) : mat(col, style.includes('office') ? 0.42 : 0.62, style.includes('office') || style === 'metal_glass' || style === 'vitrage' ? 0.55 : 0.05);
   const darkFrame = ghost ? frameMat : mat('#2a2c30', 0.45, 0.45);
   const woodMat = ghost ? frameMat : mat(col, 0.72, 0.04);
@@ -1036,6 +1235,42 @@ function buildTransport(g, kind, main, darkWood, metal, white, dark) {
   }
 }
 
+function buildCeilingLamp(g, kind, main, darkWood, metal, white, dark) {
+  const off = mat('#e9e5dc', 0.72);
+  const frame = mat('#f4f1ea', 0.52, 0.15);
+  const emit = new THREE.MeshStandardMaterial({ color: 0xfff8e8, emissive: 0xfff0cf, emissiveIntensity: 1.15, roughness: 0.4 });
+  const addEmit = (geo, x, y, z) => { const m = new THREE.Mesh(geo, emit); m.position.set(x, y, z); g.add(m); return m; };
+  if (kind === 'ceil_panel') {
+    addBox(g, 0.62, 0.055, 0.62, frame, 0, -0.027, 0);
+    addEmit(new THREE.BoxGeometry(0.54, 0.015, 0.54), 0, -0.06, 0);
+    addBox(g, 0.58, 0.012, 0.035, mat('#d9d5cc', 0.5), 0, -0.064, -0.26); addBox(g, 0.58, 0.012, 0.035, mat('#d9d5cc', 0.5), 0, -0.064, 0.26);
+    addLight(g, 0xfff2d6, -0.32, 5.2);
+  } else if (kind === 'ceil_linear') {
+    addBox(g, 1.22, 0.055, 0.22, frame, 0, -0.027, 0);
+    addEmit(new THREE.BoxGeometry(1.12, 0.016, 0.15), 0, -0.06, 0);
+    [-0.5, 0.5].forEach(x => { addCyl(g, 0.045, 0.045, 0.012, metal, x, -0.004, 0, 16); });
+    addLight(g, 0xfff2d6, -0.3, 5.5);
+  } else if (kind === 'ceil_ring') {
+    addCyl(g, 0.34, 0.34, 0.035, frame, 0, -0.018, 0, 32);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.036, 12, 40), emit); ring.rotation.x = Math.PI / 2; ring.position.y = -0.05; g.add(ring);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.05, 10, 40), frame); rim.rotation.x = Math.PI / 2; rim.position.y = -0.025; g.add(rim);
+    addLight(g, 0xfff0cf, -0.3, 4.8);
+  } else if (kind === 'ceil_disc') {
+    addCyl(g, 0.34, 0.34, 0.04, frame, 0, -0.02, 0, 34);
+    addCyl(g, 0.29, 0.29, 0.022, emit, 0, -0.05, 0, 34);
+    addCyl(g, 0.34, 0.34, 0.012, mat('#d7d2c8', 0.6), 0, -0.065, 0, 34);
+    addLight(g, 0xfff1d2, -0.3, 5.0);
+  } else {
+    // подвесной офисный светильник
+    addCyl(g, 0.12, 0.12, 0.035, frame, 0, -0.018, 0, 24);
+    [-0.36, 0.36].forEach(x => addTube(g, x, -0.02, 0, x, -0.52, 0, 0.008, metal));
+    addBox(g, 1.0, 0.09, 0.2, mat('#34373c', 0.5, 0.3), 0, -0.555, 0);
+    addEmit(new THREE.BoxGeometry(0.92, 0.02, 0.15), 0, -0.606, 0);
+    addLight(g, 0xfff0d0, -0.7, 5.4);
+  }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; if (o.material && o.material.emissive) { /* keep emissive */ } } });
+}
+
 function buildObject(kindRaw, color) {
   const kind = KIND_ALIAS[kindRaw] || kindRaw;
   const g = new THREE.Group();
@@ -1046,19 +1281,33 @@ function buildObject(kindRaw, color) {
   const dark = mat('#1f1f23', 0.55);
   if (kind.startsWith('table_')) buildTable(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('bed_') || kind === 'daybed') buildBed(g, kind, main, darkWood, metal, white, dark);
-  else if (['chair', 'chair_soft', 'chair_arm', 'stool_round', 'stool_square', 'bar_stool', 'armchair', 'lounge', 'bench', 'pouf', 'sofa2', 'sofa3', 'sofa_l', 'sofa_bed'].includes(kind)) buildSeat(g, kind, main, darkWood, metal, white, dark);
+  else if (['chair', 'chair_soft', 'chair_arm', 'chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor', 'stool_round', 'stool_square', 'bar_stool', 'armchair', 'lounge', 'bench', 'pouf', 'sofa2', 'sofa3', 'sofa_l', 'sofa_bed'].includes(kind)) buildSeat(g, kind, main, darkWood, metal, white, dark);
   else if (['wardrobe', 'wardrobe_wide', 'dresser', 'shelf', 'bookshelf', 'cabinet', 'sideboard', 'tv_stand', 'rack', 'chest'].includes(kind)) buildStorage(g, kind, main, darkWood, metal, white, dark);
   else if (['rug_rect', 'rug_round', 'plant_fig', 'plant_slim', 'tree', 'bush', 'plant_cactus', 'plant_orchid', 'vase', 'vase_floor', 'mirror', 'sculpture', 'basket', 'floor_clock', 'decor_books'].includes(kind)) buildDecor(g, kind, main, darkWood, metal, white, dark);
+  else if (kind.startsWith('ceil_')) buildCeilingLamp(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('lamp')) buildLamp(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('vitrine_') || ['shelf_tall', 'shelf_low', 'shelf_open', 'shelf_glass', 'shelf_corner'].includes(kind)) buildShowcase(g, kind, main, darkWood, metal, white, dark);
   else if (['moto_classic', 'moto_sport', 'moto_cruiser', 'atv', 'atv_sport', 'snowmobile', 'snowmobile_touring', 'buggy', 'buggy_sport'].includes(kind)) buildTransport(g, kind, main, darkWood, metal, white, dark);
   else addBox(g, 0.8, 0.8, 0.8, main, 0, 0.4, 0);
   const meta = OBJECT_META[kindRaw] || OBJECT_META[kind];
-  if (meta && !['rug_rect', 'rug_round'].includes(kind)) addBlobShadow(g, meta.radius || 0.4);
+  if (meta && !['rug_rect', 'rug_round'].includes(kind) && !(OBJECT_BY_KIND[kindRaw] && OBJECT_BY_KIND[kindRaw].ceil)) addBlobShadow(g, meta.radius || 0.4);
   return g;
 }
 
 /* ---------- scene rebuild ---------- */
+function subtractYIntervals(base, holes) {
+  let segs = [[base[0], base[1]]];
+  for (const [h1, h2] of holes) {
+    const next = [];
+    for (const [a, b] of segs) {
+      if (h2 <= a || h1 >= b) { next.push([a, b]); continue; }
+      if (h1 > a) next.push([a, Math.min(h1, b)]);
+      if (h2 < b) next.push([Math.max(h2, a), b]);
+    }
+    segs = next;
+  }
+  return segs;
+}
 function rebuildWalls() {
   disposeGroup(wallsGroup);
   wallFadeItems = [];
@@ -1068,22 +1317,53 @@ function rebuildWalls() {
     const dx = x2 - x1, dz = z2 - z1;
     const len = Math.hypot(dx, dz);
     if (len < 0.01) continue;
-    const material = new THREE.MeshStandardMaterial({ color: new THREE.Color(w.color || '#e8e3d9'), roughness: 0.88, transparent: true, opacity: 1 });
     const rotY = Math.atan2(-dz, dx);
-    const geo = new THREE.BoxGeometry(len + WALL_T, WALL_H, WALL_T);
-    const mesh = new THREE.Mesh(geo, material);
-    mesh.position.set((x1 + x2) / 2, WALL_H / 2, (z1 + z2) / 2);
-    mesh.rotation.y = rotY;
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    mesh.userData.wallId = w.id;
-    wallsGroup.add(mesh);
+    const material = new THREE.MeshStandardMaterial({ color: new THREE.Color(w.color || '#e8e3d9'), roughness: 0.88, transparent: true, opacity: 1 });
     const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8f5ef, roughness: 0.82, transparent: true, opacity: 1 });
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T + 0.02, 0.1, WALL_T + 0.035), trimMat);
-    trim.position.set((x1 + x2) / 2, 0.05, (z1 + z2) / 2);
-    trim.rotation.y = rotY;
-    trim.castShadow = true; trim.receiveShadow = true; trim.userData.wallId = w.id;
-    wallsGroup.add(trim);
-    wallFadeItems.push({ mesh, trim, w });
+    const group = new THREE.Group();
+    group.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
+    group.rotation.y = rotY;
+    group.userData.wallId = w.id;
+    wallsGroup.add(group);
+    // проёмы на этой стене — режем стену на куски вокруг них
+    const holes = [];
+    for (const o of state.openings) {
+      if (o.wallId !== w.id) continue;
+      if (o.type === 'walldecor' || o.cat === 'decor') continue;
+      const wid = Math.min(o.width || 0.9, Math.max(0.25, len - 0.06));
+      const halfT = (wid / 2 + 0.02) / len;
+      const tt = halfT >= 0.5 ? 0.5 : clamp(o.t ?? 0.5, halfT, 1 - halfT);
+      const s1 = clamp(tt * len - wid / 2, 0, len), s2 = clamp(tt * len + wid / 2, 0, len);
+      const y1 = clamp(o.sill || 0, 0, WALL_H - 0.1);
+      const y2 = clamp(y1 + (o.height || 2.1), y1 + 0.15, WALL_H);
+      if (s2 - s1 > 0.03 && y2 - y1 > 0.03) holes.push({ s1, s2, y1, y2 });
+    }
+    const xsRaw = [0, len];
+    holes.forEach(h => { xsRaw.push(h.s1, h.s2); });
+    xsRaw.sort((a, b) => a - b);
+    const xs = [];
+    for (const v of xsRaw) if (!xs.length || v - xs[xs.length - 1] > 0.004) xs.push(v);
+    const addPiece = (xa, xb, ya, yb, matW, depth, cast = true) => {
+      const extL = xa <= 0.002 ? WALL_T / 2 : 0;
+      const extR = xb >= len - 0.002 ? WALL_T / 2 : 0;
+      const left = xa - extL, right = xb + extR;
+      const pw = right - left; if (pw < 0.01) return;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(pw, yb - ya, depth), matW);
+      m.position.set((left + right) / 2 - len / 2, (ya + yb) / 2, 0);
+      m.castShadow = cast; m.receiveShadow = true; m.userData.wallId = w.id;
+      group.add(m);
+    };
+    for (let i = 0; i < xs.length - 1; i++) {
+      const xa = xs[i], xb = xs[i + 1]; if (xb - xa < 0.006) continue;
+      const mid = (xa + xb) / 2;
+      const cover = holes.filter(h => h.s1 <= xa + 0.004 && h.s2 >= xb - 0.004);
+      const ys = subtractYIntervals([0, WALL_H], cover.map(h => [h.y1, h.y2]));
+      for (const [ya, yb] of ys) addPiece(xa, xb, ya, yb, material, WALL_T, true);
+      // плинтус: не ставить в проёме двери (проём от пола)
+      const doorGap = cover.some(h => h.y1 <= 0.08);
+      if (!doorGap) addPiece(xa, xb, 0, 0.1, trimMat, WALL_T + 0.035, true);
+    }
+    wallFadeItems.push({ group, wallMaterial: material, trimMaterial: trimMat, w });
     cx += (x1 + x2) / 2; cz += (z1 + z2) / 2; cN++;
   }
   wallsCenter = cN ? { x: cx / cN, z: cz / cN } : { x: 0, z: 0 };
@@ -1160,11 +1440,55 @@ function objectScaleFor(o) {
   if (meta.baseW && meta.baseL) return { x: (o.w || meta.baseW) / meta.baseW, y: o.scale ?? 1, z: (o.l || meta.baseL) / meta.baseL };
   return { x: o.scale ?? 1, y: o.scale ?? 1, z: o.scale ?? 1 };
 }
+function isCeilingKind(kind) { const m = OBJECT_BY_KIND[kind]; return !!(m && m.ceil); }
+function objectY(kind) { return isCeilingKind(kind) ? WALL_H : 0; }
+function getRoomBounds() {
+  if (!state.walls.length) return null;
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const w of state.walls) {
+    for (const [x, z] of [[w.x1, w.z1], [w.x2, w.z2]]) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
+  }
+  if (!isFinite(minX) || maxX - minX < 0.3 || maxZ - minZ < 0.3) return null;
+  return { minX, maxX, minZ, maxZ };
+}
+function objectExtents(spec) {
+  const meta = OBJECT_BY_KIND[spec.kind] || {};
+  const bw = spec.w || meta.baseW, bl = spec.l || meta.baseL;
+  if (bw && bl) {
+    const a = deg(spec.rot || 0), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+    return { ex: (bw * c + bl * s) / 2, ez: (bw * s + bl * c) / 2 };
+  }
+  const r = (OBJECT_META[spec.kind]?.radius || 0.4) * (spec.scale ?? 1);
+  return { ex: r, ez: r };
+}
+function clampToRoom(x, z, spec) {
+  const b = getRoomBounds();
+  if (!b) return { x: boundObj(x), z: boundObj(z) };
+  const { ex, ez } = objectExtents(spec);
+  const inset = WALL_T / 2;
+  let loX = b.minX + inset + ex, hiX = b.maxX - inset - ex;
+  let loZ = b.minZ + inset + ez, hiZ = b.maxZ - inset - ez;
+  if (loX > hiX) { const c = (b.minX + b.maxX) / 2; loX = hiX = c; }
+  if (loZ > hiZ) { const c = (b.minZ + b.maxZ) / 2; loZ = hiZ = c; }
+  return { x: clamp(x, loX, hiX), z: clamp(z, loZ, hiZ) };
+}
+function segsIntersect(x1, z1, x2, z2, x3, z3, x4, z4) {
+  const d = (x2 - x1) * (z4 - z3) - (z2 - z1) * (x4 - x3);
+  if (Math.abs(d) < 1e-9) return false;
+  const t = ((x3 - x1) * (z4 - z3) - (z3 - z1) * (x4 - x3)) / d;
+  const u = ((x3 - x1) * (z2 - z1) - (z3 - z1) * (x2 - x1)) / d;
+  return t > 0.02 && t < 0.98 && u > 0.02 && u < 0.98;
+}
+function pathCrossesWall(x1, z1, x2, z2) {
+  if (Math.hypot(x2 - x1, z2 - z1) < 1e-4) return false;
+  for (const w of state.walls) if (segsIntersect(x1, z1, x2, z2, w.x1, w.z1, w.x2, w.z2)) return true;
+  return false;
+}
 function rebuildObjects() {
   disposeGroup(objectsGroup);
   for (const o of state.objects) {
     const g = buildObject(o.kind, o.color);
-    g.position.set(o.x, 0, o.z);
+    g.position.set(o.x, objectY(o.kind), o.z);
     g.rotation.y = deg(o.rot || 0);
     const sc = objectScaleFor(o); g.scale.set(sc.x, sc.y, sc.z);
     g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -1197,7 +1521,15 @@ function updateSelectionVisual() {
     if (!target) { selectedOpeningId = null; }
   }
   if (!target) { const w = $('rotWheel'); if (w) w.hidden = true; return; }
-  selectionBox = new THREE.BoxHelper(target, 0xE9001C);
+  target.updateWorldMatrix(true, true);
+  const tight = new THREE.Box3();
+  target.traverse(o => {
+    if (!o.isMesh || o.userData.isBlob || !o.geometry) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    if (o.geometry.boundingBox) tight.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+  });
+  if (tight.isEmpty()) tight.setFromObject(target);
+  selectionBox = new THREE.Box3Helper(tight, 0xE9001C);
   selectionBox.material.depthTest = false; selectionBox.material.transparent = true; selectionBox.material.opacity = 0.98;
   selectionBox.renderOrder = 50; scene.add(selectionBox);
   positionRotationWheel();
@@ -1237,7 +1569,7 @@ function iconSvg(item) {
   } else if (k.startsWith('bed') || k === 'daybed') {
     if (k === 'bed_round') art = `<ellipse cx="32" cy="38" rx="22" ry="14" fill="${c}"/><rect x="17" y="20" width="30" height="10" rx="3" fill="${c}" opacity=".8"/><circle cx="25" cy="26" r="5" fill="#f1efe9"/><circle cx="39" cy="26" r="5" fill="#f1efe9"/>`;
     else art = `<rect x="14" y="27" width="36" height="23" rx="2" fill="${c}"/><rect x="14" y="18" width="36" height="10" rx="2" fill="${c}" opacity=".8"/><rect x="19" y="22" width="11" height="6" rx="2" fill="#f1efe9"/><rect x="35" y="22" width="11" height="6" rx="2" fill="#f1efe9"/>`;
-  } else if (['chair', 'chair_soft', 'chair_arm', 'stool_round', 'stool_square', 'bar_stool', 'bench'].includes(k)) {
+  } else if (['chair', 'chair_soft', 'chair_arm', 'chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor', 'stool_round', 'stool_square', 'bar_stool', 'bench'].includes(k)) {
     if (k === 'stool_round' || k === 'stool_square' || k === 'bar_stool') art = `<ellipse cx="32" cy="27" rx="12" ry="5" fill="${c}"/><path d="M22 29 L18 51 M42 29 L46 51 M32 32 V51" stroke="${c}" stroke-width="3"/>`;
     else art = `<rect x="21" y="29" width="22" height="6" fill="${c}"/><path d="M21 26 V19 H43 V26 M24 35 V49 M40 35 V49" fill="none" stroke="${c}" stroke-width="3"/>`;
   } else if (k.startsWith('vitrine_')) {
@@ -1260,7 +1592,11 @@ function iconSvg(item) {
   else if (k === 'sculpture') art = `<rect x="22" y="42" width="20" height="10" fill="#cfc8bc"/><circle cx="32" cy="28" r="11" fill="none" stroke="${c}" stroke-width="6"/><circle cx="39" cy="20" r="5" fill="${c}"/>`;
   else if (k === 'basket') art = `<path d="M18 26 H46 L42 50 H22 Z" fill="${c}"/><ellipse cx="32" cy="26" rx="14" ry="4" fill="none" stroke="${c}" stroke-width="3"/>`;
   else if (k === 'floor_clock') art = `<rect x="22" y="12" width="20" height="42" rx="2" fill="${c}"/><circle cx="32" cy="24" r="7" fill="#f4f0e7"/><path d="M32 19 V24 L36 26" stroke="#222" stroke-width="1.5" fill="none"/>`;
-  else if (k.startsWith('moto')) {
+  else if (k.startsWith('flower_') || k === 'walldecor') {
+    art = `<path d="M32 48 V28 M32 34 C24 33 20 28 20 22 C27 22 32 27 32 34 M32 39 C40 38 44 33 44 27 C37 27 32 32 32 39" stroke="${c}" stroke-width="3" fill="none"/><rect x="23" y="46" width="18" height="12" rx="2" fill="#c6b39a"/>${k === 'walldecor' ? `<rect x="12" y="14" width="6" height="36" rx="2" fill="#6d4c35"/>` : ''}${k.startsWith('flower_sun') ? `<circle cx="32" cy="20" r="9" fill="#e6b83c"/><circle cx="32" cy="20" r="4" fill="#5a3d24"/>` : `<circle cx="32" cy="21" r="7" fill="${c}"/><circle cx="32" cy="21" r="2.5" fill="#e6b84a"/>`}`;
+  } else if (k.startsWith('ceil_')) {
+    art = `<rect x="10" y="14" width="44" height="12" rx="2" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><rect x="14" y="24" width="36" height="7" fill="#fff3cf"/><path d="M20 31 V38 M44 31 V38 M15 41 H49" stroke="#ffe4a8" stroke-width="2" opacity=".8"/>`;
+  } else if (k.startsWith('moto')) {
     art = `<circle cx="18" cy="43" r="8" fill="none" stroke="${c}" stroke-width="4"/><circle cx="47" cy="43" r="8" fill="none" stroke="${c}" stroke-width="4"/><path d="M18 43 L26 29 H38 L47 43 M26 29 L23 19 H16 M38 29 L42 20 H49 M29 27 H36" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   } else if (k.startsWith('atv')) {
     art = `<circle cx="17" cy="42" r="7" fill="${c}"/><circle cx="47" cy="42" r="7" fill="${c}"/><path d="M15 35 H49 L45 25 H24 Z" fill="${c}"/><path d="M27 25 V18 H38 V25" fill="none" stroke="${c}" stroke-width="3"/>`;
@@ -1285,26 +1621,26 @@ const CATALOG_SECTIONS = [
   { cat: 'floors',    label: 'Полы',         icon: '▦', desc: 'Паркет, плитка, ковролин' },
   { cat: 'doors',     label: 'Двери',        icon: '▯', desc: 'Офисные, цельные, стеклянные' },
   { cat: 'windows',   label: 'Окна',         icon: '▢', desc: 'Панорамные, офисные, витражи' },
-  { cat: 'tables',    label: 'Столы',        icon: '▰', desc: '10 форм: от обеденных до консоли' },
-  { cat: 'chairs',    label: 'Стулья и кресла', icon: '♟', desc: 'Стулья, кресла, пуфы, скамьи' },
+  { cat: 'tables',    label: 'Столы',        icon: '▰', desc: '14 столов: руководителя, сотрудника, полукруглый' },
+  { cat: 'chairs',    label: 'Стулья и кресла', icon: '♟', desc: '15: офисные кресла, руководителя, сотрудника' },
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
   { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
-  { cat: 'decor',     label: 'Декор',        icon: '❦', desc: 'Растения, вазы, ковры, зеркала' },
-  { cat: 'light',     label: 'Освещение',    icon: '✦', desc: 'Торшеры, лампы, фонари' }
+  { cat: 'decor',     label: 'Декор и цветы', icon: '❦', desc: '23: растения, цветы напольные и настенные' },
+  { cat: 'light',     label: 'Освещение',    icon: '✦', desc: '15: торшеры, настольные и офисные потолочные' }
 ];
 const CATALOG_HINTS = {
   walls: 'Выберите материал стены, кликните начало и конец на плане — или введите точную длину в метрах и сантиметрах. Углы домов автоматически выравниваются под 90°.',
   floors: 'Выберите покрытие пола и протяните мышь по диагонали — пол ляжет свободным прямоугольником без привязки к клеткам.',
   doors: 'Выберите дверь, затем кликните по стене — дверь встанет в это место. Ширину и высоту можно менять в инспекторе.',
   windows: 'Выберите окно, затем кликните по стене. Размер окна настраивается в метрах и сантиметрах.',
-  tables: '10 форм столов: прямоугольные, круглые, овальные, угловые, барные, журнальные и консоль.',
-  chairs: 'Стулья, барные стулья, кресла, скамья и пуф. Кликните по плану, чтобы поставить.',
+  tables: 'Столы руководителя и сотрудника, полукруглый офисный стол, угловые, круглые, овальные и другие. Ширина и длина настраиваются в м/см.',
+  chairs: 'Офисные кресла руководителя, сотрудника, эргономичное, оператора, посетителя, а также стулья, кресла и пуфы.',
   soft: 'Диваны, кресла-кровати и кровати разных размеров и форм.',
   storage: 'Шкафы, комоды, стеллажи, витрины и витрины-прилавки — всё для мебели и шоурума.',
   transport: 'Мотоциклы, квадроциклы, снегоходы и багги. Ширину и длину можно задать в метрах и сантиметрах.',
-  decor: 'Растения, вазы, ковры, зеркала, скульптуры, корзины и часы.',
-  light: '10 светильников: торшеры, лампы-дуги, шары, цилиндры и фонарь.'
+  decor: 'Напольные и настенные цветы, растения, вазы, ковры, зеркала, скульптуры и часы. Настенные цветы ставятся кликом по стене.',
+  light: 'Торшеры, лампы-дуги, шары, цилиндры, фонари и офисные потолочные светильники.'
 };
 function renderCatalogMenu() {
   const el = $('catalogMenu'); if (!el) return;
@@ -1349,7 +1685,7 @@ function renderCatalog() {
   const items = q ? CATALOG.filter(x => catalogMatches(x, q)) : CATALOG.filter(x => x.cat === currentCat);
   if (!items.length) { gridEl.innerHTML = '<div class="catalog-empty">Ничего не найдено. Измените запрос.</div>'; return; }
   gridEl.innerHTML = items.map(item => {
-    const isOpening = item.cat === 'doors' || item.cat === 'windows';
+    const isOpening = item.cat === 'doors' || item.cat === 'windows' || item.mount === 'wall';
     const active = (item.cat === 'walls' && tool === 'wall' && currentWall && currentWall.id === item.id)
       || (item.cat === 'floors' && tool === 'floor' && currentFloor && currentFloor.id === item.id)
       || (isOpening && tool === 'opening' && currentOpening && currentOpening.id === item.id)
@@ -1370,7 +1706,7 @@ function chooseCatalog(id) {
     currentWall = item; setTool('wall'); showToast('Стена: ' + item.name + '. Кликните начало и конец стены.');
   } else if (item.cat === 'floors') {
     currentFloor = item; setTool('floor'); showToast('Пол: ' + item.name + '. Протяните мышь по диагонали.');
-  } else if (item.cat === 'doors' || item.cat === 'windows') {
+  } else if (item.cat === 'doors' || item.cat === 'windows' || item.mount === 'wall') {
     currentOpening = item; currentObject = null; setTool('opening');
     showToast(item.name + ': кликните по стене, чтобы установить');
   } else {
@@ -1404,7 +1740,8 @@ function buildGhostForCurrent() {
       o.castShadow = false; o.receiveShadow = false;
     }
   });
-  g.scale.setScalar(ghostScale);
+  if (currentObject.baseW && currentObject.baseL) g.scale.set((currentObject.w || currentObject.baseW) / currentObject.baseW, ghostScale, (currentObject.l || currentObject.baseL) / currentObject.baseL);
+  else g.scale.setScalar(ghostScale);
   g.rotation.y = deg(ghostRot);
   ghostGroup = g;
   scene.add(g);
@@ -1638,15 +1975,17 @@ function placeObjectAt(x, z) {
   if (!currentObject) return false;
   const scale = ghostScale;
   x = boundObj(x); z = boundObj(z);
+  const roomPos = clampToRoom(x, z, { kind: currentObject.kind, rot: ghostRot, scale, w: currentObject.w, l: currentObject.l });
+  x = roomPos.x; z = roomPos.z;
   const overlap = overlapsAny(x, z, currentObject.kind, scale);
   const item = OBJECT_BY_KIND[currentObject.kind];
   const obj = { id: state.nextId++, kind: currentObject.kind, x, z, rot: ghostRot, scale, color: currentObject.color };
-  if (item && item.baseW && item.baseL) { obj.w = item.baseW; obj.l = item.baseL; }
+  if (item && item.baseW && item.baseL) { obj.w = currentObject.w || item.baseW; obj.l = currentObject.l || item.baseL; }
   state.objects.push(obj);
   rebuildObjects(); record(); updateStats();
   selectObject(obj.id);
-  showToast((overlap ? 'Объекты пересекаются. ' : '') + (OBJECT_META[obj.kind]?.name || 'Объект') + ' установлен', overlap ? 'warn' : 'ok');
-  updateGhostPositionFromCell(x, z);
+  if (tool === 'place') setTool('select');
+  showToast((overlap ? 'Объекты пересекаются. ' : '') + (OBJECT_META[obj.kind]?.name || 'Объект') + ' установлен — можно сразу перетаскивать', overlap ? 'warn' : 'ok');
   return true;
 }
 
@@ -1654,7 +1993,7 @@ function placeObjectAt(x, z) {
 let ghostCell = { x: 0.5, z: 0.5 };
 function updateGhostPositionFromCell(x, z) {
   if (ghostGroup) {
-    ghostGroup.position.set(x, 0.03, z);
+    ghostGroup.position.set(x, isCeilingKind(currentObject.kind) ? WALL_H : 0.03, z);
     ghostGroup.rotation.y = deg(ghostRot);
     ghostGroup.scale.setScalar(ghostScale);
   }
@@ -1664,8 +2003,9 @@ function updateGhostFromEvent(e) {
   const g = groundHit(e); if (!g) return;
   if (!g.inside) { if (ghostGroup) ghostGroup.visible = false; return; }
   if (ghostGroup) ghostGroup.visible = true;
-  ghostCell = { x: g.x, z: g.z };
-  updateGhostPositionFromCell(g.x, g.z);
+  const cp = clampToRoom(g.x, g.z, { kind: currentObject.kind, rot: ghostRot, scale: ghostScale, w: currentObject.w, l: currentObject.l });
+  ghostCell = { x: cp.x, z: cp.z };
+  updateGhostPositionFromCell(cp.x, cp.z);
 }
 
 /* ---------- tool management ---------- */
@@ -1726,7 +2066,21 @@ function wallHitAtClient(e) {
     const blocking = Math.abs(sideCenter) > 0.01 && sideCam * sideCenter < 0;
     if (!blocking) return res;
   }
-  return fallback;
+  if (fallback) return fallback;
+  // если луч попал в проём/мимо тонкой стены — ищем ближайшую стену к точке на полу
+  const g = groundHit(e);
+  if (g) {
+    let best = null, bd = 0.65;
+    for (const w of state.walls) {
+      const dx = w.x2 - w.x1, dz = w.z2 - w.z1, l2 = dx * dx + dz * dz; if (l2 < 0.001) continue;
+      const tt = clamp(((g.x - w.x1) * dx + (g.z - w.z1) * dz) / l2, 0, 1);
+      const px = w.x1 + dx * tt, pz = w.z1 + dz * tt;
+      const d = Math.hypot(g.x - px, g.z - pz);
+      if (d < bd) { bd = d; best = { wall: w, point: new THREE.Vector3(px, 1.0, pz) }; }
+    }
+    if (best) return best;
+  }
+  return null;
 }
 function openingPlacement(item, wall, point) {
   const dx = wall.x2 - wall.x1, dz = wall.z2 - wall.z1, len = Math.hypot(dx, dz);
@@ -1757,7 +2111,7 @@ function placeOpeningFromEvent(e) {
   const item = currentOpening;
   const o = { id: state.nextId++, cat: item.cat, type: item.kind, style: item.style, name: item.name, color: item.color, width: pl.width, height: Math.min(item.height || 2.1, WALL_H - (item.sill || 0)), sill: item.sill || 0, wallId: pl.wall.id, t: pl.t };
   state.openings.push(o);
-  rebuildOpenings(); clearOpeningGhost(); record(); updateStats(); selectOpening(o.id);
+  rebuildWalls(); rebuildOpenings(); clearOpeningGhost(); record(); updateStats(); selectOpening(o.id);
   showToast(item.name + ' установлен: ' + o.width.toFixed(2).replace('.', ',') + ' × ' + o.height.toFixed(2).replace('.', ',') + ' м', 'ok');
   return true;
 }
@@ -1809,14 +2163,14 @@ function updateInspector() {
     $('insColor').value = obj.color; $('insColorText').textContent = String(obj.color).toUpperCase();
     const itemMeta = OBJECT_BY_KIND[obj.kind] || meta;
     const hasSize = !!(itemMeta.baseW && itemMeta.baseL);
-    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', true); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize);
+    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', !hasSize); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize);
     if (hasSize) {
       const ow = obj.w || itemMeta.baseW, ol = obj.l || itemMeta.baseL;
       $('insObjWM').value = Math.floor(ow + 1e-6); $('insObjWCm').value = Math.min(99, Math.max(0, Math.round((ow - Math.floor(ow + 1e-6)) * 100)));
       $('insObjLM').value = Math.floor(ol + 1e-6); $('insObjLCm').value = Math.min(99, Math.max(0, Math.round((ol - Math.floor(ol + 1e-6)) * 100)));
     }
     $('insDelete').textContent = 'Удалить объект';
-    $('insNote').textContent = hasSize ? 'Транспорт: ширина и длина задаются точно в метрах и сантиметрах. Перетаскивайте мышью, колесо под предметом — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.';
+    $('insNote').textContent = hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.';
   } else if (wall) {
     const wItem = CATALOG.find(x => x.cat === 'walls' && x.color === wall.color);
     const { len, angle } = wallLengthAngle(wall);
@@ -1831,14 +2185,15 @@ function updateInspector() {
     $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
   } else if (opening) {
     const isDoor = opening.type === 'door';
-    $('inspectorTitle').textContent = isDoor ? 'Дверь' : 'Окно';
-    $('insKind').textContent = opening.name || (isDoor ? 'Дверь' : 'Окно');
+    const isWallDec = opening.type === 'walldecor';
+    $('inspectorTitle').textContent = isWallDec ? 'Декор на стене' : (isDoor ? 'Дверь' : 'Окно');
+    $('insKind').textContent = opening.name || (isWallDec ? 'Декор на стене' : (isDoor ? 'Дверь' : 'Окно'));
     $('insOpeningWM').value = Math.floor(opening.width + 1e-6); $('insOpeningWCm').value = Math.min(99, Math.max(0, Math.round((opening.width - Math.floor(opening.width + 1e-6)) * 100)));
     $('insOpeningHM').value = Math.floor(opening.height + 1e-6); $('insOpeningHCm').value = Math.min(99, Math.max(0, Math.round((opening.height - Math.floor(opening.height + 1e-6)) * 100)));
     $('insColor').value = opening.color || '#2b2d31'; $('insColorText').textContent = String(opening.color || '#2b2d31').toUpperCase();
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false);
-    $('insDelete').textContent = isDoor ? 'Удалить дверь' : 'Удалить окно';
-    $('insNote').textContent = 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Дверь или окно привязаны к стене.';
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', !isWallDec); show('insTransportBlock', false);
+    $('insDelete').textContent = isWallDec ? 'Удалить декор' : (isDoor ? 'Удалить дверь' : 'Удалить окно');
+    $('insNote').textContent = isWallDec ? 'Настенный декор привязан к стене; цвет каркаса можно менять.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Дверь или окно привязаны к стене.';
   } else {
     const w = Math.abs(floor.x2 - floor.x1), d = Math.abs(floor.z2 - floor.z1);
     $('inspectorTitle').textContent = 'Пол';
@@ -1852,9 +2207,11 @@ function updateInspector() {
 function updateInspectorObject(mutator, rec = true) {
   const obj = objectById(selectedId); if (!obj) return false;
   mutator(obj);
+  const cp = clampToRoom(obj.x, obj.z, obj);
+  if (cp.x !== obj.x || cp.z !== obj.z) { obj.x = cp.x; obj.z = cp.z; updateInspector(); }
   const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
   if (g) {
-    g.position.set(obj.x, 0, obj.z);
+    g.position.set(obj.x, objectY(obj.kind), obj.z);
     g.rotation.y = deg(obj.rot || 0);
     const sc = objectScaleFor(obj); g.scale.set(sc.x, sc.y, sc.z);
   }
@@ -1868,7 +2225,8 @@ $('insX').addEventListener('change', () => {
   let v = Number(String($('insX').value).replace(',', '.'));
   if (!isFinite(v)) { updateInspector(); return; }
   v = clamp(v, -HALF + 0.25, HALF - 0.25);
-  updateInspectorObject(o => { o.x = v; }); updateInspector();
+  const cp = clampToRoom(v, obj.z, obj);
+  updateInspectorObject(o => { o.x = cp.x; }); updateInspector();
 });
 $('insZ').addEventListener('change', () => {
   if (inspectorSync) return;
@@ -1876,7 +2234,8 @@ $('insZ').addEventListener('change', () => {
   let v = Number(String($('insZ').value).replace(',', '.'));
   if (!isFinite(v)) { updateInspector(); return; }
   v = clamp(v, -HALF + 0.25, HALF - 0.25);
-  updateInspectorObject(o => { o.z = v; }); updateInspector();
+  const cp = clampToRoom(obj.x, v, obj);
+  updateInspectorObject(o => { o.z = cp.z; }); updateInspector();
 });
 $('insRot').addEventListener('change', () => { if (!inspectorSync) updateInspectorObject(o => { o.rot = ((Number(String($('insRot').value).replace(',', '.')) || 0) % 360 + 360) % 360; }); updateInspector(); });
 $('insRotL').addEventListener('click', () => rotateSelected(-90));
@@ -1932,7 +2291,7 @@ function applyOpeningDims() {
   const nw = clamp(wm + wc / 100, 0.3, Math.max(0.3, len - 0.06));
   const nh = clamp(hm + hc / 100, 0.4, WALL_H - (o.sill || 0));
   o.width = nw; o.height = nh;
-  rebuildOpenings(); updateSelectionVisual(); updateStats(); updateInspector(); record();
+  rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); updateStats(); updateInspector(); record();
   showToast('Размер проёма изменён');
 }
 ['insOpeningWM', 'insOpeningWCm', 'insOpeningHM', 'insOpeningHCm'].forEach(id => $(id).addEventListener('change', applyOpeningDims));
@@ -1945,6 +2304,7 @@ function applyObjectSize() {
   const lc = Number(String($('insObjLCm').value).replace(',', '.')) || 0;
   obj.w = clamp(wm + wc / 100, 0.3, 15);
   obj.l = clamp(lm + lc / 100, 0.3, 20);
+  const cp = clampToRoom(obj.x, obj.z, obj); obj.x = cp.x; obj.z = cp.z;
   updateInspectorObject(o => {}, true); updateInspector();
   showToast('Размеры: ' + obj.w.toFixed(2).replace('.', ',') + ' × ' + obj.l.toFixed(2).replace('.', ',') + ' м');
 }
@@ -1980,7 +2340,7 @@ function deleteSelected() {
     rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); updateInspector();
   } else if (selectedOpeningId) {
     state.openings = state.openings.filter(o => o.id !== selectedOpeningId); selectedOpeningId = null;
-    rebuildOpenings(); updateSelectionVisual(); updateInspector();
+    rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); updateInspector();
   } else if (selectedFloorKey) {
     state.floors = state.floors.filter(f => f.id !== selectedFloorKey); selectedFloorKey = null;
     rebuildFloors(); updateSelectionVisual(); updateInspector();
@@ -2206,7 +2566,7 @@ function positionRotationWheel() {
   const obj = objectById(selectedId);
   if (!obj) { el.hidden = true; return; }
   const ws = $('workspace').getBoundingClientRect();
-  const p = projectToClient(obj.x, 0.02, obj.z);
+  const p = projectToClient(obj.x, isCeilingKind(obj.kind) ? WALL_H - 0.15 : 0.02, obj.z);
   let left = p.x - ws.left;
   let top = p.y - ws.top + 24;
   left = clamp(left, 44, Math.max(44, ws.width - 44));
@@ -2216,8 +2576,10 @@ function positionRotationWheel() {
   el.hidden = false;
 }
 function applyObjectRotation(obj) {
+  const cp = clampToRoom(obj.x, obj.z, obj);
+  obj.x = cp.x; obj.z = cp.z;
   const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
-  if (g) g.rotation.y = deg(obj.rot || 0);
+  if (g) { g.position.set(obj.x, objectY(obj.kind), obj.z); g.rotation.y = deg(obj.rot || 0); }
   updateSelectionVisual(); updateInspector(); positionRotationWheel();
 }
 (function initRotWheel() {
@@ -2271,7 +2633,7 @@ function deleteAtClient(e, allowStructure = true) {
     const idx = state.openings.findIndex(o => o.id === hit.id); if (idx < 0) return false;
     state.openings.splice(idx, 1);
     if (selectedOpeningId === hit.id) { selectedOpeningId = null; updateInspector(); }
-    rebuildOpenings(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
+    rebuildWalls(); rebuildOpenings(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
   }
   if (hit.type === 'wall') {
     const idx = state.walls.findIndex(w => w.id === hit.id); if (idx < 0) return false;
@@ -2299,13 +2661,13 @@ function updateWallTransparency() {
     const sideCenter = dx * (wallsCenter.z - mz) - dz * (wallsCenter.x - mx);
     const blocking = Math.abs(sideCenter) > 0.01 && sideCam * sideCenter < 0;
     const target = blocking ? 0.13 : 1;
-    const tm = it.mesh.material, tr = it.trim.material;
+    const tm = it.wallMaterial, tr = it.trimMaterial;
     tm.opacity += (target - tm.opacity) * 0.28;
     tr.opacity += ((blocking ? 0.18 : 1) - tr.opacity) * 0.28;
     const faded = tm.opacity < 0.92;
     tm.depthWrite = !faded; tm.transparent = true;
     tr.depthWrite = !faded; tr.transparent = true;
-    it.mesh.castShadow = !faded;
+    it.group.traverse(o => { if (o.isMesh) o.castShadow = !faded; });
   }
 }
 
@@ -2378,12 +2740,17 @@ function onPointerMove(e) {
     dragging.moved = true;
     const g = groundHit(e); if (!g) return;
     const obj = objectById(dragging.id); if (!obj) return;
-    const x = boundObj(dragging.startX + (g.x - dragging.grabX));
-    const z = boundObj(dragging.startZ + (g.z - dragging.grabZ));
-    if (x === obj.x && z === obj.z) return;
-    obj.x = x; obj.z = z;
-    const grp = objectsGroup.children.find(c => c.userData.itemId === obj.id);
-    if (grp) grp.position.set(x, 0, z);
+    let c = clampToRoom(dragging.startX + (g.x - dragging.grabX), dragging.startZ + (g.z - dragging.grabZ), obj);
+    let nx = c.x, nz = c.z;
+    if (pathCrossesWall(obj.x, obj.z, nx, nz)) {
+      const cx = clampToRoom(nx, obj.z, obj);
+      if (!pathCrossesWall(obj.x, obj.z, cx.x, obj.z)) { nx = cx.x; nz = obj.z; }
+      else { const cz = clampToRoom(obj.x, nz, obj); if (!pathCrossesWall(obj.x, obj.z, obj.x, cz.z)) { nx = obj.x; nz = cz.z; } else { nx = obj.x; nz = obj.z; } }
+    }
+    if (Math.abs(nx - obj.x) < 0.0001 && Math.abs(nz - obj.z) < 0.0001) return;
+    obj.x = nx; obj.z = nz;
+    const grp = objectsGroup.children.find(c2 => c2.userData.itemId === obj.id);
+    if (grp) grp.position.set(nx, objectY(obj.kind), nz);
     updateSelectionVisual(); updateInspector(); positionRotationWheel();
     return;
   }
@@ -2464,29 +2831,36 @@ function handleTap(e) {
     return;
   }
   if (tool === 'eyedropper') {
-    const hit = pickObject(e);
-    if (hit) {
-      const obj = objectById(hit.id); if (!obj) return;
-      const meta = OBJECT_BY_KIND[obj.kind];
-      currentObject = { catalogId: meta ? meta.id : null, kind: obj.kind, color: obj.color };
+    const copyObject = (hitObj) => {
+      const obj = objectById(hitObj.id); if (!obj) return false;
+      const meta = OBJECT_BY_KIND[obj.kind] || (OBJECT_META[obj.kind] ? { id: null, baseW: null, baseL: null } : null);
+      currentObject = { catalogId: meta ? meta.id : null, kind: obj.kind, color: obj.color, w: obj.w, l: obj.l, baseW: meta ? meta.baseW : null, baseL: meta ? meta.baseL : null };
       ghostRot = obj.rot || 0; ghostScale = obj.scale ?? 1;
-      selectedId = null; updateInspector();
-      setTool('place');
-      showToast('Скопировано: ' + (OBJECT_META[obj.kind]?.name || 'объект') + ', цвет ' + obj.color.toUpperCase());
-      return;
-    }
+      clearSelection(); setTool('place');
+      showToast('Скопирован предмет: ' + (OBJECT_META[obj.kind]?.name || 'объект') + ' · цвет и размер');
+      return true;
+    };
+    const directHit = pickObject(e);
+    if (directHit && copyObject(directHit)) return;
     const h = pickAny(e);
-    if (h && h.type === 'floor') {
+    if (!h) { showToast('Кликните по любому предмету, стене, полу, двери или окну', 'warn'); return; }
+    if (h.type === 'object') { if (copyObject(h)) return; }
+    if (h.type === 'opening') {
+      const o = state.openings.find(x => x.id === h.id);
+      const item = o ? CATALOG.find(x => (x.cat === 'doors' || x.cat === 'windows') && x.style === o.style) : null;
+      if (item) { currentOpening = item; clearSelection(); setTool('opening'); showToast('Скопирован проём: ' + item.name); return; }
+    }
+    if (h.type === 'floor') {
       const f = state.floors.find(x => x.id === h.id);
       const fid = f ? f.mat : null;
       if (fid && FLOOR_BY_ID[fid]) { currentFloor = FLOOR_BY_ID[fid]; clearSelection(); setTool('floor'); showToast('Скопирован пол: ' + currentFloor.name); return; }
     }
-    if (h && h.type === 'wall') {
+    if (h.type === 'wall') {
       const w = state.walls.find(x => x.id === h.id);
       const wc = CATALOG.find(x => x.cat === 'walls' && x.color === w?.color);
       if (wc) { currentWall = wc; clearSelection(); setTool('wall'); showToast('Скопирована стена: ' + wc.name); return; }
     }
-    showToast('Кликните по объекту, полу или стене', 'warn');
+    showToast('Кликните по предмету, полу, стене, двери или окну', 'warn');
     return;
   }
   if (tool === 'hammer') {
@@ -2499,7 +2873,7 @@ function handleTap(e) {
     } else if (hit.type === 'opening') {
       state.openings = state.openings.filter(o => o.id !== hit.id);
       if (selectedOpeningId === hit.id) selectedOpeningId = null;
-      rebuildOpenings(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Проём удалён');
+      rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Проём удалён');
     } else if (hit.type === 'wall') {
       state.walls = state.walls.filter(w => w.id !== hit.id);
       state.openings = state.openings.filter(o => o.wallId !== hit.id);
