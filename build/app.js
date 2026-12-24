@@ -239,7 +239,7 @@ const deg = (r) => r * Math.PI / 180;
 
 /* ---------- renderer / scene ---------- */
 const viewport = $('viewport');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -3252,10 +3252,69 @@ function clearPlot() {
 }
 
 /* ---------- stats / toast ---------- */
+function computeRoomMetrics() {
+  const walls = state.walls || [];
+  if (walls.length) {
+    const rnd = v => Math.round(v * 1000) / 1000;
+    const key = (x, z) => rnd(x) + '|' + rnd(z);
+    const pts = new Map(), edges = [];
+    for (const w of walls) {
+      const dx = w.x2 - w.x1, dz = w.z2 - w.z1, len = Math.hypot(dx, dz); if (len < 0.02) continue;
+      const a = key(w.x1, w.z1), b = key(w.x2, w.z2); if (a === b) continue;
+      pts.set(a, [w.x1, w.z1]); pts.set(b, [w.x2, w.z2]);
+      edges.push({ a, b, len });
+    }
+    const adj = new Map();
+    edges.forEach((e, i) => { if (!adj.has(e.a)) adj.set(e.a, []); if (!adj.has(e.b)) adj.set(e.b, []); adj.get(e.a).push(i); adj.get(e.b).push(i); });
+    const used = new Set(); let best = null;
+    for (let ei = 0; ei < edges.length; ei++) {
+      if (used.has(ei)) continue;
+      const localUsed = new Set([ei]); used.add(ei);
+      const start = edges[ei].a; let cur = edges[ei].b;
+      const poly = [pts.get(start).slice(), pts.get(cur).slice()];
+      let perim = edges[ei].len, closed = (cur === start), steps = 0;
+      while (!closed && steps < edges.length + 2) {
+        steps++;
+        const cand = (adj.get(cur) || []).filter(id => !localUsed.has(id));
+        if (!cand.length) break;
+        const ne = cand[0]; localUsed.add(ne); used.add(ne);
+        const e = edges[ne]; const next = e.a === cur ? e.b : e.a; perim += e.len;
+        if (next === start) { closed = true; break; }
+        poly.push(pts.get(next).slice()); cur = next;
+      }
+      if (closed && poly.length >= 3) {
+        let area2 = 0;
+        for (let i = 0; i < poly.length; i++) { const p1 = poly[i], p2 = poly[(i + 1) % poly.length]; area2 += p1[0] * p2[1] - p2[0] * p1[1]; }
+        const area = Math.abs(area2) / 2;
+        if (area > 0.01 && (!best || area > best.area)) {
+          const xs = poly.map(v => v[0]), zs = poly.map(v => v[1]);
+          best = { area, perimeter: perim, bounds: { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) } };
+        }
+      }
+    }
+    if (best) return best;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const w of walls) { minX = Math.min(minX, w.x1, w.x2); maxX = Math.max(maxX, w.x1, w.x2); minZ = Math.min(minZ, w.z1, w.z2); maxZ = Math.max(maxZ, w.z1, w.z2); }
+    if (isFinite(minX)) { const ww = Math.max(0, maxX - minX), dd = Math.max(0, maxZ - minZ); return { area: ww * dd, perimeter: 2 * (ww + dd), bounds: { minX, maxX, minZ, maxZ } }; }
+  }
+  if (state.floors && state.floors.length) {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, area = 0;
+    for (const f of state.floors) {
+      const x1 = Math.min(f.x1, f.x2), x2 = Math.max(f.x1, f.x2), z1 = Math.min(f.z1, f.z2), z2 = Math.max(f.z1, f.z2);
+      minX = Math.min(minX, x1); maxX = Math.max(maxX, x2); minZ = Math.min(minZ, z1); maxZ = Math.max(maxZ, z2); area += (x2 - x1) * (z2 - z1);
+    }
+    if (isFinite(minX)) { return { area, perimeter: 2 * ((maxX - minX) + (maxZ - minZ)), bounds: { minX, maxX, minZ, maxZ } }; }
+  }
+  return { area: 0, perimeter: 0, bounds: null };
+}
+function fmtRu(n, digits = 1) { return Number(n || 0).toFixed(digits).replace('.', ','); }
 function updateStats() {
   const floorArea = state.floors.reduce((s, f) => s + Math.max(0, Math.abs((f.x2 - f.x1) * (f.z2 - f.z1))), 0);
   const pl = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return n + ' ' + (m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c); };
   $('inspectorStats').textContent = `Участок ${GRID}×${GRID} · ${pl(state.walls.length, 'стена', 'стены', 'стен')} · ${pl(state.openings.length, 'проём', 'проёма', 'проёмов')} · пол ${floorArea.toFixed(1).replace('.', ',')} м² · ${pl(state.objects.length, 'объект', 'объекта', 'объектов')}`;
+  const rm = computeRoomMetrics();
+  const el = $('roomMetrics');
+  if (el) el.innerHTML = `Площадь помещения: <b>${fmtRu(rm.area, 1)} м²</b> · Периметр: <b>${fmtRu(rm.perimeter, 1)} м</b>`;
 }
 function showToast(msg, type = '') {
   const el = $('toast');
@@ -3263,6 +3322,258 @@ function showToast(msg, type = '') {
   el.className = 'toast show' + (type ? ' ' + type : '');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.className = 'toast' + (type ? ' ' + type : ''); }, 2400);
+}
+
+/* ---------- калькулятор материалов ---------- */
+let calcMaterial = 'wallpaper';
+function pluralWord(n, one, few, many) { const m = Math.abs(Math.round(n)) % 100, k = m % 10; return m > 10 && m < 20 ? many : k === 1 ? one : k > 1 && k < 5 ? few : many; }
+function calcVal(id) { const v = Number(String($(id).value).replace(',', '.')); return isFinite(v) ? v : 0; }
+function calcRoomInfo() {
+  const L = calcVal('calcLen'), W = calcVal('calcWid'), H = calcVal('calcHeight');
+  const el = $('calcRoomInfo');
+  if (!(L > 0 && W > 0 && H > 0)) { el.textContent = 'Укажите длину, ширину и высоту помещения.'; return null; }
+  const floor = L * W, per = 2 * (L + W), walls = per * H;
+  el.innerHTML = `Пол: <b>${fmtRu(floor, 2)} м²</b> · Потолок: <b>${fmtRu(floor, 2)} м²</b> · Стены: <b>${fmtRu(walls, 2)} м²</b> · Периметр: <b>${fmtRu(per, 2)} м</b>`;
+  return { L, W, H, floor, per, walls };
+}
+function calculateMaterials() {
+  const dims = calcRoomInfo(); const res = $('calcResult');
+  if (!dims) { res.className = 'calc-result error'; res.innerHTML = '<div class="calc-breakdown">Укажите корректные размеры помещения: длина, ширина и высота должны быть больше нуля.</div>'; return; }
+  const { L, W, H, floor, per, walls } = dims;
+  const stock = clamp(calcVal('calcStock'), 0, 50);
+  let packs = 0, totalUnits = 0, note = '', breakdown = '';
+  try {
+    if (calcMaterial === 'wallpaper') {
+      const rw = calcVal('calcWpW') / 100, rl = calcVal('calcWpL') / 100, pack = Math.max(1, Math.floor(calcVal('calcWpPack')));
+      if (!(rw > 0 && rl > 0)) throw new Error('Укажите ширину и длину рулона обоев.');
+      const stripsPerRoll = Math.floor(rl / H + 1e-9);
+      if (stripsPerRoll < 1) throw new Error(`Длина рулона (${fmtRu(rl, 2)} м) меньше высоты помещения (${fmtRu(H, 2)} м). Выберите рулон длиннее.`);
+      const strips = Math.ceil(per * (1 + stock / 100) / rw - 1e-9);
+      const rolls = Math.ceil(strips / stripsPerRoll);
+      packs = Math.ceil(rolls / pack); totalUnits = packs * pack;
+      note = `${totalUnits} ${pluralWord(totalUnits, 'рулон', 'рулона', 'рулонов')} · по ${pack} шт в упаковке · с запасом ${stock}%`;
+      breakdown = `Площадь стен: <b>${fmtRu(walls, 2)} м²</b> (периметр ${fmtRu(per, 2)} м × высота ${fmtRu(H, 2)} м)<br>Полос обоев: <b>${strips} шт</b> · из одного рулона: <b>${stripsPerRoll} полос</b><br>Нужно рулонов с запасом ${stock}%: <b>${rolls} шт</b> · в упаковке: <b>${pack} шт</b><br>Размер рулона: <b>${fmtRu(rw * 100, 0)} × ${fmtRu(rl * 100, 0)} см</b>`;
+    } else if (calcMaterial === 'tile') {
+      const surf = $('calcTileSurface').value;
+      const sw = calcVal('calcTileW') / 100, sh = calcVal('calcTileH') / 100, pack = Math.max(1, Math.floor(calcVal('calcTilePack')));
+      if (!(sw > 0 && sh > 0)) throw new Error('Укажите ширину и высоту плитки.');
+      const area = surf === 'walls' ? walls : (surf === 'both' ? floor + walls : floor);
+      const surfLabel = surf === 'walls' ? 'стен' : (surf === 'both' ? 'пола и стен' : 'пола');
+      const tileArea = sw * sh;
+      const pieces = Math.ceil(area * (1 + stock / 100) / tileArea - 1e-9);
+      packs = Math.ceil(pieces / pack); totalUnits = packs * pack;
+      note = `${totalUnits} ${pluralWord(totalUnits, 'плитка', 'плитки', 'плиток')} · по ${pack} шт в упаковке · с запасом ${stock}%`;
+      breakdown = `Площадь ${surfLabel}: <b>${fmtRu(area, 2)} м²</b>${surf === 'both' ? ` (пол ${fmtRu(floor, 2)} м² + стены ${fmtRu(walls, 2)} м²)` : ''}<br>Площадь одной плитки: <b>${fmtRu(tileArea, 3)} м²</b> (${fmtRu(sw * 100, 0)} × ${fmtRu(sh * 100, 0)} см)<br>Нужно плиток с запасом ${stock}%: <b>${pieces} шт</b> · в упаковке: <b>${pack} шт</b>`;
+    } else {
+      const dl = calcVal('calcLamL') / 100, dw = calcVal('calcLamW') / 100, pack = Math.max(1, Math.floor(calcVal('calcLamPack')));
+      if (!(dl > 0 && dw > 0)) throw new Error('Укажите длину и ширину доски ламината.');
+      const boardArea = dl * dw;
+      const pieces = Math.ceil(floor * (1 + stock / 100) / boardArea - 1e-9);
+      packs = Math.ceil(pieces / pack); totalUnits = packs * pack;
+      note = `${totalUnits} ${pluralWord(totalUnits, 'доска', 'доски', 'досок')} · по ${pack} шт в упаковке · с запасом ${stock}%`;
+      breakdown = `Площадь пола: <b>${fmtRu(floor, 2)} м²</b> · периметр <b>${fmtRu(per, 2)} м</b><br>Площадь одной доски: <b>${fmtRu(boardArea, 3)} м²</b> (${fmtRu(dl * 100, 0)} × ${fmtRu(dw * 100, 0)} см)<br>Нужно досок с запасом ${stock}%: <b>${pieces} шт</b> · в упаковке: <b>${pack} шт</b>`;
+    }
+    res.className = 'calc-result';
+    res.innerHTML = `<div class="buy-box"><div class="buy-label">Рекомендуется купить</div><div class="buy-main"><b>${packs}</b> ${pluralWord(packs, 'упаковка', 'упаковки', 'упаковок')}</div><div class="buy-note">${note}</div></div><div class="calc-breakdown">${breakdown}</div>`;
+  } catch (err) {
+    res.className = 'calc-result error';
+    res.innerHTML = `<div class="calc-breakdown">${err.message}</div>`;
+  }
+}
+function openCalc() { $('calcModal').hidden = false; calculateMaterials(); setTimeout(() => { try { $('calcLen').focus(); $('calcLen').select(); } catch (_) {} }, 40); }
+function closeCalc() { $('calcModal').hidden = true; }
+function resetCalc() {
+  const vals = { calcLen: 4, calcWid: 3, calcHeight: 2.5, calcWpW: 53, calcWpL: 1005, calcWpPack: 1, calcTileW: 30, calcTileH: 60, calcTilePack: 8, calcLamL: 138, calcLamW: 19, calcLamPack: 8, calcStock: 10 };
+  for (const k in vals) $(k).value = vals[k];
+  $('calcTileSurface').value = 'floor';
+  calcMaterial = 'wallpaper';
+  document.querySelectorAll('.calc-mat').forEach(b => b.classList.toggle('active', b.dataset.mat === 'wallpaper'));
+  $('calcFieldsWallpaper').hidden = false; $('calcFieldsTile').hidden = true; $('calcFieldsLaminate').hidden = true;
+  calculateMaterials();
+}
+$('btnCalc').addEventListener('click', openCalc);
+$('calcClose').addEventListener('click', closeCalc);
+$('calcModal').addEventListener('click', (e) => { if (e.target === $('calcModal')) closeCalc(); });
+$('calcGo').addEventListener('click', () => { calculateMaterials(); });
+$('calcReset').addEventListener('click', resetCalc);
+$('calcModal').addEventListener('input', () => calculateMaterials());
+document.querySelectorAll('.calc-mat').forEach(btn => btn.addEventListener('click', () => {
+  calcMaterial = btn.dataset.mat;
+  document.querySelectorAll('.calc-mat').forEach(b => b.classList.toggle('active', b === btn));
+  $('calcFieldsWallpaper').hidden = calcMaterial !== 'wallpaper';
+  $('calcFieldsTile').hidden = calcMaterial !== 'tile';
+  $('calcFieldsLaminate').hidden = calcMaterial !== 'laminate';
+  calculateMaterials();
+}));
+$('calcFromPlan').addEventListener('click', () => {
+  const m = computeRoomMetrics();
+  if (!m.bounds) { showToast('Сначала постройте стены или пол на плане', 'warn'); return; }
+  const w = m.bounds.maxX - m.bounds.minX, d = m.bounds.maxZ - m.bounds.minZ;
+  if (!(w > 0.05 && d > 0.05)) { showToast('Не удалось определить размеры помещения', 'warn'); return; }
+  $('calcLen').value = Number(Math.max(w, d).toFixed(2));
+  $('calcWid').value = Number(Math.min(w, d).toFixed(2));
+  calculateMaterials();
+  showToast('Размеры помещения взяты из плана', 'ok');
+});
+
+/* ---------- экспорт проекта в PDF (вид сверху) ---------- */
+let pdfBusy = false;
+function loadImageSafe(src) { return new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error('Не удалось загрузить изображение')); img.src = src; }); }
+function getExportBounds() {
+  const m = computeRoomMetrics();
+  if (m.bounds) return m.bounds;
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const o of state.objects) {
+    const r = (OBJECT_META[o.kind]?.radius || 0.5) * (o.scale ?? 1);
+    minX = Math.min(minX, o.x - r); maxX = Math.max(maxX, o.x + r); minZ = Math.min(minZ, o.z - r); maxZ = Math.max(maxZ, o.z + r);
+  }
+  if (isFinite(minX)) return { minX, maxX, minZ, maxZ };
+  return { minX: -3, maxX: 3, minZ: -3, maxZ: 3 };
+}
+function buildPdfBytes(jpegBytes, imgW, imgH) {
+  const enc = new TextEncoder(); const parts = []; let total = 0; const offsets = [];
+  const push = (s) => { const b = typeof s === 'string' ? enc.encode(s) : s; parts.push(b); total += b.length; };
+  const addObj = (n, body) => { offsets[n] = total; push(n + ' 0 obj\n' + body + '\nendobj\n'); };
+  const pageW = 841.89, pageH = 595.28;
+  push('%PDF-1.4\n');
+  addObj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  addObj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  addObj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offsets[4] = total;
+  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+  push(jpegBytes);
+  push('\nendstream\nendobj\n');
+  const content = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q\n`;
+  offsets[5] = total;
+  push(`5 0 obj\n<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream\nendobj\n`);
+  const xref = total;
+  let x = 'xref\n0 6\n0000000000 65535 f \n';
+  for (let i = 1; i <= 5; i++) x += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  push(x);
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const out = new Uint8Array(total); let pos = 0;
+  for (const part of parts) { out.set(part, pos); pos += part.length; }
+  return out;
+}
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+async function makePlanPDF() {
+  const logo = await loadImageSafe('assets/logo-logistics.png').catch(() => null);
+  const metrics = computeRoomMetrics();
+  const bounds = getExportBounds();
+  const PAGE_W = 1600, PAGE_H = 1131;
+  const spanX = Math.max(1.5, bounds.maxX - bounds.minX), spanZ = Math.max(1.5, bounds.maxZ - bounds.minZ);
+  const roomAspect = clamp(spanX / spanZ, 0.42, 2.25);
+  let EXP_H = Math.round(Math.sqrt(1750000 / roomAspect)); let EXP_W = Math.round(EXP_H * roomAspect);
+  if (EXP_H > 1750) { EXP_H = 1750; EXP_W = Math.round(EXP_H * roomAspect); }
+  if (EXP_W > 1800) { EXP_W = 1800; EXP_H = Math.round(EXP_W / roomAspect); }
+  const oldPos = camera.position.clone(), oldUp = camera.up.clone(), oldTarget = controls.target.clone();
+  const oldPR = renderer.getPixelRatio();
+  const oldShadow = renderer.shadowMap.enabled;
+  const hidden = [];
+  const hideTmp = (o) => { if (o && o.visible) { hidden.push(o); o.visible = false; } };
+  hideTmp(selectionBox); hideTmp(ghostGroup); hideTmp(openingGhost); hideTmp(wallGhost); hideTmp(wallStartMarker); hideTmp(wallHoverMarker); hideTmp(floorHover);
+  try {
+    renderer.shadowMap.enabled = false;
+    renderer.setPixelRatio(1);
+    renderer.setSize(EXP_W, EXP_H, false);
+    camera.aspect = EXP_W / EXP_H; camera.updateProjectionMatrix();
+    const cx = (bounds.minX + bounds.maxX) / 2, cz = (bounds.minZ + bounds.maxZ) / 2;
+    const margin = 0.55;
+    const halfW = spanX / 2 + margin, halfD = spanZ / 2 + margin;
+    const vf = camera.fov * Math.PI / 180;
+    const dist = Math.max(halfD / Math.tan(vf / 2), halfW / (Math.tan(vf / 2) * roomAspect)) * 1.06 + 0.8;
+    camera.position.set(cx, Math.max(8, dist), cz + 0.012); camera.up.set(0, 1, 0); camera.lookAt(cx, 0, cz);
+    for (const it of wallFadeItems) { it.wallMaterial.opacity = 1; it.wallMaterial.transparent = true; it.wallMaterial.depthWrite = true; it.trimMaterial.opacity = 1; it.trimMaterial.transparent = true; it.trimMaterial.depthWrite = true; }
+    renderer.render(scene, camera);
+    // декоративная композиция страницы
+    const cv = document.createElement('canvas'); cv.width = PAGE_W; cv.height = PAGE_H;
+    const ctx = cv.getContext('2d');
+    const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); };
+    ctx.fillStyle = '#f6f3ec'; ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+    ctx.fillStyle = '#E9001C'; ctx.fillRect(0, 0, PAGE_W, 9);
+    if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(82, 65, 38, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = '#fff'; ctx.fillRect(40, 22, 84, 84); ctx.drawImage(logo, 42, 24, 80, 80); ctx.restore(); }
+    ctx.fillStyle = '#1f1e1c'; ctx.font = '700 31px Arial, sans-serif'; ctx.fillText('ЮНИВЕРСАЛ МОТОРС', 136, 60);
+    ctx.fillStyle = '#6d6559'; ctx.font = '16px Arial, sans-serif'; ctx.fillText('Планировщик пространства · план помещения (вид сверху)', 136, 88);
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('ru-RU') + ', ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    ctx.textAlign = 'right'; ctx.fillStyle = '#6d6559'; ctx.font = '14px Arial, sans-serif'; ctx.fillText('Сформировано: ' + dateStr, PAGE_W - 40, 48);
+    const availX = 40, availY = 132, availW = 1520, availH = 905;
+    let imgW = availW, imgH = imgW / roomAspect;
+    if (imgH > availH) { imgH = availH; imgW = imgH * roomAspect; }
+    const panelGap = 24; let panelW = availW - imgW - panelGap; if (panelW < 250) panelW = 0;
+    const sidePanel = panelW > 0;
+    if (sidePanel) { ctx.textAlign = 'left'; ctx.fillStyle = '#E9001C'; ctx.font = '700 18px Arial, sans-serif'; ctx.fillText(`Площадь помещения: ${fmtRu(metrics.area, 1)} м² · Периметр: ${fmtRu(metrics.perimeter, 1)} м`, 136, 113); }
+    else { ctx.textAlign = 'right'; ctx.fillStyle = '#E9001C'; ctx.font = '700 18px Arial, sans-serif'; ctx.fillText(`Площадь помещения: ${fmtRu(metrics.area, 1)} м² · Периметр: ${fmtRu(metrics.perimeter, 1)} м`, PAGE_W - 40, 80); }
+    ctx.textAlign = 'left';
+    ctx.strokeStyle = '#ddd6cb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(40, 122); ctx.lineTo(PAGE_W - 40, 122); ctx.stroke();
+    const imgX = availX, imgY = availY + (sidePanel ? 0 : Math.round((availH - imgH) / 2));
+    ctx.fillStyle = '#ece7df'; ctx.fillRect(imgX, imgY, imgW, imgH);
+    ctx.drawImage(renderer.domElement, imgX, imgY, imgW, imgH);
+    ctx.strokeStyle = '#cfc6b8'; ctx.lineWidth = 2; ctx.strokeRect(imgX + 1, imgY + 1, imgW - 2, imgH - 2);
+    if (sidePanel) {
+      const sx = imgX + imgW + panelGap, sy = availY, sw = panelW, sh = availH;
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#ddd6cb'; ctx.lineWidth = 2; rr(sx, sy, sw, sh, 18); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E9001C'; ctx.font = '700 13px Arial, sans-serif'; ctx.fillText('ПАСПОРТ ПОМЕЩЕНИЯ', sx + 24, sy + 40);
+      const card = (y, label, value, accent) => {
+        ctx.fillStyle = '#9a9388'; ctx.font = '700 11px Arial, sans-serif'; ctx.fillText(label, sx + 24, y);
+        ctx.fillStyle = accent ? '#E9001C' : '#1f1e1c'; ctx.font = '700 34px Arial, sans-serif'; ctx.fillText(value, sx + 24, y + 40);
+      };
+      card(sy + 84, 'ПЛОЩАДЬ ПОМЕЩЕНИЯ', `${fmtRu(metrics.area, 1)} м²`, true);
+      ctx.strokeStyle = '#e9e3d9'; ctx.beginPath(); ctx.moveTo(sx + 24, sy + 142); ctx.lineTo(sx + sw - 24, sy + 142); ctx.stroke();
+      card(sy + 184, 'ПЕРИМЕТР', `${fmtRu(metrics.perimeter, 1)} м`, false);
+      ctx.strokeStyle = '#e9e3d9'; ctx.beginPath(); ctx.moveTo(sx + 24, sy + 242); ctx.lineTo(sx + sw - 24, sy + 242); ctx.stroke();
+      card(sy + 284, 'ГАБАРИТЫ ПОМЕЩЕНИЯ', `${fmtRu(spanX, 1)} × ${fmtRu(spanZ, 1)} м`, false);
+      ctx.strokeStyle = '#e9e3d9'; ctx.beginPath(); ctx.moveTo(sx + 24, sy + 342); ctx.lineTo(sx + sw - 24, sy + 342); ctx.stroke();
+      ctx.fillStyle = '#9a9388'; ctx.font = '700 11px Arial, sans-serif'; ctx.fillText('СОСТАВ ПРОЕКТА', sx + 24, sy + 382);
+      const rows = [['Объектов', state.objects.length], ['Проёмов', state.openings.length], ['Стен', state.walls.length]];
+      rows.forEach(([k, v], idx) => {
+        const ry = sy + 410 + idx * 52; ctx.fillStyle = '#f7f4ee'; rr(sx + 22, ry - 26, sw - 44, 42, 10); ctx.fill();
+        ctx.fillStyle = '#6d6559'; ctx.font = '14px Arial, sans-serif'; ctx.fillText(k, sx + 36, ry);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#1f1e1c'; ctx.font = '700 18px Arial, sans-serif'; ctx.fillText(String(v), sx + sw - 36, ry); ctx.textAlign = 'left';
+      });
+      ctx.strokeStyle = '#e9e3d9'; ctx.beginPath(); ctx.moveTo(sx + 24, sy + sh - 112); ctx.lineTo(sx + sw - 24, sy + sh - 112); ctx.stroke();
+      ctx.fillStyle = '#6d6559'; ctx.font = 'bold 13px Arial, sans-serif'; ctx.fillText('Вид сверху', sx + 24, sy + sh - 80);
+      ctx.fillStyle = '#9a9388'; ctx.font = '13px Arial, sans-serif'; ctx.fillText('План сформирован автоматически', sx + 24, sy + sh - 58);
+      ctx.fillText('в планировщике пространства', sx + 24, sy + sh - 38);
+    }
+    const footY = availY + availH + 36;
+    ctx.fillStyle = '#1f1e1c'; ctx.font = '700 16px Arial, sans-serif';
+    ctx.fillText(`Объектов: ${state.objects.length} · Проёмов: ${state.openings.length} · Стен: ${state.walls.length}`, 40, footY);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#6d6559'; ctx.font = '14px Arial, sans-serif';
+    ctx.fillText('Юниверсал Моторс · Планировщик пространства · universalmotors.ru', PAGE_W - 40, footY);
+    ctx.textAlign = 'left';
+    const dataUrl = cv.toDataURL('image/jpeg', 0.93);
+    const b64 = dataUrl.split(',')[1]; const binStr = atob(b64); const jpeg = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) jpeg[i] = binStr.charCodeAt(i);
+    const pdf = buildPdfBytes(jpeg, PAGE_W, PAGE_H);
+    return new Blob([pdf], { type: 'application/pdf' });
+  } finally {
+    renderer.shadowMap.enabled = oldShadow;
+    for (const it of wallFadeItems) { it.wallMaterial.opacity = 1; it.trimMaterial.opacity = 1; it.wallMaterial.transparent = true; it.trimMaterial.transparent = true; it.wallMaterial.depthWrite = true; it.trimMaterial.depthWrite = true; }
+    camera.position.copy(oldPos); camera.up.copy(oldUp); controls.target.copy(oldTarget);
+    renderer.setPixelRatio(oldPR); resize();
+    camera.position.copy(oldPos); controls.target.copy(oldTarget); controls.update();
+    for (const o of hidden) o.visible = true;
+    updateWallTransparency();
+    renderer.render(scene, camera);
+  }
+}
+async function exportPDF() {
+  if (pdfBusy) return;
+  pdfBusy = true;
+  showToast('Готовим PDF с видом сверху…');
+  try {
+    const blob = await makePlanPDF();
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    triggerDownload(blob, `um-plan-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.pdf`);
+    showToast('PDF сохранён: план помещения, вид сверху', 'ok');
+  } catch (e) { console.error(e); showToast('Не удалось создать PDF: ' + e.message, 'error'); }
+  finally { pdfBusy = false; }
 }
 
 /* ---------- toolbar actions ---------- */
@@ -3284,7 +3595,7 @@ $('toolbar').addEventListener('click', (e) => {
   else if (action === 'redo') redo();
   else if (action === 'save') saveLocal(false);
   else if (action === 'load') loadLocal(false);
-  else if (action === 'export') exportJSON();
+  else if (action === 'export') exportPDF();
   else if (action === 'import') $('importFile').click();
   else if (action === 'camera') resetCamera();
   else if (action === 'top') topView();
@@ -3736,6 +4047,10 @@ $('buildWallBtn').addEventListener('click', () => {
 /* ---------- keyboard ---------- */
 window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName || '').toLowerCase();
+  if (!$('calcModal').hidden) {
+    if (e.key === 'Escape') { e.preventDefault(); closeCalc(); }
+    return;
+  }
   if (tag === 'input' || tag === 'textarea' || tag === 'select') {
     if (e.key === 'Escape') e.target.blur();
     return;
@@ -3884,7 +4199,7 @@ window.__build = {
   get wallFadeItems() { return wallFadeItems; },
   openCatalogSection, showCatalogMenu, placeOpeningFromEvent,
   get CATALOG() { return CATALOG; },
-  rebuildAll, record, initHistory, resetCamera, topView,
+  rebuildAll, record, initHistory, resetCamera, topView, computeRoomMetrics, makePlanPDF, exportPDF, openCalc, closeCalc, calculateMaterials, exportJSON,
   get currentFloor() { return currentFloor; },
   set currentFloor(v) { currentFloor = v; },
   get currentObject() { return currentObject; },

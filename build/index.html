@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Юниверсал Моторс — Планировщик пространства</title>
+<link rel="icon" href="assets/logo-logistics.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#E9001C">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div id="app">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
+      <img class="brand-logo" src="assets/logo-logistics.png" alt="Логотип Юниверсал Моторс">
       <div>
         <div class="brand-name">Юниверсал Моторс</div>
         <div class="brand-sub">Планировщик пространства · Build Mode</div>
@@ -19,6 +23,7 @@
     <div class="toolbar-wrap">
       <div class="toolbar" id="toolbar" role="toolbar" aria-label="Инструменты">
         <button type="button" class="tool catalog-toggle" id="catalogToggle" title="Открыть / скрыть каталог"><span class="ico">☰</span><span>Каталог</span></button>
+        <button type="button" class="tool calc-tool" id="btnCalc" title="Калькулятор материалов"><span class="ico">∑</span><span>Калькулятор</span></button>
         <span class="toolbar-sep"></span>
         <button type="button" class="tool active" data-tool="select" id="toolSelect" title="Выбор (H)"><span class="ico">↖</span><span>Выбор</span></button>
         <button type="button" class="tool" data-tool="wall" id="toolWall" title="Стена (B)"><span class="ico">▥</span><span>Стена</span></button>
@@ -35,7 +40,7 @@
         <span class="toolbar-sep"></span>
         <button type="button" class="tool" data-action="save" id="btnSave" title="Сохранить"><span class="ico">▼</span><span>Сохранить</span></button>
         <button type="button" class="tool" data-action="load" id="btnLoad" title="Загрузить"><span class="ico">▲</span><span>Загрузить</span></button>
-        <button type="button" class="tool" data-action="export" id="btnExport" title="Экспорт JSON"><span class="ico">⇩</span><span>Экспорт</span></button>
+        <button type="button" class="tool" data-action="export" id="btnExport" title="Экспорт проекта в PDF (вид сверху)"><span class="ico">⇩</span><span>Экспорт</span></button>
         <button type="button" class="tool" data-action="import" id="btnImport" title="Импорт JSON"><span class="ico">⇧</span><span>Импорт</span></button>
         <span class="toolbar-sep"></span>
         <button type="button" class="tool" data-action="camera" id="btnCamera" title="Сбросить камеру"><span class="ico">⌂</span><span>Камера</span></button>
@@ -171,8 +176,78 @@
     <span><b>Delete</b> — удалить</span>
     <span><b>Esc</b> — отмена инструмента</span>
     <span class="desk-keys"><b>H</b> выбор · <b>B</b> стена · <b>F</b> пол · <b>E</b> пипетка · <b>K</b> кувалда</span>
+    <span class="room-metrics" id="roomMetrics">Площадь помещения: <b>0,0 м²</b> · Периметр: <b>0,0 м</b></span>
     <span class="autosave" id="autosave">Автосохранение включено</span>
   </footer>
+</div>
+
+
+<div class="modal-backdrop" id="calcModal" hidden>
+  <div class="calc-modal" role="dialog" aria-modal="true" aria-labelledby="calcTitle">
+    <div class="calc-head">
+      <div>
+        <div class="kicker">Калькулятор</div>
+        <h2 id="calcTitle">Расчёт материалов для помещения</h2>
+      </div>
+      <button type="button" class="calc-close" id="calcClose" aria-label="Закрыть">×</button>
+    </div>
+    <div class="calc-body">
+      <div class="calc-grid">
+        <section class="calc-block">
+          <h3>1. Размеры помещения</h3>
+          <div class="calc-fields three">
+            <label>Длина, м<input type="number" id="calcLen" value="4" min="0.1" max="100" step="0.1"></label>
+            <label>Ширина, м<input type="number" id="calcWid" value="3" min="0.1" max="100" step="0.1"></label>
+            <label>Высота, м<input type="number" id="calcHeight" value="2.5" min="0.5" max="20" step="0.1"></label>
+          </div>
+          <button type="button" class="link-btn" id="calcFromPlan">Взять размеры из плана</button>
+          <div class="calc-room-info" id="calcRoomInfo"></div>
+        </section>
+        <section class="calc-block">
+          <h3>2. Материал</h3>
+          <div class="calc-material-tabs" role="tablist">
+            <button type="button" class="calc-mat active" data-mat="wallpaper">Обои</button>
+            <button type="button" class="calc-mat" data-mat="tile">Плитка</button>
+            <button type="button" class="calc-mat" data-mat="laminate">Ламинат</button>
+          </div>
+          <div class="calc-mat-fields" id="calcFieldsWallpaper">
+            <div class="calc-fields two">
+              <label>Ширина рулона, см<input type="number" id="calcWpW" value="53" min="1" max="500" step="1"></label>
+              <label>Длина рулона, см<input type="number" id="calcWpL" value="1005" min="10" max="5000" step="1"></label>
+            </div>
+            <label class="calc-pack">Рулонов в упаковке, шт<input type="number" id="calcWpPack" value="1" min="1" max="100" step="1"></label>
+          </div>
+          <div class="calc-mat-fields" id="calcFieldsTile" hidden>
+            <label class="calc-surface">Поверхность
+              <select id="calcTileSurface">
+                <option value="floor">Пол</option>
+                <option value="walls">Стены</option>
+                <option value="both">Пол и стены</option>
+              </select>
+            </label>
+            <div class="calc-fields two">
+              <label>Ширина плитки, см<input type="number" id="calcTileW" value="30" min="1" max="300" step="1"></label>
+              <label>Высота плитки, см<input type="number" id="calcTileH" value="60" min="1" max="300" step="1"></label>
+            </div>
+            <label class="calc-pack">Плиток в упаковке, шт<input type="number" id="calcTilePack" value="8" min="1" max="1000" step="1"></label>
+          </div>
+          <div class="calc-mat-fields" id="calcFieldsLaminate" hidden>
+            <div class="calc-fields two">
+              <label>Длина доски, см<input type="number" id="calcLamL" value="138" min="10" max="500" step="1"></label>
+              <label>Ширина доски, см<input type="number" id="calcLamW" value="19" min="1" max="200" step="1"></label>
+            </div>
+            <label class="calc-pack">Досок в упаковке, шт<input type="number" id="calcLamPack" value="8" min="1" max="100" step="1"></label>
+          </div>
+          <label class="calc-stock">Запас на подрезку, %<input type="number" id="calcStock" value="10" min="0" max="50" step="1"></label>
+        </section>
+      </div>
+      <div class="calc-result" id="calcResult" aria-live="polite"></div>
+    </div>
+    <div class="calc-foot">
+      <button type="button" class="calc-btn" id="calcReset">Сбросить</button>
+      <button type="button" class="calc-btn calc-primary" id="calcGo">Рассчитать</button>
+    </div>
+  </div>
 </div>
 
 <input type="color" id="globalColor" class="visually-hidden" value="#E9001C" aria-label="Выбрать цвет">
