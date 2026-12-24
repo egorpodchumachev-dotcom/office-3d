@@ -209,6 +209,68 @@ const CATALOG = [
   { id: 'ceil_ring',    cat: 'light', kind: 'ceil_ring',    group: 'Потолочный свет', name: 'Кольцевой потолочный светильник', color: '#f5f0e4', radius: 0.55, ceil: true },
   { id: 'ceil_disc',    cat: 'light', kind: 'ceil_disc',    group: 'Потолочный свет', name: 'Потолочный светильник-диск', color: '#f3eee5', radius: 0.45, ceil: true },
   { id: 'ceil_pendant', cat: 'light', kind: 'ceil_pendant', group: 'Потолочный свет', name: 'Офисный подвесной светильник', color: '#e9e2d3', radius: 0.48, ceil: true },
+
+  /* ----- переговорная и приёмная ----- */
+  { id: 'table_conf_oval', cat: 'tables', kind: 'table_conf_oval', group: 'Переговорные столы', name: 'Стол переговорный овальный', color: '#7a5b3d', baseW: 2.6, baseL: 1.2, radius: 1.35 },
+  { id: 'table_conf_long', cat: 'tables', kind: 'table_conf_long', group: 'Переговорные столы', name: 'Стол переговорный большой', color: '#775b3e', baseW: 3.0, baseL: 1.1, radius: 1.55 },
+  { id: 'table_coffee_glass', cat: 'tables', kind: 'table_coffee_glass', group: 'Столы', name: 'Столик журнальный стеклянный', color: '#8f9a9e', baseW: 0.95, baseL: 0.55, radius: 0.52 },
+  { id: 'chair_conf', cat: 'chairs', kind: 'chair_conf', group: 'Переговорные стулья', name: 'Стул для переговорной', color: '#5c6166', radius: 0.42, footW: 0.5, footL: 0.52 },
+  { id: 'reception_desk', cat: 'storage', kind: 'reception_desk', group: 'Приёмная', name: 'Стойка ресепшн', color: '#6f5540', radius: 1.05, baseW: 1.8, baseL: 0.72, baseH: 1.05 },
+  { id: 'tribune', cat: 'storage', kind: 'tribune', group: 'Переговорная', name: 'Трибуна', color: '#6f5540', radius: 0.5, baseW: 0.58, baseL: 0.5, baseH: 1.12 },
+  { id: 'screen_office', cat: 'storage', kind: 'screen_office', group: 'Переговорная', name: 'Офисная ширма', color: '#7e858c', radius: 0.7, baseW: 1.2, baseL: 0.08, baseH: 1.75 },
+  { id: 'proj_office', cat: 'equipment', kind: 'proj_office', group: 'Переговорная техника', name: 'Проектор', color: '#e8e8e6', radius: 0.22, elev: true },
+  { id: 'speaker_conf', cat: 'equipment', kind: 'speaker_conf', group: 'Переговорная техника', name: 'Спикерфон', color: '#2e3136', radius: 0.18, elev: true },
+  { id: 'screen_proj', cat: 'equipment', kind: 'walldecor', mount: 'wall', group: 'Переговорная техника', name: 'Проекционный экран', style: 'scr_screen', color: '#f2f0ea', width: 2.0, height: 1.25, sill: 0.95, radius: 0.5 },
+  { id: 'display_interactive', cat: 'equipment', kind: 'walldecor', mount: 'wall', group: 'Переговорная техника', name: 'Интерактивная панель', style: 'scr_panel', color: '#2a2d32', width: 1.6, height: 0.95, sill: 1.1, radius: 0.5 },
+
+  /* ----- быт, техника, безопасность ----- */
+  { id: 'water_cooler', cat: 'equipment', kind: 'water_cooler', group: 'Бытовая техника', name: 'Кулер для воды', color: '#e9ebed', radius: 0.32, footW: 0.34, footL: 0.34 },
+  { id: 'coffee_machine', cat: 'equipment', kind: 'coffee_machine', group: 'Бытовая техника', name: 'Кофемашина', color: '#4b4f55', radius: 0.24, elev: true },
+  { id: 'kettle', cat: 'equipment', kind: 'kettle', group: 'Бытовая техника', name: 'Чайник электрический', color: '#d9dce0', radius: 0.16, elev: true },
+  { id: 'microwave', cat: 'equipment', kind: 'microwave', group: 'Бытовая техника', name: 'Микроволновка', color: '#3d4046', radius: 0.30, elev: true },
+  { id: 'fridge_mini', cat: 'equipment', kind: 'fridge_mini', group: 'Бытовая техника', name: 'Мини-холодильник', color: '#d9dcdf', radius: 0.32, footW: 0.48, footL: 0.46 },
+  { id: 'laptop', cat: 'equipment', kind: 'laptop', group: 'Гаджеты и связь', name: 'Ноутбук', color: '#8f959c', radius: 0.19, elev: true },
+  { id: 'scanner', cat: 'equipment', kind: 'scanner', group: 'Гаджеты и связь', name: 'Сканер документов', color: '#d3d5d6', radius: 0.24, elev: true },
+  { id: 'phone_office', cat: 'equipment', kind: 'phone_office', group: 'Гаджеты и связь', name: 'Телефон офисный', color: '#2f3236', radius: 0.12, elev: true },
+  { id: 'speaker_bt', cat: 'equipment', kind: 'speaker_bt', group: 'Гаджеты и связь', name: 'Колонка Bluetooth', color: '#2c2e33', radius: 0.12, elev: true },
+  { id: 'air_conditioner', cat: 'equipment', kind: 'walldecor', mount: 'wall', group: 'Бытовая техника', name: 'Кондиционер', style: 'ac_split', color: '#f0f1f0', width: 0.95, height: 0.30, sill: 2.05, radius: 0.35 },
+  { id: 'trash_bin', cat: 'equipment', kind: 'trash_bin', group: 'Безопасность и уборка', name: 'Урна для мусора', color: '#5a5f63', radius: 0.22, footW: 0.32, footL: 0.32 },
+  { id: 'fire_extinguisher', cat: 'equipment', kind: 'fire_extinguisher', group: 'Безопасность и уборка', name: 'Огнетушитель', color: '#c62828', radius: 0.16, footW: 0.2, footL: 0.2 },
+  { id: 'first_aid', cat: 'equipment', kind: 'walldecor', mount: 'wall', group: 'Безопасность и уборка', name: 'Аптечка', style: 'med_box', color: '#f2f2ee', width: 0.38, height: 0.42, sill: 1.35, radius: 0.2 },
+  { id: 'safe', cat: 'storage', kind: 'safe', group: 'Безопасность и уборка', name: 'Сейф', color: '#474b50', radius: 0.35, baseW: 0.45, baseL: 0.42, baseH: 0.62 },
+  { id: 'coat_rack', cat: 'equipment', kind: 'coat_rack', group: 'Безопасность и уборка', name: 'Вешалка для одежды', color: '#6b5642', radius: 0.30, footW: 0.42, footL: 0.42 },
+  { id: 'umbrella_stand', cat: 'equipment', kind: 'umbrella_stand', group: 'Безопасность и уборка', name: 'Подставка для зонтов', color: '#5b6066', radius: 0.22, footW: 0.28, footL: 0.28 },
+
+  /* ----- документы и архив ----- */
+  { id: 'file_cabinet4', cat: 'storage', kind: 'file_cabinet4', group: 'Документы и архив', name: 'Картотека на 4 ящика', color: '#8f9498', radius: 0.45, baseW: 0.47, baseL: 0.55, baseH: 1.35 },
+  { id: 'doc_cabinet', cat: 'storage', kind: 'doc_cabinet', group: 'Документы и архив', name: 'Шкаф для документов', color: '#8b6a4b', radius: 0.65, baseW: 1.0, baseL: 0.45, baseH: 2.0 },
+  { id: 'archive_shelf', cat: 'storage', kind: 'archive_shelf', group: 'Документы и архив', name: 'Архивный стеллаж', color: '#9a9da1', radius: 0.75, baseW: 1.2, baseL: 0.45, baseH: 2.1 },
+  { id: 'doc_trays', cat: 'storage', kind: 'doc_trays', group: 'Документы и архив', name: 'Лотки для бумаг', color: '#4a4f55', radius: 0.22, elev: true },
+  { id: 'folders', cat: 'storage', kind: 'folders', group: 'Документы и архив', name: 'Папки для документов', color: '#7b3f3f', radius: 0.20, elev: true },
+  { id: 'archive_box', cat: 'storage', kind: 'archive_box', group: 'Документы и архив', name: 'Коробки архива', color: '#c2a579', radius: 0.32, baseW: 0.46, baseL: 0.34, baseH: 0.64 },
+  { id: 'key_box', cat: 'storage', kind: 'walldecor', mount: 'wall', group: 'Документы и архив', name: 'Ключница настенная', style: 'doc_keybox', color: '#8b6a4b', width: 0.34, height: 0.44, sill: 1.45, radius: 0.2 },
+
+  /* ----- кухня и санузел ----- */
+  { id: 'kitchen_set', cat: 'home', kind: 'kitchen_set', group: 'Кухня', name: 'Кухонный гарнитур с мойкой', color: '#ded7cb', radius: 1.0, baseW: 2.4, baseL: 0.6, baseH: 0.92 },
+  { id: 'dining_table', cat: 'home', kind: 'dining_table', group: 'Кухня', name: 'Обеденный стол', color: '#8b6a45', radius: 0.78, baseW: 1.4, baseL: 0.85 },
+  { id: 'kitchen_cabinets', cat: 'home', kind: 'walldecor', mount: 'wall', group: 'Кухня', name: 'Навесные кухонные шкафчики', style: 'kc_cabs', color: '#ded7cb', width: 1.8, height: 0.7, sill: 1.5, radius: 0.4 },
+  { id: 'fridge', cat: 'home', kind: 'fridge', group: 'Кухня', name: 'Холодильник', color: '#d9dcdf', radius: 0.45, footW: 0.7, footL: 0.68 },
+  { id: 'sink_basin', cat: 'home', kind: 'sink_basin', group: 'Санузел', name: 'Раковина с тумбой', color: '#e7e2d8', radius: 0.34, footW: 0.6, footL: 0.45 },
+  { id: 'toilet', cat: 'home', kind: 'toilet', group: 'Санузел', name: 'Унитаз', color: '#f1eee8', radius: 0.32, footW: 0.38, footL: 0.62 },
+  { id: 'hand_dryer', cat: 'home', kind: 'walldecor', mount: 'wall', group: 'Санузел', name: 'Сушилка для рук', style: 'san_dryer', color: '#c9ccd0', width: 0.28, height: 0.32, sill: 1.3, radius: 0.2 },
+  { id: 'bath_mirror', cat: 'home', kind: 'walldecor', mount: 'wall', group: 'Санузел', name: 'Зеркало для санузла', style: 'san_mirror', color: '#b9c6ca', width: 0.6, height: 0.8, sill: 1.25, radius: 0.3 },
+
+  /* ----- бренд, картины, шторы ----- */
+  { id: 'wall_clock', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Часы и картины', name: 'Часы настенные', style: 'bd_clock', color: '#2c2e32', width: 0.5, height: 0.5, sill: 1.95, radius: 0.25 },
+  { id: 'poster_logo', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Картины и постеры', name: 'Постер с логотипом ЮМ', style: 'bd_poster_logo', color: '#E9001C', width: 0.9, height: 1.25, sill: 1.1, radius: 0.45 },
+  { id: 'poster_truck', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Картины и постеры', name: 'Постер «Грузоперевозки»', style: 'bd_poster_truck', color: '#2d5d8f', width: 0.95, height: 1.2, sill: 1.1, radius: 0.45 },
+  { id: 'poster_map', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Картины и постеры', name: 'Постер «Схема маршрутов»', style: 'bd_poster_map', color: '#b33a3a', width: 1.1, height: 0.85, sill: 1.2, radius: 0.45 },
+  { id: 'poster_office', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Картины и постеры', name: 'Постер «Офис и сервис»', style: 'bd_poster_office', color: '#c8a36a', width: 0.9, height: 1.2, sill: 1.1, radius: 0.45 },
+  { id: 'blinds_office', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Шторы и жалюзи', name: 'Жалюзи офисные', style: 'bd_blinds', color: '#d9d4c8', width: 1.4, height: 1.5, sill: 0.9, radius: 0.45 },
+  { id: 'curtain_office', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Шторы и жалюзи', name: 'Шторы офисные', style: 'bd_curtain', color: '#a8b3a1', width: 1.6, height: 1.9, sill: 0.55, radius: 0.5 },
+  { id: 'brand_plate', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Табличка с логотипом ЮМ', style: 'bd_plate', color: '#f2f0ea', width: 0.46, height: 0.18, sill: 1.7, radius: 0.18 },
+  { id: 'brand_plate_office', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Табличка «Офис»', style: 'bd_plate_office', color: '#f2f0ea', width: 0.34, height: 0.16, sill: 1.62, radius: 0.15 },
+  { id: 'brand_stand', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Стенд с логотипом ЮМ', style: 'bd_stand', color: '#E9001C', width: 1.2, height: 0.9, sill: 1.05, radius: 0.5 },
 ];
 
 for (const it of CATALOG) {
@@ -1120,6 +1182,160 @@ function makeBoardTexture(style) {
 }
 
 /* ---------- двери и окна ---------- */
+
+/* ---------- настенные предметы новых разделов ---------- */
+function buildWallExtra(g, style, w, h, base, col, ghost) {
+  const wallFace = WALL_T / 2;
+  const redGhost = new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.35 });
+  if (ghost) { addBox(g, w, h, 0.12, redGhost, 0, base + h / 2, wallFace + 0.06); return; }
+  const chrome = mat('#c3c7cb', 0.26, 0.85);
+  const steel = mat('#aeb3b8', 0.38, 0.72);
+  const blackM = mat('#17191c', 0.45, 0.25);
+  const glass = glassMaterial(0.25, '#c3e0e8');
+  const paper = mat('#f4f2eb', 0.92);
+  const bx = (bw, bh, bd, m, x, y, z) => addBox(g, bw, bh, bd, m, x, y, z);
+  const cy = (rt, rb, bh, m, x, y, z, seg = 20) => addCyl(g, rt, rb, bh, m, x, y, z, seg);
+  const sp = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => addSphere(g, r, m, x, y, z, sx, sy, sz);
+  const tb = (x1, y1, z1, x2, y2, z2, r, m, seg = 10) => addTube(g, x1, y1, z1, x2, y2, z2, r, m, seg);
+  const texPlane = (texKind, pw, ph, x, y, z, emissive = 0.0) => {
+    const m = new THREE.MeshStandardMaterial({ map: makeSignTexture(texKind), roughness: 0.48, metalness: 0.02 });
+    if (emissive) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = emissive; }
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), m); p.position.set(x, y, z); g.add(p); return p;
+  };
+  const midY = base + h / 2;
+
+  if (style === 'scr_screen') {
+    bx(w + 0.1, 0.075, 0.11, mat('#e7e5df', 0.45, 0.2), 0, base + h + 0.02, wallFace + 0.055);
+    bx(w, h - 0.05, 0.025, mat('#dedbd4', 0.55), 0, base + h / 2 - 0.01, wallFace + 0.028);
+    texPlane('screen', w - 0.02, h - 0.08, 0, base + h / 2 - 0.01, wallFace + 0.042, 0.12);
+    bx(w + 0.03, 0.035, 0.045, blackM, 0, base + 0.01, wallFace + 0.045);
+    [-1, 1].forEach(s => bx(0.022, h, 0.035, mat('#d2cfc8', 0.5), s * (w / 2 + 0.008), base + h / 2, wallFace + 0.03));
+    cy(0.008, 0.008, 0.012, blackM, 0, base - 0.06, wallFace + 0.04, 10);
+  } else if (style === 'scr_panel') {
+    bx(w + 0.07, h + 0.07, 0.065, mat('#1d2024', 0.4, 0.4), 0, midY, wallFace + 0.033);
+    texPlane('interactive', w - 0.015, h - 0.015, 0, midY, wallFace + 0.068, 0.55);
+    bx(w * 0.82, 0.045, 0.13, mat('#2a2d32', 0.45, 0.35), 0, base - 0.035, wallFace + 0.07);
+    bx(0.16, 0.02, 0.025, mat('#d6d8da', 0.5), -w * 0.25, base - 0.01, wallFace + 0.12);
+    bx(0.16, 0.02, 0.025, mat('#d6d8da', 0.5), w * 0.02, base - 0.01, wallFace + 0.12);
+    sp(0.012, mat('#45d67f', 0.4), w / 2 + 0.005, base + h + 0.02, wallFace + 0.07);
+  } else if (style === 'ac_split') {
+    bx(w, h, 0.2, mat('#f1f2f1', 0.42, 0.08), 0, midY, wallFace + 0.1);
+    bx(w - 0.04, 0.075, 0.225, mat('#e5e7e6', 0.45), 0, base + 0.06, wallFace + 0.108);
+    bx(w - 0.08, 0.018, 0.232, mat('#646b71', 0.5), 0, base + 0.025, wallFace + 0.112);
+    bx(w - 0.02, 0.014, 0.21, mat('#d9dbda', 0.5), 0, base + h - 0.005, wallFace + 0.105);
+    bx(0.15, 0.02, 0.01, mat('#1e2328', 0.45), w * 0.3, base + 0.09, wallFace + 0.203);
+    sp(0.008, mat('#45d67f', 0.4), w * 0.36, base + 0.09, wallFace + 0.204);
+    bx(0.045, 0.045, 0.05, mat('#d7d9d8', 0.5), w / 2 + 0.07, base + 0.12, wallFace + 0.06);
+    tb(w / 2 + 0.07, base + 0.1, wallFace + 0.06, w / 2 + 0.14, base + 0.04, wallFace + 0.05, 0.018, mat('#e8e8e6', 0.5), 10);
+  } else if (style === 'med_box') {
+    bx(w, h, 0.13, mat('#f3f3ef', 0.42, 0.1), 0, midY, wallFace + 0.065);
+    bx(w - 0.03, h - 0.03, 0.022, mat('#fbfbf8', 0.4), 0, midY, wallFace + 0.138);
+    bx(0.09, 0.28, 0.012, mat('#d42b2b', 0.55), 0, midY + 0.02, wallFace + 0.152);
+    bx(0.28, 0.09, 0.012, mat('#d42b2b', 0.55), 0, midY + 0.02, wallFace + 0.152);
+    bx(0.045, 0.035, 0.03, chrome, w / 2 - 0.035, midY, wallFace + 0.15);
+    bx(0.08, 0.05, 0.01, mat('#3d9a65', 0.55), -w * 0.28, base + 0.06, wallFace + 0.15);
+    bx(0.05, 0.22, 0.025, steel, -w / 2 + 0.015, midY, wallFace + 0.13);
+  } else if (style === 'doc_keybox') {
+    bx(w, h, 0.055, mat(col, 0.72), 0, midY, wallFace + 0.028);
+    bx(w - 0.035, h - 0.035, 0.025, mat('#3c3127', 0.8), 0, midY, wallFace + 0.066);
+    for (let r = 0; r < 3; r++) {
+      for (let i = 0; i < 4; i++) {
+        const x = -w / 2 + 0.065 + i * (w - 0.13) / 3, y = base + h - 0.085 - r * (h - 0.14) / 2;
+        sp(0.009, chrome, x, y + 0.03, wallFace + 0.08);
+        tb(x, y + 0.03, wallFace + 0.08, x, y - 0.02, wallFace + 0.08, 0.004, chrome, 6);
+        bx(0.045, 0.016, 0.012, mat(['#c9a45b', '#8f949a', '#b46a57', '#4c7a58'][(r + i) % 4], 0.4, 0.55), x, y - 0.035, wallFace + 0.083);
+      }
+    }
+    const gd = bx(w - 0.035, h - 0.035, 0.01, glassMaterial(0.18, '#bcd6df'), 0, midY, wallFace + 0.098); gd.castShadow = false;
+    bx(0.025, 0.045, 0.02, chrome, w / 2 - 0.05, base + 0.04, wallFace + 0.106);
+    bx(w + 0.025, 0.025, 0.07, mat(new THREE.Color(col).offsetHSL(0, 0, 0.08).getStyle(), 0.7), 0, base + h + 0.012, wallFace + 0.035);
+  } else if (style === 'kc_cabs') {
+    const D = 0.35;
+    bx(w, h, D, mat(col, 0.72), 0, midY, wallFace + D / 2);
+    const n = 3, dw = (w - 0.03) / n;
+    for (let i = 0; i < n; i++) {
+      const x = -w / 2 + 0.015 + dw * (i + 0.5);
+      bx(dw - 0.012, h - 0.02, 0.022, mat(new THREE.Color(col).offsetHSL(0, 0, i % 2 ? 0.045 : -0.02).getStyle(), 0.55), x, midY, wallFace + D + 0.011);
+      bx(0.02, 0.12, 0.028, chrome, x + dw / 2 - 0.045, midY - 0.08, wallFace + D + 0.034);
+    }
+    bx(w + 0.03, 0.045, D + 0.035, mat('#4a3a2a', 0.75), 0, base + h + 0.018, wallFace + D / 2);
+    bx(w, 0.035, D - 0.01, mat('#4a3a2a', 0.75), 0, base - 0.018, wallFace + D / 2 - 0.005);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => bx(0.03, h, 0.03, mat('#d9d5cc', 0.5), sx * (w / 2 - 0.02), midY, wallFace + D / 2 + sz * (D / 2 - 0.03)));
+    bx(0.34, 0.022, 0.02, steel, w * 0.25, base + h * 0.18, wallFace + D + 0.022);
+    bx(0.1, 0.02, 0.012, mat('#45d67f', 0.4), w * 0.25, base + h * 0.18, wallFace + D + 0.034);
+  } else if (style === 'san_dryer') {
+    bx(w, h, 0.17, mat('#cfd3d6', 0.32, 0.55), 0, midY, wallFace + 0.085);
+    bx(w - 0.035, h - 0.08, 0.025, mat('#e2e5e7', 0.35, 0.35), 0, midY + 0.02, wallFace + 0.182);
+    bx(w - 0.1, 0.065, 0.05, mat('#2c3035', 0.45, 0.2), 0, base + 0.09, wallFace + 0.165);
+    for (let i = 0; i < 5; i++) bx(w - 0.14, 0.008, 0.015, blackM, 0, base + 0.08 + i * 0.012, wallFace + 0.192);
+    sp(0.008, mat('#45d67f', 0.4), w * 0.28, base + h - 0.055, wallFace + 0.198);
+    bx(w * 0.5, 0.014, 0.08, mat('#aeb3b8', 0.4, 0.6), 0, midY + 0.03, wallFace + 0.15);
+  } else if (style === 'san_mirror') {
+    const mirM = new THREE.MeshStandardMaterial({ color: new THREE.Color('#cbdde5'), roughness: 0.04, metalness: 0.92 });
+    const mir = bx(w, h, 0.016, mirM, 0, midY, wallFace + 0.018); mir.receiveShadow = true;
+    const fr = mat('#c2c6ca', 0.3, 0.7);
+    bx(w + 0.045, 0.03, 0.05, fr, 0, base + h + 0.015, wallFace + 0.025);
+    bx(w + 0.045, 0.03, 0.05, fr, 0, base - 0.015, wallFace + 0.025);
+    bx(0.03, h, 0.05, fr, -w / 2 - 0.015, midY, wallFace + 0.025);
+    bx(0.03, h, 0.05, fr, w / 2 + 0.015, midY, wallFace + 0.025);
+    const sh = bx(w + 0.12, 0.022, 0.16, glassMaterial(0.3, '#c3e0e8'), 0, base - 0.07, wallFace + 0.09); sh.castShadow = false;
+    bx(w + 0.1, 0.02, 0.03, steel, 0, base - 0.085, wallFace + 0.145);
+    cy(0.025, 0.03, 0.07, paper, w * 0.35, base - 0.025, wallFace + 0.085, 14);
+  } else if (style === 'bd_clock') {
+    const face = new THREE.Mesh(new THREE.CircleGeometry(w * 0.44, 48), new THREE.MeshStandardMaterial({ map: makeSignTexture('clock'), roughness: 0.5 }));
+    face.position.set(0, midY, wallFace + 0.022); g.add(face);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(w * 0.455, 0.028, 12, 48), mat('#2b2e33', 0.35, 0.55)); ring.position.set(0, midY, wallFace + 0.032); g.add(ring);
+    cy(w * 0.43, w * 0.43, 0.02, mat('#d7d9da', 0.3, 0.3), 0, midY, wallFace + 0.008, 40);
+  } else if (style.startsWith('bd_poster_')) {
+    const tex = style.replace('bd_poster_', 'poster_');
+    bx(w, h, 0.035, mat('#2f2a25', 0.55), 0, midY, wallFace + 0.0175);
+    texPlane(tex, w - 0.055, h - 0.055, 0, midY, wallFace + 0.038);
+    const fr = mat('#3f3830', 0.5);
+    bx(w, 0.04, 0.04, fr, 0, base + h, wallFace + 0.02);
+    bx(w, 0.04, 0.04, fr, 0, base, wallFace + 0.02);
+    bx(0.04, h, 0.04, fr, -w / 2, midY, wallFace + 0.02);
+    bx(0.04, h, 0.04, fr, w / 2, midY, wallFace + 0.02);
+  } else if (style === 'bd_blinds') {
+    bx(w + 0.06, 0.06, 0.09, mat('#e2ded4', 0.45, 0.15), 0, base + h - 0.02, wallFace + 0.055);
+    const n = 16, sh = (h - 0.12) / n;
+    for (let i = 0; i < n; i++) {
+      const slat = bx(w - 0.02, 0.012, 0.055, mat(new THREE.Color(col).offsetHSL(0, 0, (i % 2 ? 0.03 : -0.03)).getStyle(), 0.5, 0.08), 0, base + h - 0.08 - i * sh, wallFace + 0.05);
+      slat.rotation.x = 0.55;
+    }
+    bx(w - 0.02, 0.035, 0.065, mat(col, 0.5), 0, base + 0.02, wallFace + 0.05);
+    [-1, 1].forEach(s => { tb(s * w * 0.28, base + h - 0.05, wallFace + 0.075, s * w * 0.28, base + 0.03, wallFace + 0.075, 0.006, mat('#e6e2d8', 0.7), 6); bx(0.05, 0.03, 0.03, mat('#e2ded4', 0.5), s * (w / 2 - 0.025), base + h - 0.02, wallFace + 0.06); });
+    tb(w / 2 - 0.04, base + h - 0.03, wallFace + 0.08, w / 2 - 0.06, base + 0.42, wallFace + 0.09, 0.006, mat('#e6e2d8', 0.7), 6);
+  } else if (style === 'bd_curtain') {
+    const rodY = base + h + 0.03, rodZ = wallFace + 0.085;
+    const rod = cy(0.018, 0.018, w + 0.16, chrome, 0, rodY, rodZ, 14); rod.rotation.z = Math.PI / 2;
+    [-1, 1].forEach(s => { sp(0.035, chrome, s * (w / 2 + 0.09), rodY, rodZ); bx(0.03, 0.05, 0.12, chrome, s * (w / 2 - 0.02), rodY, wallFace + 0.05); });
+    [-1, 1].forEach(s => {
+      const centerX = s * (w * 0.28), pw = w * 0.36;
+      for (let i = 0; i < 6; i++) {
+        const x = centerX - pw / 2 + pw * i / 5, z = rodZ + (i % 2 ? 0.018 : -0.012);
+        const fold = cy(0.045, 0.06, h - 0.04, mat(new THREE.Color(col).offsetHSL(0, 0, i % 2 ? 0.045 : -0.035).getStyle(), 0.88), x, base + (h - 0.04) / 2, z, 14);
+        fold.scale.z = 0.62;
+        sp(0.022, chrome, x, rodY, rodZ, 1, 1, 1);
+      }
+      bx(pw + 0.02, 0.04, 0.05, mat(col, 0.85), centerX, base + h - 0.005, rodZ);
+    });
+  } else if (style === 'bd_plate' || style === 'bd_plate_office') {
+    const tex = style === 'bd_plate_office' ? 'brand_plate_office' : 'brand_plate';
+    bx(w, h, 0.026, mat('#d7d3ca', 0.35, 0.45), 0, midY, wallFace + 0.013);
+    texPlane(tex, w - 0.012, h - 0.012, 0, midY, wallFace + 0.028);
+    [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach(([sx, sy]) => sp(0.009, chrome, sx * (w / 2 - 0.02), midY + sy * (h / 2 - 0.02), wallFace + 0.034));
+  } else if (style === 'bd_stand') {
+    bx(w, h, 0.045, mat('#e6e2d9', 0.5), 0, midY, wallFace + 0.0225);
+    bx(w + 0.05, 0.045, 0.06, mat('#E9001C', 0.5), 0, base + h + 0.02, wallFace + 0.025);
+    bx(w + 0.05, 0.045, 0.06, mat('#E9001C', 0.5), 0, base - 0.02, wallFace + 0.025);
+    bx(0.045, h, 0.06, mat('#E9001C', 0.5), -w / 2 - 0.025, midY, wallFace + 0.025);
+    bx(0.045, h, 0.06, mat('#E9001C', 0.5), w / 2 + 0.025, midY, wallFace + 0.025);
+    texPlane('brand_stand', w - 0.06, h - 0.06, 0, midY, wallFace + 0.048);
+    bx(w * 0.5, 0.025, 0.12, mat('#d9d5cc', 0.5), 0, base - 0.07, wallFace + 0.08);
+  } else {
+    bx(w, h, 0.08, mat(col, 0.6), 0, midY, wallFace + 0.04);
+  }
+}
 function buildOpening(o, ghost = false) {
   const g = new THREE.Group();
   const item = CATALOG.find(x => x.cat === o.cat && x.style === o.style) || {};
@@ -1129,6 +1345,10 @@ function buildOpening(o, ghost = false) {
   const isDoor = o.cat === 'doors' || o.type === 'door';
   const style = o.style || 'office_glass';
   const col = o.color || item.color || '#2b2d31';
+  if (style.startsWith('scr_') || style.startsWith('ac_') || style.startsWith('san_') || style.startsWith('bd_') || style.startsWith('kc_') || style.startsWith('med_') || style.startsWith('doc_')) {
+    buildWallExtra(g, style, w, h, sill, col, ghost);
+    return g;
+  }
   if (style.startsWith('wb_')) {
     const base = sill;
     const frameTone = style === 'wb_wood' || style === 'wb_cork' ? col : (style === 'wb_led' ? '#1f2125' : (style === 'wb_glass' ? '#3a4046' : '#aeb3b8'));
@@ -2032,6 +2252,543 @@ function buildEquipment(g, kind, main, darkWood, metal, white, dark) {
   }
 }
 
+
+/* ---------- текстуры вывесок, постеров и экранов ---------- */
+const signTexCache = new Map();
+function drawUmLogo(x, cx, cy, r) {
+  x.save();
+  x.fillStyle = '#E9001C'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = '#ffffff'; x.lineWidth = r * 0.08; x.beginPath(); x.arc(cx, cy, r * 0.86, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = '#ffffff'; x.font = `900 ${Math.round(r * 0.78)}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('UM', cx, cy + r * 0.02);
+  x.restore();
+}
+function makeSignTexture(kind) {
+  if (signTexCache.has(kind)) return signTexCache.get(kind);
+  const c = document.createElement('canvas');
+  const square = kind === 'clock';
+  c.width = 512; c.height = square ? 512 : 512;
+  const x = c.getContext('2d');
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (kind === 'clock') {
+    x.fillStyle = '#f6f3ec'; x.fillRect(0, 0, 512, 512);
+    x.strokeStyle = '#2c2e32'; x.lineWidth = 26; x.beginPath(); x.arc(256, 256, 236, 0, Math.PI * 2); x.stroke();
+    for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, big = i % 5 === 0; x.strokeStyle = '#2c2e32'; x.lineWidth = big ? 9 : 3; x.beginPath(); x.moveTo(256 + Math.sin(a) * (big ? 190 : 210), 256 - Math.cos(a) * (big ? 190 : 210)); x.lineTo(256 + Math.sin(a) * 224, 256 - Math.cos(a) * 224); x.stroke(); }
+    for (let i = 1; i <= 12; i++) { const a = i * Math.PI / 6; x.fillStyle = '#2c2e32'; x.font = 'bold 34px Arial'; x.fillText(String(i), 256 + Math.sin(a) * 164, 256 - Math.cos(a) * 164); }
+    x.strokeStyle = '#26282c'; x.lineCap = 'round'; x.lineWidth = 14; x.beginPath(); x.moveTo(256, 256); x.lineTo(256 + 78, 256 - 62); x.stroke();
+    x.lineWidth = 9; x.beginPath(); x.moveTo(256, 256); x.lineTo(256 - 100, 256 - 80); x.stroke();
+    drawUmLogo(x, 256, 256, 34);
+    x.fillStyle = '#E9001C'; x.font = 'bold 25px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 256, 430);
+  } else if (kind === 'brand_plate' || kind === 'brand_plate_office') {
+    const g = x.createLinearGradient(0, 0, 512, 512); g.addColorStop(0, '#fbfaf6'); g.addColorStop(1, '#e9e3d8');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+    x.strokeStyle = '#E9001C'; x.lineWidth = 16; x.strokeRect(14, 14, 484, 484);
+    if (kind === 'brand_plate_office') {
+      drawUmLogo(x, 110, 256, 78);
+      x.fillStyle = '#26282c'; x.font = 'bold 104px Arial'; x.fillText('ОФИС', 318, 230);
+      x.fillStyle = '#E9001C'; x.font = 'bold 30px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 318, 338);
+    } else {
+      drawUmLogo(x, 110, 256, 86);
+      x.fillStyle = '#26282c'; x.font = 'bold 52px Arial'; x.fillText('ЮНИВЕРСАЛ', 335, 198);
+      x.fillStyle = '#26282c'; x.font = 'bold 52px Arial'; x.fillText('МОТОРС', 335, 264);
+      x.fillStyle = '#E9001C'; x.font = 'bold 30px Arial'; x.fillText('ЛОГИСТИКА · 24/7', 335, 340);
+    }
+  } else if (kind === 'poster_logo') {
+    x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#E9001C'; x.fillRect(0, 0, 512, 84);
+    x.fillStyle = '#fff'; x.font = 'bold 34px Arial'; x.fillText('UNIVERSAL MOTORS · ЛОГИСТИКА', 256, 44);
+    drawUmLogo(x, 256, 230, 124);
+    x.fillStyle = '#23262b'; x.font = 'bold 50px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 256, 392);
+    x.fillStyle = '#5b6066'; x.font = '28px Arial'; x.fillText('Доставляем точно в срок', 256, 446);
+    x.fillStyle = '#E9001C'; x.fillRect(110, 476, 292, 8);
+  } else if (kind === 'poster_truck') {
+    const gr = x.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#dbeaf2'); gr.addColorStop(.62, '#f1eee5'); gr.addColorStop(.62, '#4d5257'); gr.addColorStop(1, '#33373b');
+    x.fillStyle = gr; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#E9001C'; x.fillRect(78, 262, 240, 108);
+    x.fillRect(318, 300, 100, 70);
+    x.fillStyle = '#20242a'; x.beginPath(); x.arc(142, 378, 38, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(366, 378, 38, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#aeb6bd'; x.beginPath(); x.arc(142, 378, 15, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(366, 378, 15, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fff'; x.font = 'bold 38px Arial'; x.fillText('ГРУЗОПЕРЕВОЗКИ', 256, 96);
+    x.fillStyle = '#2d5d8f'; x.font = 'bold 26px Arial'; x.fillText('МОСКВА · РЕГИОНЫ · СНГ', 256, 152);
+    x.fillStyle = '#fff'; x.font = 'bold 30px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 256, 468);
+  } else if (kind === 'poster_map') {
+    x.fillStyle = '#f4f1e8'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#e7e2d4'; for (let i = 0; i < 18; i++) x.fillRect((i * 97) % 450 + 20, (i * 53) % 450 + 20, 60 + (i % 3) * 40, 34);
+    x.strokeStyle = '#2d5d8f'; x.lineWidth = 9; x.beginPath(); x.moveTo(84, 390); x.bezierCurveTo(170, 180, 330, 360, 430, 130); x.stroke();
+    x.strokeStyle = '#E9001C'; x.lineWidth = 8; x.setLineDash([18, 12]); x.beginPath(); x.moveTo(84, 390); x.bezierCurveTo(280, 300, 280, 130, 430, 130); x.stroke(); x.setLineDash([]);
+    [[84, 390], [250, 310], [330, 220], [430, 130]].forEach(([px, py], i) => { x.fillStyle = '#E9001C'; x.beginPath(); x.arc(px, py, 17, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 20px Arial'; x.fillText(String(i + 1), px, py + 1); });
+    x.fillStyle = '#23262b'; x.font = 'bold 36px Arial'; x.fillText('СХЕМА МАРШРУТОВ', 256, 70);
+    x.fillStyle = '#5b6066'; x.font = '24px Arial'; x.fillText('6 городов · 12 направлений', 256, 112);
+  } else if (kind === 'poster_office') {
+    x.fillStyle = '#f6f2e8'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#E9001C'; x.fillRect(0, 0, 512, 70);
+    x.fillStyle = '#fff'; x.font = 'bold 32px Arial'; x.fillText('ОФИС И СЕРВИС', 256, 38);
+    x.fillStyle = '#d9cfbf'; x.fillRect(70, 150, 190, 22); x.fillRect(95, 172, 12, 100); x.fillRect(223, 172, 12, 100);
+    x.fillStyle = '#2d5d8f'; x.fillRect(260, 140, 36, 70); x.fillStyle = '#3c3f44'; x.beginPath(); x.arc(278, 122, 24, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#8b6a45'; x.fillRect(350, 120, 95, 125); x.fillStyle = '#c9b28a'; x.fillRect(362, 140, 30, 90); x.fillRect(402, 140, 30, 90);
+    x.fillStyle = '#23262b'; x.font = 'bold 34px Arial'; x.fillText('КОМАНДА ПРОФЕССИОНАЛОВ', 256, 338);
+    x.fillStyle = '#5b6066'; x.font = '24px Arial'; x.fillText('Логистика · Перевозки · Сервис', 256, 382);
+    drawUmLogo(x, 256, 444, 42);
+  } else if (kind === 'brand_stand') {
+    x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#E9001C'; x.fillRect(0, 0, 512, 92);
+    drawUmLogo(x, 76, 46, 28);
+    x.fillStyle = '#fff'; x.font = 'bold 34px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 310, 35);
+    x.font = '20px Arial'; x.fillText('ЛОГИСТИКА И ПЕРЕВОЗКИ', 310, 68);
+    drawUmLogo(x, 100, 200, 62);
+    x.fillStyle = '#23262b'; x.font = 'bold 30px Arial'; x.fillText('НАШИ ПРИНЦИПЫ', 130, 290);
+    const cols = ['#2d5d8f', '#3f7a4b', '#e0a12f', '#8b6a45'];
+    for (let i = 0; i < 4; i++) { const bh = 70 + i * 26; x.fillStyle = cols[i]; x.fillRect(300 + i * 44, 420 - bh, 28, bh); }
+    x.fillStyle = '#5b6066'; x.font = '19px Arial'; x.textAlign = 'left';
+    ['ТОЧНОСТЬ', 'СКОРОСТЬ', 'НАДЁЖНОСТЬ', 'СЕРВИС'].forEach((s, i) => { x.fillStyle = cols[i]; x.fillRect(46, 330 + i * 28, 14, 14); x.fillStyle = '#33373c'; x.fillText(s, 72, 338 + i * 28); });
+    x.textAlign = 'center';
+  } else if (kind === 'interactive') {
+    x.fillStyle = '#10161e'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#1c2b3a'; x.fillRect(24, 24, 464, 464);
+    x.fillStyle = '#fff'; x.font = 'bold 38px Arial'; x.fillText('ПЛАНЁРКА НЕДЕЛИ', 256, 88);
+    const cols = ['#4f9ee8', '#58c48a', '#f2c14e', '#e8785c', '#b483e8'];
+    [100, 160, 120, 210, 180].forEach((h, i) => { x.fillStyle = cols[i]; x.fillRect(88 + i * 68, 390 - h, 44, h); });
+    x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 2; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(70, 390 - i * 55); x.lineTo(442, 390 - i * 55); x.stroke(); }
+    drawUmLogo(x, 256, 450, 34);
+  } else if (kind === 'screen') {
+    x.fillStyle = '#f6f4ee'; x.fillRect(0, 0, 512, 512);
+    x.strokeStyle = 'rgba(45,93,143,.25)'; x.lineWidth = 3; x.strokeRect(26, 26, 460, 460);
+    drawUmLogo(x, 256, 200, 72);
+    x.fillStyle = '#2d5d8f'; x.font = 'bold 42px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 256, 330);
+    x.fillStyle = '#5b6066'; x.font = '28px Arial'; x.fillText('Презентация · Логистика', 256, 386);
+  } else {
+    x.fillStyle = '#f2efe7'; x.fillRect(0, 0, 512, 512);
+    drawUmLogo(x, 256, 256, 110);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  signTexCache.set(kind, tex);
+  return tex;
+}
+
+
+/* ---------- новые предметы: переговорная, быт, архив, кухня, санузел ---------- */
+function buildExtra(g, kind, main, darkWood, metal, white, dark) {
+  const chrome = mat('#c3c7cb', 0.26, 0.85);
+  const steel = mat('#aeb3b8', 0.38, 0.72);
+  const blackM = mat('#17191c', 0.45, 0.25);
+  const paper = mat('#f4f2eb', 0.92);
+  const glass = glassMaterial(0.26, '#c3e0e8');
+  const bx = (w, h, d, m, x, y, z) => addBox(g, w, h, d, m, x, y, z);
+  const cy = (rt, rb, h, m, x, y, z, seg = 20) => addCyl(g, rt, rb, h, m, x, y, z, seg);
+  const sp = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => addSphere(g, r, m, x, y, z, sx, sy, sz);
+  const tb = (x1, y1, z1, x2, y2, z2, r, m, seg = 10) => addTube(g, x1, y1, z1, x2, y2, z2, r, m, seg);
+  const texPlane = (texKind, w, h, x, y, z, rotY = 0, emissive = 0.15) => {
+    const m = new THREE.MeshStandardMaterial({ map: makeSignTexture(texKind), roughness: 0.42, metalness: 0.02 });
+    if (emissive) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = emissive; }
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    p.position.set(x, y, z); p.rotation.y = rotY; p.castShadow = false; g.add(p); return p;
+  };
+
+  if (kind === 'table_conf_oval') {
+    const L = 2.6, W = 1.2, topY = 0.76;
+    const top = cy(1, 1, 0.07, main, 0, topY, 0, 56); top.scale.set(L / 2, 1, W / 2);
+    const edge = cy(1, 1, 0.028, darkWood, 0, topY - 0.048, 0, 56); edge.scale.set(L / 2 - 0.04, 1, W / 2 - 0.04);
+    [-0.75, 0.75].forEach(x => {
+      bx(0.62, 0.055, 0.56, darkWood, x, 0.028, 0);
+      cy(0.10, 0.13, 0.62, steel, x, 0.33, 0, 22);
+      bx(0.5, 0.05, 0.46, darkWood, x, 0.65, 0);
+    });
+    bx(1.5, 0.08, 0.16, darkWood, 0, 0.64, 0);
+    [-0.3, 0.3].forEach(x => bx(0.18, 0.015, 0.1, blackM, x, topY + 0.038, 0));
+    bx(0.35, 0.04, 0.25, blackM, 0, topY - 0.14, 0);
+  } else if (kind === 'table_conf_long') {
+    const L = 3.0, W = 1.1, topY = 0.76;
+    bx(L, 0.07, W, main, 0, topY, 0);
+    bx(L - 0.08, 0.028, W - 0.08, darkWood, 0, topY - 0.048, 0);
+    [-0.95, 0.95].forEach(x => {
+      bx(0.72, 0.055, 0.62, darkWood, x, 0.028, 0);
+      bx(0.16, 0.6, 0.5, steel, x, 0.33, 0);
+      bx(0.62, 0.05, 0.56, darkWood, x, 0.65, 0);
+    });
+    bx(1.85, 0.07, 0.14, darkWood, 0, 0.63, 0);
+    bx(0.9, 0.34, 0.04, mat(main.color.getStyle(), 0.78), 0, 0.58, 0.2);
+    [-0.55, 0, 0.55].forEach(x => bx(0.22, 0.015, 0.11, blackM, x, topY + 0.038, 0));
+    [-0.95, 0.95].forEach(x => { bx(0.1, 0.012, 0.3, blackM, x, topY + 0.036, 0); });
+  } else if (kind === 'table_coffee_glass') {
+    const W = 0.95, L = 0.55;
+    const top = bx(W, 0.014, L, glass, 0, 0.43, 0); top.castShadow = false;
+    const shelf = bx(W - 0.08, 0.012, L - 0.08, glass, 0, 0.15, 0); shelf.castShadow = false;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      bx(0.035, 0.42, 0.035, chrome, sx * (W / 2 - 0.035), 0.215, sz * (L / 2 - 0.035));
+      bx(0.04, 0.025, 0.04, blackM, sx * (W / 2 - 0.035), 0.012, sz * (L / 2 - 0.035));
+    });
+    bx(W, 0.035, 0.025, chrome, 0, 0.408, L / 2 - 0.03);
+    bx(W, 0.035, 0.025, chrome, 0, 0.408, -L / 2 + 0.03);
+    bx(0.025, 0.035, L, chrome, W / 2 - 0.03, 0.408, 0);
+    bx(0.025, 0.035, L, chrome, -W / 2 + 0.03, 0.408, 0);
+    bx(0.3, 0.028, 0.22, blackM, 0.1, 0.46, 0.02);
+  } else if (kind === 'chair_conf') {
+    const pad = mat(main.color.getStyle(), 0.82);
+    bx(0.46, 0.075, 0.44, main, 0, 0.47, 0);
+    const back = bx(0.44, 0.42, 0.07, main, 0, 0.79, -0.2); back.rotation.x = -0.12;
+    bx(0.38, 0.3, 0.035, pad, 0, 0.81, -0.155).rotation.x = -0.12;
+    [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]].forEach(([x, z]) => bx(0.035, 0.45, 0.035, steel, x, 0.225, z));
+    [-1, 1].forEach(s => {
+      bx(0.035, 0.035, 0.34, darkWood, s * 0.25, 0.65, -0.02);
+      bx(0.035, 0.2, 0.035, darkWood, s * 0.25, 0.56, 0.13);
+      bx(0.06, 0.03, 0.36, darkWood, s * 0.25, 0.675, -0.02);
+    });
+  } else if (kind === 'reception_desk') {
+    const W = 1.8, L = 0.72, H = 1.05;
+    bx(W - 0.06, 0.86, L - 0.1, main, 0, 0.43 + 0.02, 0.0);
+    bx(W - 0.12, 0.1, L - 0.12, blackM, 0, 0.05, 0);
+    bx(W, 0.055, L, darkWood, 0, 0.94, 0);
+    const topGlass = bx(W - 0.1, 0.012, L - 0.12, glass, 0, 0.975, 0); topGlass.castShadow = false;
+    // фасад с брендированием
+    bx(W - 0.1, 0.66, 0.035, mat('#f0ece3', 0.72), 0, 0.46, L / 2 - 0.02);
+    bx(0.035, 0.66, 0.04, mat('#E9001C', 0.55), 0, 0.46, L / 2 - 0.015);
+    texPlane('brand_plate', 0.9, 0.3, 0, 0.55, L / 2 + 0.004);
+    // тумба за стойкой
+    bx(0.62, 0.72, 0.42, darkWood, -0.45, 0.38, -0.12);
+    [-0.65, -0.25].forEach(x => { bx(0.36, 0.02, 0.015, steel, x, 0.48, 0.095); });
+    // боковые стёкла / стойки
+    [-1, 1].forEach(s => bx(0.045, 1.0, L - 0.04, darkWood, s * (W / 2 - 0.04), 0.5, 0));
+    bx(0.45, 0.035, 0.34, darkWood, 0.52, 1.02, 0.02);
+    bx(0.05, 0.08, 0.05, blackM, 0.52, 1.07, 0.02);
+  } else if (kind === 'tribune') {
+    bx(0.58, 0.06, 0.5, darkWood, 0, 0.03, 0);
+    bx(0.34, 0.78, 0.3, main, 0, 0.47, -0.03);
+    bx(0.44, 0.52, 0.035, mat(main.color.getStyle(), 0.78), 0, 0.5, 0.14);
+    bx(0.52, 0.06, 0.44, darkWood, 0, 0.93, 0.02);
+    bx(0.62, 0.045, 0.5, main, 0, 1.0, 0.04).rotation.x = -0.24;
+    bx(0.62, 0.04, 0.045, darkWood, 0, 1.09, -0.18);
+    bx(0.3, 0.16, 0.02, mat('#f4f1e9', 0.75), 0, 0.62, 0.162);
+    texPlane('brand_plate', 0.26, 0.12, 0, 0.62, 0.174);
+    texPlane('poster_logo', 0.36, 0.42, 0, 1.13, 0.27).rotation.x = -0.55;
+    tb(0.17, 1.04, -0.05, 0.26, 1.28, 0.06, 0.012, blackM);
+    sp(0.028, blackM, 0.27, 1.3, 0.065);
+    bx(0.1, 0.04, 0.1, blackM, 0.12, 1.05, -0.02);
+  } else if (kind === 'screen_office') {
+    const W = 1.2, H = 1.75;
+    bx(W, 0.045, 0.06, steel, 0, 0.06, 0);
+    [-1, 1].forEach(s => {
+      bx(0.045, H, 0.06, darkWood, s * (W / 2 - 0.03), H / 2, 0);
+      bx(0.06, 0.04, 0.42, darkWood, s * (W / 2 - 0.03), 0.045, 0);
+      sp(0.04, blackM, s * (W / 2 - 0.03), 0.04, 0.18);
+    });
+    bx(W - 0.1, H - 0.16, 0.045, mat(main.color.getStyle(), 0.86), 0, H / 2 + 0.02, 0);
+    bx(W - 0.1, 0.03, 0.06, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.12).getStyle(), 0.86), 0, H / 2 + 0.02, 0);
+    for (let i = 1; i < 3; i++) bx(0.02, H - 0.2, 0.055, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, -0.08).getStyle(), 0.86), -W / 2 + W * i / 3, H / 2, 0);
+    bx(W, 0.045, 0.08, darkWood, 0, H, 0);
+  } else if (kind === 'file_cabinet4') {
+    const W = 0.47, L = 0.55, H = 1.35;
+    bx(W, H - 0.08, L, main, 0, 0.08 + (H - 0.08) / 2, 0);
+    for (let i = 0; i < 4; i++) {
+      const y = 0.2 + i * 0.29;
+      bx(W - 0.05, 0.255, 0.025, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.06).getStyle(), 0.55, 0.45), 0, y, L / 2 + 0.013);
+      bx(0.16, 0.022, 0.025, chrome, 0, y + 0.07, L / 2 + 0.035);
+      bx(0.09, 0.045, 0.01, paper, 0, y - 0.02, L / 2 + 0.03);
+    }
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => sp(0.028, blackM, sx * (W / 2 - 0.06), 0.028, sz * (L / 2 - 0.06)));
+  } else if (kind === 'doc_cabinet') {
+    const W = 1.0, L = 0.45, H = 2.0;
+    bx(W, H, L, main, 0, H / 2, 0);
+    bx(W + 0.04, 0.06, L + 0.04, darkWood, 0, H + 0.03, 0);
+    bx(W + 0.03, 0.08, L + 0.03, darkWood, 0, 0.04, 0);
+    // нижние закрытые дверцы
+    [-1, 1].forEach(s => {
+      bx(W / 2 - 0.035, 0.78, 0.025, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.05).getStyle(), 0.72), s * (W / 4 - 0.012), 0.5, L / 2 + 0.013);
+      bx(0.02, 0.14, 0.03, chrome, s * 0.04, 0.56, L / 2 + 0.035);
+    });
+    // верхние застеклённые дверцы и полки с папками
+    [-1, 1].forEach(s => {
+      bx(W / 2 - 0.035, 1.0, 0.03, main, s * (W / 4 - 0.012), 1.45, L / 2 - 0.005);
+      const gsp = bx(W / 2 - 0.02, 0.95, 0.012, glass, s * (W / 4 - 0.012), 1.45, L / 2 + 0.016); gsp.castShadow = false;
+      bx(0.02, 0.14, 0.03, chrome, s * 0.04, 1.45, L / 2 + 0.04);
+    });
+    [1.02, 1.45, 1.88].forEach(y => bx(W - 0.1, 0.025, L - 0.08, mat(main.color.getStyle(), 0.75), 0, y, 0));
+    [0, 1, 2].forEach(i => {
+      const y = [0.94, 1.37, 1.8][i];
+      ['#8b3f3f', '#3f5f7f', '#3f6b4d', '#8b6b46'].forEach((c, j) => bx(W / 4 - 0.05, 0.26, 0.22, mat(c, 0.78), -W / 2 + 0.13 + j * (W / 4 - 0.02), y + 0.14, 0.02));
+    });
+  } else if (kind === 'archive_shelf') {
+    const W = 1.2, L = 0.45, H = 2.1;
+    [-1, 1].forEach(s => {
+      bx(0.045, H, 0.045, steel, s * (W / 2 - 0.025), H / 2, -L / 2 + 0.03);
+      bx(0.045, H, 0.045, steel, s * (W / 2 - 0.025), H / 2, L / 2 - 0.03);
+    });
+    [0.06, 0.52, 0.98, 1.44, 1.9, H].forEach(y => bx(W, 0.035, L, mat('#c9ccd0', 0.5, 0.45), 0, y, 0));
+    [0, 1, 2, 3].forEach(si => {
+      const y = [0.1, 0.56, 1.02, 1.48][si];
+      for (let j = 0; j < 4; j++) {
+        const cols = ['#c2a579', '#b68f63', '#d0b691', '#a87f56'];
+        bx(0.25, 0.33, 0.32, mat(cols[(si + j) % cols.length], 0.86), -W / 2 + 0.16 + j * 0.29, y + 0.165, 0.02);
+        bx(0.11, 0.07, 0.008, paper, -W / 2 + 0.16 + j * 0.29, y + 0.19, 0.185);
+      }
+    });
+  } else if (kind === 'doc_trays') {
+    for (let i = 0; i < 3; i++) {
+      const y = 0.02 + i * 0.075;
+      bx(0.32, 0.017, 0.24, dark, 0, y, 0);
+      bx(0.32, 0.045, 0.014, dark, 0, y + 0.025, 0.113);
+      bx(0.014, 0.045, 0.24, dark, -0.153, y + 0.025, 0);
+      bx(0.014, 0.045, 0.24, dark, 0.153, y + 0.025, 0);
+      bx(0.26, 0.012, 0.19, paper, 0.01 * (i % 2), y + 0.016, 0);
+      bx(0.28, 0.035, 0.014, dark, 0, y + 0.025, -0.113);
+    }
+    bx(0.32, 0.02, 0.24, dark, 0, 0.25, 0);
+  } else if (kind === 'folders') {
+    const cols = [main.color.getStyle(), '#3f5f7f', '#3f6b4d', '#8b6b46'];
+    for (let i = 0; i < 5; i++) {
+      const x = -0.16 + i * 0.078;
+      bx(0.065, 0.30, 0.24, mat(cols[i % cols.length], 0.76), x, 0.15, 0);
+      bx(0.045, 0.07, 0.006, paper, x, 0.25, 0.124);
+      bx(0.015, 0.3, 0.24, mat('#e8e5de', 0.85), x + 0.032, 0.15, 0);
+    }
+  } else if (kind === 'archive_box') {
+    for (let i = 0; i < 2; i++) {
+      const y = 0.155 + i * 0.32;
+      bx(0.46, 0.3, 0.34, main, 0, y, 0);
+      bx(0.475, 0.035, 0.355, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.05).getStyle(), 0.86), 0, y + 0.15, 0);
+      bx(0.07, 0.3, 0.345, mat('#d9c9a9', 0.88), 0, y, 0);
+      bx(0.16, 0.09, 0.008, paper, 0.05, y + 0.02, 0.173);
+      bx(0.12, 0.032, 0.012, blackM, 0, y + 0.09, -0.174);
+    }
+  } else if (kind === 'safe') {
+    const W = 0.45, L = 0.42, H = 0.62;
+    bx(W, H - 0.05, L, main, 0, 0.03 + (H - 0.05) / 2, 0);
+    bx(W - 0.06, H - 0.13, 0.035, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.08).getStyle(), 0.45, 0.5), 0, 0.05 + (H - 0.1) / 2, L / 2 + 0.02);
+    bx(0.035, 0.07, 0.03, steel, W / 2 - 0.11, 0.4, L / 2 + 0.06);
+    cy(0.028, 0.028, 0.12, chrome, W / 2 - 0.11, 0.4, L / 2 + 0.07, 14).rotation.x = Math.PI / 2;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) bx(0.028, 0.02, 0.01, c === 2 ? mat('#3b9a62', 0.6) : mat('#22252a', 0.6), -0.08 + c * 0.035, 0.24 + r * 0.035, L / 2 + 0.043);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => cy(0.03, 0.03, 0.04, blackM, sx * (W / 2 - 0.07), 0.02, sz * (L / 2 - 0.07), 12));
+    bx(0.08, 0.12, 0.012, chrome, W / 2 - 0.035, H - 0.13, L / 2 + 0.03);
+    bx(0.08, 0.12, 0.012, chrome, W / 2 - 0.035, H - 0.28, L / 2 + 0.03);
+  } else if (kind === 'proj_office') {
+    bx(0.30, 0.075, 0.23, main, 0, 0.06, 0);
+    bx(0.27, 0.012, 0.21, dark, 0, 0.102, 0);
+    bx(0.29, 0.075, 0.015, blackM, 0, 0.06, 0.121);
+    const lens = cy(0.044, 0.052, 0.055, blackM, 0.075, 0.065, 0.145, 20); lens.rotation.x = Math.PI / 2;
+    cy(0.032, 0.032, 0.006, mat('#243b55', 0.2, 0.5), 0.075, 0.065, 0.175, 18).rotation.x = Math.PI / 2;
+    [[-0.11, -0.085], [0.11, -0.085], [-0.11, 0.085], [0.11, 0.085]].forEach(([x, z]) => bx(0.03, 0.022, 0.03, blackM, x, 0.011, z));
+    for (let i = 0; i < 5; i++) bx(0.012, 0.004, 0.07, blackM, -0.08 + i * 0.018, 0.083, -0.06);
+    const led = sp(0.008, mat('#45d67f', 0.4), 0.115, 0.108, 0.06); led.castShadow = false;
+  } else if (kind === 'speaker_conf') {
+    cy(0.15, 0.16, 0.022, dark, 0, 0.012, 0, 28);
+    cy(0.135, 0.135, 0.008, mat('#3d4249', 0.5, 0.25), 0, 0.027, 0, 28);
+    for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 2; bx(0.05, 0.015, 0.09, blackM, Math.cos(a) * 0.075, 0.032, Math.sin(a) * 0.075).rotation.y = -a + Math.PI / 2; sp(0.018, blackM, Math.cos(a) * 0.125, 0.032, Math.sin(a) * 0.125); }
+    sp(0.015, mat('#3bb7ff', 0.4), 0, 0.045, 0);
+    sp(0.007, mat('#45d67f', 0.4), 0.075, 0.045, 0.06);
+  } else if (kind === 'water_cooler') {
+    bx(0.32, 0.96, 0.32, mat('#f0f2f3', 0.45, 0.05), 0, 0.52, 0);
+    bx(0.33, 0.035, 0.33, mat('#3d4248', 0.4, 0.4), 0, 1.02, 0);
+    bx(0.28, 0.08, 0.02, mat('#dfe2e4', 0.4, 0.15), 0, 0.58, 0.17);
+    [-0.065, 0.065].forEach((x, i) => { cy(0.022, 0.022, 0.08, mat(i ? '#d43d45' : '#2d70c7', 0.5), x, 0.78, 0.19, 12).rotation.x = Math.PI / 2; bx(0.08, 0.018, 0.09, mat(i ? '#d43d45' : '#2d70c7', 0.5), x, 0.82, 0.245); });
+    bx(0.28, 0.025, 0.12, mat('#4a4f54', 0.5, 0.2), 0, 0.61, 0.19);
+    const bottle = cy(0.135, 0.14, 0.42, new THREE.MeshStandardMaterial({ color: new THREE.Color('#8fc4e8'), roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.55 }), 0, 1.25, 0, 24); bottle.castShadow = false;
+    sp(0.135, glassMaterial(0.5, '#8fc4e8'), 0, 1.46, 0, 1, 0.35, 1);
+    cy(0.055, 0.07, 0.09, mat('#bfdcef', 0.3), 0, 1.045, 0, 18);
+    sp(0.018, mat('#45d67f', 0.4), -0.1, 0.5, 0.165);
+    sp(0.018, mat('#e6a531', 0.4), 0.1, 0.5, 0.165);
+    bx(0.34, 0.035, 0.34, blackM, 0, 0.02, 0);
+  } else if (kind === 'coffee_machine') {
+    bx(0.24, 0.34, 0.28, main, 0, 0.17, 0);
+    bx(0.26, 0.035, 0.3, mat('#2f3339', 0.5, 0.35), 0, 0.355, 0);
+    bx(0.22, 0.16, 0.025, mat('#22262b', 0.45), 0, 0.19, 0.15);
+    bx(0.18, 0.018, 0.12, mat('#9ca1a6', 0.35, 0.65), 0, 0.045, 0.17);
+    for (let i = 0; i < 5; i++) bx(0.15, 0.006, 0.012, blackM, 0, 0.055 + i * 0.018, 0.225);
+    cy(0.026, 0.026, 0.03, chrome, -0.045, 0.28, 0.15, 14).rotation.x = Math.PI / 2;
+    cy(0.022, 0.022, 0.03, chrome, 0.045, 0.28, 0.15, 14).rotation.x = Math.PI / 2;
+    const cup = cy(0.035, 0.028, 0.075, paper, 0, 0.1, 0.19, 16); cup.castShadow = false;
+    [[-0.075, 0.3], [-0.04, 0.3], [-0.005, 0.3], [0.03, 0.3]].forEach(([x, y]) => sp(0.012, chrome, x, y, 0.155));
+    sp(0.009, mat('#45d67f', 0.4), 0.095, 0.3, 0.155);
+    const hopper = cy(0.06, 0.07, 0.11, glassMaterial(0.35, '#8b6a4d'), 0, 0.42, -0.06, 20); hopper.castShadow = false;
+  } else if (kind === 'kettle') {
+    cy(0.10, 0.105, 0.016, blackM, 0, 0.008, 0, 26);
+    cy(0.082, 0.10, 0.2, main, 0, 0.115, 0, 26);
+    cy(0.072, 0.082, 0.025, mat('#2e3237', 0.5), 0, 0.228, 0, 24);
+    sp(0.03, blackM, 0, 0.25, 0);
+    bx(0.03, 0.14, 0.045, blackM, 0.125, 0.11, 0).rotation.z = -0.25;
+    tb(0.115, 0.19, 0, 0.13, 0.12, 0, 0.014, blackM, 10);
+    tb(0.075, 0.15, 0, 0.16, 0.19, 0.02, 0.025, main, 10);
+    bx(0.006, 0.12, 0.012, mat('#9fd7f0', 0.3), 0.083, 0.11, 0.02);
+    sp(0.01, mat('#e6a531', 0.5), 0, 0.035, 0.11);
+  } else if (kind === 'microwave') {
+    bx(0.5, 0.3, 0.34, main, 0, 0.16, 0);
+    bx(0.34, 0.23, 0.025, mat('#202327', 0.25, 0.2), -0.065, 0.16, 0.165);
+    bx(0.34, 0.02, 0.035, mat('#3d4248', 0.4, 0.5), -0.065, 0.16, 0.18);
+    bx(0.025, 0.22, 0.035, chrome, -0.24, 0.16, 0.18);
+    bx(0.12, 0.24, 0.015, mat('#2a2d32', 0.5), 0.19, 0.16, 0.172);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) bx(0.035, 0.022, 0.008, mat(r === 0 && c === 0 ? '#3bb7ff' : '#555b62', 0.4), 0.16 + c * 0.055, 0.25 - r * 0.04, 0.182);
+    [[-0.2, -0.12], [0.2, -0.12], [-0.2, 0.12], [0.2, 0.12]].forEach(([x, z]) => sp(0.02, blackM, x, 0.012, z));
+  } else if (kind === 'fridge_mini') {
+    const W = 0.48, L = 0.46, H = 0.85;
+    bx(W, H, L, main, 0, H / 2 + 0.02, 0);
+    bx(W - 0.05, H - 0.1, 0.03, mat('#262c31', 0.25, 0.35), 0, H / 2 + 0.02, L / 2 + 0.014);
+    const gl = bx(W - 0.09, H - 0.16, 0.012, glassMaterial(0.22, '#b9d7e2'), 0, H / 2 + 0.02, L / 2 + 0.034); gl.castShadow = false;
+    [0.25, 0.46, 0.67].forEach(y => bx(W - 0.12, 0.012, 0.025, chrome, 0, y, L / 2 + 0.025));
+    for (let i = 0; i < 4; i++) bx(0.055, 0.12, 0.08, mat(['#b33a3a', '#2f6fac', '#c9a45b', '#3e6b4a'][i], 0.55), -0.15 + i * 0.1, 0.33, L / 2 + 0.01);
+    bx(0.025, 0.3, 0.035, chrome, W / 2 - 0.075, 0.53, L / 2 + 0.06);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => cy(0.025, 0.025, 0.03, blackM, sx * (W / 2 - 0.06), 0.015, sz * (L / 2 - 0.06), 12));
+  } else if (kind === 'laptop') {
+    bx(0.34, 0.018, 0.24, main, 0, 0.01, 0);
+    bx(0.29, 0.004, 0.13, mat('#26292e', 0.6), 0, 0.021, -0.03);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) bx(0.025, 0.002, 0.018, mat('#4a4f56', 0.7), -0.12 + c * 0.03, 0.024, -0.08 + r * 0.028);
+    bx(0.085, 0.003, 0.05, mat('#5d6268', 0.55), 0, 0.021, 0.075);
+    bx(0.34, 0.012, 0.012, blackM, 0, 0.026, -0.118);
+    const scr = bx(0.34, 0.22, 0.012, main, 0, 0.12, -0.115); scr.rotation.x = -0.22;
+    const plane = texPlane('interactive', 0.31, 0.19, 0, 0.121, -0.105, 0, 0.45); plane.rotation.x = -0.22;
+    sp(0.004, mat('#45d67f', 0.4), 0.145, 0.023, -0.1);
+  } else if (kind === 'scanner') {
+    bx(0.42, 0.07, 0.29, main, 0, 0.05, 0);
+    bx(0.42, 0.018, 0.29, mat('#22262b', 0.35, 0.2), 0, 0.094, 0);
+    bx(0.38, 0.07, 0.09, mat('#c4c8cc', 0.42, 0.5), 0, 0.13, -0.085);
+    bx(0.34, 0.012, 0.05, mat('#2a2e33', 0.5), 0, 0.168, -0.085);
+    bx(0.09, 0.03, 0.012, mat('#2c3035', 0.4), 0.14, 0.04, 0.15);
+    sp(0.008, mat('#45d67f', 0.4), 0.175, 0.06, 0.15);
+    texPlane('screen', 0.08, 0.055, 0.15, 0.058, 0.152).rotation.x = -0.4;
+    bx(0.28, 0.008, 0.07, paper, 0, 0.045, 0.185);
+  } else if (kind === 'phone_office') {
+    bx(0.2, 0.045, 0.16, main, 0, 0.025, 0);
+    const base = bx(0.19, 0.02, 0.15, mat('#3b3f45', 0.55), 0, 0.058, 0).rotation.x = 0.08;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) bx(0.028, 0.008, 0.02, mat('#b9bdc1', 0.5), -0.045 + c * 0.038, 0.072, 0.02 + r * 0.027);
+    bx(0.075, 0.04, 0.008, mat('#2f4b4b', 0.35), -0.045, 0.085, -0.045);
+    const hs = bx(0.075, 0.05, 0.19, mat('#1f2226', 0.55), 0.125, 0.075, 0);
+    bx(0.095, 0.02, 0.055, mat('#1f2226', 0.55), 0.125, 0.105, 0);
+    tb(0.12, 0.04, -0.09, 0.11, 0.02, -0.14, 0.006, blackM, 8);
+    sp(0.007, mat('#45d67f', 0.4), -0.075, 0.065, 0.065);
+  } else if (kind === 'speaker_bt') {
+    cy(0.075, 0.08, 0.17, main, 0, 0.085, 0, 28);
+    cy(0.062, 0.062, 0.14, mat('#3b3f44', 0.85), 0, 0.085, 0, 26);
+    for (let i = 0; i < 6; i++) cy(0.066, 0.066, 0.006, mat('#22252a', 0.8), 0, 0.04 + i * 0.026, 0, 24);
+    cy(0.045, 0.045, 0.014, mat('#2b2f34', 0.45, 0.3), 0, 0.178, 0, 20);
+    sp(0.01, mat('#3bb7ff', 0.4), 0.025, 0.18, 0);
+    sp(0.008, mat('#45d67f', 0.4), -0.025, 0.18, 0);
+  } else if (kind === 'trash_bin') {
+    cy(0.16, 0.13, 0.37, main, 0, 0.185, 0, 26);
+    cy(0.155, 0.155, 0.014, mat('#3a3d41', 0.5), 0, 0.372, 0, 26);
+    cy(0.145, 0.145, 0.012, mat('#1d1f22', 0.85), 0, 0.378, 0, 26);
+    tb(0, 0.36, 0.04, 0, 0.375, 0.04, 0.018, mat('#3a3d41', 0.5), 10);
+    bx(0.12, 0.045, 0.02, mat('#3a3d41', 0.45, 0.35), 0, 0.045, 0.145);
+    for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3; bx(0.14, 0.4, 0.02, mat('#4b4f53', 0.5, 0.2), Math.cos(a) * 0.14, 0.2, Math.sin(a) * 0.14).rotation.y = -a + Math.PI / 2; }
+  } else if (kind === 'fire_extinguisher') {
+    cy(0.075, 0.08, 0.4, main, 0, 0.22, 0, 24);
+    cy(0.081, 0.081, 0.022, mat('#8f1f1f', 0.5), 0, 0.42, 0, 24);
+    cy(0.026, 0.03, 0.09, blackM, 0, 0.475, 0, 14);
+    bx(0.13, 0.025, 0.035, blackM, 0.04, 0.5, 0);
+    bx(0.11, 0.018, 0.03, main, -0.02, 0.5, 0).rotation.z = 0.2;
+    tb(0.035, 0.48, 0, 0.085, 0.35, 0.04, 0.012, blackM, 10);
+    tb(0.085, 0.35, 0.04, 0.085, 0.13, 0.04, 0.014, blackM, 10);
+    const nozzle = cy(0.02, 0.032, 0.09, blackM, 0.085, 0.09, 0.04, 12);
+    cy(0.019, 0.019, 0.01, mat('#f0ede6', 0.5), 0, 0.36, 0.075, 16).rotation.x = Math.PI / 2;
+    bx(0.10, 0.15, 0.006, paper, 0, 0.25, 0.079);
+    bx(0.11, 0.01, 0.075, blackM, 0, 0.012, 0);
+  } else if (kind === 'coat_rack') {
+    cy(0.03, 0.035, 1.72, main, 0, 0.88, 0, 16);
+    [-1, 1].forEach(s => { bx(0.36, 0.035, 0.045, darkWood, 0, 0.045, s * 0.07).rotation.y = 0; bx(0.045, 0.035, 0.36, darkWood, s * 0.07, 0.045, 0); });
+    cy(0.035, 0.045, 0.025, darkWood, 0, 0.01, 0, 18);
+    [1.58, 1.72].forEach((y, ri) => {
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + (ri ? Math.PI / 4 : 0);
+        const dx = Math.cos(a), dz = Math.sin(a);
+        tb(dx * 0.02, y, dz * 0.02, dx * 0.17, y + 0.04, dz * 0.17, 0.014, darkWood, 8);
+        sp(0.026, darkWood, dx * 0.18, y + 0.05, dz * 0.18);
+      }
+    });
+    sp(0.045, darkWood, 0, 1.76, 0);
+  } else if (kind === 'umbrella_stand') {
+    cy(0.145, 0.13, 0.48, main, 0, 0.24, 0, 24);
+    cy(0.148, 0.148, 0.018, steel, 0, 0.48, 0, 24);
+    cy(0.132, 0.132, 0.012, mat('#22252a', 0.85), 0, 0.474, 0, 24);
+    for (let i = 0; i < 3; i++) {
+      const a = i * 2.1 + 0.4, x = Math.cos(a) * 0.06, z = Math.sin(a) * 0.06;
+      const ax = Math.cos(a) * 0.045, az = Math.sin(a) * 0.045;
+      const stick = tb(x, 0.14, z, x + ax, 0.82, z + az, 0.014, mat(['#27303b', '#3c3f44', '#6d3d3d'][i], 0.6), 10);
+      sp(0.028, mat('#2a2d32', 0.5), x - ax * 0.4, 0.86, z - az * 0.4, 1, 1.4, 1);
+      tb(x + ax, 0.84, z + az, x + ax * 1.3 + Math.sin(a) * 0.1, 0.82, z + az * 1.3 + Math.cos(a) * 0.1, 0.012, blackM, 8);
+    }
+  } else if (kind === 'kitchen_set') {
+    const W = 2.4, L = 0.6, topY = 0.86;
+    const cabM = main;
+    bx(W, 0.09, L - 0.04, blackM, 0, 0.045, -0.01);
+    bx(W, 0.72, L - 0.03, cabM, 0, 0.45, 0);
+    const counter = bx(W + 0.04, 0.045, L + 0.03, mat('#3c4045', 0.35, 0.25), 0, topY, 0.015);
+    // фасады и ручки
+    for (let i = 0; i < 4; i++) {
+      const x = -0.9 + i * 0.6;
+      bx(0.56, 0.68, 0.025, mat(new THREE.Color(cabM.color.getStyle()).offsetHSL(0, 0, i % 2 ? 0.04 : -0.03).getStyle(), 0.62), x, 0.45, L / 2 - 0.002);
+      bx(0.24, 0.02, 0.03, chrome, x, 0.74, L / 2 + 0.02);
+      bx(0.02, 0.12, 0.025, steel, x + 0.235, 0.55, L / 2 + 0.02);
+    }
+    // мойка
+    bx(0.56, 0.016, 0.42, steel, 0.62, topY + 0.032, 0.02);
+    bx(0.47, 0.014, 0.33, mat('#8d949a', 0.32, 0.65), 0.62, topY + 0.041, 0.02);
+    bx(0.42, 0.012, 0.28, mat('#7d848a', 0.35, 0.55), 0.62, topY + 0.035, 0.02);
+    tb(0.62, topY + 0.04, -0.2, 0.62, topY + 0.34, -0.2, 0.018, chrome, 12);
+    const fc = new THREE.CatmullRomCurve3([new THREE.Vector3(0.62, topY + 0.32, -0.2), new THREE.Vector3(0.62, topY + 0.43, -0.14), new THREE.Vector3(0.62, topY + 0.43, 0.0), new THREE.Vector3(0.62, topY + 0.35, 0.04)]);
+    const fmt = new THREE.Mesh(new THREE.TubeGeometry(fc, 20, 0.016, 8, false), chrome); fmt.castShadow = true; g.add(fmt);
+    bx(0.03, 0.05, 0.12, chrome, 0.66, topY + 0.06, -0.2);
+    bx(0.1, 0.09, 0.09, mat('#d9dde0', 0.5), 0.5, topY + 0.06, 0.02);
+    // варочная панель
+    bx(0.62, 0.012, 0.4, blackM, -0.62, topY + 0.032, 0.02);
+    [[-0.78, -0.06], [-0.46, -0.06], [-0.78, 0.1], [-0.46, 0.1]].forEach(([x, z], i) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(i === 3 ? 0.075 : 0.09, 0.01, 6, 20), mat('#4a4e54', 0.5, 0.3)); ring.rotation.x = Math.PI / 2; ring.position.set(x, topY + 0.041, z); g.add(ring); });
+    // фартук у стены
+    bx(W, 0.44, 0.025, mat('#d6d1c7', 0.55), 0, topY + 0.26, -L / 2 + 0.01);
+    bx(0.28, 0.12, 0.012, mat('#b3b8bc', 0.4, 0.5), 0.62, topY + 0.1, -L / 2 + 0.03);
+  } else if (kind === 'dining_table') {
+    const W = 1.4, L = 0.85;
+    bx(W, 0.05, L, main, 0, 0.75, 0);
+    bx(W - 0.08, 0.02, L - 0.08, darkWood, 0, 0.72, 0);
+    bx(W - 0.18, 0.08, 0.04, darkWood, 0, 0.67, L / 2 - 0.09);
+    bx(W - 0.18, 0.08, 0.04, darkWood, 0, 0.67, -L / 2 + 0.09);
+    bx(0.04, 0.08, L - 0.18, darkWood, W / 2 - 0.08, 0.67, 0);
+    bx(0.04, 0.08, L - 0.18, darkWood, -W / 2 + 0.08, 0.67, 0);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      bx(0.06, 0.7, 0.06, darkWood, sx * (W / 2 - 0.08), 0.35, sz * (L / 2 - 0.08));
+      bx(0.085, 0.02, 0.085, blackM, sx * (W / 2 - 0.08), 0.01, sz * (L / 2 - 0.08));
+    });
+  } else if (kind === 'fridge') {
+    const W = 0.7, L = 0.68, H = 1.85;
+    bx(W, H, L, main, 0, H / 2 + 0.02, 0);
+    bx(W + 0.015, 0.02, L + 0.015, blackM, 0, 0.5, 0);
+    bx(W - 0.025, 0.56, 0.03, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, -0.03).getStyle(), 0.38, 0.55), 0, 0.25, L / 2 + 0.015);
+    bx(W - 0.025, 1.22, 0.03, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, -0.03).getStyle(), 0.38, 0.55), 0, 1.16, L / 2 + 0.015);
+    bx(W - 0.08, 1.18, 0.012, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, -0.05).getStyle(), 0.35, 0.5), 0, 1.16, L / 2 + 0.032);
+    bx(0.025, 0.48, 0.035, chrome, W / 2 - 0.09, 0.29, L / 2 + 0.06);
+    bx(0.025, 0.62, 0.035, chrome, W / 2 - 0.09, 1.16, L / 2 + 0.06);
+    bx(0.22, 0.07, 0.01, blackM, -0.12, 1.17, L / 2 + 0.041);
+    bx(0.08, 0.025, 0.01, mat('#58c7ee', 0.35), -0.2, 1.17, L / 2 + 0.05);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => cy(0.035, 0.035, 0.04, blackM, sx * (W / 2 - 0.08), 0.02, sz * (L / 2 - 0.08), 12));
+  } else if (kind === 'sink_basin') {
+    const W = 0.6, L = 0.45, H = 0.82;
+    bx(0.55, 0.7, L - 0.03, main, 0, 0.41, 0);
+    bx(0.52, 0.2, 0.025, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.03).getStyle(), 0.7), 0, 0.55, L / 2 + 0.005);
+    bx(0.52, 0.38, 0.025, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.03).getStyle(), 0.7), 0, 0.23, L / 2 + 0.005);
+    bx(0.02, 0.14, 0.03, chrome, -0.1, 0.56, L / 2 + 0.03);
+    bx(0.02, 0.14, 0.03, chrome, 0.1, 0.56, L / 2 + 0.03);
+    bx(W, 0.05, L, mat('#eae6dd', 0.35, 0.05), 0, H, 0);
+    bx(0.44, 0.012, 0.3, mat('#c6ccd0', 0.35, 0.4), 0, H + 0.032, 0.02);
+    bx(0.38, 0.01, 0.24, mat('#8d949a', 0.3, 0.55), 0, H + 0.036, 0.02);
+    cy(0.018, 0.018, 0.05, chrome, 0, H + 0.055, -0.16, 12);
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, H + 0.05, -0.16), new THREE.Vector3(0, H + 0.22, -0.16), new THREE.Vector3(0, H + 0.24, -0.08), new THREE.Vector3(0, H + 0.17, -0.02)]);
+    const fnt = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.014, 8, false), chrome); fnt.castShadow = true; g.add(fnt);
+    [-0.16, 0.16].forEach(x => { cy(0.025, 0.025, 0.04, chrome, x, H + 0.06, -0.12, 12); bx(0.07, 0.012, 0.016, chrome, x, H + 0.085, -0.12); });
+    bx(0.04, 0.025, 0.36, chrome, W / 2 + 0.015, H - 0.22, 0);
+  } else if (kind === 'toilet') {
+    const ceramic = mat('#f3f1ec', 0.28, 0.02);
+    bx(0.34, 0.38, 0.16, ceramic, 0, 0.53, -0.22);
+    bx(0.37, 0.04, 0.19, ceramic, 0, 0.74, -0.22);
+    cy(0.03, 0.035, 0.018, chrome, 0, 0.765, -0.22, 16);
+    bx(0.28, 0.06, 0.5, ceramic, 0, 0.33, 0.03);
+    cy(0.15, 0.2, 0.28, ceramic, 0, 0.18, 0.02, 28);
+    cy(0.018, 0.018, 0.05, ceramic, 0, 0.035, 0.02, 14);
+    cy(0.16, 0.18, 0.055, ceramic, 0, 0.39, 0.08, 28).scale.z = 1.45;
+    cy(0.15, 0.16, 0.035, mat('#eceae4', 0.35), 0, 0.435, 0.08, 28).scale.z = 1.4;
+    bx(0.06, 0.05, 0.04, ceramic, -0.17, 0.4, 0.0);
+    bx(0.06, 0.05, 0.04, ceramic, 0.17, 0.4, 0.0);
+    sp(0.02, chrome, 0.03, 0.455, -0.11);
+  } else {
+    return false;
+  }
+  return true;
+}
+
 function buildObject(kindRaw, color) {
   const kind = KIND_ALIAS[kindRaw] || kindRaw;
   const g = new THREE.Group();
@@ -2040,7 +2797,9 @@ function buildObject(kindRaw, color) {
   const metal = mat('#a7abb0', 0.35, 0.75);
   const white = mat('#ebe7df', 0.85);
   const dark = mat('#1f1f23', 0.55);
-  if (kind.startsWith('table_')) buildTable(g, kind, main, darkWood, metal, white, dark);
+  const EXTRA_KINDS = new Set(['table_conf_oval', 'table_conf_long', 'table_coffee_glass', 'chair_conf', 'reception_desk', 'tribune', 'screen_office', 'proj_office', 'speaker_conf', 'water_cooler', 'coffee_machine', 'kettle', 'microwave', 'fridge_mini', 'laptop', 'scanner', 'phone_office', 'speaker_bt', 'trash_bin', 'fire_extinguisher', 'safe', 'coat_rack', 'umbrella_stand', 'file_cabinet4', 'doc_cabinet', 'archive_shelf', 'doc_trays', 'folders', 'archive_box', 'kitchen_set', 'dining_table', 'fridge', 'sink_basin', 'toilet']);
+  if (EXTRA_KINDS.has(kind)) buildExtra(g, kind, main, darkWood, metal, white, dark);
+  else if (kind.startsWith('table_')) buildTable(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('bed_') || kind === 'daybed') buildBed(g, kind, main, darkWood, metal, white, dark);
   else if (['chair', 'chair_soft', 'chair_arm', 'chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor', 'stool_round', 'stool_square', 'bar_stool', 'armchair', 'lounge', 'bench', 'pouf', 'sofa2', 'sofa3', 'sofa_l', 'sofa_bed'].includes(kind)) buildSeat(g, kind, main, darkWood, metal, white, dark);
   else if (['wardrobe', 'wardrobe_wide', 'dresser', 'shelf', 'bookshelf', 'cabinet', 'sideboard', 'tv_stand', 'rack', 'chest'].includes(kind)) buildStorage(g, kind, main, darkWood, metal, white, dark);
@@ -2245,13 +3004,14 @@ function findTableTopAt(x, z, ignoreId = null) {
   for (const o of state.objects) {
     if (o.id === ignoreId) continue;
     const meta = OBJECT_BY_KIND[o.kind];
-    if (!meta || meta.cat !== 'tables') continue;
+    const isTable = meta && (meta.cat === 'tables' || o.kind === 'dining_table');
+    if (!isTable) continue;
     const bw = o.w || meta.baseW || 1.2, bl = o.l || meta.baseL || 0.7;
     const a = deg(o.rot || 0), dx = x - o.x, dz = z - o.z;
     const lx = dx * Math.cos(a) - dz * Math.sin(a);
     const lz = dx * Math.sin(a) + dz * Math.cos(a);
     if (Math.abs(lx) <= bw / 2 + 0.04 && Math.abs(lz) <= bl / 2 + 0.04) {
-      const top = 0.795 * (o.scale ?? 1);
+      const top = (o.kind === 'dining_table' ? 0.775 : 0.795) * (o.scale ?? 1);
       if (best === null || top > best) best = top;
     }
   }
@@ -2409,7 +3169,9 @@ function iconSvg(item) {
   let art = '';
   if (k.startsWith('table_')) {
     if (k === 'table_round' || k === 'table_semi') art = `<ellipse cx="32" cy="27" rx="18" ry="8" fill="${c}"/><path d="M32 35 V50 M24 52 H40" stroke="${c}" stroke-width="3"/>`;
-    else if (k === 'table_oval') art = `<ellipse cx="32" cy="27" rx="22" ry="7" fill="${c}"/><path d="M32 34 V50 M24 52 H40" stroke="${c}" stroke-width="3"/>`;
+    else if (k === 'table_oval' || k === 'table_conf_oval') art = `<ellipse cx="32" cy="27" rx="22" ry="7" fill="${c}"/><path d="M32 34 V50 M24 52 H40" stroke="${c}" stroke-width="3"/>`;
+    else if (k === 'table_conf_long') art = `<rect x="6" y="24" width="52" height="6" fill="${c}"/><path d="M14 30 V48 M50 30 V48" stroke="${c}" stroke-width="4"/>`;
+    else if (k === 'table_coffee_glass') art = `<rect x="12" y="26" width="40" height="4" fill="rgba(150,205,225,.7)" stroke="${c}" stroke-width="2"/><path d="M17 30 V48 M47 30 V48" stroke="${c}" stroke-width="3"/><rect x="18" y="40" width="28" height="3" fill="rgba(150,205,225,.6)"/>`;
     else if (k.startsWith('table_corner')) art = `<path d="M12 22 H44 V29 H19 V46 H12 Z" fill="${c}"/><path d="M15 29 V46 M41 29 V46" stroke="${c}" stroke-width="3"/>`;
     else art = `<rect x="11" y="23" width="42" height="7" fill="${c}"/><path d="M17 30 V48 M47 30 V48" stroke="${c}" stroke-width="3"/>`;
   } else if (k.startsWith('sofa') || ['armchair', 'lounge', 'pouf'].includes(k)) {
@@ -2417,15 +3179,25 @@ function iconSvg(item) {
   } else if (k.startsWith('bed') || k === 'daybed') {
     if (k === 'bed_round') art = `<ellipse cx="32" cy="38" rx="22" ry="14" fill="${c}"/><rect x="17" y="20" width="30" height="10" rx="3" fill="${c}" opacity=".8"/><circle cx="25" cy="26" r="5" fill="#f1efe9"/><circle cx="39" cy="26" r="5" fill="#f1efe9"/>`;
     else art = `<rect x="14" y="27" width="36" height="23" rx="2" fill="${c}"/><rect x="14" y="18" width="36" height="10" rx="2" fill="${c}" opacity=".8"/><rect x="19" y="22" width="11" height="6" rx="2" fill="#f1efe9"/><rect x="35" y="22" width="11" height="6" rx="2" fill="#f1efe9"/>`;
-  } else if (['chair', 'chair_soft', 'chair_arm', 'chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor', 'stool_round', 'stool_square', 'bar_stool', 'bench'].includes(k)) {
+  } else if (['chair', 'chair_soft', 'chair_arm', 'chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor', 'chair_conf', 'stool_round', 'stool_square', 'bar_stool', 'bench'].includes(k)) {
     if (k === 'stool_round' || k === 'stool_square' || k === 'bar_stool') art = `<ellipse cx="32" cy="27" rx="12" ry="5" fill="${c}"/><path d="M22 29 L18 51 M42 29 L46 51 M32 32 V51" stroke="${c}" stroke-width="3"/>`;
     else art = `<rect x="21" y="29" width="22" height="6" fill="${c}"/><path d="M21 26 V19 H43 V26 M24 35 V49 M40 35 V49" fill="none" stroke="${c}" stroke-width="3"/>`;
   } else if (k.startsWith('vitrine_')) {
     art = `<rect x="18" y="8" width="28" height="48" rx="2" fill="rgba(185,220,232,.45)" stroke="${c}" stroke-width="3"/><path d="M18 22 H46 M18 34 H46 M18 46 H46" stroke="${c}" stroke-width="2"/><rect x="22" y="12" width="7" height="7" fill="#b46a57"/><rect x="33" y="26" width="8" height="6" fill="#c9a45b"/><rect x="23" y="37" width="6" height="7" fill="#4c7a58"/>`;
   } else if (['shelf_tall', 'shelf_low', 'shelf_open', 'shelf_glass', 'shelf_corner'].includes(k)) {
     art = `<rect x="17" y="10" width="30" height="45" fill="${c}"/><path d="M17 21 H47 M17 32 H47 M17 43 H47" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/><rect x="21" y="13" width="5" height="7" fill="#c9a45b"/><rect x="30" y="23" width="7" height="8" fill="#b46a57"/><rect x="22" y="35" width="6" height="7" fill="#5c7b63"/>`;
-  } else if (['wardrobe', 'wardrobe_wide', 'dresser', 'shelf', 'bookshelf', 'cabinet', 'sideboard', 'tv_stand', 'rack', 'chest'].includes(k)) {
-    if (k === 'rack') art = `<path d="M32 18 V53 M23 53 H41 M24 24 L22 32 M40 24 L42 32 M22 38 L20 44 M42 38 L44 44" stroke="${c}" stroke-width="3" fill="none"/>`;
+  } else if (['wardrobe', 'wardrobe_wide', 'dresser', 'shelf', 'bookshelf', 'cabinet', 'sideboard', 'tv_stand', 'rack', 'chest', 'reception_desk', 'tribune', 'screen_office', 'file_cabinet4', 'doc_cabinet', 'archive_shelf', 'safe', 'archive_box', 'doc_trays', 'folders'].includes(k)) {
+    if (k === 'reception_desk') art = `<rect x="8" y="24" width="48" height="8" fill="${c}"/><rect x="11" y="32" width="42" height="19" fill="${c}" opacity=".78"/><circle cx="22" cy="40" r="6" fill="#E9001C"/><text x="22" y="43" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><rect x="32" y="36" width="16" height="3" fill="rgba(0,0,0,.28)"/><rect x="32" y="42" width="11" height="3" fill="rgba(0,0,0,.2)"/>`;
+    else if (k === 'tribune') art = `<path d="M22 23 H42 L46 27 H18 Z" fill="${c}"/><rect x="25" y="27" width="14" height="26" fill="${c}"/><rect x="17" y="51" width="30" height="4" fill="${c}"/><path d="M39 22 V13" stroke="#2a2d32" stroke-width="2"/><circle cx="39" cy="12" r="3" fill="#2a2d32"/>`;
+    else if (k === 'screen_office') art = `<rect x="9" y="19" width="32" height="34" rx="1" fill="${c}" opacity=".85"/><path d="M14 19 V53 M40 19 V53 M9 18 H57" stroke="#2a2d32" stroke-width="2"/><path d="M9 53 L6 57 M57 53 L60 57" stroke="#2a2d32" stroke-width="2"/>`;
+    else if (k === 'file_cabinet4') art = `<rect x="20" y="12" width="24" height="42" fill="${c}"/><path d="M20 22 H44 M20 32 H44 M20 42 H44" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/><path d="M28 17 H36 M28 27 H36 M28 37 H36 M28 47 H36" stroke="rgba(255,255,255,.75)" stroke-width="2"/>`;
+    else if (k === 'doc_cabinet') art = `<rect x="16" y="10" width="32" height="46" fill="${c}"/><rect x="20" y="14" width="11" height="17" fill="rgba(185,220,232,.55)"/><rect x="33" y="14" width="11" height="17" fill="rgba(185,220,232,.55)"/><path d="M16 34 H48 M32 34 V56" stroke="rgba(0,0,0,.28)" stroke-width="2"/><rect x="21" y="38" width="9" height="12" fill="rgba(255,255,255,.18)"/><rect x="34" y="38" width="9" height="12" fill="rgba(255,255,255,.18)"/>`;
+    else if (k === 'archive_shelf') art = `<rect x="14" y="9" width="36" height="47" fill="none" stroke="${c}" stroke-width="3"/><path d="M14 21 H50 M14 33 H50 M14 45 H50" stroke="${c}" stroke-width="2.5"/><rect x="18" y="12" width="7" height="8" fill="#c2a579"/><rect x="27" y="24" width="9" height="8" fill="#b68f63"/><rect x="20" y="36" width="8" height="8" fill="#c2a579"/><rect x="34" y="47" width="8" height="7" fill="#b68f63"/>`;
+    else if (k === 'safe') art = `<rect x="16" y="15" width="32" height="37" rx="2" fill="${c}"/><rect x="21" y="20" width="22" height="27" fill="#2c3035"/><circle cx="34" cy="33" r="4" fill="${c}"/><path d="M36 33 H39" stroke="#d8dbdd" stroke-width="3"/><path d="M16 51 V54 M48 51 V54" stroke="#222" stroke-width="3"/>`;
+    else if (k === 'archive_box') art = `<rect x="14" y="28" width="36" height="23" fill="${c}"/><rect x="14" y="24" width="36" height="5" fill="${c}" opacity=".8"/><rect x="14" y="10" width="36" height="16" fill="${c}" opacity=".9"/><rect x="29" y="10" width="6" height="41" fill="rgba(255,255,255,.35)"/><rect x="34" y="33" width="10" height="7" fill="#f4f1e9"/>`;
+    else if (k === 'doc_trays') art = `<rect x="18" y="16" width="28" height="6" fill="${c}"/><rect x="18" y="25" width="28" height="6" fill="${c}"/><rect x="18" y="34" width="28" height="6" fill="${c}"/><rect x="18" y="43" width="28" height="6" fill="${c}"/><rect x="22" y="12" width="20" height="4" fill="#f4f2eb"/>`;
+    else if (k === 'folders') art = `<rect x="17" y="18" width="7" height="34" fill="${c}"/><rect x="25" y="18" width="7" height="34" fill="#3f5f7f"/><rect x="33" y="18" width="7" height="34" fill="#3f6b4d"/><rect x="41" y="18" width="7" height="34" fill="#8b6b46"/><path d="M19 24 H22 M27 24 H30 M35 24 H38 M43 24 H46" stroke="#f4f1e9" stroke-width="2"/>`;
+    else if (k === 'rack') art = `<path d="M32 18 V53 M23 53 H41 M24 24 L22 32 M40 24 L42 32 M22 38 L20 44 M42 38 L44 44" stroke="${c}" stroke-width="3" fill="none"/>`;
     else if (k === 'dresser' || k === 'chest') art = `<rect x="14" y="22" width="36" height="28" rx="2" fill="${c}"/><path d="M14 31 H50 M14 40 H50" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/><circle cx="29" cy="27" r="1.3" fill="rgba(255,255,255,.8)"/><circle cx="35" cy="27" r="1.3" fill="rgba(255,255,255,.8)"/>`;
     else art = `<rect x="20" y="12" width="24" height="40" rx="1" fill="${c}"/><path d="M32 14 V50 M20 35 H44" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><circle cx="29" cy="33" r="1.5" fill="rgba(255,255,255,.8)"/><circle cx="35" cy="33" r="1.5" fill="rgba(255,255,255,.8)"/>`;
   } else if (k === 'rug_rect' || k === 'rug_round') {
@@ -2450,6 +3222,23 @@ function iconSvg(item) {
   } else if (item.style && String(item.style).startsWith('wb_')) {
     const led = item.style === 'wb_led';
     art = led ? `<rect x="9" y="15" width="46" height="30" rx="2" fill="#1f2125"/><rect x="13" y="19" width="38" height="22" fill="#0d2b3c"/><path d="M17 36 V28 M23 36 V24 M29 36 V31 M35 36 V22 M41 36 V26 M47 36 V20" stroke="#6fe3ff" stroke-width="2.5"/><rect x="17" y="19" width="22" height="3" fill="#f2c14e"/>` : `<rect x="8" y="14" width="48" height="34" rx="2" fill="#f7f6f1" stroke="${c}" stroke-width="4"/><path d="M14 24 H30 M14 30 H42 M14 36 H35" stroke="#2f6fa5" stroke-width="2" opacity=".55"/><rect x="36" y="22" width="12" height="10" fill="#fff3a8"/><circle cx="42" cy="27" r="1.6" fill="#d6312b"/><path d="M18 49 H46" stroke="${c}" stroke-width="3"/>`;
+  } else if (item.style && /^(scr_|ac_|san_|bd_|kc_|med_|doc_)/.test(String(item.style))) {
+    const st = String(item.style);
+    if (st === 'bd_clock') art = `<circle cx="32" cy="32" r="20" fill="#f6f3ec" stroke="${c}" stroke-width="4"/><path d="M32 32 L32 19 M32 32 L42 37" stroke="#26282c" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="2.5" fill="#E9001C"/>`;
+    else if (st.startsWith('bd_poster')) art = `<rect x="15" y="9" width="34" height="46" fill="#f7f4ee" stroke="#3f3830" stroke-width="4"/><rect x="15" y="9" width="34" height="10" fill="${c}"/><circle cx="32" cy="31" r="8" fill="${st === 'bd_poster_logo' ? '#E9001C' : c}"/><path d="M22 44 H42 M24 49 H40" stroke="rgba(0,0,0,.28)" stroke-width="2"/>`;
+    else if (st === 'bd_blinds') art = `<rect x="11" y="12" width="42" height="6" fill="${c}"/><path d="M13 23 H51 M13 30 H51 M13 37 H51 M13 44 H51 M13 51 H51" stroke="${c}" stroke-width="3"/><path d="M22 18 V55 M42 18 V55" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>`;
+    else if (st === 'bd_curtain') art = `<path d="M10 14 H54" stroke="#aeb3b8" stroke-width="3"/><path d="M14 16 Q10 34 14 54 H26 Q22 34 26 16 Z M38 16 Q34 34 38 54 H50 Q46 34 50 16 Z" fill="${c}"/><path d="M18 16 V54 M22 16 V54 M42 16 V54 M46 16 V54" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/>`;
+    else if (st === 'bd_stand') art = `<rect x="10" y="14" width="44" height="34" rx="2" fill="#fbfaf6" stroke="#E9001C" stroke-width="4"/><circle cx="22" cy="31" r="7" fill="#E9001C"/><text x="22" y="34" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M36 38 V28 M41 38 V23 M46 38 V32" stroke="#2d5d8f" stroke-width="4"/><path d="M18 52 H46" stroke="#E9001C" stroke-width="3"/>`;
+    else if (st === 'bd_plate' || st === 'bd_plate_office') art = `<rect x="7" y="23" width="50" height="18" rx="2" fill="#f7f5ef" stroke="${c}" stroke-width="2"/><circle cx="18" cy="32" r="6" fill="#E9001C"/><text x="18" y="35" font-size="6" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M27 29 H48 M27 35 H43" stroke="#333" stroke-width="2.5"/>`;
+    else if (st === 'med_box') art = `<rect x="16" y="14" width="32" height="36" rx="3" fill="#f7f7f3" stroke="${c}" stroke-width="2"/><rect x="28" y="20" width="8" height="24" fill="#d42b2b"/><rect x="20" y="28" width="24" height="8" fill="#d42b2b"/><rect x="43" y="30" width="4" height="3" fill="#aeb3b8"/>`;
+    else if (st === 'ac_split') art = `<rect x="8" y="21" width="48" height="18" rx="5" fill="#f1f2f1" stroke="${c}" stroke-width="2"/><path d="M13 35 H51" stroke="#646b71" stroke-width="3"/><circle cx="49" cy="26" r="1.4" fill="#45d67f"/><path d="M54 27 Q59 32 58 40" stroke="#aeb3b8" stroke-width="2.5" fill="none"/>`;
+    else if (st === 'san_dryer') art = `<rect x="18" y="12" width="28" height="38" rx="5" fill="${c}"/><rect x="23" y="18" width="18" height="9" rx="2" fill="#e2e5e7"/><path d="M24 35 H40 M24 39 H40 M24 43 H40" stroke="#2c3035" stroke-width="2"/><circle cx="40" cy="20" r="1.4" fill="#45d67f"/>`;
+    else if (st === 'san_mirror') art = `<rect x="20" y="9" width="24" height="38" rx="3" fill="#cbdde5" stroke="#c2c6ca" stroke-width="4"/><path d="M25 39 L38 15" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M15 48 H49" stroke="#aeb3b8" stroke-width="4"/>`;
+    else if (st === 'doc_keybox') art = `<rect x="19" y="10" width="26" height="40" rx="2" fill="${c}"/><rect x="22" y="14" width="20" height="32" fill="#3c3127"/><path d="M26 20 V27 M30 20 V27 M34 20 V27 M38 20 V27 M26 30 V37 M30 30 V37 M34 30 V37 M38 30 V37" stroke="#c9a45b" stroke-width="2"/><circle cx="38" cy="47" r="1.6" fill="#c3c7cb"/>`;
+    else if (st === 'kc_cabs') art = `<rect x="8" y="16" width="48" height="32" rx="1" fill="${c}" stroke="#8b6a45" stroke-width="3"/><path d="M24 18 V46 M40 18 V46" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M20 29 V37 M28 29 V37 M36 29 V37 M44 29 V37" stroke="#c3c7cb" stroke-width="2"/>`;
+    else if (st === 'scr_screen') art = `<rect x="8" y="13" width="48" height="6" rx="2" fill="#e7e5df"/><rect x="11" y="19" width="42" height="30" fill="#f6f4ee" stroke="#d2cfc8" stroke-width="3"/><circle cx="32" cy="32" r="7" fill="#E9001C"/><text x="32" y="35" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><rect x="11" y="49" width="42" height="4" fill="#2a2d32"/>`;
+    else if (st === 'scr_panel') art = `<rect x="11" y="14" width="42" height="28" rx="2" fill="#1d2024"/><rect x="14" y="17" width="36" height="21" fill="#1c2b3a"/><path d="M18 33 V26 M23 33 V22 M28 33 V28 M33 33 V24 M38 33 V29 M43 33 V25" stroke="#6fc3ef" stroke-width="2.5"/><rect x="17" y="45" width="30" height="4" rx="1" fill="#2a2d32"/>`;
+    else art = `<rect x="14" y="14" width="36" height="36" fill="${c}"/>`;
   } else if (k.startsWith('flower_') || k === 'walldecor') {
     art = `<path d="M32 48 V28 M32 34 C24 33 20 28 20 22 C27 22 32 27 32 34 M32 39 C40 38 44 33 44 27 C37 27 32 32 32 39" stroke="${c}" stroke-width="3" fill="none"/><rect x="23" y="46" width="18" height="12" rx="2" fill="#c6b39a"/>${k === 'walldecor' ? `<rect x="12" y="14" width="6" height="36" rx="2" fill="#6d4c35"/>` : ''}${k.startsWith('flower_sun') ? `<circle cx="32" cy="20" r="9" fill="#e6b83c"/><circle cx="32" cy="20" r="4" fill="#5a3d24"/>` : `<circle cx="32" cy="21" r="7" fill="${c}"/><circle cx="32" cy="21" r="2.5" fill="#e6b84a"/>`}`;
   } else if (k.startsWith('ceil_')) {
@@ -2467,7 +3256,27 @@ function iconSvg(item) {
     if (k === 'lamp_arc') art = `<path d="M18 52 V36 C18 22 30 16 42 20" stroke="${c}" fill="none" stroke-width="3"/><path d="M38 22 H50 L47 34 H41 Z" fill="${c}"/>`;
     else if (k === 'lamp_globe') art = `<circle cx="32" cy="26" r="12" fill="${c}"/><path d="M32 38 V52 M26 52 H38" stroke="${c}" stroke-width="3"/>`;
     else if (k === 'lamp_lantern') art = `<rect x="22" y="18" width="20" height="26" rx="2" fill="${c}"/><path d="M22 14 H42 M22 48 H42 M26 52 H38" stroke="${c}" stroke-width="2"/>`;
-  } else art = `<rect x="18" y="18" width="28" height="28" fill="${c}"/>`;
+  } else if (['kitchen_set', 'dining_table'].includes(k)) {
+    if (k === 'kitchen_set') art = `<rect x="7" y="30" width="50" height="18" rx="1" fill="${c}"/><rect x="5" y="28" width="54" height="4" fill="#3c4045"/><rect x="34" y="27" width="16" height="4" fill="#aeb3b8"/><path d="M42 27 V18 Q42 13 37 14" stroke="#aeb3b8" stroke-width="3" fill="none"/><path d="M7 39 H57 M20 30 V48 M33 30 V48 M46 30 V48" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/><rect x="15" y="30" width="13" height="3" fill="#22262b"/>`;
+    else art = `<rect x="10" y="23" width="44" height="6" fill="${c}"/><path d="M16 29 V52 M48 29 V52 M10 27 H54" stroke="${c}" stroke-width="3"/>`;
+  } else if (['fridge', 'fridge_mini'].includes(k)) {
+    const tall = k === 'fridge' ? 12 : 24;
+    art = `<rect x="19" y="${tall}" width="26" height="${58 - tall}" rx="2" fill="${c}"/><path d="M19 ${tall + (58 - tall) * 0.36} H45" stroke="rgba(0,0,0,.3)" stroke-width="2"/><path d="M41 ${tall + 6} V${tall + (58 - tall) * 0.3} M41 ${tall + (58 - tall) * 0.44} V${tall + (58 - tall) * 0.62}" stroke="#777" stroke-width="2"/>`;
+  } else if (k === 'water_cooler') art = `<rect x="23" y="26" width="18" height="29" rx="2" fill="${c}"/><rect x="26" y="10" width="12" height="17" rx="4" fill="rgba(120,185,230,.65)"/><path d="M28 41 H36 M28 46 H36" stroke="#2d70c7" stroke-width="2.5"/><rect x="28" y="48" width="8" height="3" fill="#555"/>`;
+  else if (k === 'coffee_machine' || k === 'kettle') art = k === 'kettle' ? `<path d="M21 28 H40 L44 47 H18 Z" fill="${c}"/><path d="M40 31 Q48 34 43 42" stroke="${c}" stroke-width="3" fill="none"/><path d="M25 28 Q31 22 37 28" stroke="#333" stroke-width="3" fill="none"/><rect x="18" y="48" width="26" height="4" rx="2" fill="#333"/>` : `<rect x="19" y="14" width="26" height="38" rx="3" fill="${c}"/><rect x="23" y="28" width="18" height="16" fill="#23262b"/><rect x="23" y="45" width="18" height="3" fill="#aeb3b8"/><rect x="26" y="48" width="9" height="6" rx="1" fill="#f4f1e9"/><circle cx="40" cy="21" r="2" fill="#45d67f"/>`;
+  else if (k === 'microwave') art = `<rect x="9" y="20" width="46" height="26" rx="2" fill="${c}"/><rect x="13" y="24" width="28" height="18" fill="#15181c"/><rect x="45" y="25" width="6" height="16" fill="#2f3338"/><circle cx="48" cy="29" r="1.3" fill="#58c7ee"/><path d="M20 33 L27 27" stroke="${c}" stroke-width="1.5" opacity=".6"/>`;
+  else if (k === 'laptop') art = `<rect x="10" y="38" width="44" height="5" rx="1" fill="${c}"/><rect x="16" y="17" width="32" height="22" rx="1" fill="#2b3036"/><rect x="19" y="20" width="26" height="16" fill="#3f8fc0"/><path d="M10 43 H54 L57 48 H7 Z" fill="${c}"/>`;
+  else if (k === 'scanner') art = `<rect x="10" y="32" width="44" height="14" rx="2" fill="${c}"/><rect x="15" y="14" width="34" height="12" rx="2" fill="#b7bcc0"/><rect x="13" y="27" width="38" height="4" fill="#23262b"/><path d="M16 49 H20 M44 49 H48" stroke="#45d67f" stroke-width="3"/>`;
+  else if (k === 'phone_office') art = `<rect x="15" y="26" width="34" height="20" rx="3" fill="${c}"/><rect x="19" y="21" width="12" height="24" rx="3" fill="#202327"/><rect x="22" y="30" width="10" height="5" fill="#4a6060"/><circle cx="27" cy="39" r="2.2" fill="#c3c7cb"/><circle cx="33" cy="39" r="2.2" fill="#c3c7cb"/><circle cx="39" cy="39" r="2.2" fill="#c3c7cb"/>`;
+  else if (k === 'speaker_bt' || k === 'speaker_conf') art = `<rect x="21" y="15" width="22" height="36" rx="6" fill="${c}"/><circle cx="32" cy="27" r="7" fill="#3a3e43"/><circle cx="32" cy="41" r="5" fill="#3a3e43"/><circle cx="32" cy="20" r="1.5" fill="#58c7ee"/>`;
+  else if (k === 'proj_office') art = `<rect x="11" y="25" width="42" height="18" rx="4" fill="${c}"/><circle cx="25" cy="34" r="6" fill="#23262b"/><circle cx="25" cy="34" r="2.5" fill="#4f9ee8"/><path d="M36 30 H46 M36 35 H44" stroke="rgba(0,0,0,.3)" stroke-width="2"/><path d="M18 43 V48 M46 43 V48" stroke="#333" stroke-width="3"/>`;
+  else if (k === 'trash_bin') art = `<path d="M20 20 H44 L41 52 H23 Z" fill="${c}"/><ellipse cx="32" cy="20" rx="12" ry="4" fill="${c}" opacity=".72"/><path d="M23 28 H41" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>`;
+  else if (k === 'fire_extinguisher') art = `<rect x="25" y="20" width="14" height="32" rx="6" fill="${c}"/><rect x="29" y="13" width="6" height="7" fill="#2a2d32"/><path d="M35 15 H43 V19 M39 19 V35 Q39 40 42 44" stroke="#2a2d32" stroke-width="3" fill="none"/><rect x="28" y="29" width="8" height="11" fill="#f4f1e9"/>`;
+  else if (k === 'coat_rack') art = `<path d="M32 52 V15" stroke="${c}" stroke-width="4"/><path d="M18 52 H46 M24 52 L20 57 M40 52 L44 57" stroke="${c}" stroke-width="3"/><path d="M32 18 L22 25 M32 22 L42 29 M32 27 L24 33 M32 30 L40 36" stroke="${c}" stroke-width="3" fill="none"/><circle cx="32" cy="14" r="3" fill="${c}"/>`;
+  else if (k === 'umbrella_stand') art = `<path d="M21 23 H43 L40 53 H24 Z" fill="${c}"/><ellipse cx="32" cy="23" rx="11" ry="3.5" fill="#2a2d32"/><path d="M28 23 V12 Q28 8 24 10 M35 23 V14 Q35 10 39 12 M41 16 V8" stroke="#2a2d32" stroke-width="2.5" fill="none"/>`;
+  else if (k === 'sink_basin') art = `<rect x="19" y="34" width="26" height="21" fill="${c}"/><rect x="14" y="27" width="36" height="7" rx="2" fill="#e8e5de"/><ellipse cx="32" cy="30" rx="11" ry="3" fill="#aeb3b8"/><path d="M32 27 V15 Q32 11 38 13 V21" stroke="#aeb3b8" stroke-width="3" fill="none"/><path d="M28 44 H36 M28 48 H36" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>`;
+  else if (k === 'toilet') art = `<rect x="23" y="12" width="18" height="16" rx="2" fill="${c}"/><ellipse cx="32" cy="38" rx="11" ry="14" fill="${c}"/><ellipse cx="32" cy="36" rx="8" ry="10" fill="#d9d7d1"/><path d="M24 52 H40" stroke="${c}" stroke-width="4"/><circle cx="32" cy="16" r="2" fill="#aeb3b8"/>`;
+  else art = `<rect x="18" y="18" width="28" height="28" fill="${c}"/>`;
   return `<svg viewBox="0 0 64 64">${art}<rect x="1" y="1" width="62" height="62" fill="none" stroke="${stroke}"/></svg>`;
 }
 function catalogMatches(item, q) {
@@ -2479,13 +3288,14 @@ const CATALOG_SECTIONS = [
   { cat: 'floors',    label: 'Полы',         icon: '▦', desc: 'Паркет, плитка, ковролин' },
   { cat: 'doors',     label: 'Двери',        icon: '▯', desc: 'Офисные, цельные, стеклянные' },
   { cat: 'windows',   label: 'Окна',         icon: '▢', desc: 'Панорамные, офисные, витражи' },
-  { cat: 'tables',    label: 'Столы',        icon: '▰', desc: '14 столов: руководителя, сотрудника, полукруглый' },
-  { cat: 'chairs',    label: 'Стулья и кресла', icon: '♟', desc: '15: офисные кресла, руководителя, сотрудника' },
+  { cat: 'tables',    label: 'Столы',        icon: '▰', desc: '17 столов: офисные, переговорные, угловые, овальные' },
+  { cat: 'chairs',    label: 'Стулья и кресла', icon: '♟', desc: '16: офисные кресла, переговорные, стулья, пуфы' },
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
-  { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины' },
+  { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины, архив, ресепшн' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
-  { cat: 'equipment', label: 'Оргтехника',   icon: '▣', desc: 'Принтер, системный блок, 10 мониторов' },
-  { cat: 'decor',     label: 'Декор, цветы и доски', icon: '❦', desc: '31: цветы, растения, магнитные доски, лидборды' },
+  { cat: 'equipment', label: 'Техника и быт', icon: '▣', desc: 'Оргтехника, переговорная техника, бытовая техника, безопасность' },
+  { cat: 'home',      label: 'Кухня и санузел', icon: '⌂', desc: 'Гарнитур с мойкой, обеденный стол, холодильник, санузел' },
+  { cat: 'decor',     label: 'Декор, цветы и доски', icon: '❦', desc: 'Цветы, растения, доски, картины, шторы, бренд-декор' },
   { cat: 'light',     label: 'Освещение',    icon: '✦', desc: '15: торшеры, настольные и офисные потолочные' }
 ];
 const CATALOG_HINTS = {
@@ -2498,7 +3308,8 @@ const CATALOG_HINTS = {
   soft: 'Диваны, кресла-кровати и кровати разных размеров и форм.',
   storage: 'Шкафы, комоды, стеллажи, витрины и витрины-прилавки — всё для мебели и шоурума.',
   transport: 'Мотоциклы, квадроциклы, снегоходы и багги. Ширину и длину можно задать в метрах и сантиметрах.',
-  equipment: 'Принтер, системный блок и 10 мониторов. Мониторы можно перетаскивать на стол — они сами встанут на столешницу; высота настраивается в инспекторе.',
+  equipment: 'Оргтехника, переговорная техника, бытовая техника, гаджеты, безопасность и уборка. Настольные предметы сами встают на стол; настенные — кликом по стене.',
+  home: 'Кухонный гарнитур, обеденный стол, холодильник, навесные шкафчики, раковина, унитаз, сушилка и зеркало. Настенные предметы ставятся кликом по стене.',
   decor: 'Напольные и настенные цветы, магнитные доски, лидборды, канбан, LED-доски, растения, вазы и часы. Настённые предметы ставятся кликом по стене, размер настраивается в инспекторе.',
   light: 'Торшеры, лампы-дуги, шары, цилиндры, фонари и офисные потолочные светильники.'
 };
