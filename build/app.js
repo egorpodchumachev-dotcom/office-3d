@@ -381,7 +381,7 @@ let viewFloorFilter = 'all';
 let currentHole = null;
 let holeDraw = null, holePreview = null;
 let showUnderlay = true;
-let showDimensions = true;
+let showDimensions = false;
 const WALK_STORAGE_NAME = 'um_build_projects_v1';
 let walkMode = false, walkYaw = 0, walkPitch = 0, walkPos = new THREE.Vector3(), walkKeys = {}, walkSaved = null, walkDragging = false, walkLastX = 0, walkLastY = 0, walkTime = 0;
 function levelOf(x) { return Math.max(0, Math.min(MAX_LEVEL, Number(x && x.level) || 0)); }
