@@ -7,7 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
    Юниверсал Моторс — Build Mode / планировщик пространства
    ============================================================ */
 const GRID = 50, HALF = 25, WALL_H = 2.5, WALL_T = 0.2;
-const STORAGE_KEY = 'um_build_mode_v3';
+const STORAGE_KEY = 'um_build_mode_v4';
 
 const OBJECT_META = {};
 const CATALOG = [
@@ -32,6 +32,27 @@ const CATALOG = [
   { id: 'floor_carpet',   cat: 'floors', kind: 'floor', group: 'Полы', name: 'Ковролин',      color: '#8a7a6e', roughness: 1.0 },
   { id: 'floor_terracotta',cat:'floors', kind: 'floor', group: 'Полы', name: 'Терракота',     color: '#b36a4f', roughness: 0.72 },
   { id: 'floor_red',      cat: 'floors', kind: 'floor', group: 'Полы', name: 'Красный пол',   color: '#8f2530', roughness: 0.55 },
+
+  /* ----- двери ----- */
+  { id: 'door_office',  cat: 'doors', kind: 'door', group: 'Двери', name: 'Дверь офисная стеклянная', style: 'office_glass', color: '#2b2d31', width: 0.9, height: 2.1, sill: 0, radius: 0.4 },
+  { id: 'door_glass',   cat: 'doors', kind: 'door', group: 'Двери', name: 'Дверь полностью стеклянная', style: 'glass', color: '#aeb7bd', width: 0.9, height: 2.2, sill: 0, radius: 0.4 },
+  { id: 'door_solid',   cat: 'doors', kind: 'door', group: 'Двери', name: 'Дверь цельная', style: 'solid', color: '#8a6a47', width: 0.9, height: 2.1, sill: 0, radius: 0.4 },
+  { id: 'door_full',    cat: 'doors', kind: 'door', group: 'Двери', name: 'Дверь от пола до потолка', style: 'full_glass', color: '#2b2d31', width: 1.0, height: 2.5, sill: 0, radius: 0.4 },
+  { id: 'door_double',  cat: 'doors', kind: 'door', group: 'Двери', name: 'Дверь двустворчатая', style: 'double', color: '#9b7a55', width: 1.6, height: 2.2, sill: 0, radius: 0.5 },
+  { id: 'door_sliding', cat: 'doors', kind: 'door', group: 'Двери', name: 'Дверь раздвижная', style: 'sliding', color: '#5b6066', width: 1.4, height: 2.2, sill: 0, radius: 0.5 },
+  { id: 'door_loft',    cat: 'doors', kind: 'door', group: 'Двери', name: 'Дверь лофт', style: 'loft', color: '#6b4f36', width: 1.0, height: 2.2, sill: 0, radius: 0.4 },
+  { id: 'door_metal',   cat: 'doors', kind: 'door', group: 'Двери', name: 'Дверь металл + стекло', style: 'metal_glass', color: '#3c4045', width: 1.0, height: 2.2, sill: 0, radius: 0.4 },
+
+  /* ----- окна ----- */
+  { id: 'window_office',    cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно офисное', style: 'office', color: '#f2f0ea', width: 1.4, height: 1.3, sill: 0.9, radius: 0.4 },
+  { id: 'window_panoramic', cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно панорамное', style: 'panoramic', color: '#34383d', width: 2.4, height: 1.5, sill: 0.85, radius: 0.4 },
+  { id: 'window_full',      cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно от пола до потолка', style: 'full', color: '#34383d', width: 1.2, height: 2.5, sill: 0, radius: 0.4 },
+  { id: 'window_wide',      cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно широкое', style: 'wide', color: '#f2f0ea', width: 2.0, height: 1.5, sill: 0.8, radius: 0.4 },
+  { id: 'window_strip',     cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно ленточное', style: 'strip', color: '#f2f0ea', width: 3.0, height: 0.8, sill: 1.2, radius: 0.4 },
+  { id: 'window_narrow',    cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно узкое', style: 'narrow', color: '#f2f0ea', width: 0.6, height: 1.4, sill: 0.9, radius: 0.4 },
+  { id: 'window_round',     cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно круглое', style: 'round', color: '#34383d', width: 1.1, height: 1.1, sill: 1.0, radius: 0.4 },
+  { id: 'window_sliding',   cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно раздвижное', style: 'sliding', color: '#34383d', width: 1.8, height: 1.4, sill: 0.9, radius: 0.4 },
+  { id: 'window_vitrage',   cat: 'windows', kind: 'window', group: 'Окна', name: 'Окно-витраж', style: 'vitrage', color: '#2b2d31', width: 2.6, height: 2.0, sill: 0.4, radius: 0.4 },
 
   /* ----- столы: 10 форм ----- */
   { id: 'table_rect',       cat: 'tables', kind: 'table_rect',       group: 'Столы', name: 'Стол прямоугольный', color: '#8b6a45', radius: 0.72 },
@@ -81,6 +102,29 @@ const CATALOG = [
   { id: 'rack',          cat: 'storage', kind: 'rack',          group: 'Хранение', name: 'Вешалка',           color: '#6e5a46', radius: 0.26 },
   { id: 'chest',         cat: 'storage', kind: 'chest',         group: 'Хранение', name: 'Сундук',            color: '#7f6043', radius: 0.56 },
 
+  /* ----- витрины и стеллажи ----- */
+  { id: 'vitrine_tall',    cat: 'storage', kind: 'vitrine_tall',    group: 'Витрины', name: 'Витрина высокая',    color: '#7a6a56', radius: 0.58 },
+  { id: 'vitrine_wide',    cat: 'storage', kind: 'vitrine_wide',    group: 'Витрины', name: 'Витрина широкая',    color: '#8d7b64', radius: 0.95 },
+  { id: 'vitrine_counter', cat: 'storage', kind: 'vitrine_counter', group: 'Витрины', name: 'Витрина-прилавок',   color: '#6d5d4a', radius: 0.78 },
+  { id: 'vitrine_round',   cat: 'storage', kind: 'vitrine_round',   group: 'Витрины', name: 'Витрина круглая',    color: '#8a7660', radius: 0.55 },
+  { id: 'vitrine_corner',  cat: 'storage', kind: 'vitrine_corner',  group: 'Витрины', name: 'Витрина угловая',    color: '#77654f', radius: 0.72 },
+  { id: 'shelf_tall',      cat: 'storage', kind: 'shelf_tall',      group: 'Стеллажи', name: 'Стеллаж высокий',   color: '#7a604a', radius: 0.52 },
+  { id: 'shelf_low',       cat: 'storage', kind: 'shelf_low',       group: 'Стеллажи', name: 'Стеллаж низкий',    color: '#9b8268', radius: 0.55 },
+  { id: 'shelf_open',      cat: 'storage', kind: 'shelf_open',      group: 'Стеллажи', name: 'Стеллаж открытый',  color: '#6f5945', radius: 0.86 },
+  { id: 'shelf_glass',     cat: 'storage', kind: 'shelf_glass',     group: 'Стеллажи', name: 'Стеллаж со стеклом',color: '#5f646a', radius: 0.8 },
+  { id: 'shelf_corner',    cat: 'storage', kind: 'shelf_corner',    group: 'Стеллажи', name: 'Стеллаж угловой',   color: '#846b51', radius: 0.85 },
+
+  /* ----- транспорт ----- */
+  { id: 'moto_classic',      cat: 'transport', kind: 'moto_classic',      group: 'Мотоциклы',    name: 'Мотоцикл классик',      color: '#7a2f2a', baseW: 0.82, baseL: 2.15, radius: 1.05 },
+  { id: 'moto_sport',        cat: 'transport', kind: 'moto_sport',        group: 'Мотоциклы',    name: 'Мотоцикл спорт',        color: '#2c5d8f', baseW: 0.78, baseL: 2.05, radius: 1.0 },
+  { id: 'moto_cruiser',      cat: 'transport', kind: 'moto_cruiser',      group: 'Мотоциклы',    name: 'Мотоцикл круизер',      color: '#2d2f33', baseW: 0.88, baseL: 2.45, radius: 1.2 },
+  { id: 'atv',               cat: 'transport', kind: 'atv',               group: 'Квадроциклы',  name: 'Квадроцикл',            color: '#3f6b46', baseW: 1.22, baseL: 2.05, radius: 1.05 },
+  { id: 'atv_sport',         cat: 'transport', kind: 'atv_sport',         group: 'Квадроциклы',  name: 'Квадроцикл спортивный', color: '#b6552a', baseW: 1.32, baseL: 1.95, radius: 1.0 },
+  { id: 'snowmobile',        cat: 'transport', kind: 'snowmobile',        group: 'Снегоходы',    name: 'Снегоход',              color: '#b32d2d', baseW: 1.24, baseL: 2.95, radius: 1.45 },
+  { id: 'snowmobile_touring',cat: 'transport', kind: 'snowmobile_touring',group: 'Снегоходы',    name: 'Снегоход туристический',color: '#3f5f86', baseW: 1.3,  baseL: 3.1,  radius: 1.5 },
+  { id: 'buggy',             cat: 'transport', kind: 'buggy',             group: 'Багги',        name: 'Багги',                 color: '#d18a2a', baseW: 1.62, baseL: 2.85, radius: 1.45 },
+  { id: 'buggy_sport',       cat: 'transport', kind: 'buggy_sport',       group: 'Багги',        name: 'Багги спортивный',      color: '#3a3d42', baseW: 1.72, baseL: 3.0,  radius: 1.5 },
+
   /* ----- декор ----- */
   { id: 'rug_rect',    cat: 'decor', kind: 'rug_rect',    group: 'Декор', name: 'Ковёр прямоугольный', color: '#8b4038', radius: 0.30 },
   { id: 'rug_round',   cat: 'decor', kind: 'rug_round',   group: 'Декор', name: 'Ковёр круглый',       color: '#8a6d55', radius: 0.30 },
@@ -88,6 +132,9 @@ const CATALOG = [
   { id: 'plant_slim',  cat: 'decor', kind: 'plant_slim',  group: 'Растения', name: 'Высокое растение', color: '#4f8557', radius: 0.30 },
   { id: 'tree',        cat: 'decor', kind: 'tree',        group: 'Растения', name: 'Дерево',           color: '#3f7a4b', radius: 0.44 },
   { id: 'bush',        cat: 'decor', kind: 'bush',        group: 'Растения', name: 'Куст',             color: '#4f8a54', radius: 0.34 },
+  { id: 'plant_cactus',cat: 'decor', kind: 'plant_cactus',group: 'Растения', name: 'Кактус в горшке',  color: '#4f8f58', radius: 0.30 },
+  { id: 'plant_orchid',cat: 'decor', kind: 'plant_orchid',group: 'Растения', name: 'Орхидея',          color: '#d8a6c4', radius: 0.32 },
+  { id: 'decor_books', cat: 'decor', kind: 'decor_books', group: 'Декор', name: 'Стопка книг',         color: '#7a3d35', radius: 0.28 },
   { id: 'vase',        cat: 'decor', kind: 'vase',        group: 'Декор', name: 'Ваза',                color: '#c1a789', radius: 0.20 },
   { id: 'vase_floor',  cat: 'decor', kind: 'vase_floor',  group: 'Декор', name: 'Напольная ваза',      color: '#b59b7e', radius: 0.26 },
   { id: 'mirror',      cat: 'decor', kind: 'mirror',      group: 'Декор', name: 'Зеркало',             color: '#b9a17f', radius: 0.30 },
@@ -109,21 +156,22 @@ const CATALOG = [
 ];
 
 for (const it of CATALOG) {
-  if (it.cat !== 'walls' && it.cat !== 'floors') {
+  if (!['walls', 'floors', 'doors', 'windows'].includes(it.cat)) {
     OBJECT_META[it.kind] = { name: it.name, radius: it.radius || 0.5, color: it.color };
   }
 }
 const KIND_ALIAS = { table: 'table_rect', sofa: 'sofa2', rug: 'rug_rect' };
 const FLOOR_BY_ID = Object.fromEntries(CATALOG.filter(x => x.cat === 'floors').map(x => [x.id, x]));
-const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => x.cat !== 'walls' && x.cat !== 'floors').map(x => [x.kind, x]));
+const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => !['walls', 'floors', 'doors', 'windows'].includes(x.cat)).map(x => [x.kind, x]));
 
 /* ---------- state ---------- */
-let state = { walls: [], floors: [], objects: [], nextId: 1 };
+let state = { walls: [], floors: [], openings: [], objects: [], nextId: 1 };
 let tool = 'select';
-let selectedId = null, selectedWallId = null, selectedFloorKey = null;
+let selectedId = null, selectedWallId = null, selectedFloorKey = null, selectedOpeningId = null;
 let currentWall = CATALOG.find(x => x.id === 'wall_light');
 let currentFloor = CATALOG.find(x => x.id === 'floor_oak');
 let currentObject = null; // { catalogId, kind, color }
+let currentOpening = null;
 let ghostRot = 0, ghostScale = 1;
 let wallStart = null, wallHover = null, wallExact = null, wallLastPoint = null;
 let floorDraw = null, floorPreview = null;
@@ -230,9 +278,11 @@ scene.add(grid);
 
 const floorsGroup = new THREE.Group(); scene.add(floorsGroup);
 const wallsGroup = new THREE.Group(); scene.add(wallsGroup);
+const openingsGroup = new THREE.Group(); scene.add(openingsGroup);
+let wallFadeItems = [], wallsCenter = { x: 0, z: 0 };
 const objectsGroup = new THREE.Group(); scene.add(objectsGroup);
 
-let ghostGroup = null, wallGhost = null, wallStartMarker = null, wallHoverMarker = null, floorHover = null, selectionBox = null;
+let ghostGroup = null, openingGhost = null, wallGhost = null, wallStartMarker = null, wallHoverMarker = null, floorHover = null, selectionBox = null;
 const wallMatCache = new Map(), floorMatCache = new Map();
 
 function disposeGroup(g) {
@@ -487,6 +537,11 @@ function buildStorage(g, kind, main, darkWood, metal, white, dark) {
     [[-0.4, -0.19], [0.4, -0.19], [-0.4, 0.19], [0.4, 0.19]].forEach(([x, z]) => addBox(g, 0.05, 0.05, 0.05, darkWood, x, 0.025, z));
   }
 }
+function addLathe(g, profile, material, seg = 32) {
+  const pts = profile.map(p => new THREE.Vector2(p[0], p[1]));
+  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, seg), material);
+  m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+}
 function buildDecor(g, kind, main, darkWood, metal, white, dark) {
   if (kind === 'rug_rect') {
     addBox(g, 1.3, 0.025, 1.3, main, 0, 0.015, 0);
@@ -519,14 +574,20 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
   } else if (kind === 'bush') {
     addSphere(g, 0.3, main, 0, 0.3, 0); addSphere(g, 0.23, main, -0.22, 0.24, 0.06);
     addSphere(g, 0.22, main, 0.2, 0.22, -0.05); addSphere(g, 0.18, mat(main.color.getStyle(), 0.82), 0.05, 0.42, 0.05);
-  } else if (kind === 'vase') {
-    addCyl(g, 0.1, 0.13, 0.4, main, 0, 0.2, 0, 20);
-    addCyl(g, 0.055, 0.095, 0.16, main, 0, 0.48, 0, 20);
-    addSphere(g, 0.13, mat(main.color.getStyle(), 0.6), 0, 0.3, 0, 0.7, 1.2, 0.7);
-  } else if (kind === 'vase_floor') {
-    addCyl(g, 0.14, 0.2, 0.72, main, 0, 0.36, 0, 24);
-    addCyl(g, 0.08, 0.14, 0.3, mat(main.color.getStyle(), 0.65), 0, 0.87, 0, 24);
-    addCyl(g, 0.12, 0.09, 0.06, mat(main.color.getStyle(), 0.65), 0, 1.05, 0, 24);
+  } else if (kind === 'vase' || kind === 'vase_floor') {
+    const glazed = new THREE.MeshStandardMaterial({ color: new THREE.Color(main.color.getStyle()), roughness: 0.28, metalness: 0.05, envMapIntensity: 1.1 });
+    if (kind === 'vase') {
+      addLathe(g, [[0.001, 0], [0.085, 0], [0.11, 0.05], [0.125, 0.19], [0.11, 0.33], [0.075, 0.43], [0.055, 0.5], [0.063, 0.56], [0.075, 0.58], [0.06, 0.585], [0.048, 0.52], [0.001, 0.5]], glazed, 32);
+      addCyl(g, 0.06, 0.055, 0.01, mat('#3b3228', 0.95), 0, 0.535, 0, 20);
+      addTube(g, 0.015, 0.55, 0, 0.11, 0.86, 0.03, 0.008, mat('#52633d', 0.9));
+      addTube(g, -0.01, 0.55, 0.02, -0.09, 0.82, -0.05, 0.007, mat('#52633d', 0.9));
+      for (let i = 0; i < 5; i++) { const a = i * 1.3; addSphere(g, 0.035, mat(i % 2 ? '#c85d56' : '#e5c06a', 0.78), Math.sin(a) * 0.09, 0.86 + (i % 2) * 0.05, Math.cos(a) * 0.06, 1.1, 0.8, 1.1); }
+    } else {
+      addLathe(g, [[0.001, 0], [0.14, 0], [0.18, 0.04], [0.21, 0.22], [0.2, 0.5], [0.15, 0.72], [0.095, 0.86], [0.1, 0.96], [0.125, 1.03], [0.105, 1.045], [0.085, 0.96], [0.001, 0.94]], glazed, 34);
+      addCyl(g, 0.11, 0.09, 0.02, mat('#3b3228', 0.95), 0, 0.95, 0, 22);
+      for (let i = 0; i < 4; i++) addTube(g, (i - 1.5) * 0.02, 0.96, (i % 2) * 0.02, (i - 1.5) * 0.16, 1.38 + (i % 2) * 0.1, (i % 2 ? 0.1 : -0.06), 0.008, mat('#6b5a3d', 0.9));
+      for (let i = 0; i < 5; i++) { const a = i * 1.25; addSphere(g, 0.05, mat('#e8d6b0', 0.86), Math.sin(a) * 0.15, 1.34 + (i % 2) * 0.06, Math.cos(a) * 0.09, 1.4, 0.65, 1.0); addSphere(g, 0.028, mat('#b77a4a', 0.8), Math.sin(a) * 0.15, 1.35 + (i % 2) * 0.06, Math.cos(a) * 0.09); }
+    }
   } else if (kind === 'mirror') {
     addBox(g, 0.72, 1.9, 0.07, darkWood, 0, 0.98, 0);
     const glass = new THREE.MeshStandardMaterial({ color: 0xd9e4e8, roughness: 0.08, metalness: 0.92 });
@@ -537,9 +598,41 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
     const ring = new THREE.Mesh(new THREE.TorusKnotGeometry(0.24, 0.07, 64, 10), main);
     ring.position.set(0, 1.02, 0); ring.rotation.x = 0.4; ring.castShadow = true; g.add(ring);
   } else if (kind === 'basket') {
-    addCyl(g, 0.3, 0.24, 0.42, main, 0, 0.21, 0, 24);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 28), main); rim.rotation.x = Math.PI / 2; rim.position.y = 0.42; rim.castShadow = true; g.add(rim);
+    addLathe(g, [[0.001, 0], [0.22, 0], [0.26, 0.06], [0.3, 0.26], [0.31, 0.42], [0.28, 0.42], [0.27, 0.26], [0.23, 0.08], [0.001, 0.06]], main, 30);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.028, 10, 30), mat(main.color.getStyle(), 0.9)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.42; rim.castShadow = true; g.add(rim);
+    for (let i = 0; i < 3; i++) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.018, 8, 20, Math.PI), mat(main.color.getStyle(), 0.85)); h.position.y = 0.4 - i * 0.01; h.rotation.y = i * 0.9; h.castShadow = true; g.add(h); }
     addSphere(g, 0.22, mat('#e8dfd0', 0.95), 0, 0.5, 0);
+    addSphere(g, 0.11, mat(main.color.getStyle(), 0.96), 0.09, 0.58, 0.05);
+    addCyl(g, 0.008, 0.008, 0.3, mat(main.color.getStyle(), 0.92), -0.12, 0.5, 0.11, 8);
+  } else if (kind === 'plant_cactus') {
+    addCyl(g, 0.2, 0.16, 0.32, mat('#d7cfc2', 0.8), 0, 0.16, 0, 26);
+    addCyl(g, 0.205, 0.205, 0.035, mat('#c6bcab', 0.8), 0, 0.33, 0, 26);
+    addCyl(g, 0.18, 0.18, 0.02, mat('#4b3b2a', 0.95), 0, 0.335, 0, 24);
+    const cactusMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(main.color.getStyle()), roughness: 0.72 });
+    const body = addCyl(g, 0.13, 0.15, 0.55, cactusMat, 0, 0.6, 0, 20); body.scale.z = 0.9;
+    addSphere(g, 0.13, cactusMat, 0, 0.875, 0, 1, 0.75, 0.9);
+    const arm1 = addCyl(g, 0.065, 0.075, 0.28, cactusMat, 0.19, 0.64, 0, 14); arm1.rotation.z = -0.35;
+    const arm2 = addCyl(g, 0.06, 0.07, 0.24, cactusMat, -0.18, 0.56, 0.02, 14); arm2.rotation.z = 0.4;
+    addSphere(g, 0.04, mat('#e7a1a8', 0.8), 0, 0.98, 0);
+    for (let i = 0; i < 12; i++) { const a = i * 0.55, yy = 0.42 + (i % 5) * 0.09; addSphere(g, 0.009, mat('#e9e2cf', 0.9), Math.sin(a) * 0.145, yy, Math.cos(a) * 0.13); }
+  } else if (kind === 'plant_orchid') {
+    addCyl(g, 0.15, 0.12, 0.26, mat('#e8e3da', 0.5, 0.1), 0, 0.13, 0, 26);
+    addCyl(g, 0.14, 0.14, 0.02, mat('#4b3b2a', 0.95), 0, 0.26, 0, 22);
+    for (let i = 0; i < 5; i++) { const a = i * 2.1; const leaf = addSphere(g, 0.16, mat('#3f7a4b', 0.68), Math.sin(a) * 0.14, 0.32 + (i % 2) * 0.04, Math.cos(a) * 0.14, 0.5, 0.22, 1.35); leaf.rotation.y = a; leaf.rotation.z = 0.25 * Math.sin(a); }
+    addTube(g, 0, 0.28, 0, 0.08, 0.62, 0.02, 0.009, mat('#5a7c42', 0.8));
+    addTube(g, 0.08, 0.62, 0.02, 0.16, 0.92, 0.04, 0.008, mat('#5a7c42', 0.8));
+    addTube(g, 0.08, 0.62, 0.02, 0.03, 0.98, -0.02, 0.007, mat('#5a7c42', 0.8));
+    [[0.16, 0.93, 0.04], [0.09, 0.8, 0.02], [0.02, 0.97, -0.03], [-0.02, 0.83, 0.05], [0.14, 0.68, -0.02]].forEach(([x, y, z], i) => {
+      for (let p = 0; p < 5; p++) { const a = p * Math.PI * 2 / 5; addSphere(g, 0.036, mat(i % 2 ? '#f2e6ef' : main.color.getStyle(), 0.82), x + Math.cos(a) * 0.036, y + Math.sin(a) * 0.036, z, 1.15, 0.7, 0.9); }
+      addSphere(g, 0.022, mat('#d4a64a', 0.75), x, y, z + 0.01);
+    });
+  } else if (kind === 'decor_books') {
+    const cols = ['#7a3d35', '#2f4a5c', '#c9a45b', '#4b5a43', '#e2d8c6'];
+    for (let i = 0; i < 5; i++) {
+      const bw = 0.36 - (i % 2) * 0.04, bd = 0.28 - (i % 3) * 0.02, bh = 0.045 + (i % 2) * 0.015;
+      const b = addBox(g, bw, bh, bd, mat(cols[i], 0.86), (i % 2 ? 0.025 : -0.015), 0.025 + i * 0.055, (i % 2 ? -0.015 : 0.02)); b.rotation.y = (i - 2) * 0.09;
+      addBox(g, bw - 0.012, bh, 0.012, mat('#eadfc9', 0.9), (i % 2 ? 0.025 : -0.015), 0.025 + i * 0.055, (i % 2 ? -0.015 : 0.02) + bd / 2 * Math.cos((i - 2) * 0.09));
+    }
   } else if (kind === 'floor_clock') {
     addBox(g, 0.52, 1.85, 0.3, main, 0, 0.93, 0);
     addCyl(g, 0.2, 0.2, 0.04, white, 0, 1.65, 0.17, 28).rotation.x = Math.PI / 2;
@@ -598,6 +691,351 @@ function buildLamp(g, kind, main, darkWood, metal, white, dark) {
     addLight(g, 0xffc98a, 1.5, 4.2);
   }
 }
+function glassMaterial(opacity = 0.28, color = '#b9dce8') {
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: 0.06, metalness: 0.18, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+  m.envMapIntensity = 1.35; return m;
+}
+function addTube(g, x1, y1, z1, x2, y2, z2, radius, material, seg = 10) {
+  const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+  const len = Math.hypot(dx, dy, dz); if (len < 0.001) return null;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, seg), material);
+  m.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / len, dy / len, dz / len));
+  m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+}
+
+/* ---------- двери и окна ---------- */
+function buildOpening(o, ghost = false) {
+  const g = new THREE.Group();
+  const item = CATALOG.find(x => x.cat === o.cat && x.style === o.style) || {};
+  const w = Math.max(0.3, o.width || item.width || 0.9);
+  const h = Math.max(0.4, o.height || item.height || 2.1);
+  const sill = Math.max(0, o.sill || 0);
+  const isDoor = o.cat === 'doors' || o.type === 'door';
+  const style = o.style || 'office_glass';
+  const col = o.color || item.color || '#2b2d31';
+  const frameMat = ghost ? new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.35 }) : mat(col, style.includes('office') ? 0.42 : 0.62, style.includes('office') || style === 'metal_glass' || style === 'vitrage' ? 0.55 : 0.05);
+  const darkFrame = ghost ? frameMat : mat('#2a2c30', 0.45, 0.45);
+  const woodMat = ghost ? frameMat : mat(col, 0.72, 0.04);
+  const chrome = ghost ? frameMat : mat('#b9bdc2', 0.28, 0.85);
+  const glass = ghost ? frameMat : glassMaterial(style === 'office_glass' ? 0.26 : 0.3);
+  const depth = WALL_T + 0.075;
+  const ft = style === 'panoramic' || style === 'full' || style === 'full_glass' ? 0.055 : 0.085;
+  const base = sill;
+  const add = (bw, bh, bd, m, x, y, z, ry = 0) => { const b = addBox(g, bw, bh, bd, m, x, y, z); if (ry) b.rotation.y = ry; if (ghost) b.castShadow = false; return b; };
+  const addHandle = (x, y, zSide = 0.09) => {
+    if (ghost) return;
+    addCyl(g, 0.016, 0.016, 0.16, chrome, x, y, zSide, 12);
+    addSphere(g, 0.028, chrome, x, y + 0.08, zSide + 0.03);
+  };
+  const frameRect = (m = frameMat, x0 = -w / 2, x1 = w / 2, y0 = base, y1 = base + h, d = depth) => {
+    const midX = (x0 + x1) / 2, midY = (y0 + y1) / 2, ww = x1 - x0, hh = y1 - y0;
+    add(ft, hh, d, m, x0 + ft / 2, midY, 0);
+    add(ft, hh, d, m, x1 - ft / 2, midY, 0);
+    add(ww, ft, d, m, midX, y1 - ft / 2, 0);
+    add(ww, ft, d, m, midX, y0 + ft / 2, 0);
+  };
+  if (style === 'office_glass' || style === 'glass' || style === 'full_glass' || style === 'metal_glass') {
+    frameRect(style === 'glass' ? chrome : (style === 'metal_glass' ? darkFrame : frameMat));
+    add(w - ft * 2, h - ft * 2, 0.035, glass, 0, base + h / 2, 0);
+    const mullionX = style === 'office_glass' ? 0 : (style === 'metal_glass' ? -w * 0.16 : 0);
+    if (style === 'metal_glass') add(0.05, h - ft * 2, depth - 0.02, darkFrame, mullionX, base + h / 2, 0);
+    if (style === 'full_glass') { add(0.04, h - ft * 2, depth - 0.02, frameMat, 0, base + h / 2, 0); }
+    if (style === 'office_glass') {
+      add(0.04, h - ft * 2, depth - 0.02, frameMat, 0, base + h / 2, 0);
+      addHandle(w / 2 - ft - 0.1, base + h * 0.46, 0.1);
+      addHandle(-w / 2 + ft + 0.1, base + h * 0.46, 0.1);
+    } else addHandle(w / 2 - ft - 0.12, base + h * 0.46, 0.1);
+    if (style === 'office_glass') add(w, 0.035, depth + 0.02, frameMat, 0, base + 0.02, 0);
+  } else if (style === 'solid') {
+    frameRect(woodMat);
+    add(w - ft * 1.5, h - ft * 1.5, depth - 0.12, ghost ? frameMat : mat(col, 0.77), 0, base + h / 2, 0);
+    if (!ghost) {
+      const lighter = mat(new THREE.Color(col).offsetHSL(0, 0, 0.06).getStyle(), 0.76);
+      add(w * 0.62, h * 0.32, 0.025, lighter, 0, base + h * 0.68, depth / 2 - 0.05);
+      add(w * 0.62, h * 0.26, 0.025, lighter, 0, base + h * 0.28, depth / 2 - 0.05);
+    }
+    addHandle(w / 2 - ft - 0.13, base + h * 0.48, 0.11);
+  } else if (style === 'double') {
+    frameRect(woodMat);
+    const mid = 0; add(ft * 0.8, h - ft * 2, depth, woodMat, mid, base + h / 2, 0);
+    [-1, 1].forEach(s => {
+      const cx = s * w / 4;
+      add(w / 2 - ft * 1.3, h - ft * 2, 0.045, glass, cx, base + h / 2, 0);
+      add(0.055, h - ft * 1.8, depth - 0.02, woodMat, cx - s * (w / 4 - ft * 0.8), base + h / 2, 0);
+      addHandle(s * 0.09, base + h * 0.47, 0.11);
+    });
+  } else if (style === 'sliding') {
+    frameRect(darkFrame, -w / 2 - 0.04, w / 2 + 0.04, base, base + h + 0.03, depth + 0.04);
+    add(w * 0.55, h - ft * 2, 0.045, glass, -w * 0.23, base + h / 2, 0.045);
+    add(w * 0.55, h - ft * 2, 0.045, glass, w * 0.23, base + h / 2, -0.045);
+    add(w * 0.565, ft * 0.7, 0.075, darkFrame, -w * 0.23, base + h - ft / 2, 0.045);
+    add(w * 0.565, ft * 0.7, 0.075, darkFrame, w * 0.23, base + h - ft / 2, -0.045);
+    add(w * 0.565, ft * 0.7, 0.075, darkFrame, -w * 0.23, base + ft / 2, 0.045);
+    add(w * 0.565, ft * 0.7, 0.075, darkFrame, w * 0.23, base + ft / 2, -0.045);
+    add(0.04, h - ft * 2, 0.07, darkFrame, -w * 0.23 - w * 0.27, base + h / 2, 0.045);
+    add(0.04, h - ft * 2, 0.07, darkFrame, w * 0.23 + w * 0.27, base + h / 2, -0.045);
+    addHandle(-w * 0.06, base + h * 0.46, 0.12);
+  } else if (style === 'loft') {
+    frameRect(darkFrame);
+    const rows = 3, rh = (h - ft * 2) / rows;
+    for (let i = 0; i < rows; i++) add(w - ft * 1.2, rh - 0.045, depth - 0.08, ghost ? frameMat : mat(col, 0.8), 0, base + ft + rh * (i + 0.5), 0);
+    add(0.06, h - ft * 2, depth - 0.02, darkFrame, 0, base + h / 2, 0);
+    addHandle(w / 2 - ft - 0.11, base + h * 0.47, 0.11);
+  } else if (style === 'round') {
+    const r = Math.min(w, h) / 2;
+    const cy = base + h / 2;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r - ft / 2, ft / 2, 14, 40), frameMat); ring.position.set(0, cy, 0); ring.castShadow = true; g.add(ring);
+    const pane = new THREE.Mesh(new THREE.CircleGeometry(r - ft, 40), glass); pane.position.set(0, cy, 0); g.add(pane);
+    if (!ghost) {
+      addBox(g, 0.035, r * 2 - ft, 0.04, frameMat, 0, cy, 0);
+      addBox(g, r * 2 - ft, 0.035, 0.04, frameMat, 0, cy, 0);
+    }
+  } else {
+    /* окна: office, panoramic, full, wide, strip, narrow, sliding, vitrage */
+    frameRect(frameMat);
+    add(w - ft * 2, h - ft * 2, 0.04, glass, 0, base + h / 2, 0);
+    const bars = style === 'strip' ? Math.max(2, Math.round(w / 0.65)) : (style === 'vitrage' ? 3 : (style === 'wide' || style === 'panoramic' || style === 'office' ? 1 : 1));
+    for (let i = 1; i < bars + 1; i++) {
+      if (i === bars + 1) break;
+      const x = -w / 2 + (w * i) / (bars + 1);
+      add(0.04, h - ft * 2, depth - 0.02, frameMat, x, base + h / 2, 0);
+    }
+    if (style === 'office' || style === 'wide' || style === 'sliding') {
+      add(w - ft * 2, 0.045, depth - 0.02, frameMat, 0, base + h * 0.52, 0);
+    }
+    if (style === 'sliding') {
+      add(w * 0.5, ft * 0.6, depth + 0.02, frameMat, 0, base + h * 0.52, 0.02);
+      addHandle(-w * 0.03, base + h * 0.46, 0.11);
+    }
+    if (style === 'vitrage') {
+      add(w - ft * 2, 0.045, depth - 0.02, frameMat, 0, base + h * 0.5, 0);
+      add(w - ft * 2, 0.04, depth - 0.02, frameMat, 0, base + h * 0.25, 0);
+      add(w - ft * 2, 0.04, depth - 0.02, frameMat, 0, base + h * 0.75, 0);
+    }
+    if (style === 'round' || style === 'full') {}
+    if (!isDoor && style !== 'full' && style !== 'panoramic' && style !== 'vitrage' && style !== 'strip') {
+      add(w - ft * 2, 0.05, depth + 0.03, mat('#d9d3c8', 0.8), 0, base - 0.025, 0);
+    }
+  }
+  return g;
+}
+
+/* ---------- витрины и стеллажи ---------- */
+function buildShowcase(g, kind, main, darkWood, metal, white, dark) {
+  const glass = glassMaterial(0.24, '#c3e0e8');
+  const glassSide = glassMaterial(0.18, '#c3e0e8');
+  const bottles = ['#a33a32', '#2f5d7c', '#c9a45b', '#3e6b4a', '#e3ded2', '#8d5570'];
+  const fillShelf = (y, width, depth, count = 3) => {
+    for (let i = 0; i < count; i++) {
+      const x = count === 1 ? 0 : -width / 2 + 0.08 + (width - 0.16) * i / (count - 1);
+      if (i % 2 === 0) addBox(g, 0.1, 0.22 + (i % 3) * 0.04, 0.08, mat(bottles[(i + Math.round(y * 10)) % bottles.length], 0.35, 0.15), x, y + 0.11, (i % 2 ? -1 : 1) * 0.03);
+      else addBox(g, 0.16, 0.13, 0.12, mat(bottles[(i + 3 + Math.round(y * 7)) % bottles.length], 0.55, 0.1), x, y + 0.065, 0);
+    }
+  };
+  if (kind === 'vitrine_tall' || kind === 'vitrine_wide' || kind === 'vitrine_corner') {
+    const w = kind === 'vitrine_wide' ? 1.72 : kind === 'vitrine_corner' ? 1.25 : 0.92;
+    const h = 2.02, d = 0.52;
+    addBox(g, w, 0.18, d, main, 0, 0.09, 0);
+    addBox(g, w + 0.05, 0.07, d + 0.04, main, 0, h + 0.03, 0);
+    addBox(g, w - 0.06, h - 0.25, 0.025, mat(main.color.getStyle(), 0.8), 0, 0.2 + (h - 0.25) / 2, -d / 2 + 0.02);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      addBox(g, 0.05, h - 0.18, 0.05, kind === 'vitrine_wide' ? metal : main, sx * (w / 2 - 0.035), 0.18 + (h - 0.18) / 2, sz * (d / 2 - 0.035));
+    });
+    if (kind === 'vitrine_wide') { addBox(g, 0.045, h - 0.2, 0.045, metal, -w / 6, h / 2, d / 2 - 0.03); addBox(g, 0.045, h - 0.2, 0.045, metal, w / 6, h / 2, d / 2 - 0.03); }
+    if (kind === 'vitrine_corner') { const diag = addBox(g, w * 0.72, h - 0.2, 0.035, glass, w * 0.08, h / 2, d / 2 + 0.02); diag.rotation.y = -0.35; }
+    // glass case
+    addBox(g, w - 0.1, h - 0.26, 0.02, glass, 0, 0.2 + (h - 0.26) / 2, d / 2 - 0.006);
+    [-1, 1].forEach(s => addBox(g, 0.02, h - 0.26, d - 0.03, glassSide, s * (w / 2 - 0.03), 0.2 + (h - 0.26) / 2, 0));
+    const shelves = kind === 'vitrine_wide' ? 4 : 4;
+    for (let i = 0; i < shelves; i++) {
+      const y = 0.28 + i * 0.42;
+      addBox(g, w - 0.11, 0.028, d - 0.08, glass, 0, y, 0);
+      fillShelf(y + 0.015, w - 0.18, d - 0.1, kind === 'vitrine_wide' ? 5 : 3);
+    }
+    if (kind === 'vitrine_wide') { addBox(g, w, 0.12, d, main, 0, 0.12, 0); for (let i = 0; i < 4; i++) addBox(g, w / 4 - 0.02, 0.08, 0.02, white, -w / 2 + w / 8 + i * w / 4, 0.08, d / 2 + 0.01); }
+  } else if (kind === 'vitrine_counter') {
+    const w = 1.45, h = 0.92, d = 0.68;
+    addBox(g, w, h, d, main, 0, h / 2, 0);
+    for (let i = 0; i < 3; i++) addBox(g, w / 3 - 0.03, h - 0.18, 0.025, mat(main.color.getStyle(), 0.82), -w / 3 + i * w / 3, h / 2, d / 2 + 0.015);
+    addBox(g, w + 0.06, 0.055, d + 0.05, darkWood, 0, h + 0.027, 0);
+    const topH = 0.56;
+    addBox(g, w - 0.04, topH, 0.018, glass, 0, h + 0.055 + topH / 2, d / 2 - 0.02);
+    addBox(g, w - 0.04, topH, 0.018, glass, 0, h + 0.055 + topH / 2, -d / 2 + 0.02);
+    [-1, 1].forEach(s => addBox(g, 0.018, topH, d - 0.03, glassSide, s * (w / 2 - 0.02), h + 0.055 + topH / 2, 0));
+    addBox(g, w, 0.045, d, main, 0, h + 0.055 + topH, 0);
+    addBox(g, w - 0.1, 0.025, d - 0.12, glass, 0, h + 0.33, 0);
+    fillShelf(h + 0.08, w - 0.2, d - 0.1, 4);
+    fillShelf(h + 0.35, w - 0.2, d - 0.1, 3);
+    addBox(g, w, 0.025, 0.025, metal, 0, h + 0.06, d / 2 - 0.02);
+  } else if (kind === 'vitrine_round') {
+    addCyl(g, 0.47, 0.5, 0.18, main, 0, 0.09, 0, 28);
+    addCyl(g, 0.46, 0.46, 0.05, darkWood, 0, 1.86, 0, 28);
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.6, 32, 1, true), glass); shell.position.y = 1.0; shell.castShadow = false; g.add(shell);
+    [0.2, 1.78].forEach(y => { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.022, 10, 36), metal); ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring); });
+    [0.56, 0.98, 1.36].forEach(y => { addCyl(g, 0.44, 0.44, 0.025, glass, 0, y, 0, 28); fillShelf(y + 0.015, 0.62, 0.5, 3); });
+  } else if (kind === 'shelf_tall' || kind === 'shelf_low' || kind === 'shelf_open' || kind === 'shelf_glass' || kind === 'shelf_corner') {
+    const isLow = kind === 'shelf_low';
+    const w = kind === 'shelf_open' ? 1.75 : kind === 'shelf_corner' ? 1.45 : kind === 'shelf_glass' ? 1.2 : 0.9;
+    const h = isLow ? 0.85 : kind === 'shelf_tall' ? 2.18 : 1.88;
+    const d = 0.38;
+    const frame = kind === 'shelf_glass' ? metal : darkWood;
+    if (kind === 'shelf_corner') {
+      addBox(g, w * 0.62, 0.05, d, frame, -w * 0.19, 0.025, 0);
+      addBox(g, d, 0.05, w, frame, w * 0.3, 0.025, 0);
+      for (let i = 0; i < 5; i++) { const y = 0.04 + i * (h - 0.1) / 4; addBox(g, w * 0.6, 0.04, d, main, -w * 0.2, y, 0); addBox(g, d, 0.04, w * 0.75, main, w * 0.3, y, -w * 0.12); }
+      addBox(g, 0.04, h, 0.04, frame, -w * 0.48, h / 2, 0); addBox(g, 0.04, h, 0.04, frame, w * 0.08, h / 2, 0); addBox(g, 0.04, h, 0.04, frame, w * 0.3, h / 2, -w * 0.48);
+      return;
+    }
+    const sides = kind === 'shelf_open' ? 4 : 4;
+    [-1, 1].forEach(s => addBox(g, 0.045, h, d, frame, s * (w / 2 - 0.022), h / 2, 0));
+    if (kind !== 'shelf_open') addBox(g, w, h, 0.025, frame, 0, h / 2, -d / 2);
+    for (let i = 0; i < sides; i++) {
+      const y = 0.04 + i * (h - 0.08) / (sides - 1);
+      addBox(g, w, 0.038, d, kind === 'shelf_glass' ? glass : frame, 0, y, 0);
+      if (i < sides - 1) fillShelf(y + 0.02, w - 0.14, d - 0.06, kind === 'shelf_open' ? 4 : 3);
+    }
+    addBox(g, 0.035, h - 0.08, 0.035, frame, 0, h / 2, -d / 2 + 0.02);
+  }
+}
+
+/* ---------- транспорт ---------- */
+function buildTransport(g, kind, main, darkWood, metal, white, dark) {
+  const tire = mat('#1c1d1f', 0.92, 0.0);
+  const rim = mat('#b9bdc2', 0.3, 0.8);
+  const seat = mat('#222326', 0.82, 0.0);
+  const chrome = mat('#c7ccd2', 0.22, 0.9);
+  const glass = glassMaterial(0.35, '#c3dde8');
+  const addWheel = (x, z, r = 0.31, width = 0.13) => {
+    const tireM = new THREE.Mesh(new THREE.TorusGeometry(r * 0.76, r * 0.24, 14, 30), tire);
+    tireM.rotation.y = Math.PI / 2; tireM.position.set(x, r, z); tireM.castShadow = true; tireM.receiveShadow = true; g.add(tireM);
+    const rimM = addCyl(g, r * 0.58, r * 0.58, width, rim, x, r, z, 22); rimM.rotation.z = Math.PI / 2;
+    const hub = addCyl(g, r * 0.16, r * 0.16, width + 0.03, chrome, x, r, z, 14); hub.rotation.z = Math.PI / 2;
+    for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; addBox(g, width + 0.02, 0.025, r * 0.95, rim, x, r, z).rotation.x = a; }
+  };
+  if (kind.startsWith('moto')) {
+    const long = kind === 'moto_cruiser' ? 2.45 : kind === 'moto_sport' ? 2.05 : 2.15;
+    const wr = kind === 'moto_cruiser' ? 0.34 : 0.31;
+    const fz = -long / 2 + wr + 0.05, rz = long / 2 - wr - 0.02;
+    addWheel(0, fz, wr, 0.13); addWheel(0, rz, wr + 0.015, 0.16);
+    if (kind === 'moto_sport') {
+      addBox(g, 0.36, 0.34, 0.72, main, 0, 0.62, 0.05);
+      addBox(g, 0.32, 0.26, 0.5, main, 0, 0.86, -0.32);
+      const fair = addBox(g, 0.42, 0.36, 0.44, main, 0, 0.52, -0.62); fair.rotation.x = 0.28;
+      addBox(g, 0.34, 0.08, 0.52, seat, 0, 0.94, 0.36);
+      const screen = addBox(g, 0.3, 0.28, 0.03, glass, 0, 1.02, -0.52); screen.rotation.x = -0.6;
+    } else {
+      const tank = addSphere(g, 0.28, main, 0, 0.78, -0.18, 1.02, 0.78, 1.55); tank.rotation.x = 0.05;
+      addBox(g, 0.3, 0.26, 0.62, main, 0, 0.86, 0.42);
+      addBox(g, 0.3, 0.12, 0.62, seat, 0, 0.96, 0.4);
+      addBox(g, 0.26, 0.22, 0.4, dark, 0, 0.54, 0.02);
+      if (kind === 'moto_cruiser') {
+        const tank2 = addSphere(g, 0.26, main, 0, 0.74, -0.05, 1.0, 0.95, 1.7);
+        addBox(g, 0.34, 0.18, 0.78, seat, 0, 0.78, 0.38);
+        addBox(g, 0.36, 0.18, 0.34, main, 0, 0.58, 1.02);
+        const rf = addBox(g, 0.3, 0.12, 0.55, main, 0, 0.7, rz); rf.rotation.x = -0.1;
+        addBox(g, 0.16, 0.22, 0.5, chrome, 0.24, 0.34, 0.55);
+        addBox(g, 0.16, 0.22, 0.5, chrome, -0.24, 0.34, 0.55);
+      }
+    }
+    if (kind === 'moto_classic') {
+      const rf = addBox(g, 0.28, 0.1, 0.62, main, 0, 0.69, rz + 0.02); rf.rotation.x = -0.08;
+      const ff = addBox(g, 0.26, 0.1, 0.5, main, 0, 0.66, fz + 0.01); ff.rotation.x = 0.1;
+      addBox(g, 0.1, 0.16, 0.42, chrome, 0.22, 0.36, 0.42);
+    }
+    // frame and forks
+    addTube(g, 0, 0.42, rz - 0.15, 0, 0.95, -0.28, 0.028, dark);
+    addTube(g, 0, 0.42, rz - 0.15, 0, 0.58, 0.2, 0.03, dark);
+    addTube(g, 0, 0.95, -0.28, 0, 0.58, 0.25, 0.028, dark);
+    [-0.1, 0.1].forEach(x => addTube(g, x, wr, fz, x, 1.0, fz + 0.28, 0.024, chrome));
+    addTube(g, -0.34, 1.08, fz + 0.28, 0.34, 1.08, fz + 0.28, 0.025, dark);
+    [-0.34, 0.34].forEach(x => { addCyl(g, 0.055, 0.045, 0.09, dark, x, 1.08, fz + 0.28, 12).rotation.z = Math.PI / 2; addTube(g, x, 1.08, fz + 0.28, x, 1.22, fz + 0.23, 0.012, dark); addSphere(g, 0.055, chrome, x, 1.25, fz + 0.22, 1.3, 0.75, 0.25); });
+    const hl = addCyl(g, 0.11, 0.13, 0.1, chrome, 0, 0.86, fz + 0.1, 20); hl.rotation.x = Math.PI / 2;
+    addSphere(g, 0.085, new THREE.MeshBasicMaterial({ color: 0xfff2cf }), 0, 0.86, fz + 0.04);
+    addTube(g, 0.15, 0.34, -0.25, 0.15, 0.32, 0.75, 0.045, chrome);
+    addBox(g, 0.08, 0.05, 0.05, dark, 0.17, 0.42, 0.02); addBox(g, 0.08, 0.05, 0.05, dark, -0.17, 0.42, 0.02);
+  } else if (kind === 'atv' || kind === 'atv_sport') {
+    const sport = kind === 'atv_sport';
+    const w = 1.22 + (sport ? 0.1 : 0), long = 2.05 - (sport ? 0.1 : 0);
+    const wr = sport ? 0.29 : 0.28;
+    [[-0.56, -0.62], [0.56, -0.62], [-0.56, 0.62], [0.56, 0.62]].forEach(([x, z]) => addWheel(x, z + (sport ? 0.02 : 0), wr, 0.23));
+    addBox(g, 0.7, 0.16, 1.55, dark, 0, 0.38, 0);
+    addBox(g, 0.86, 0.18, 0.98, main, 0, 0.52, 0);
+    if (sport) {
+      const hood = addBox(g, 0.88, 0.26, 0.62, main, 0, 0.66, -0.6); hood.rotation.x = 0.18;
+      const tail = addBox(g, 0.88, 0.18, 0.45, main, 0, 0.66, 0.68); tail.rotation.x = -0.16;
+      addBox(g, 0.36, 0.1, 0.76, seat, 0, 0.84, 0.1);
+    } else {
+      addBox(g, 0.86, 0.28, 0.6, main, 0, 0.68, -0.58);
+      addBox(g, 0.86, 0.22, 0.5, main, 0, 0.65, 0.6);
+      addBox(g, 0.36, 0.12, 0.74, seat, 0, 0.8, 0.12);
+      addBox(g, 0.56, 0.05, 0.6, metal, 0, 0.86, -0.82);
+      for (let i = 0; i < 4; i++) addTube(g, -0.3 + i * 0.2, 0.87, -1.08, -0.3 + i * 0.2, 0.87, -0.55, 0.016, metal);
+      addBox(g, 0.56, 0.06, 0.5, metal, 0, 0.88, 0.92); for (let i = 0; i < 4; i++) addTube(g, -0.3 + i * 0.2, 0.88, 0.7, -0.3 + i * 0.2, 0.88, 1.15, 0.016, metal);
+    }
+    [-0.24, 0.24].forEach(x => addTube(g, x, 0.58, -0.56, x, 0.95, -0.78, 0.022, dark));
+    addTube(g, -0.36, 0.95, -0.78, 0.36, 0.95, -0.78, 0.025, dark);
+    [-0.36, 0.36].forEach(x => addCyl(g, 0.05, 0.045, 0.085, dark, x, 0.95, -0.78, 12).rotation.z = Math.PI / 2);
+    [-0.26, 0.26].forEach(x => { addCyl(g, 0.075, 0.085, 0.08, dark, x, 0.66, -0.9, 18).rotation.x = Math.PI / 2; addSphere(g, 0.055, new THREE.MeshBasicMaterial({ color: 0xfff2cf }), x, 0.66, -0.95); });
+    addBox(g, 0.5, 0.06, 0.16, dark, 0, 0.68, -0.88);
+  } else if (kind === 'snowmobile' || kind === 'snowmobile_touring') {
+    const touring = kind === 'snowmobile_touring';
+    const long = touring ? 3.1 : 2.95;
+    // rear track
+    addBox(g, 0.54, 0.24, 1.42, tire, 0, 0.24, 0.56);
+    for (let i = 0; i < 7; i++) addBox(g, 0.58, 0.06, 0.09, mat('#33363a', 0.9), 0, 0.14, 0.0 + i * 0.18);
+    addBox(g, 0.5, 0.12, 1.3, dark, 0, 0.4, 0.5);
+    addBox(g, 0.66, 0.2, 1.25, main, 0, 0.52, 0.38);
+    const hood = addBox(g, 0.72, 0.34, 1.0, main, 0, 0.66, -0.48); hood.rotation.x = 0.13;
+    addBox(g, 0.38, 0.16, 0.86, seat, 0, 0.76, 0.25);
+    if (touring) {
+      addBox(g, 0.6, 0.34, 0.18, seat, 0, 0.92, 0.76); addBox(g, 0.5, 0.3, 0.08, dark, 0, 0.9, 0.85);
+      addBox(g, 0.56, 0.06, 0.5, metal, 0, 0.72, 1.08);
+    }
+    const screen = addBox(g, 0.62, touring ? 0.42 : 0.3, 0.03, glass, 0, touring ? 1.0 : 0.95, -0.74); screen.rotation.x = -0.42;
+    addBox(g, 0.68, 0.09, 0.22, dark, 0, 0.8, -0.96);
+    addTube(g, -0.34, 0.86, -0.82, 0.34, 0.86, -0.82, 0.022, dark);
+    [-0.34, 0.34].forEach(x => addCyl(g, 0.05, 0.045, 0.08, dark, x, 0.86, -0.82, 12).rotation.z = Math.PI / 2);
+    [-0.45, 0.45].forEach(x => {
+      const ski = addBox(g, 0.16, 0.045, 0.95, dark, x, 0.055, -1.15); ski.rotation.x = 0.02;
+      const tip = addBox(g, 0.16, 0.05, 0.32, main, x, 0.12, -1.62); tip.rotation.x = -0.42;
+      addTube(g, x, 0.08, -1.0, x, 0.55, -0.82, 0.026, chrome);
+      addTube(g, x, 0.08, -1.35, x, 0.55, -0.9, 0.022, chrome);
+    });
+    [-0.3, 0.3].forEach(x => { addCyl(g, 0.065, 0.07, 0.09, dark, x, 0.68, -1.0, 18).rotation.x = Math.PI / 2; addSphere(g, 0.05, new THREE.MeshBasicMaterial({ color: 0xfff2cf }), x, 0.68, -1.05); });
+  } else if (kind === 'buggy' || kind === 'buggy_sport') {
+    const sport = kind === 'buggy_sport';
+    const w = 1.62 + (sport ? 0.1 : 0), long = 2.85 + (sport ? 0.15 : 0);
+    const wr = sport ? 0.34 : 0.33;
+    [[-w / 2 + 0.05, -long / 2 + 0.58], [w / 2 - 0.05, -long / 2 + 0.58], [-w / 2 + 0.05, long / 2 - 0.6], [w / 2 - 0.05, long / 2 - 0.6]].forEach(([x, z]) => addWheel(x, z, wr, 0.22));
+    addBox(g, w * 0.72, 0.2, long * 0.76, dark, 0, 0.5, 0);
+    addBox(g, w * 0.82, 0.2, long * 0.24, main, 0, 0.62, -long * 0.33);
+    addBox(g, w * 0.58, 0.34, long * 0.24, dark, 0, 0.7, long * 0.3);
+    addBox(g, w * 0.42, 0.18, long * 0.28, main, 0, 0.68, long * 0.38);
+    // roll cage
+    const cw = w * 0.36, czf = -long * 0.12, czr = long * 0.1, top = sport ? 1.32 : 1.42;
+    [[-cw, czf], [cw, czf], [-cw, czr], [cw, czr]].forEach(([x, z]) => addTube(g, x, 0.58, z, x, top, z - (z < 0 ? 0.06 : 0.12), 0.035, dark));
+    addTube(g, -cw, top, czf - 0.06, cw, top, czf - 0.06, 0.035, dark);
+    addTube(g, -cw, top, czr - 0.12, cw, top, czr - 0.12, 0.035, dark);
+    [-cw, cw].forEach(x => { addTube(g, x, top, czf - 0.06, x, top, czr - 0.12, 0.035, dark); addTube(g, x, 0.58, czr, x, top, czr - 0.12, 0.03, dark); });
+    addTube(g, -cw, top, czf - 0.06, -cw * 0.55, 0.68, -long * 0.24, 0.028, dark);
+    addTube(g, cw, top, czf - 0.06, cw * 0.55, 0.68, -long * 0.24, 0.028, dark);
+    // seats
+    [-0.24, 0.24].forEach(x => {
+      const st = addBox(g, 0.36, 0.14, 0.42, seat, x, 0.66, -0.02); st.rotation.x = -0.08;
+      const bk = addBox(g, 0.36, 0.5, 0.12, seat, x, 0.9, 0.16); bk.rotation.x = -0.18;
+    });
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 20), dark); wheel.position.set(0, 0.9, -0.32); wheel.rotation.x = -0.9; wheel.castShadow = true; g.add(wheel);
+    if (sport) {
+      addBox(g, w * 0.9, 0.04, 0.3, main, 0, 1.05, long * 0.46);
+      [-w * 0.4, w * 0.4].forEach(x => addBox(g, 0.04, 0.26, 0.22, dark, x, 0.92, long * 0.45));
+      addBox(g, w * 0.74, 0.08, long * 0.34, main, 0, 0.74, 0.2);
+    }
+    [-0.42, 0.42].forEach(x => { addCyl(g, 0.075, 0.085, 0.08, dark, x, 0.72, -long * 0.43, 16).rotation.x = Math.PI / 2; addSphere(g, 0.055, new THREE.MeshBasicMaterial({ color: 0xfff2cf }), x, 0.72, -long * 0.48); });
+    addTube(g, -w * 0.38, 0.42, long * 0.46, w * 0.38, 0.42, long * 0.46, 0.045, chrome);
+  }
+}
+
 function buildObject(kindRaw, color) {
   const kind = KIND_ALIAS[kindRaw] || kindRaw;
   const g = new THREE.Group();
@@ -610,8 +1048,10 @@ function buildObject(kindRaw, color) {
   else if (kind.startsWith('bed_') || kind === 'daybed') buildBed(g, kind, main, darkWood, metal, white, dark);
   else if (['chair', 'chair_soft', 'chair_arm', 'stool_round', 'stool_square', 'bar_stool', 'armchair', 'lounge', 'bench', 'pouf', 'sofa2', 'sofa3', 'sofa_l', 'sofa_bed'].includes(kind)) buildSeat(g, kind, main, darkWood, metal, white, dark);
   else if (['wardrobe', 'wardrobe_wide', 'dresser', 'shelf', 'bookshelf', 'cabinet', 'sideboard', 'tv_stand', 'rack', 'chest'].includes(kind)) buildStorage(g, kind, main, darkWood, metal, white, dark);
-  else if (['rug_rect', 'rug_round', 'plant_fig', 'plant_slim', 'tree', 'bush', 'vase', 'vase_floor', 'mirror', 'sculpture', 'basket', 'floor_clock'].includes(kind)) buildDecor(g, kind, main, darkWood, metal, white, dark);
+  else if (['rug_rect', 'rug_round', 'plant_fig', 'plant_slim', 'tree', 'bush', 'plant_cactus', 'plant_orchid', 'vase', 'vase_floor', 'mirror', 'sculpture', 'basket', 'floor_clock', 'decor_books'].includes(kind)) buildDecor(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('lamp')) buildLamp(g, kind, main, darkWood, metal, white, dark);
+  else if (kind.startsWith('vitrine_') || ['shelf_tall', 'shelf_low', 'shelf_open', 'shelf_glass', 'shelf_corner'].includes(kind)) buildShowcase(g, kind, main, darkWood, metal, white, dark);
+  else if (['moto_classic', 'moto_sport', 'moto_cruiser', 'atv', 'atv_sport', 'snowmobile', 'snowmobile_touring', 'buggy', 'buggy_sport'].includes(kind)) buildTransport(g, kind, main, darkWood, metal, white, dark);
   else addBox(g, 0.8, 0.8, 0.8, main, 0, 0.4, 0);
   const meta = OBJECT_META[kindRaw] || OBJECT_META[kind];
   if (meta && !['rug_rect', 'rug_round'].includes(kind)) addBlobShadow(g, meta.radius || 0.4);
@@ -621,17 +1061,14 @@ function buildObject(kindRaw, color) {
 /* ---------- scene rebuild ---------- */
 function rebuildWalls() {
   disposeGroup(wallsGroup);
+  wallFadeItems = [];
+  let cx = 0, cz = 0, cN = 0;
   for (const w of state.walls) {
     const x1 = w.x1, z1 = w.z1, x2 = w.x2, z2 = w.z2;
     const dx = x2 - x1, dz = z2 - z1;
     const len = Math.hypot(dx, dz);
     if (len < 0.01) continue;
-    const matKey = w.color || '#e8e3d9';
-    let material = wallMatCache.get(matKey);
-    if (!material) {
-      material = new THREE.MeshStandardMaterial({ color: new THREE.Color(matKey), roughness: 0.88 });
-      material.userData.cached = true; wallMatCache.set(matKey, material);
-    }
+    const material = new THREE.MeshStandardMaterial({ color: new THREE.Color(w.color || '#e8e3d9'), roughness: 0.88, transparent: true, opacity: 1 });
     const rotY = Math.atan2(-dz, dx);
     const geo = new THREE.BoxGeometry(len + WALL_T, WALL_H, WALL_T);
     const mesh = new THREE.Mesh(geo, material);
@@ -640,13 +1077,16 @@ function rebuildWalls() {
     mesh.castShadow = true; mesh.receiveShadow = true;
     mesh.userData.wallId = w.id;
     wallsGroup.add(mesh);
-    const trimMat = wallMatCache.get('__trim__') || (() => { const m = new THREE.MeshStandardMaterial({ color: 0xf8f5ef, roughness: 0.82 }); m.userData.cached = true; wallMatCache.set('__trim__', m); return m; })();
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8f5ef, roughness: 0.82, transparent: true, opacity: 1 });
     const trim = new THREE.Mesh(new THREE.BoxGeometry(len + WALL_T + 0.02, 0.1, WALL_T + 0.035), trimMat);
     trim.position.set((x1 + x2) / 2, 0.05, (z1 + z2) / 2);
     trim.rotation.y = rotY;
     trim.castShadow = true; trim.receiveShadow = true; trim.userData.wallId = w.id;
     wallsGroup.add(trim);
+    wallFadeItems.push({ mesh, trim, w });
+    cx += (x1 + x2) / 2; cz += (z1 + z2) / 2; cN++;
   }
+  wallsCenter = cN ? { x: cx / cN, z: cz / cN } : { x: 0, z: 0 };
 }
 
 function makeFloorTexture(item) {
@@ -700,13 +1140,33 @@ function rebuildFloors() {
   }
 }
 function updateOneFloorTile() { rebuildFloors(); }
+function rebuildOpenings() {
+  disposeGroup(openingsGroup);
+  for (const o of state.openings) {
+    const w = state.walls.find(w => w.id === o.wallId); if (!w) continue;
+    const dx = w.x2 - w.x1, dz = w.z2 - w.z1, len = Math.hypot(dx, dz); if (len < 0.08) continue;
+    const effW = Math.min(o.width || 0.9, Math.max(0.25, len - 0.06));
+    const halfT = (effW / 2 + 0.02) / len;
+    const tt = halfT >= 0.5 ? 0.5 : clamp(o.t ?? 0.5, halfT, 1 - halfT);
+    const g = buildOpening({ ...o, width: effW });
+    g.position.set(w.x1 + dx * tt, 0, w.z1 + dz * tt);
+    g.rotation.y = Math.atan2(-dz, dx);
+    g.userData.openingId = o.id;
+    openingsGroup.add(g);
+  }
+}
+function objectScaleFor(o) {
+  const meta = OBJECT_BY_KIND[o.kind] || {};
+  if (meta.baseW && meta.baseL) return { x: (o.w || meta.baseW) / meta.baseW, y: o.scale ?? 1, z: (o.l || meta.baseL) / meta.baseL };
+  return { x: o.scale ?? 1, y: o.scale ?? 1, z: o.scale ?? 1 };
+}
 function rebuildObjects() {
   disposeGroup(objectsGroup);
   for (const o of state.objects) {
     const g = buildObject(o.kind, o.color);
     g.position.set(o.x, 0, o.z);
     g.rotation.y = deg(o.rot || 0);
-    g.scale.setScalar(o.scale ?? 1);
+    const sc = objectScaleFor(o); g.scale.set(sc.x, sc.y, sc.z);
     g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     g.userData.itemId = o.id;
     objectsGroup.add(g);
@@ -714,7 +1174,7 @@ function rebuildObjects() {
   updateSelectionVisual();
 }
 function rebuildAll() {
-  rebuildWalls(); rebuildFloors(); rebuildObjects();
+  rebuildWalls(); rebuildFloors(); rebuildOpenings(); rebuildObjects();
   updateInspector(); updateStats(); updateUndoUI();
 }
 
@@ -732,6 +1192,9 @@ function updateSelectionVisual() {
   } else if (selectedFloorKey) {
     target = floorsGroup.children.find(c => c.userData.floorId === selectedFloorKey) || null;
     if (!target) { selectedFloorKey = null; }
+  } else if (selectedOpeningId) {
+    target = openingsGroup.children.find(c => c.userData.openingId === selectedOpeningId) || null;
+    if (!target) { selectedOpeningId = null; }
   }
   if (!target) { const w = $('rotWheel'); if (w) w.hidden = true; return; }
   selectionBox = new THREE.BoxHelper(target, 0xE9001C);
@@ -749,6 +1212,20 @@ function iconSvg(item) {
   }
   const k = KIND_ALIAS[item.kind] || item.kind;
   const stroke = 'rgba(0,0,0,.18)';
+  if (item.cat === 'doors') {
+    const glassy = /glass|office|sliding|full|metal/.test(item.style || '');
+    const dark = item.color === '#2b2d31' || item.color === '#3c4045' || item.color === '#5b6066';
+    const frame = dark ? '#3a3d42' : item.color;
+    const panel = glassy ? `<rect x="19" y="13" width="26" height="40" fill="rgba(170,215,232,.55)" stroke="${frame}" stroke-width="3"/>` : `<rect x="18" y="12" width="28" height="42" fill="${item.color}" stroke="${frame}" stroke-width="2"/><rect x="22" y="17" width="20" height="14" fill="rgba(255,255,255,.16)"/><rect x="22" y="34" width="20" height="14" fill="rgba(255,255,255,.16)"/>`;
+    return `<svg viewBox="0 0 64 64">${panel}<circle cx="40" cy="34" r="1.7" fill="${dark ? '#d0d4d6' : '#e5d7ae'}"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="${stroke}"/></svg>`;
+  }
+  if (item.cat === 'windows') {
+    const frame = item.color === '#f2f0ea' ? '#e9e5dc' : item.color;
+    if (item.style === 'round') return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="21" fill="rgba(170,215,232,.55)" stroke="${frame}" stroke-width="4"/><path d="M11 32 H53 M32 11 V53" stroke="${frame}" stroke-width="2.5"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="${stroke}"/></svg>`;
+    const bars = item.style === 'strip' ? 4 : (item.style === 'vitrage' ? 3 : 1);
+    let lines = ''; for (let i = 1; i <= bars; i++) { const x = 12 + 40 * i / (bars + 1); lines += `<path d="M${x} 12 V52" stroke="${frame}" stroke-width="2.2"/>`; }
+    return `<svg viewBox="0 0 64 64"><rect x="10" y="12" width="44" height="40" fill="rgba(170,215,232,.5)" stroke="${frame}" stroke-width="4"/>${lines}<rect x="1" y="1" width="62" height="62" fill="none" stroke="${stroke}"/></svg>`;
+  }
   let art = '';
   if (k.startsWith('table_')) {
     if (k === 'table_round' || k === 'table_semi') art = `<ellipse cx="32" cy="27" rx="18" ry="8" fill="${c}"/><path d="M32 35 V50 M24 52 H40" stroke="${c}" stroke-width="3"/>`;
@@ -763,13 +1240,17 @@ function iconSvg(item) {
   } else if (['chair', 'chair_soft', 'chair_arm', 'stool_round', 'stool_square', 'bar_stool', 'bench'].includes(k)) {
     if (k === 'stool_round' || k === 'stool_square' || k === 'bar_stool') art = `<ellipse cx="32" cy="27" rx="12" ry="5" fill="${c}"/><path d="M22 29 L18 51 M42 29 L46 51 M32 32 V51" stroke="${c}" stroke-width="3"/>`;
     else art = `<rect x="21" y="29" width="22" height="6" fill="${c}"/><path d="M21 26 V19 H43 V26 M24 35 V49 M40 35 V49" fill="none" stroke="${c}" stroke-width="3"/>`;
+  } else if (k.startsWith('vitrine_')) {
+    art = `<rect x="18" y="8" width="28" height="48" rx="2" fill="rgba(185,220,232,.45)" stroke="${c}" stroke-width="3"/><path d="M18 22 H46 M18 34 H46 M18 46 H46" stroke="${c}" stroke-width="2"/><rect x="22" y="12" width="7" height="7" fill="#b46a57"/><rect x="33" y="26" width="8" height="6" fill="#c9a45b"/><rect x="23" y="37" width="6" height="7" fill="#4c7a58"/>`;
+  } else if (['shelf_tall', 'shelf_low', 'shelf_open', 'shelf_glass', 'shelf_corner'].includes(k)) {
+    art = `<rect x="17" y="10" width="30" height="45" fill="${c}"/><path d="M17 21 H47 M17 32 H47 M17 43 H47" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/><rect x="21" y="13" width="5" height="7" fill="#c9a45b"/><rect x="30" y="23" width="7" height="8" fill="#b46a57"/><rect x="22" y="35" width="6" height="7" fill="#5c7b63"/>`;
   } else if (['wardrobe', 'wardrobe_wide', 'dresser', 'shelf', 'bookshelf', 'cabinet', 'sideboard', 'tv_stand', 'rack', 'chest'].includes(k)) {
     if (k === 'rack') art = `<path d="M32 18 V53 M23 53 H41 M24 24 L22 32 M40 24 L42 32 M22 38 L20 44 M42 38 L44 44" stroke="${c}" stroke-width="3" fill="none"/>`;
     else if (k === 'dresser' || k === 'chest') art = `<rect x="14" y="22" width="36" height="28" rx="2" fill="${c}"/><path d="M14 31 H50 M14 40 H50" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/><circle cx="29" cy="27" r="1.3" fill="rgba(255,255,255,.8)"/><circle cx="35" cy="27" r="1.3" fill="rgba(255,255,255,.8)"/>`;
     else art = `<rect x="20" y="12" width="24" height="40" rx="1" fill="${c}"/><path d="M32 14 V50 M20 35 H44" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><circle cx="29" cy="33" r="1.5" fill="rgba(255,255,255,.8)"/><circle cx="35" cy="33" r="1.5" fill="rgba(255,255,255,.8)"/>`;
   } else if (k === 'rug_rect' || k === 'rug_round') {
     art = k === 'rug_round' ? `<ellipse cx="32" cy="32" rx="20" ry="16" fill="${c}"/><ellipse cx="32" cy="32" rx="12" ry="9" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2"/>` : `<rect x="13" y="20" width="38" height="26" rx="2" fill="${c}"/><rect x="19" y="25" width="26" height="16" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2"/>`;
-  } else if (['plant_fig', 'plant_slim', 'tree', 'bush'].includes(k)) {
+  } else if (['plant_fig', 'plant_slim', 'tree', 'bush', 'plant_cactus', 'plant_orchid'].includes(k)) {
     if (k === 'bush') art = `<circle cx="25" cy="39" r="10" fill="${c}"/><circle cx="39" cy="39" r="10" fill="${c}"/><circle cx="32" cy="29" r="9" fill="${c}" opacity=".9"/>`;
     else if (k === 'plant_slim') art = `<path d="M32 52 V20 M32 28 C24 26 20 20 21 14 C28 15 32 21 32 28 M32 35 C40 33 44 27 43 21 C36 22 32 28 32 35 M32 42 C24 40 20 35 21 29 C28 30 32 35 32 42" stroke="${c}" fill="none" stroke-width="3"/><path d="M24 52 H40" stroke="#8a7a66" stroke-width="5"/>`;
     else art = `<rect x="30" y="36" width="5" height="17" fill="#5b4330"/><circle cx="32" cy="27" r="14" fill="${c}"/><circle cx="23" cy="33" r="8" fill="${c}" opacity=".85"/><circle cx="41" cy="32" r="7" fill="${c}" opacity=".8"/>`;
@@ -779,7 +1260,15 @@ function iconSvg(item) {
   else if (k === 'sculpture') art = `<rect x="22" y="42" width="20" height="10" fill="#cfc8bc"/><circle cx="32" cy="28" r="11" fill="none" stroke="${c}" stroke-width="6"/><circle cx="39" cy="20" r="5" fill="${c}"/>`;
   else if (k === 'basket') art = `<path d="M18 26 H46 L42 50 H22 Z" fill="${c}"/><ellipse cx="32" cy="26" rx="14" ry="4" fill="none" stroke="${c}" stroke-width="3"/>`;
   else if (k === 'floor_clock') art = `<rect x="22" y="12" width="20" height="42" rx="2" fill="${c}"/><circle cx="32" cy="24" r="7" fill="#f4f0e7"/><path d="M32 19 V24 L36 26" stroke="#222" stroke-width="1.5" fill="none"/>`;
-  else if (k.startsWith('lamp')) {
+  else if (k.startsWith('moto')) {
+    art = `<circle cx="18" cy="43" r="8" fill="none" stroke="${c}" stroke-width="4"/><circle cx="47" cy="43" r="8" fill="none" stroke="${c}" stroke-width="4"/><path d="M18 43 L26 29 H38 L47 43 M26 29 L23 19 H16 M38 29 L42 20 H49 M29 27 H36" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  } else if (k.startsWith('atv')) {
+    art = `<circle cx="17" cy="42" r="7" fill="${c}"/><circle cx="47" cy="42" r="7" fill="${c}"/><path d="M15 35 H49 L45 25 H24 Z" fill="${c}"/><path d="M27 25 V18 H38 V25" fill="none" stroke="${c}" stroke-width="3"/>`;
+  } else if (k.startsWith('snowmobile')) {
+    art = `<path d="M11 45 H38 L46 35 L41 26 H30 L24 33 H13 Z" fill="${c}"/><path d="M15 45 L11 52 H20 M36 45 L33 52 H46" stroke="${c}" stroke-width="3" fill="none"/><path d="M34 26 L39 17 H44" stroke="${c}" stroke-width="2.5" fill="none"/>`;
+  } else if (k.startsWith('buggy')) {
+    art = `<circle cx="16" cy="43" r="8" fill="none" stroke="${c}" stroke-width="4"/><circle cx="48" cy="43" r="8" fill="none" stroke="${c}" stroke-width="4"/><path d="M17 38 H31 V24 H40 V38 H47 M27 38 V24 M23 24 H43 L47 38" stroke="${c}" stroke-width="3" fill="${c}" fill-opacity=".2"/>`;
+  } else if (k.startsWith('lamp')) {
     art = `<path d="M22 23 H42 L47 36 H17 Z" fill="${c}"/><path d="M32 36 V52 M25 52 H39" stroke="${c}" stroke-width="3"/>`;
     if (k === 'lamp_arc') art = `<path d="M18 52 V36 C18 22 30 16 42 20" stroke="${c}" fill="none" stroke-width="3"/><path d="M38 22 H50 L47 34 H41 Z" fill="${c}"/>`;
     else if (k === 'lamp_globe') art = `<circle cx="32" cy="26" r="12" fill="${c}"/><path d="M32 38 V52 M26 52 H38" stroke="${c}" stroke-width="3"/>`;
@@ -791,15 +1280,80 @@ function catalogMatches(item, q) {
   if (!q) return true;
   return item.name.toLowerCase().includes(q.toLowerCase());
 }
+const CATALOG_SECTIONS = [
+  { cat: 'walls',     label: 'Стены',        icon: '▥', desc: 'Материалы и цвета стен' },
+  { cat: 'floors',    label: 'Полы',         icon: '▦', desc: 'Паркет, плитка, ковролин' },
+  { cat: 'doors',     label: 'Двери',        icon: '▯', desc: 'Офисные, цельные, стеклянные' },
+  { cat: 'windows',   label: 'Окна',         icon: '▢', desc: 'Панорамные, офисные, витражи' },
+  { cat: 'tables',    label: 'Столы',        icon: '▰', desc: '10 форм: от обеденных до консоли' },
+  { cat: 'chairs',    label: 'Стулья и кресла', icon: '♟', desc: 'Стулья, кресла, пуфы, скамьи' },
+  { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
+  { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины' },
+  { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
+  { cat: 'decor',     label: 'Декор',        icon: '❦', desc: 'Растения, вазы, ковры, зеркала' },
+  { cat: 'light',     label: 'Освещение',    icon: '✦', desc: 'Торшеры, лампы, фонари' }
+];
+const CATALOG_HINTS = {
+  walls: 'Выберите материал стены, кликните начало и конец на плане — или введите точную длину в метрах и сантиметрах. Углы домов автоматически выравниваются под 90°.',
+  floors: 'Выберите покрытие пола и протяните мышь по диагонали — пол ляжет свободным прямоугольником без привязки к клеткам.',
+  doors: 'Выберите дверь, затем кликните по стене — дверь встанет в это место. Ширину и высоту можно менять в инспекторе.',
+  windows: 'Выберите окно, затем кликните по стене. Размер окна настраивается в метрах и сантиметрах.',
+  tables: '10 форм столов: прямоугольные, круглые, овальные, угловые, барные, журнальные и консоль.',
+  chairs: 'Стулья, барные стулья, кресла, скамья и пуф. Кликните по плану, чтобы поставить.',
+  soft: 'Диваны, кресла-кровати и кровати разных размеров и форм.',
+  storage: 'Шкафы, комоды, стеллажи, витрины и витрины-прилавки — всё для мебели и шоурума.',
+  transport: 'Мотоциклы, квадроциклы, снегоходы и багги. Ширину и длину можно задать в метрах и сантиметрах.',
+  decor: 'Растения, вазы, ковры, зеркала, скульптуры, корзины и часы.',
+  light: '10 светильников: торшеры, лампы-дуги, шары, цилиндры и фонарь.'
+};
+function renderCatalogMenu() {
+  const el = $('catalogMenu'); if (!el) return;
+  el.innerHTML = CATALOG_SECTIONS.map(sec => {
+    const items = CATALOG.filter(x => x.cat === sec.cat);
+    return `<button type="button" class="menu-item${sec.cat === currentCat ? ' active' : ''}" data-cat="${sec.cat}">
+      <span class="menu-ico">${sec.icon}</span>
+      <span class="menu-text"><span class="menu-name">${sec.label}</span><span class="menu-desc">${sec.desc}${items.length ? ' · ' + items.length : ''}</span></span>
+      <span class="menu-arrow">›</span>
+    </button>`;
+  }).join('');
+  el.querySelectorAll('.menu-item').forEach(btn => btn.addEventListener('click', () => openCatalogSection(btn.dataset.cat)));
+}
+function openCatalogSection(cat) {
+  currentCat = cat; searchQuery = ''; $('catalogSearch').value = '';
+  $('catalogMenu').hidden = true; $('catalogMenu').style.display = '';
+  $('catalogSub').hidden = false; $('catalogSub').style.display = '';
+  $('catBack').hidden = false;
+  const sec = CATALOG_SECTIONS.find(s => s.cat === cat);
+  $('catalogTitle').textContent = sec ? sec.label : 'Каталог';
+  $('catHint').textContent = CATALOG_HINTS[cat] || '';
+  renderCatalogMenu();
+  renderCatalog();
+}
+function showCatalogMenu() {
+  $('catalogMenu').hidden = false;
+  $('catalogSub').hidden = true;
+  $('catBack').hidden = true;
+  $('catalogTitle').textContent = 'Разделы';
+  $('catalogSub').style.display = 'none';
+  $('catalogMenu').style.display = '';
+  renderCatalogMenu();
+}
+function setCatalogVisible(v) {
+  $('catalogPanel').classList.toggle('collapsed', !v);
+  $('catalogToggle').classList.toggle('active', v);
+  if (v) { $('catalogSub').style.display = ''; $('catalogMenu').style.display = ''; }
+}
 function renderCatalog() {
   const gridEl = $('catalogGrid');
   const q = searchQuery.trim();
   const items = q ? CATALOG.filter(x => catalogMatches(x, q)) : CATALOG.filter(x => x.cat === currentCat);
   if (!items.length) { gridEl.innerHTML = '<div class="catalog-empty">Ничего не найдено. Измените запрос.</div>'; return; }
   gridEl.innerHTML = items.map(item => {
+    const isOpening = item.cat === 'doors' || item.cat === 'windows';
     const active = (item.cat === 'walls' && tool === 'wall' && currentWall && currentWall.id === item.id)
       || (item.cat === 'floors' && tool === 'floor' && currentFloor && currentFloor.id === item.id)
-      || (item.cat !== 'walls' && item.cat !== 'floors' && tool === 'place' && currentObject && currentObject.catalogId === item.id);
+      || (isOpening && tool === 'opening' && currentOpening && currentOpening.id === item.id)
+      || (!isOpening && item.cat !== 'walls' && item.cat !== 'floors' && tool === 'place' && currentObject && currentObject.catalogId === item.id);
     const sub = item.group || (item.cat === 'walls' ? 'Стены' : item.cat === 'floors' ? 'Полы' : 'Предмет');
     return `<button type="button" class="cat-card${active ? ' active' : ''}" data-id="${item.id}">
       <span class="thumb">${iconSvg(item)}</span>
@@ -811,36 +1365,28 @@ function renderCatalog() {
 }
 function chooseCatalog(id) {
   const item = CATALOG.find(x => x.id === id); if (!item) return;
-  if (selectedId || selectedWallId || selectedFloorKey) clearSelection();
+  if (selectedId || selectedWallId || selectedFloorKey || selectedOpeningId) clearSelection();
   if (item.cat === 'walls') {
     currentWall = item; setTool('wall'); showToast('Стена: ' + item.name + '. Кликните начало и конец стены.');
   } else if (item.cat === 'floors') {
-    currentFloor = item; setTool('floor'); showToast('Пол: ' + item.name + '. Кликайте или ведите по клеткам.');
+    currentFloor = item; setTool('floor'); showToast('Пол: ' + item.name + '. Протяните мышь по диагонали.');
+  } else if (item.cat === 'doors' || item.cat === 'windows') {
+    currentOpening = item; currentObject = null; setTool('opening');
+    showToast(item.name + ': кликните по стене, чтобы установить');
   } else {
-    currentObject = { catalogId: item.id, kind: item.kind, color: item.color };
+    currentObject = { catalogId: item.id, kind: item.kind, color: item.color, baseW: item.baseW || null, baseL: item.baseL || null };
     ghostRot = 0; ghostScale = 1; setTool('place');
-    showToast(item.name + ': коснитесь клетки, чтобы поставить');
+    showToast(item.name + ': кликните по плану, чтобы поставить');
   }
   renderCatalog();
   closeMobilePanels();
 }
 $('catalogSearch').addEventListener('input', (e) => { searchQuery = e.target.value; renderCatalog(); });
-document.querySelectorAll('.cat-tab').forEach(tab => tab.addEventListener('click', () => {
-  currentCat = tab.dataset.cat; searchQuery = ''; $('catalogSearch').value = '';
-  document.querySelectorAll('.cat-tab').forEach(t => t.classList.toggle('active', t === tab));
-  const hints = {
-    walls: 'Выберите материал стены, кликните начало и конец на плане — или введите точную длину в метрах и сантиметрах.',
-    floors: 'Выберите покрытие пола и протяните мышь по диагонали — пол ляжет свободным прямоугольником без привязки к клеткам.',
-    tables: '10 форм столов: прямоугольные, круглые, овальные, угловые, барные, журнальные и консоль.',
-    chairs: 'Стулья, барные стулья, кресла, скамья и пуф. Кликните по клетке, чтобы поставить.',
-    soft: 'Диваны, кресла-кровати и кровати разных размеров и форм.',
-    storage: 'Шкафы, комоды, стеллажи, серванты, вешалка и сундук.',
-    decor: 'Ковры, растения, вазы, зеркало, скульптура, корзина и часы.',
-    light: '10 светильников: торшеры, лампы-дуги, шары, цилиндры и фонарь.'
-  };
-  $('catHint').textContent = hints[currentCat] || '';
-  renderCatalog();
-}));
+$('catBack').addEventListener('click', showCatalogMenu);
+$('catalogClose').addEventListener('click', () => setCatalogVisible(false));
+$('catalogToggle').addEventListener('click', () => setCatalogVisible($('catalogPanel').classList.contains('collapsed')));
+$('mobCatalog').addEventListener('click', () => { setCatalogVisible(true); showCatalogMenu(); openCatalog(); });
+if ($('mobInspector')) $('mobInspector').addEventListener('click', openInspector);
 
 /* ---------- ghost previews ---------- */
 function clearGhost() {
@@ -906,6 +1452,8 @@ function readBuildWallExact() {
 function finishWall(end) {
   if (!wallStart) return false;
   const start = wallStart;
+  const nearEnd = nearestWallVertex(end.x, end.z, 0.25);
+  if (nearEnd && Math.hypot(nearEnd.x - start.x, nearEnd.z - start.z) > 0.05) end = nearEnd;
   const len = Math.hypot(end.x - start.x, end.z - start.z);
   if (len < 0.05) { showToast('Слишком короткая стена', 'warn'); return false; }
   const ok = addWallSegment(start, end);
@@ -953,10 +1501,11 @@ function pickObject(e) {
 }
 function pickAny(e) {
   updateNdc(e);
-  const hits = raycaster.intersectObjects([objectsGroup, wallsGroup, floorsGroup], true);
+  const hits = raycaster.intersectObjects([objectsGroup, openingsGroup, wallsGroup, floorsGroup], true);
   for (const h of hits) {
     let o = h.object;
     while (o) {
+      if (o.userData && o.userData.openingId) return { type: 'opening', id: o.userData.openingId };
       if (o.userData && o.userData.itemId) return { type: 'object', id: o.userData.itemId };
       if (o.userData && o.userData.wallId) return { type: 'wall', id: o.userData.wallId };
       if (o.userData && o.userData.floorId) return { type: 'floor', id: o.userData.floorId };
@@ -967,8 +1516,58 @@ function pickAny(e) {
 }
 
 /* ---------- walls ---------- */
+function nearestWallVertex(x, z, maxDist = 0.48) {
+  let best = null, bd = maxDist;
+  for (const w of state.walls) {
+    for (const [vx, vz] of [[w.x1, w.z1], [w.x2, w.z2]]) {
+      const d = Math.hypot(vx - x, vz - z);
+      if (d < bd) { bd = d; best = { x: vx, z: vz }; }
+    }
+  }
+  return best;
+}
+function attachedWallsAt(x, z) {
+  return state.walls.filter(w => Math.hypot(w.x1 - x, w.z1 - z) < 0.06 || Math.hypot(w.x2 - x, w.z2 - z) < 0.06);
+}
+function snapWallStart(raw) {
+  const v = nearestWallVertex(raw.x, raw.z, 0.48);
+  return v ? { x: v.x, z: v.z, snapped: true } : { x: clamp(snapFree(raw.x), -HALF, HALF), z: clamp(snapFree(raw.z), -HALF, HALF), snapped: false };
+}
+function smartWallEnd(start, rawEnd) {
+  const ev = nearestWallVertex(rawEnd.x, rawEnd.z, 0.48);
+  if (ev) return { x: ev.x, z: ev.z, snapped: true, reason: 'corner' };
+  const attached = attachedWallsAt(start.x, start.z);
+  if (attached.length) {
+    const rawDx = rawEnd.x - start.x, rawDz = rawEnd.z - start.z;
+    const rawLen = Math.hypot(rawDx, rawDz);
+    if (rawLen > 0.05) {
+      const w = attached[0];
+      const wx = w.x2 - w.x1, wz = w.z2 - w.z1, wl = Math.hypot(wx, wz);
+      if (wl > 0.05) {
+        const ux = wx / wl, uz = wz / wl;
+        const px = -uz, pz = ux;
+        const dotP = Math.abs((rawDx * px + rawDz * pz) / rawLen);
+        const dotU = Math.abs((rawDx * ux + rawDz * uz) / rawLen);
+        const rad = Math.PI / 180;
+        if (dotP >= Math.cos(24 * rad)) {
+          const proj = rawDx * px + rawDz * pz;
+          const sign = proj >= 0 ? 1 : -1;
+          const L = Math.max(0.1, Math.abs(proj));
+          return { x: clamp(start.x + px * sign * L, -HALF, HALF), z: clamp(start.z + pz * sign * L, -HALF, HALF), snapped: true, reason: '90' };
+        }
+        if (dotU >= Math.cos(18 * rad)) {
+          const proj = rawDx * ux + rawDz * uz;
+          const sign = proj >= 0 ? 1 : -1;
+          const L = Math.max(0.1, Math.abs(proj));
+          return { x: clamp(start.x + ux * sign * L, -HALF, HALF), z: clamp(start.z + uz * sign * L, -HALF, HALF), snapped: true, reason: 'line' };
+        }
+      }
+    }
+  }
+  return { x: clamp(snapFree(rawEnd.x), -HALF, HALF), z: clamp(snapFree(rawEnd.z), -HALF, HALF), snapped: false };
+}
 function constrainWallEnd(start, vertex) {
-  return { x: clamp(snapFree(vertex.x), -HALF, HALF), z: clamp(snapFree(vertex.z), -HALF, HALF) };
+  return smartWallEnd(start, { x: clamp(snapFree(vertex.x), -HALF, HALF), z: clamp(snapFree(vertex.z), -HALF, HALF) });
 }
 function wallExists(x1, z1, x2, z2) {
   return state.walls.some(w => (Math.hypot(w.x1 - x1, w.z1 - z1) < 0.02 && Math.hypot(w.x2 - x2, w.z2 - z2) < 0.02)
@@ -1040,7 +1639,9 @@ function placeObjectAt(x, z) {
   const scale = ghostScale;
   x = boundObj(x); z = boundObj(z);
   const overlap = overlapsAny(x, z, currentObject.kind, scale);
+  const item = OBJECT_BY_KIND[currentObject.kind];
   const obj = { id: state.nextId++, kind: currentObject.kind, x, z, rot: ghostRot, scale, color: currentObject.color };
+  if (item && item.baseW && item.baseL) { obj.w = item.baseW; obj.l = item.baseL; }
   state.objects.push(obj);
   rebuildObjects(); record(); updateStats();
   selectObject(obj.id);
@@ -1077,19 +1678,20 @@ function syncToolButtons() {
     floor: 'Пол · ' + currentFloor.name + ' · протяните мышь по площади пола',
     place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · коснитесь клетки' : 'Объект · выберите в каталоге'),
     eyedropper: 'Пипетка · кликните объект, чтобы скопировать тип и цвет',
-    hammer: 'Кувалда · кликните объект, стену или пол, чтобы удалить'
+    hammer: 'Кувалда · кликните объект, стену или пол, чтобы удалить',
+    opening: (currentOpening ? currentOpening.name + ' · кликните по стене' : 'Дверь или окно · выберите в каталоге')
   };
   $('statusPill').innerHTML = labels[tool] || 'Выбор';
   syncInspectorButtons();
 }
 function setTool(next) {
   if (next === 'catalog') { openCatalog(); return; }
-  if (!['select', 'wall', 'floor', 'place', 'eyedropper', 'hammer'].includes(next)) return;
+  if (!['select', 'wall', 'floor', 'place', 'eyedropper', 'hammer', 'opening'].includes(next)) return;
   tool = next;
   wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel();
   floorDraw = null; clearFloorPreview();
   if (floorHover) { scene.remove(floorHover); floorHover.geometry.dispose(); floorHover.material.dispose(); floorHover = null; }
-  clearGhost();
+  clearGhost(); clearOpeningGhost();
   controls.enabled = (tool !== 'floor');
   if (tool === 'place' && currentObject) {
     buildGhostForCurrent();
@@ -1105,22 +1707,80 @@ function updateGhostPreviewValidity(x, z) {
   if (!ghostGroup || !currentObject) return;
   ghostGroup.traverse(o => { if (o.isMesh && !o.userData.isBlob && o.material) o.material.color.set(currentObject.color); });
 }
+function clearOpeningGhost() {
+  if (openingGhost) { scene.remove(openingGhost); disposeGroup(openingGhost); openingGhost = null; }
+}
+function wallHitAtClient(e) {
+  updateNdc(e);
+  const hits = raycaster.intersectObjects(wallsGroup.children, true);
+  let fallback = null;
+  for (const h of hits) {
+    let o = h.object, wid = null;
+    while (o) { if (o.userData && o.userData.wallId) { wid = o.userData.wallId; break; } o = o.parent; }
+    const w = wid ? state.walls.find(x => x.id === wid) : null; if (!w) continue;
+    const res = { wall: w, point: h.point };
+    if (!fallback) fallback = res;
+    const dx = w.x2 - w.x1, dz = w.z2 - w.z1, mx = (w.x1 + w.x2) / 2, mz = (w.z1 + w.z2) / 2;
+    const sideCam = dx * (camera.position.z - mz) - dz * (camera.position.x - mx);
+    const sideCenter = dx * (wallsCenter.z - mz) - dz * (wallsCenter.x - mx);
+    const blocking = Math.abs(sideCenter) > 0.01 && sideCam * sideCenter < 0;
+    if (!blocking) return res;
+  }
+  return fallback;
+}
+function openingPlacement(item, wall, point) {
+  const dx = wall.x2 - wall.x1, dz = wall.z2 - wall.z1, len = Math.hypot(dx, dz);
+  if (len < 0.1) return null;
+  const width = Math.min(item.width || 0.9, Math.max(0.25, len - 0.06));
+  let tt = ((point.x - wall.x1) * dx + (point.z - wall.z1) * dz) / (len * len);
+  const half = (width / 2 + 0.02) / len;
+  tt = half >= 0.5 ? 0.5 : clamp(tt, half, 1 - half);
+  return { wall, t: tt, width };
+}
+function updateOpeningGhost(e) {
+  clearOpeningGhost();
+  if (tool !== 'opening' || !currentOpening) return;
+  const hit = wallHitAtClient(e); if (!hit) return;
+  const pl = openingPlacement(currentOpening, hit.wall, hit.point); if (!pl) return;
+  const dx = hit.wall.x2 - hit.wall.x1, dz = hit.wall.z2 - hit.wall.z1;
+  const g = buildOpening({ ...currentOpening, width: pl.width }, true);
+  g.position.set(hit.wall.x1 + dx * pl.t, 0, hit.wall.z1 + dz * pl.t);
+  g.rotation.y = Math.atan2(-dz, dx);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  openingGhost = g; scene.add(g);
+}
+function placeOpeningFromEvent(e) {
+  if (!currentOpening) return false;
+  const hit = wallHitAtClient(e);
+  if (!hit) { showToast('Кликните по стене, чтобы установить дверь или окно', 'warn'); return false; }
+  const pl = openingPlacement(currentOpening, hit.wall, hit.point); if (!pl) return false;
+  const item = currentOpening;
+  const o = { id: state.nextId++, cat: item.cat, type: item.kind, style: item.style, name: item.name, color: item.color, width: pl.width, height: Math.min(item.height || 2.1, WALL_H - (item.sill || 0)), sill: item.sill || 0, wallId: pl.wall.id, t: pl.t };
+  state.openings.push(o);
+  rebuildOpenings(); clearOpeningGhost(); record(); updateStats(); selectOpening(o.id);
+  showToast(item.name + ' установлен: ' + o.width.toFixed(2).replace('.', ',') + ' × ' + o.height.toFixed(2).replace('.', ',') + ' м', 'ok');
+  return true;
+}
 
 /* ---------- selection / inspector ---------- */
 function clearSelection() {
-  selectedId = null; selectedWallId = null; selectedFloorKey = null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectObject(id) {
-  selectedId = id || null; selectedWallId = null; selectedFloorKey = null;
+  selectedId = id || null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectWall(id) {
-  selectedId = null; selectedWallId = id || null; selectedFloorKey = null;
+  selectedId = null; selectedWallId = id || null; selectedFloorKey = null; selectedOpeningId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectFloor(key) {
-  selectedId = null; selectedWallId = null; selectedFloorKey = key || null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = key || null; selectedOpeningId = null;
+  updateSelectionVisual(); updateInspector(); syncInspectorButtons();
+}
+function selectOpening(id) {
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = id || null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function updateInspector() {
@@ -1128,12 +1788,13 @@ function updateInspector() {
   const wall = state.walls.find(w => w.id === selectedWallId);
   const floor = selectedFloorKey ? state.floors.find(f => f.id === selectedFloorKey) : null;
   const floorItem = floor ? FLOOR_BY_ID[floor.mat] : null;
+  const opening = selectedOpeningId ? state.openings.find(o => o.id === selectedOpeningId) : null;
   inspectorSync = true;
   const show = (id, v) => { const el = $(id); if (el) el.hidden = !v; };
-  if (!obj && !wall && !floor) {
+  if (!obj && !wall && !floor && !opening) {
     $('inspectorEmpty').hidden = false; $('inspectorBody').hidden = true;
     $('inspectorTitle').textContent = 'Объект';
-    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false);
+    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false);
     inspectorSync = false; return;
   }
   $('inspectorEmpty').hidden = true; $('inspectorBody').hidden = false;
@@ -1146,9 +1807,16 @@ function updateInspector() {
     $('insScale').value = obj.scale ?? 1;
     $('insScaleLabel').textContent = (obj.scale ?? 1).toFixed(1).replace('.', ',');
     $('insColor').value = obj.color; $('insColorText').textContent = String(obj.color).toUpperCase();
-    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', true); show('insColorBlock', true); show('insWallBlock', false);
+    const itemMeta = OBJECT_BY_KIND[obj.kind] || meta;
+    const hasSize = !!(itemMeta.baseW && itemMeta.baseL);
+    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', true); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize);
+    if (hasSize) {
+      const ow = obj.w || itemMeta.baseW, ol = obj.l || itemMeta.baseL;
+      $('insObjWM').value = Math.floor(ow + 1e-6); $('insObjWCm').value = Math.min(99, Math.max(0, Math.round((ow - Math.floor(ow + 1e-6)) * 100)));
+      $('insObjLM').value = Math.floor(ol + 1e-6); $('insObjLCm').value = Math.min(99, Math.max(0, Math.round((ol - Math.floor(ol + 1e-6)) * 100)));
+    }
     $('insDelete').textContent = 'Удалить объект';
-    $('insNote').textContent = 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.';
+    $('insNote').textContent = hasSize ? 'Транспорт: ширина и длина задаются точно в метрах и сантиметрах. Перетаскивайте мышью, колесо под предметом — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.';
   } else if (wall) {
     const wItem = CATALOG.find(x => x.cat === 'walls' && x.color === wall.color);
     const { len, angle } = wallLengthAngle(wall);
@@ -1158,14 +1826,24 @@ function updateInspector() {
     $('insWallM').value = Math.floor(len + 1e-6);
     $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
     $('insWallAngle').value = Math.round(angle);
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false);
     $('insDelete').textContent = 'Удалить стену';
     $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
+  } else if (opening) {
+    const isDoor = opening.type === 'door';
+    $('inspectorTitle').textContent = isDoor ? 'Дверь' : 'Окно';
+    $('insKind').textContent = opening.name || (isDoor ? 'Дверь' : 'Окно');
+    $('insOpeningWM').value = Math.floor(opening.width + 1e-6); $('insOpeningWCm').value = Math.min(99, Math.max(0, Math.round((opening.width - Math.floor(opening.width + 1e-6)) * 100)));
+    $('insOpeningHM').value = Math.floor(opening.height + 1e-6); $('insOpeningHCm').value = Math.min(99, Math.max(0, Math.round((opening.height - Math.floor(opening.height + 1e-6)) * 100)));
+    $('insColor').value = opening.color || '#2b2d31'; $('insColorText').textContent = String(opening.color || '#2b2d31').toUpperCase();
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false);
+    $('insDelete').textContent = isDoor ? 'Удалить дверь' : 'Удалить окно';
+    $('insNote').textContent = 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Дверь или окно привязаны к стене.';
   } else {
     const w = Math.abs(floor.x2 - floor.x1), d = Math.abs(floor.z2 - floor.z1);
     $('inspectorTitle').textContent = 'Пол';
     $('insKind').textContent = floorItem ? `Пол · ${floorItem.name} · ${w.toFixed(2).replace('.', ',')}×${d.toFixed(2).replace('.', ',')} м` : 'Пол';
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false);
     $('insDelete').textContent = 'Удалить пол';
     $('insNote').textContent = 'Пол — свободная прямоугольная зона без привязки к клеткам. Размер и материал указаны в типе.';
   }
@@ -1178,7 +1856,7 @@ function updateInspectorObject(mutator, rec = true) {
   if (g) {
     g.position.set(obj.x, 0, obj.z);
     g.rotation.y = deg(obj.rot || 0);
-    g.scale.setScalar(obj.scale ?? 1);
+    const sc = objectScaleFor(obj); g.scale.set(sc.x, sc.y, sc.z);
   }
   updateSelectionVisual(); updateStats();
   if (rec) record();
@@ -1224,7 +1902,7 @@ function applyInspectorWallDims() {
   const nz = clamp(wall.z1 + Math.sin(a) * len, -HALF, HALF);
   if (Math.hypot(nx - wall.x1, nz - wall.z1) < 0.05) { updateInspector(); return; }
   wall.x2 = nx; wall.z2 = nz;
-  rebuildWalls(); updateSelectionVisual(); updateStats(); updateInspector(); record();
+  rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); updateStats(); updateInspector(); record();
   showToast('Размер стены изменён');
 }
 ['insWallM', 'insWallCm', 'insWallAngle'].forEach(id => $(id).addEventListener('change', applyInspectorWallDims));
@@ -1236,9 +1914,41 @@ $('insColor').addEventListener('input', () => {
   else if (selectedWallId) {
     const wall = state.walls.find(w => w.id === selectedWallId);
     if (wall) { wall.color = color; $('insColorText').textContent = color.toUpperCase(); rebuildWalls(); updateSelectionVisual(); }
+  } else if (selectedOpeningId) {
+    const o = state.openings.find(x => x.id === selectedOpeningId);
+    if (o) { o.color = color; $('insColorText').textContent = color.toUpperCase(); rebuildOpenings(); updateSelectionVisual(); }
   }
 });
 $('insColor').addEventListener('change', () => { if (!inspectorSync) { record(); showToast('Цвет изменён'); } });
+function applyOpeningDims() {
+  if (inspectorSync) return;
+  const o = state.openings.find(x => x.id === selectedOpeningId); if (!o) return;
+  const wm = Number(String($('insOpeningWM').value).replace(',', '.')) || 0;
+  const wc = Number(String($('insOpeningWCm').value).replace(',', '.')) || 0;
+  const hm = Number(String($('insOpeningHM').value).replace(',', '.')) || 0;
+  const hc = Number(String($('insOpeningHCm').value).replace(',', '.')) || 0;
+  const w = state.walls.find(x => x.id === o.wallId);
+  const len = w ? Math.hypot(w.x2 - w.x1, w.z2 - w.z1) : 10;
+  const nw = clamp(wm + wc / 100, 0.3, Math.max(0.3, len - 0.06));
+  const nh = clamp(hm + hc / 100, 0.4, WALL_H - (o.sill || 0));
+  o.width = nw; o.height = nh;
+  rebuildOpenings(); updateSelectionVisual(); updateStats(); updateInspector(); record();
+  showToast('Размер проёма изменён');
+}
+['insOpeningWM', 'insOpeningWCm', 'insOpeningHM', 'insOpeningHCm'].forEach(id => $(id).addEventListener('change', applyOpeningDims));
+function applyObjectSize() {
+  if (inspectorSync) return;
+  const obj = objectById(selectedId); if (!obj) return;
+  const wm = Number(String($('insObjWM').value).replace(',', '.')) || 0;
+  const wc = Number(String($('insObjWCm').value).replace(',', '.')) || 0;
+  const lm = Number(String($('insObjLM').value).replace(',', '.')) || 0;
+  const lc = Number(String($('insObjLCm').value).replace(',', '.')) || 0;
+  obj.w = clamp(wm + wc / 100, 0.3, 15);
+  obj.l = clamp(lm + lc / 100, 0.3, 20);
+  updateInspectorObject(o => {}, true); updateInspector();
+  showToast('Размеры: ' + obj.w.toFixed(2).replace('.', ',') + ' × ' + obj.l.toFixed(2).replace('.', ',') + ' м');
+}
+['insObjWM', 'insObjWCm', 'insObjLM', 'insObjLCm'].forEach(id => $(id).addEventListener('change', applyObjectSize));
 $('insDelete').addEventListener('click', deleteSelected);
 
 function rotateSelected(delta) {
@@ -1263,9 +1973,14 @@ function deleteSelected() {
     selectedId = null;
     rebuildObjects(); updateInspector();
   } else if (selectedWallId) {
-    state.walls = state.walls.filter(w => w.id !== selectedWallId);
+    const delId = selectedWallId;
+    state.walls = state.walls.filter(w => w.id !== delId);
+    state.openings = state.openings.filter(o => o.wallId !== delId);
     selectedWallId = null;
-    rebuildWalls(); updateInspector();
+    rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); updateInspector();
+  } else if (selectedOpeningId) {
+    state.openings = state.openings.filter(o => o.id !== selectedOpeningId); selectedOpeningId = null;
+    rebuildOpenings(); updateSelectionVisual(); updateInspector();
   } else if (selectedFloorKey) {
     state.floors = state.floors.filter(f => f.id !== selectedFloorKey); selectedFloorKey = null;
     rebuildFloors(); updateSelectionVisual(); updateInspector();
@@ -1276,18 +1991,20 @@ function syncInspectorButtons() {
   const hasObj = !!objectById(selectedId);
   const hasWall = !!state.walls.find(w => w.id === selectedWallId);
   const hasFloor = !!(selectedFloorKey && state.floors.some(f => f.id === selectedFloorKey));
-  $('insDelete').disabled = !(hasObj || hasWall || hasFloor);
+  const hasOpening = !!(selectedOpeningId && state.openings.some(o => o.id === selectedOpeningId));
+  $('insDelete').disabled = !(hasObj || hasWall || hasFloor || hasOpening);
   $('btnRotate').disabled = !hasObj && !(tool === 'place' && currentObject);
-  $('btnColor').disabled = !hasObj && !hasWall && !(tool === 'place' && currentObject);
+  $('btnColor').disabled = !hasObj && !hasWall && !hasOpening && !(tool === 'place' && currentObject);
 }
 
 /* ---------- history ---------- */
 function snapshot() {
-  return JSON.stringify({ walls: state.walls, floors: state.floors, objects: state.objects, nextId: state.nextId });
+  return JSON.stringify({ walls: state.walls, floors: state.floors, openings: state.openings, objects: state.objects, nextId: state.nextId });
 }
 function setStateFromData(data) {
   state.walls = Array.isArray(data.walls) ? data.walls : [];
   state.floors = Array.isArray(data.floors) ? data.floors : [];
+  state.openings = Array.isArray(data.openings) ? data.openings : [];
   state.objects = (Array.isArray(data.objects) ? data.objects : []).map(o => {
     if (typeof o.x === 'number' && typeof o.z === 'number') return o;
     return { ...o, x: cellCenter(o.cx ?? 25), z: cellCenter(o.cz ?? 25) };
@@ -1298,6 +2015,7 @@ function computeNextId() {
   let max = 0;
   state.walls.forEach(w => max = Math.max(max, w.id || 0));
   state.floors.forEach(f => max = Math.max(max, f.id || 0));
+  state.openings.forEach(o => max = Math.max(max, o.id || 0));
   state.objects.forEach(o => max = Math.max(max, o.id || 0));
   return max + 1;
 }
@@ -1307,6 +2025,7 @@ function restoreSnapshot(snapStr) {
   if (selectedId && !objectById(selectedId)) selectedId = null;
   if (selectedWallId && !state.walls.find(w => w.id === selectedWallId)) selectedWallId = null;
   if (selectedFloorKey && !state.floors.some(f => f.id === selectedFloorKey)) selectedFloorKey = null;
+  if (selectedOpeningId && !state.openings.some(o => o.id === selectedOpeningId)) selectedOpeningId = null;
   rebuildAll(); updateInspector(); syncInspectorButtons(); syncToolButtons();
   if (ghostGroup) { buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.x, ghostCell.z); }
   restoring = false;
@@ -1364,7 +2083,7 @@ function loadLocal(silent = false) {
   try {
     const data = JSON.parse(raw);
     setStateFromData(data);
-    selectedId = null; selectedWallId = null; selectedFloorKey = null;
+    selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
     rebuildAll(); updateInspector(); initHistory();
     dirty = false;
     const el = $('autosave'); el.textContent = 'Загружено из браузера'; el.classList.add('ok');
@@ -1389,7 +2108,7 @@ function importJSONFile(file) {
       const parsed = JSON.parse(reader.result);
       const data = parsed.state || parsed;
       if (!data || typeof data !== 'object' || (!Array.isArray(data.walls) && !Array.isArray(data.objects))) throw new Error('Неверный формат');
-      setStateFromData(data); selectedId = null; selectedWallId = null; selectedFloorKey = null;
+      setStateFromData(data); selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
       rebuildAll(); updateInspector(); initHistory(); markDirty();
       showToast('Проект импортирован', 'ok');
     } catch (e) { showToast('Не удалось импортировать: ' + e.message, 'error'); }
@@ -1402,8 +2121,8 @@ $('importFile').addEventListener('change', (e) => {
 });
 
 function clearPlot() {
-  state.walls = []; state.floors = []; state.objects = []; state.nextId = 1;
-  selectedId = null; selectedWallId = null; selectedFloorKey = null; wallStart = null; clearWallHelpers();
+  state.walls = []; state.floors = []; state.openings = []; state.objects = []; state.nextId = 1;
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; wallStart = null; clearWallHelpers();
   rebuildAll(); record(); updateInspector();
   showToast('Участок очищен');
 }
@@ -1412,7 +2131,7 @@ function clearPlot() {
 function updateStats() {
   const floorArea = state.floors.reduce((s, f) => s + Math.max(0, Math.abs((f.x2 - f.x1) * (f.z2 - f.z1))), 0);
   const pl = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return n + ' ' + (m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c); };
-  $('inspectorStats').textContent = `Участок ${GRID}×${GRID} · ${pl(state.walls.length, 'стена', 'стены', 'стен')} · пол ${floorArea.toFixed(1).replace('.', ',')} м² · ${pl(state.objects.length, 'объект', 'объекта', 'объектов')}`;
+  $('inspectorStats').textContent = `Участок ${GRID}×${GRID} · ${pl(state.walls.length, 'стена', 'стены', 'стен')} · ${pl(state.openings.length, 'проём', 'проёма', 'проёмов')} · пол ${floorArea.toFixed(1).replace('.', ',')} м² · ${pl(state.objects.length, 'объект', 'объекта', 'объектов')}`;
 }
 function showToast(msg, type = '') {
   const el = $('toast');
@@ -1433,6 +2152,7 @@ $('toolbar').addEventListener('click', (e) => {
     const wall = state.walls.find(w => w.id === selectedWallId);
     if (obj) { $('globalColor').value = obj.color; $('globalColor').click(); }
     else if (wall) { $('globalColor').value = wall.color; $('globalColor').click(); }
+    else if (selectedOpeningId) { const o = state.openings.find(x => x.id === selectedOpeningId); if (o) { $('globalColor').value = o.color || '#2b2d31'; $('globalColor').click(); } }
     else if (tool === 'place' && currentObject) { $('globalColor').value = currentObject.color; $('globalColor').click(); }
     else showToast('Сначала выберите объект или стену', 'warn');
   }
@@ -1448,6 +2168,7 @@ $('toolbar').addEventListener('click', (e) => {
 });
 $('globalColor').addEventListener('input', (e) => {
   const color = e.target.value;
+  if (selectedOpeningId) { const o = state.openings.find(x => x.id === selectedOpeningId); if (o) { o.color = color; rebuildOpenings(); updateSelectionVisual(); updateInspector(); } return; }
   if (selectedId) {
     const obj = objectById(selectedId); if (!obj) return;
     obj.color = color; rebuildObjects(); updateInspector();
@@ -1458,7 +2179,7 @@ $('globalColor').addEventListener('input', (e) => {
     currentObject.color = color; buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.x, ghostCell.z);
   }
 });
-$('globalColor').addEventListener('change', () => { if (selectedId || selectedWallId || (tool === 'place' && currentObject)) record(); });
+$('globalColor').addEventListener('change', () => { if (selectedId || selectedWallId || selectedOpeningId || (tool === 'place' && currentObject)) record(); });
 
 /* ---------- camera ---------- */
 function resetCamera() {
@@ -1546,11 +2267,18 @@ function deleteAtClient(e, allowStructure = true) {
     hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
   }
   if (!allowStructure) return false;
+  if (hit.type === 'opening') {
+    const idx = state.openings.findIndex(o => o.id === hit.id); if (idx < 0) return false;
+    state.openings.splice(idx, 1);
+    if (selectedOpeningId === hit.id) { selectedOpeningId = null; updateInspector(); }
+    rebuildOpenings(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
+  }
   if (hit.type === 'wall') {
     const idx = state.walls.findIndex(w => w.id === hit.id); if (idx < 0) return false;
     state.walls.splice(idx, 1);
+    state.openings = state.openings.filter(o => o.wallId !== hit.id);
     if (selectedWallId === hit.id) { selectedWallId = null; updateInspector(); }
-    rebuildWalls(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
+    rebuildWalls(); rebuildOpenings(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
   }
   if (hit.type === 'floor') {
     const idx = state.floors.findIndex(f => f.id === hit.id); if (idx < 0) return false;
@@ -1559,6 +2287,26 @@ function deleteAtClient(e, allowStructure = true) {
     rebuildFloors(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
   }
   return false;
+}
+
+function updateWallTransparency() {
+  const camX = camera.position.x, camZ = camera.position.z;
+  for (const it of wallFadeItems) {
+    const w = it.w;
+    const dx = w.x2 - w.x1, dz = w.z2 - w.z1;
+    const mx = (w.x1 + w.x2) / 2, mz = (w.z1 + w.z2) / 2;
+    const sideCam = dx * (camZ - mz) - dz * (camX - mx);
+    const sideCenter = dx * (wallsCenter.z - mz) - dz * (wallsCenter.x - mx);
+    const blocking = Math.abs(sideCenter) > 0.01 && sideCam * sideCenter < 0;
+    const target = blocking ? 0.13 : 1;
+    const tm = it.mesh.material, tr = it.trim.material;
+    tm.opacity += (target - tm.opacity) * 0.28;
+    tr.opacity += ((blocking ? 0.18 : 1) - tr.opacity) * 0.28;
+    const faded = tm.opacity < 0.92;
+    tm.depthWrite = !faded; tm.transparent = true;
+    tr.depthWrite = !faded; tr.transparent = true;
+    it.mesh.castShadow = !faded;
+  }
 }
 
 /* ---------- pointer interaction ---------- */
@@ -1573,6 +2321,12 @@ function onPointerDown(e) {
     controls.enabled = false; hammering = true; hammerDeleted = 0; hammerChanged = false;
     deleteAtClient(e, true);
     if (hammerDeleted) $('statusPill').innerHTML = 'Кувалда · удалено: ' + hammerDeleted;
+    e.preventDefault();
+    return;
+  }
+  if (tool === 'opening') {
+    controls.enabled = false;
+    updateOpeningGhost(e);
     e.preventDefault();
     return;
   }
@@ -1635,6 +2389,7 @@ function onPointerMove(e) {
   }
   if (e.pointerType === 'mouse') {
     if (tool === 'place') updateGhostFromEvent(e);
+    else if (tool === 'opening') updateOpeningGhost(e);
     else if (tool === 'wall' && wallStart) {
       const v = vertexHit(e); wallLastPoint = v;
       if (!wallExact) updateWallPreview(v);
@@ -1676,6 +2431,7 @@ function onPointerUp(e) {
     return;
   }
   const wasDown = pointerDown; pointerDown = null;
+  if (tool === 'opening') controls.enabled = true;
   if (!wasDown || wasDown.moved) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   handleTap(e);
@@ -1686,14 +2442,19 @@ function handleTap(e) {
     const v = vertexHit(e);
     if (!v || !v.inside) return;
     if (!wallStart) {
-      wallStart = { x: v.x, z: v.z }; wallExact = null; wallLastPoint = v;
+      const sp = snapWallStart(v);
+      wallStart = { x: sp.x, z: sp.z }; wallExact = null; wallLastPoint = sp;
       $('wallPanel').hidden = false; setWallPanelValues(0, 0);
-      updateWallPreview(v); syncToolButtons();
-      showToast('Начало стены: кликните конец или введите длину в панели');
+      updateWallPreview({ x: sp.x, z: sp.z }); syncToolButtons();
+      showToast(sp.snapped ? 'Начало привязано к углу стены' : 'Начало стены: кликните конец или введите длину в панели');
       return;
     }
     const end = wallExact ? wallEndFromExact(wallStart) : constrainWallEnd(wallStart, v);
     finishWall(end);
+    return;
+  }
+  if (tool === 'opening') {
+    placeOpeningFromEvent(e);
     return;
   }
   if (tool === 'place') {
@@ -1735,10 +2496,15 @@ function handleTap(e) {
       state.objects = state.objects.filter(o => o.id !== hit.id);
       if (selectedId === hit.id) selectedId = null;
       rebuildObjects(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Объект удалён');
+    } else if (hit.type === 'opening') {
+      state.openings = state.openings.filter(o => o.id !== hit.id);
+      if (selectedOpeningId === hit.id) selectedOpeningId = null;
+      rebuildOpenings(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Проём удалён');
     } else if (hit.type === 'wall') {
       state.walls = state.walls.filter(w => w.id !== hit.id);
+      state.openings = state.openings.filter(o => o.wallId !== hit.id);
       if (selectedWallId === hit.id) selectedWallId = null;
-      rebuildWalls(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Стена удалена');
+      rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Стена удалена');
     } else if (hit.type === 'floor') {
       state.floors = state.floors.filter(f => f.id !== hit.id); if (selectedFloorKey === hit.id) selectedFloorKey = null;
       rebuildFloors(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Пол удалён');
@@ -1751,6 +2517,7 @@ function handleTap(e) {
     else if (hit.type === 'object') selectObject(hit.id);
     else if (hit.type === 'wall') selectWall(hit.id);
     else if (hit.type === 'floor') selectFloor(hit.id);
+    else if (hit.type === 'opening') selectOpening(hit.id);
   }
 }
 
@@ -1809,17 +2576,20 @@ function closeMobilePanels(hideInspector = true) {
 }
 $('catalogClose').addEventListener('click', () => $('catalogPanel').classList.remove('open'));
 $('inspectorClose').addEventListener('click', () => $('inspectorPanel').classList.remove('open'));
-$('mobCatalog').addEventListener('click', () => { if ($('catalogPanel').classList.contains('open')) $('catalogPanel').classList.remove('open'); else openCatalog(); });
-$('mobInspector').addEventListener('click', () => { if ($('inspectorPanel').classList.contains('open')) $('inspectorPanel').classList.remove('open'); else openInspector(); });
+
 
 /* ---------- demo / init ---------- */
 function demoState() {
   const walls = [], floors = [], objects = [];
   let id = 1;
-  const wallColor = '#eee9df';
+  const wallColor = '#e4dac8';
   const rect = [[-3, -3, 4, -3], [4, -3, 4, 4], [4, 4, -3, 4], [-3, 4, -3, -3]];
   rect.forEach(([x1, z1, x2, z2]) => walls.push({ id: id++, x1, z1, x2, z2, color: wallColor }));
   floors.push({ id: id++, x1: -3, z1: -3, x2: 4, z2: 4, mat: 'floor_oak' });
+  const openings = [
+    { id: id++, cat: 'doors', type: 'door', style: 'office_glass', name: 'Дверь офисная стеклянная', color: '#2b2d31', width: 0.9, height: 2.1, sill: 0, wallId: 1, t: 0.28 },
+    { id: id++, cat: 'windows', type: 'window', style: 'panoramic', name: 'Окно панорамное', color: '#34383d', width: 2.0, height: 1.45, sill: 0.85, wallId: 4, t: 0.5 }
+  ];
   const add = (kind, cx, cz, rot = 0, color = null, scale = 1) => objects.push({ id: id++, kind, x: cellCenter(cx), z: cellCenter(cz), rot, scale, color: color || OBJECT_META[kind].color });
   add('table_rect', 25, 24);
   add('chair', 25, 25, 180);
@@ -1830,7 +2600,7 @@ function demoState() {
   add('rug_rect', 26, 25);
   add('vase', 24, 25);
   add('plant_fig', 27, 26);
-  return { walls, floors, objects, nextId: id };
+  return { walls, floors, openings, objects, nextId: id };
 }
 function initState() {
   let loaded = false;
@@ -1849,7 +2619,7 @@ function initState() {
   } else {
     dirty = false;
   }
-  selectedId = null; selectedWallId = null; selectedFloorKey = null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
   rebuildAll(); updateInspector(); initHistory();
   if (window.innerWidth > 900) {
     $('catalogPanel').classList.remove('open'); $('inspectorPanel').classList.remove('open');
@@ -1882,6 +2652,7 @@ function animate() {
     ghostGroup.scale.setScalar(ghostScale);
   }
   positionRotationWheel();
+  updateWallTransparency();
   renderer.render(scene, camera);
 }
 
@@ -1903,6 +2674,8 @@ window.addEventListener('beforeunload', () => {
 });
 
 /* ---------- start ---------- */
+renderCatalogMenu();
+setCatalogVisible(true);
 initState();
 animate();
 
@@ -1913,8 +2686,10 @@ window.__build = {
   setTool, selectObject, chooseCatalog, placeObjectAt, addWallSegment, setTool,
   undo, redo, saveLocal, loadLocal, exportJSON, clearPlot, rotateSelected,
   pickObject, pickAny, groundHit, vertexHit, renderCatalog, demoState, setStateFromData, buildObject,
-  selectWall, selectFloor, clearSelection, updateInspector, syncInspectorButtons,
+  selectWall, selectFloor, selectOpening, clearSelection, updateInspector, syncInspectorButtons, placeOpeningFromEvent, rebuildOpenings,
   get OBJECT_META() { return OBJECT_META; },
+  get wallFadeItems() { return wallFadeItems; },
+  openCatalogSection, showCatalogMenu, placeOpeningFromEvent,
   get CATALOG() { return CATALOG; },
   rebuildAll, record, initHistory, resetCamera, topView,
   get currentFloor() { return currentFloor; },

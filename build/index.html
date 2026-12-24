@@ -18,6 +18,8 @@
     </div>
     <div class="toolbar-wrap">
       <div class="toolbar" id="toolbar" role="toolbar" aria-label="Инструменты">
+        <button type="button" class="tool catalog-toggle" id="catalogToggle" title="Открыть / скрыть каталог"><span class="ico">☰</span><span>Каталог</span></button>
+        <span class="toolbar-sep"></span>
         <button type="button" class="tool active" data-tool="select" id="toolSelect" title="Выбор (H)"><span class="ico">↖</span><span>Выбор</span></button>
         <button type="button" class="tool" data-tool="wall" id="toolWall" title="Стена (B)"><span class="ico">▥</span><span>Стена</span></button>
         <button type="button" class="tool" data-tool="floor" id="toolFloor" title="Пол (F)"><span class="ico">▦</span><span>Пол</span></button>
@@ -48,25 +50,21 @@
 
     <aside class="panel catalog-panel" id="catalogPanel">
       <div class="panel-head">
-        <div>
-          <div class="kicker">Каталог</div>
-          <h2>Постройка</h2>
+        <div class="panel-head-title">
+          <button type="button" class="panel-back" id="catBack" aria-label="Назад к разделам" hidden>←</button>
+          <div>
+            <div class="kicker">Каталог</div>
+            <h2 id="catalogTitle">Разделы</h2>
+          </div>
         </div>
-        <button type="button" class="panel-close" id="catalogClose" aria-label="Закрыть каталог">×</button>
+        <button type="button" class="panel-close" id="catalogClose" aria-label="Скрыть каталог">×</button>
       </div>
-      <div class="search-wrap"><input type="search" id="catalogSearch" placeholder="Поиск объекта…" autocomplete="off"></div>
-      <div class="cat-tabs" id="catTabs">
-        <button type="button" class="cat-tab active" data-cat="walls">Стены</button>
-        <button type="button" class="cat-tab" data-cat="floors">Полы</button>
-        <button type="button" class="cat-tab" data-cat="tables">Столы</button>
-        <button type="button" class="cat-tab" data-cat="chairs">Стулья</button>
-        <button type="button" class="cat-tab" data-cat="soft">Мягкая</button>
-        <button type="button" class="cat-tab" data-cat="storage">Хранение</button>
-        <button type="button" class="cat-tab" data-cat="decor">Декор</button>
-        <button type="button" class="cat-tab" data-cat="light">Свет</button>
+      <div class="catalog-menu" id="catalogMenu"></div>
+      <div class="catalog-sub" id="catalogSub" hidden>
+        <div class="search-wrap"><input type="search" id="catalogSearch" placeholder="Поиск в разделе…" autocomplete="off"></div>
+        <div class="cat-hint" id="catHint"></div>
+        <div class="catalog-grid" id="catalogGrid"></div>
       </div>
-      <div class="cat-hint" id="catHint">Выберите материал стены, кликните начало и конец на плане — или введите точную длину в метрах и сантиметрах.</div>
-      <div class="catalog-grid" id="catalogGrid"></div>
     </aside>
 
     <aside class="panel inspector-panel" id="inspectorPanel">
@@ -90,6 +88,22 @@
           <label class="field-block">Угол
             <div class="dim-row"><input type="number" id="insWallAngle" min="0" max="359" step="1"><span>°</span></div>
           </label>
+        </div>
+        <div class="wall-dims" id="insOpeningBlock" hidden>
+          <div class="field-block">Ширина проёма
+            <div class="dim-row"><input type="number" id="insOpeningWM" min="0" max="20" step="1"><span>м</span><input type="number" id="insOpeningWCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block">Высота проёма
+            <div class="dim-row"><input type="number" id="insOpeningHM" min="0" max="10" step="1"><span>м</span><input type="number" id="insOpeningHCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+        </div>
+        <div class="wall-dims" id="insTransportBlock" hidden>
+          <div class="field-block">Ширина
+            <div class="dim-row"><input type="number" id="insObjWM" min="0" max="10" step="1"><span>м</span><input type="number" id="insObjWCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block">Длина
+            <div class="dim-row"><input type="number" id="insObjLM" min="0" max="20" step="1"><span>м</span><input type="number" id="insObjLCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
         </div>
         <div class="field-grid" id="insPosFields">
           <label>X (м)<input type="number" id="insX" min="-24.75" max="24.75" step="0.1"></label>
