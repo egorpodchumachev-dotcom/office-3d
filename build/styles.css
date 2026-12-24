@@ -429,3 +429,39 @@ body.view-only .level-switch { display: inline-flex !important; }
 
 .level-btn.underlay-btn { margin-left: 3px; padding: 0 8px; font-size: 10px; }
 .level-btn.underlay-btn.active { background: #2f6fa5; color: #fff; box-shadow: 0 2px 6px rgba(47, 111, 165, 0.28); }
+
+/* ---------- 3D-прогулка, размеры, проекты ---------- */
+.walk-tool.active { background: #2f6fa5 !important; color: #fff !important; }
+#btnDims.active { background: #1f4f7a; color: #fff; }
+body.walk-active .catalog-panel,
+body.walk-active .inspector-panel,
+body.walk-active .bottombar,
+body.walk-active .wall-panel,
+body.walk-active .rot-wheel,
+body.walk-active .mobile-tabs,
+body.walk-active .level-switch,
+body.walk-active .status-pill { display: none !important; }
+body.walk-active .topbar { display: none !important; }
+.walk-hud { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+.walk-crosshair { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid rgba(255,255,255,.85); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.2); }
+.walk-crosshair::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #E9001C; border-radius: 50%; }
+.walk-tip { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); background: rgba(25,24,22,.82); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+.walk-tip b { color: #ffd2d6; }
+.walk-exit { position: absolute; right: 22px; top: 20px; pointer-events: auto; background: #fff; color: #1f1e1c; border: none; border-radius: 999px; padding: 10px 18px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+.walk-exit:hover { background: #E9001C; color: #fff; }
+.projects-modal { max-width: 720px; width: calc(100vw - 32px); }
+.project-save-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.project-save-row input { flex: 1; border: 1px solid #d9d2c7; border-radius: 10px; padding: 11px 13px; font-size: 14px; background: #fff; color: #1f1e1c; }
+.project-list { max-height: 360px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.project-row { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid #e3ddd3; border-radius: 12px; background: #fff; }
+.project-row-main { flex: 1; min-width: 0; }
+.project-row-name { font-weight: 700; font-size: 14px; color: #1f1e1c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-row-meta { font-size: 12px; color: #8a8277; margin-top: 3px; }
+.project-row button { border: none; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; background: #f2eee7; color: #37332d; }
+.project-row button.open:hover { background: #E9001C; color: #fff; }
+.project-row button.del:hover { background: #f6d7d9; color: #9b1727; }
+.project-empty { text-align: center; color: #8a8277; font-size: 13px; padding: 26px 10px; border: 1px dashed #d9d2c7; border-radius: 12px; }
+.project-note { margin-top: 12px; font-size: 12px; color: #8a8277; }
+@media (max-width: 900px) {
+  .walk-tip { font-size: 11px; white-space: normal; text-align: center; width: calc(100vw - 32px); border-radius: 14px; }
+}

@@ -55,6 +55,9 @@
         <span class="toolbar-sep"></span>
         <button type="button" class="tool" data-action="camera" id="btnCamera" title="Сбросить камеру"><span class="ico">⌂</span><span>Камера</span></button>
         <button type="button" class="tool" data-action="top" id="btnTop" title="Вид сверху"><span class="ico">⬒</span><span>Сверху</span></button>
+        <button type="button" class="tool" data-action="dims" id="btnDims" title="Показать/скрыть размеры на плане"><span class="ico">↔</span><span>Размеры</span></button>
+        <button type="button" class="tool walk-tool" data-action="walk" id="btnWalk" title="Вид от первого лица — прогулка по объекту"><span class="ico">👁</span><span>3D-прогулка</span></button>
+        <button type="button" class="tool" data-action="projects" id="btnProjects" title="Мои проекты"><span class="ico">🗂</span><span>Проекты</span></button>
         <button type="button" class="tool" data-action="clear" id="btnClear" title="Очистить участок"><span class="ico">⌫</span><span>Очистить</span></button>
       </div>
     </div>
@@ -155,6 +158,7 @@
         <label class="field-block" id="insColorBlock">Цвет
           <div class="color-row"><input type="color" id="insColor" value="#8b6a45"><span id="insColorText">#8b6a45</span></div>
         </label>
+        <button type="button" class="move-btn" id="insDuplicate">⧉ Дублировать</button>
         <button type="button" class="danger-btn" id="insDelete">Удалить</button>
         <div class="ins-note" id="insNote">Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.</div>
       </div>
@@ -183,6 +187,11 @@
         <circle cx="50" cy="50" r="7" fill="#E9001C"/>
         <circle cx="50" cy="50" r="2.2" fill="#fff"/>
       </svg>
+    </div>
+    <div class="walk-hud" id="walkHud" hidden>
+      <div class="walk-crosshair"></div>
+      <div class="walk-tip"><b>WASD</b> — идти · <b>Мышь</b> — смотреть · <b>Shift</b> — быстрее · <b>Esc</b> — выйти</div>
+      <button type="button" class="walk-exit" id="walkExit">Выйти из прогулки</button>
     </div>
     <div class="status-pill" id="statusPill">Выбор</div>
     <div class="toast" id="toast"></div>
@@ -292,6 +301,30 @@
         <button type="button" class="calc-btn" id="shareClose2">Закрыть</button>
         <button type="button" class="calc-btn calc-primary" id="shareCopy">Копировать ссылку</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="projectsModal" hidden>
+  <div class="calc-modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle">
+    <div class="calc-head">
+      <div>
+        <div class="kicker">Проекты</div>
+        <h2 id="projectsTitle">Мои проекты</h2>
+      </div>
+      <button type="button" class="calc-close" id="projectsClose" aria-label="Закрыть">×</button>
+    </div>
+    <div class="calc-body">
+      <div class="project-save-row">
+        <input type="text" id="projectName" placeholder="Название проекта (например, Офис на Зацепе)" autocomplete="off">
+        <button type="button" class="calc-btn calc-primary" id="projectSave">Сохранить текущий</button>
+      </div>
+      <div class="project-list" id="projectList"></div>
+      <div class="project-note" id="projectNote">Проекты хранятся в этом браузере. Текущая работа по-прежнему автосохраняется.</div>
+    </div>
+    <div class="calc-foot">
+      <button type="button" class="calc-btn" id="projectNew">Новый проект</button>
+      <button type="button" class="calc-btn" id="projectsClose2">Закрыть</button>
     </div>
   </div>
 </div>
