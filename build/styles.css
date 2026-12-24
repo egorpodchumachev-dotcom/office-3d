@@ -146,6 +146,11 @@ button:disabled { opacity: 0.38; cursor: default; pointer-events: none; }
   background: #fff5f6; color: #b4001a; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
 }
 .danger-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.move-btn {
+  width: 100%; height: 36px; margin-top: 4px; border-radius: 10px; border: 1px solid #24262a;
+  background: #24262a; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.move-btn:hover { background: var(--red); border-color: var(--red); }
 .ins-note { font-size: 10px; line-height: 1.45; color: var(--dim); }
 .inspector-stats { flex: 0 0 auto; margin-top: auto; padding: 10px 16px 13px; border-top: 1px solid var(--line-2); font-size: 10px; color: var(--muted); line-height: 1.35; }
 

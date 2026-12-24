@@ -220,7 +220,7 @@ let ghostRot = 0, ghostScale = 1;
 let wallStart = null, wallHover = null, wallExact = null, wallLastPoint = null;
 let floorDraw = null, floorPreview = null;
 let painting = false, paintBefore = null, paintChanged = false;
-let dragging = null, draggingOpening = null, pointerDown = null;
+let dragging = null, draggingOpening = null, pointerDown = null, movingOpening = null;
 let history = [], histIndex = -1, restoring = false;
 let dirty = false, autosaveTimer = null;
 let currentCat = 'walls';
@@ -809,11 +809,24 @@ function buildLamp(g, kind, main, darkWood, metal, white, dark) {
     addSphere(g, 0.06, new THREE.MeshBasicMaterial({ color: 0xffe2b0 }), 0, 0.82, 0);
     addLight(g, 0xffc98a, 0.86, 2.6);
   } else if (kind === 'lamp_arc') {
-    addCyl(g, 0.2, 0.24, 0.06, dark, -0.35, 0.03, 0, 24);
-    addCyl(g, 0.025, 0.03, 1.65, metal, -0.35, 0.84, 0, 12);
-    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.025, 10, 28, Math.PI / 2), metal); arc.rotation.y = Math.PI / 2; arc.position.set(-0.35, 1.65, 0); arc.rotation.z = -Math.PI / 2; arc.castShadow = true; g.add(arc);
-    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.25, 0.26, 24, 1, true), shadeMat()); sh.position.set(0.2, 1.85, 0); sh.castShadow = true; g.add(sh);
-    addLight(g, 0xffc98a, 1.75, 4.2);
+    // устойчивое основание и стойка
+    addCyl(g, 0.24, 0.28, 0.055, dark, -0.35, 0.028, 0, 28);
+    addCyl(g, 0.18, 0.2, 0.025, metal, -0.35, 0.066, 0, 24);
+    addCyl(g, 0.032, 0.038, 1.56, metal, -0.35, 0.84, 0, 16);
+    addCyl(g, 0.045, 0.045, 0.09, dark, -0.35, 1.61, 0, 16);
+    // плавная дуга-стрела от стойки к плафону
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.35, 1.58, 0), new THREE.Vector3(-0.35, 1.9, 0), new THREE.Vector3(-0.24, 2.1, 0),
+      new THREE.Vector3(0.02, 2.16, 0), new THREE.Vector3(0.26, 2.05, 0), new THREE.Vector3(0.34, 1.84, 0), new THREE.Vector3(0.34, 1.77, 0)
+    ]);
+    const arm = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.027, 12, false), metal); arm.castShadow = true; arm.receiveShadow = true; g.add(arm);
+    // держатель и абажур, подвешенный на конце дуги
+    addCyl(g, 0.045, 0.055, 0.06, dark, 0.34, 1.745, 0, 16);
+    addCyl(g, 0.03, 0.03, 0.1, metal, 0.34, 1.69, 0, 12);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.25, 0.27, 32, 1, true), shadeMat(0.55)); shade.position.set(0.34, 1.59, 0); shade.castShadow = true; g.add(shade);
+    const shadeTop = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.012, 8, 24), metal); shadeTop.rotation.x = Math.PI / 2; shadeTop.position.set(0.34, 1.725, 0); g.add(shadeTop);
+    addSphere(g, 0.065, new THREE.MeshBasicMaterial({ color: 0xffe7bd }), 0.34, 1.56, 0);
+    addLight(g, 0xffc98a, 1.56, 4.4);
   } else if (kind === 'lamp_tripod') {
     [[-0.28, -0.1], [0.28, -0.1], [0, 0.28]].forEach(([x, z], i) => {
       const l = addCyl(g, 0.022, 0.028, 1.35, darkWood, x, 0.65, z, 10);
@@ -1127,13 +1140,20 @@ function buildOpening(o, ghost = false) {
     add(0.06, h - ft * 2, depth - 0.02, darkFrame, 0, base + h / 2, 0);
     addHandle(w / 2 - ft - 0.11, base + h * 0.47, 0.11);
   } else if (style === 'round') {
-    const r = Math.min(w, h) / 2;
-    const cy = base + h / 2;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(r - ft / 2, ft / 2, 14, 40), frameMat); ring.position.set(0, cy, 0); ring.castShadow = true; g.add(ring);
-    const pane = new THREE.Mesh(new THREE.CircleGeometry(r - ft, 40), glass); pane.position.set(0, cy, 0); g.add(pane);
+    const rx = Math.max(0.16, w / 2), ry = Math.max(0.16, h / 2), cy = base + h / 2;
+    const irx = Math.max(0.08, rx - ft), iry = Math.max(0.08, ry - ft);
+    const shape = new THREE.Shape(); shape.absellipse(0, 0, rx, ry, 0, Math.PI * 2, false, 0);
+    const hole = new THREE.Path(); hole.absellipse(0, 0, irx, iry, 0, Math.PI * 2, true, 0); shape.holes.push(hole);
+    const ringGeo = new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: false, curveSegments: 64 }); ringGeo.translate(0, 0, -depth / 2);
+    const ring = new THREE.Mesh(ringGeo, frameMat); ring.position.set(0, cy, 0); ring.castShadow = true; ring.receiveShadow = true; g.add(ring);
+    const paneMat = ghost ? frameMat : glass;
+    const pane = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, depth - 0.03, 56), paneMat);
+    pane.rotation.x = Math.PI / 2; pane.scale.set(irx, 1, iry); pane.position.set(0, cy, 0); pane.castShadow = false; g.add(pane);
+    addBox(g, 0.04, iry * 2, depth - 0.015, frameMat, 0, cy, 0);
+    addBox(g, irx * 2, 0.04, depth - 0.015, frameMat, 0, cy, 0);
     if (!ghost) {
-      addBox(g, 0.035, r * 2 - ft, 0.04, frameMat, 0, cy, 0);
-      addBox(g, r * 2 - ft, 0.035, 0.04, frameMat, 0, cy, 0);
+      const innerTrim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.016, 8, 60), frameMat);
+      innerTrim.rotation.x = 0; innerTrim.scale.set(irx, iry, 1); innerTrim.position.set(0, cy, depth / 2 - 0.005); g.add(innerTrim);
     }
   } else {
     /* окна: office, panoramic, full, wide, strip, narrow, sliding, vitrage */
@@ -1245,138 +1265,446 @@ function buildShowcase(g, kind, main, darkWood, metal, white, dark) {
 
 /* ---------- транспорт ---------- */
 function buildTransport(g, kind, main, darkWood, metal, white, dark) {
-  const tire = mat('#1c1d1f', 0.92, 0.0);
-  const rim = mat('#b9bdc2', 0.3, 0.8);
-  const seat = mat('#222326', 0.82, 0.0);
-  const chrome = mat('#c7ccd2', 0.22, 0.9);
-  const glass = glassMaterial(0.35, '#c3dde8');
-  const addWheel = (x, z, r = 0.31, width = 0.13) => {
-    const tireM = new THREE.Mesh(new THREE.TorusGeometry(r * 0.76, r * 0.24, 14, 30), tire);
-    tireM.rotation.y = Math.PI / 2; tireM.position.set(x, r, z); tireM.castShadow = true; tireM.receiveShadow = true; g.add(tireM);
-    const rimM = addCyl(g, r * 0.58, r * 0.58, width, rim, x, r, z, 22); rimM.rotation.z = Math.PI / 2;
-    const hub = addCyl(g, r * 0.16, r * 0.16, width + 0.03, chrome, x, r, z, 14); hub.rotation.z = Math.PI / 2;
-    for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; addBox(g, width + 0.02, 0.025, r * 0.95, rim, x, r, z).rotation.x = a; }
+  const tire = mat('#17181b', 0.94, 0.02);
+  const rubber = mat('#24262a', 0.9, 0.03);
+  const chrome = mat('#d6dadd', 0.16, 0.92);
+  const steel = mat('#959ba1', 0.32, 0.85);
+  const darkMetal = mat('#25272b', 0.42, 0.55);
+  const engineMat = mat('#35383d', 0.46, 0.6);
+  const leather = mat('#221c18', 0.82, 0.02);
+  const brownLeather = mat('#6d4b31', 0.8, 0.02);
+  const cream = mat('#efe9da', 0.55, 0.08);
+  const gold = mat('#c8a24c', 0.28, 0.82);
+  const whiteLamp = new THREE.MeshStandardMaterial({ color: 0xfff8e8, emissive: 0xfff2d2, emissiveIntensity: 1.05, roughness: 0.22, metalness: 0.05 });
+  const redLamp = new THREE.MeshStandardMaterial({ color: 0xc91f20, emissive: 0xd62222, emissiveIntensity: 0.95, roughness: 0.3 });
+  const orangeLamp = new THREE.MeshStandardMaterial({ color: 0xe08a22, emissive: 0xe08a22, emissiveIntensity: 0.55, roughness: 0.35 });
+  const glass = glassMaterial(0.32, '#c3dde8');
+  const treadBlocks = (grp, r, width, count, big = false) => {
+    for (let i = 0; i < count; i++) {
+      const a = i * Math.PI * 2 / count;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(width * 1.04, r * (big ? 0.09 : 0.06), r * (big ? 0.17 : 0.11)), rubber);
+      b.position.set(0, Math.cos(a) * r * 0.985, Math.sin(a) * r * 0.985);
+      b.rotation.x = a; b.castShadow = false; grp.add(b);
+    }
+  };
+  const addWheel = (x, z, r = 0.31, width = 0.13, big = false) => {
+    const grp = new THREE.Group(); grp.position.set(x, r, z); g.add(grp);
+    const tireM = new THREE.Mesh(new THREE.TorusGeometry(r * 0.76, r * 0.24, 16, 38), tire); tireM.rotation.y = Math.PI / 2; tireM.castShadow = true; tireM.receiveShadow = true; grp.add(tireM);
+    // обод
+    const rimM = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.5, width * 0.78, 26), steel); rimM.rotation.z = Math.PI / 2; rimM.castShadow = true; grp.add(rimM);
+    const rimIn = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.4, r * 0.4, width * 0.84, 26), darkMetal); rimIn.rotation.z = Math.PI / 2; grp.add(rimIn);
+    // спицы / диски
+    const spokeCount = big ? 5 : 6;
+    for (let i = 0; i < spokeCount; i++) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(width * 0.55, r * 0.95, r * 0.09), chrome);
+      sp.rotation.x = i * Math.PI / spokeCount; sp.castShadow = true; grp.add(sp);
+    }
+    // тормозной диск и ступица
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.34, r * 0.34, 0.018, 24), gold); disc.rotation.z = Math.PI / 2; disc.position.x = width * 0.54; grp.add(disc);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.15, r * 0.15, width + 0.05, 16), chrome); hub.rotation.z = Math.PI / 2; hub.castShadow = true; grp.add(hub);
+    treadBlocks(grp, r, width, big ? 18 : 12, big);
+    return grp;
+  };
+  const tubePts = (pts, radius, m, seg = 28) => {
+    const curve = new THREE.CatmullRomCurve3(pts.map(v => new THREE.Vector3(v[0], v[1], v[2])));
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, seg, radius, 10, false), m); mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); return mesh;
+  };
+  const fenderArc = (x, z, r, arc, tube, m, lift = 0.06, width = 1) => {
+    const f = new THREE.Mesh(new THREE.TorusGeometry(r + lift, tube, 10, 28, arc), m);
+    f.rotation.y = Math.PI / 2; f.position.set(x, r, z); f.castShadow = true; f.receiveShadow = true; g.add(f); return f;
+  };
+  const spring = (x1, y1, z1, x2, y2, z2, cm = gold, radius = 0.04) => {
+    addTube(g, x1, y1, z1, x2, y2, z2, radius * 0.5, chrome, 10);
+    for (let i = 0; i < 5; i++) {
+      const k = i / 5, px = x1 + (x2 - x1) * k, py = y1 + (y2 - y1) * k, pz = z1 + (z2 - z1) * k;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.009, 6, 16), cm); ring.rotation.x = Math.PI / 2; ring.position.set(px, py, pz); g.add(ring);
+    }
   };
   if (kind.startsWith('moto')) {
-    const long = kind === 'moto_cruiser' ? 2.45 : kind === 'moto_sport' ? 2.05 : 2.15;
-    const wr = kind === 'moto_cruiser' ? 0.34 : 0.31;
-    const fz = -long / 2 + wr + 0.05, rz = long / 2 - wr - 0.02;
-    addWheel(0, fz, wr, 0.13); addWheel(0, rz, wr + 0.015, 0.16);
-    if (kind === 'moto_sport') {
-      addBox(g, 0.36, 0.34, 0.72, main, 0, 0.62, 0.05);
-      addBox(g, 0.32, 0.26, 0.5, main, 0, 0.86, -0.32);
-      const fair = addBox(g, 0.42, 0.36, 0.44, main, 0, 0.52, -0.62); fair.rotation.x = 0.28;
-      addBox(g, 0.34, 0.08, 0.52, seat, 0, 0.94, 0.36);
-      const screen = addBox(g, 0.3, 0.28, 0.03, glass, 0, 1.02, -0.52); screen.rotation.x = -0.6;
+    const sport = kind === 'moto_sport', cruiser = kind === 'moto_cruiser';
+    const long = cruiser ? 2.45 : sport ? 2.05 : 2.15;
+    const wr = cruiser ? 0.34 : sport ? 0.32 : 0.31;
+    const fz = -long / 2 + wr + 0.05, rz = long / 2 - wr - 0.025;
+    addWheel(0, fz, wr, cruiser ? 0.125 : 0.12);
+    addWheel(0, rz, wr + (cruiser ? 0.025 : 0.015), cruiser ? 0.19 : 0.165);
+    const forkTopZ = fz + (cruiser ? 0.62 : sport ? 0.44 : 0.36);
+    const frameCol = sport ? darkMetal : (cruiser ? darkMetal : mat('#202226', 0.45, 0.55));
+    // двигатель
+    addBox(g, 0.33, 0.3, 0.42, engineMat, 0, 0.5, -0.06);
+    addBox(g, 0.28, 0.24, 0.3, steel, 0, 0.63, -0.15);
+    for (let i = 0; i < 5; i++) addBox(g, 0.325, 0.016, 0.27, mat('#5a5f66', 0.38, 0.65), 0, 0.545 + i * 0.045, -0.15);
+    [-0.175, 0.175].forEach(x => {
+      const cover = addCyl(g, 0.115, 0.115, 0.055, cruiser ? chrome : engineMat, x, 0.49, -0.07, 22); cover.rotation.z = Math.PI / 2;
+      const cap = addCyl(g, 0.048, 0.048, 0.07, chrome, x * 1.12, 0.49, -0.07, 16); cap.rotation.z = Math.PI / 2;
+    });
+    addCyl(g, 0.075, 0.075, 0.12, chrome, 0.19, 0.58, 0.04, 18).rotation.z = Math.PI / 2;
+    // рама
+    addTube(g, 0, 0.58, -0.32, 0, 0.98, forkTopZ - 0.04, 0.032, frameCol);
+    addTube(g, 0, 0.58, -0.32, 0, 0.42, 0.18, 0.03, frameCol);
+    addTube(g, 0, 0.95, forkTopZ - 0.04, 0, 0.42, 0.2, 0.03, frameCol);
+    addTube(g, 0, 0.42, 0.18, 0, 0.56, rz - 0.18, 0.028, frameCol);
+    [-0.15, 0.15].forEach(x => {
+      addTube(g, x, 0.48, rz - 0.2, x, 0.5, -0.04, 0.024, frameCol);
+      addTube(g, x, 0.5, -0.04, x, wr + 0.015, rz, 0.03, frameCol);
+      spring(x, 0.58, rz - 0.36, x * 0.8, 0.78, rz - 0.3, cruiser ? chrome : gold, 0.032);
+      addBox(g, 0.03, 0.035, 0.5, frameCol, x * 0.9, wr + 0.07, (rz - 0.2) / 2, 0).rotation.x = 0.06;
+    });
+    // цепь и звезда
+    addCyl(g, 0.095, 0.095, 0.022, steel, 0.17, wr, rz, 18).rotation.z = Math.PI / 2;
+    addBox(g, 0.025, 0.03, Math.abs(rz - 0.2) * 0.9, mat('#33363a', 0.6, 0.4), 0.18, 0.47, (rz + 0.15) / 2, 0).rotation.x = -0.09;
+    // вилка
+    [-0.105, 0.105].forEach(x => {
+      addTube(g, x, wr, fz, x, 0.63, fz + (forkTopZ - fz) * 0.33, 0.038, darkMetal);
+      addTube(g, x, 0.62, fz + (forkTopZ - fz) * 0.34, x, 1.0, forkTopZ, 0.027, chrome);
+      addCyl(g, 0.052, 0.048, 0.05, chrome, x, 0.6, fz + (forkTopZ - fz) * 0.33, 14);
+      addCyl(g, 0.055, 0.052, 0.035, darkMetal, x, wr, fz, 14).rotation.z = Math.PI / 2;
+    });
+    addBox(g, 0.3, 0.055, 0.11, darkMetal, 0, 0.95, forkTopZ - 0.02).rotation.x = -0.25;
+    addBox(g, 0.28, 0.045, 0.09, darkMetal, 0, 0.7, fz + (forkTopZ - fz) * 0.42).rotation.x = -0.25;
+    // крылья
+    if (cruiser) {
+      fenderArc(0, fz, wr, Math.PI * 0.95, 0.032, chrome, 0.055);
+      fenderArc(0, rz, wr + 0.01, Math.PI * 0.62, 0.03, main, 0.075);
+      addBox(g, 0.24, 0.035, 0.46, main, 0, wr + 0.065, rz + 0.02);
+    } else if (sport) {
+      fenderArc(0, fz, wr, Math.PI * 0.8, 0.028, main, 0.045);
+      fenderArc(0, rz, wr + 0.015, Math.PI * 0.48, 0.028, darkMetal, 0.045);
     } else {
-      const tank = addSphere(g, 0.28, main, 0, 0.78, -0.18, 1.02, 0.78, 1.55); tank.rotation.x = 0.05;
-      addBox(g, 0.3, 0.26, 0.62, main, 0, 0.86, 0.42);
-      addBox(g, 0.3, 0.12, 0.62, seat, 0, 0.96, 0.4);
-      addBox(g, 0.26, 0.22, 0.4, dark, 0, 0.54, 0.02);
-      if (kind === 'moto_cruiser') {
-        const tank2 = addSphere(g, 0.26, main, 0, 0.74, -0.05, 1.0, 0.95, 1.7);
-        addBox(g, 0.34, 0.18, 0.78, seat, 0, 0.78, 0.38);
-        addBox(g, 0.36, 0.18, 0.34, main, 0, 0.58, 1.02);
-        const rf = addBox(g, 0.3, 0.12, 0.55, main, 0, 0.7, rz); rf.rotation.x = -0.1;
-        addBox(g, 0.16, 0.22, 0.5, chrome, 0.24, 0.34, 0.55);
-        addBox(g, 0.16, 0.22, 0.5, chrome, -0.24, 0.34, 0.55);
+      fenderArc(0, fz, wr, Math.PI * 0.92, 0.03, chrome, 0.05);
+      fenderArc(0, rz, wr + 0.015, Math.PI * 0.72, 0.03, chrome, 0.05);
+    }
+    // бак / обвес
+    if (sport) {
+      const tank = addSphere(g, 0.28, main, 0, 0.85, -0.2, 1.06, 0.72, 1.62); tank.rotation.x = 0.1;
+      addBox(g, 0.3, 0.035, 0.52, cream, 0, 0.95, -0.2).rotation.x = 0.08;
+      addBox(g, 0.26, 0.03, 0.2, cream, 0, 0.88, 0.1).rotation.x = 0.2;
+      // боковые обтекатели
+      [-0.2, 0.2].forEach(x => {
+        const side = addSphere(g, 0.2, main, x, 0.65, -0.36, 0.55, 0.95, 1.65); side.rotation.x = 0.22;
+        addBox(g, 0.025, 0.06, 0.36, cream, x * 1.42, 0.7, -0.28).rotation.x = 0.2;
+        addBox(g, 0.03, 0.16, 0.1, darkMetal, x * 1.5, 0.52, -0.62);
+      });
+      const nose = addSphere(g, 0.22, main, 0, 0.84, -0.78, 0.95, 0.8, 1.45);
+      addBox(g, 0.22, 0.05, 0.05, darkMetal, 0, 0.78, -0.99);
+      [-0.105, 0.105].forEach(x => { addSphere(g, 0.06, whiteLamp, x, 0.86, -0.98, 1.2, 0.72, 0.35); addBox(g, 0.12, 0.025, 0.04, orangeLamp, x * 1.2, 0.79, -0.96); });
+      const scr = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.32, 24, 1, true, Math.PI * 0.25, Math.PI * 0.5), glass); scr.position.set(0, 1.06, -0.6); scr.rotation.x = -0.95; scr.castShadow = false; g.add(scr);
+      // низ и выхлоп
+      addSphere(g, 0.2, main, 0, 0.36, 0.02, 1.0, 0.55, 1.75);
+      tubePts([[0.12, 0.4, -0.16], [0.19, 0.27, 0.1], [0.2, 0.3, 0.48], [0.23, 0.62, 0.78], [0.25, 0.74, 0.95]], 0.032, chrome);
+      const muf = addCyl(g, 0.07, 0.058, 0.32, chrome, 0.26, 0.79, 0.97, 20); muf.rotation.x = 1.0; muf.rotation.z = 0.05;
+      // седло и хвост
+      addBox(g, 0.27, 0.075, 0.44, leather, 0, 0.9, 0.2);
+      addBox(g, 0.25, 0.09, 0.3, leather, 0, 0.98, 0.54);
+      const tail = addSphere(g, 0.18, main, 0, 0.98, 0.68, 0.78, 0.55, 1.45); tail.rotation.x = -0.18;
+      addBox(g, 0.2, 0.035, 0.12, redLamp, 0, 0.93, 0.94);
+      addBox(g, 0.03, 0.07, 0.15, darkMetal, 0, 0.72, 0.94);
+      // клипоны, зеркала
+      [-0.22, 0.22].forEach(x => { tubePts([[x * 0.55, 0.99, forkTopZ], [x, 0.98, forkTopZ - 0.06]], 0.022, darkMetal, 10); addCyl(g, 0.03, 0.03, 0.12, rubber, x * 1.08, 0.98, forkTopZ - 0.07, 12).rotation.z = Math.PI / 2; });
+      [-0.22, 0.22].forEach(x => { addTube(g, x * 0.8, 1.0, -0.76, x * 1.25, 1.14, -0.72, 0.01, darkMetal, 8); addSphere(g, 0.055, darkMetal, x * 1.35, 1.17, -0.72, 1.35, 0.7, 0.28); });
+    } else {
+      // классик и круизер
+      const tank = addSphere(g, 0.28, main, 0, cruiser ? 0.78 : 0.82, -0.18, cruiser ? 1.08 : 1.0, cruiser ? 0.86 : 0.78, cruiser ? 1.95 : 1.72); tank.rotation.x = 0.05;
+      if (cruiser) {
+        addSphere(g, 0.2, main, 0, 0.82, -0.34, 0.7, 0.68, 1.15);
+        addBox(g, 0.11, 0.035, 0.6, chrome, 0, 0.97, -0.16);
+        addCyl(g, 0.055, 0.05, 0.05, chrome, 0.15, 0.94, -0.3, 18);
+        addBox(g, 0.045, 0.17, 0.5, cream, -0.22, 0.78, -0.2);
+        addBox(g, 0.045, 0.17, 0.5, cream, 0.22, 0.78, -0.2);
+      } else {
+        addBox(g, 0.035, 0.18, 0.54, cream, 0.215, 0.82, -0.18);
+        addBox(g, 0.035, 0.18, 0.54, cream, -0.215, 0.82, -0.18);
+        addBox(g, 0.12, 0.06, 0.68, main, 0, 0.82, -0.18);
       }
+      addCyl(g, 0.05, 0.05, 0.03, chrome, 0.05, cruiser ? 0.95 : 0.99, -0.4, 16);
+      // боковые панели / аккумулятор
+      addBox(g, 0.3, 0.22, 0.34, cruiser ? main : darkMetal, 0, 0.63, 0.08);
+      addBox(g, 0.34, 0.1, 0.13, cream, 0, 0.7, 0.08);
+      // выхлоп
+      const exY = cruiser ? 0.33 : 0.36;
+      tubePts([[0.14, 0.56, -0.28], [0.2, 0.35, -0.2], [0.22, 0.28, 0.2], [0.23, 0.3, 0.62], [0.25, 0.37, 0.92], [0.27, 0.39, 1.25]], 0.032, chrome);
+      const muf = addCyl(g, 0.065, 0.075, 0.36, chrome, 0.27, 0.39, 1.02, 22); muf.rotation.x = Math.PI / 2;
+      addCyl(g, 0.055, 0.065, 0.1, darkMetal, 0.27, 0.39, 1.22, 18).rotation.x = Math.PI / 2;
+      if (cruiser) {
+        tubePts([[-0.14, 0.56, -0.28], [-0.2, 0.35, -0.2], [-0.22, 0.28, 0.2], [-0.23, 0.3, 0.62], [-0.25, 0.37, 0.92], [-0.27, 0.39, 1.25]], 0.032, chrome);
+        const muf2 = addCyl(g, 0.065, 0.075, 0.36, chrome, -0.27, 0.39, 1.02, 22); muf2.rotation.x = Math.PI / 2;
+        addCyl(g, 0.055, 0.065, 0.1, darkMetal, -0.27, 0.39, 1.22, 18).rotation.x = Math.PI / 2;
+      }
+      // седло
+      if (cruiser) {
+        addBox(g, 0.31, 0.085, 0.42, brownLeather, 0, 0.76, 0.17);
+        const pillion = addBox(g, 0.3, 0.11, 0.34, brownLeather, 0, 0.83, 0.55); pillion.rotation.x = -0.06;
+        addBox(g, 0.3, 0.14, 0.07, brownLeather, 0, 0.95, 0.72);
+        for (let i = 0; i < 7; i++) { addSphere(g, 0.014, chrome, -0.158, 0.74, 0.0 + i * 0.06); addSphere(g, 0.014, chrome, 0.158, 0.74, 0.0 + i * 0.06); }
+        [-0.24, 0.24].forEach(x => {
+          const bag = addSphere(g, 0.16, brownLeather, x, 0.52, rz - 0.02, 0.65, 0.95, 1.35);
+          addBox(g, 0.04, 0.12, 0.4, brownLeather, x * 1.25, 0.6, rz - 0.02);
+          addBox(g, 0.025, 0.05, 0.04, chrome, x * 1.64, 0.56, rz - 0.12);
+          addBox(g, 0.025, 0.05, 0.04, chrome, x * 1.64, 0.56, rz + 0.08);
+        });
+      } else {
+        addBox(g, 0.29, 0.085, 0.7, leather, 0, 0.9, 0.34);
+        addBox(g, 0.28, 0.06, 0.28, leather, 0, 0.96, 0.72);
+        [-0.148, 0.148].forEach(x => addBox(g, 0.012, 0.025, 0.68, brownLeather, x, 0.93, 0.34));
+        addSphere(g, 0.04, chrome, 0.16, 0.74, 0.84, 1, 1.2, 1);
+        addSphere(g, 0.04, chrome, -0.16, 0.74, 0.84, 1, 1.2, 1);
+      }
+      // руль: высокий у круизера, прямой у классика
+      const barY = cruiser ? 1.24 : 1.03;
+      [-0.2, 0.2].forEach(x => {
+        if (cruiser) tubePts([[x * 0.6, 0.98, forkTopZ - 0.02], [x * 0.75, 1.16, forkTopZ - 0.12], [x * 1.3, 1.28, forkTopZ - 0.18], [x * 1.65, 1.3, forkTopZ - 0.12]], 0.024, chrome);
+        else tubePts([[x * 0.45, 0.98, forkTopZ - 0.02], [x * 0.85, 1.02, forkTopZ - 0.06], [x * 1.45, 1.03, forkTopZ - 0.12]], 0.024, chrome);
+      });
+      addTube(g, -0.33, barY, forkTopZ - 0.15, 0.33, barY, forkTopZ - 0.15, 0.021, chrome);
+      [-0.34, 0.34].forEach(x => {
+        addCyl(g, 0.032, 0.032, 0.13, rubber, x, barY, forkTopZ - 0.15, 14).rotation.z = Math.PI / 2;
+        addTube(g, x, barY, forkTopZ - 0.15, x * 1.42, barY + 0.13, forkTopZ - 0.2, 0.01, chrome, 8);
+        addSphere(g, 0.055, chrome, x * 1.5, barY + 0.16, forkTopZ - 0.2, 1.25, 0.8, 0.25);
+      });
+      // круглая фара
+      const hlR = cruiser ? 0.12 : 0.105;
+      const hl = addCyl(g, hlR, hlR + 0.02, 0.1, chrome, 0, 0.87, forkTopZ - 0.06, 24); hl.rotation.x = Math.PI / 2;
+      addSphere(g, hlR * 0.82, whiteLamp, 0, 0.87, forkTopZ - 0.115, 1, 1, 0.28);
+      addCyl(g, 0.04, 0.04, 0.12, darkMetal, 0, 0.87, forkTopZ + 0.01, 14).rotation.x = Math.PI / 2;
+      // поворотники
+      [-0.2, 0.2].forEach(x => { addTube(g, x * 0.7, 0.8, forkTopZ - 0.04, x, 0.8, forkTopZ - 0.08, 0.01, chrome, 8); addSphere(g, 0.04, orangeLamp, x, 0.8, forkTopZ - 0.09, 1.2, 0.8, 0.8); });
     }
-    if (kind === 'moto_classic') {
-      const rf = addBox(g, 0.28, 0.1, 0.62, main, 0, 0.69, rz + 0.02); rf.rotation.x = -0.08;
-      const ff = addBox(g, 0.26, 0.1, 0.5, main, 0, 0.66, fz + 0.01); ff.rotation.x = 0.1;
-      addBox(g, 0.1, 0.16, 0.42, chrome, 0.22, 0.36, 0.42);
-    }
-    // frame and forks
-    addTube(g, 0, 0.42, rz - 0.15, 0, 0.95, -0.28, 0.028, dark);
-    addTube(g, 0, 0.42, rz - 0.15, 0, 0.58, 0.2, 0.03, dark);
-    addTube(g, 0, 0.95, -0.28, 0, 0.58, 0.25, 0.028, dark);
-    [-0.1, 0.1].forEach(x => addTube(g, x, wr, fz, x, 1.0, fz + 0.28, 0.024, chrome));
-    addTube(g, -0.34, 1.08, fz + 0.28, 0.34, 1.08, fz + 0.28, 0.025, dark);
-    [-0.34, 0.34].forEach(x => { addCyl(g, 0.055, 0.045, 0.09, dark, x, 1.08, fz + 0.28, 12).rotation.z = Math.PI / 2; addTube(g, x, 1.08, fz + 0.28, x, 1.22, fz + 0.23, 0.012, dark); addSphere(g, 0.055, chrome, x, 1.25, fz + 0.22, 1.3, 0.75, 0.25); });
-    const hl = addCyl(g, 0.11, 0.13, 0.1, chrome, 0, 0.86, fz + 0.1, 20); hl.rotation.x = Math.PI / 2;
-    addSphere(g, 0.085, new THREE.MeshBasicMaterial({ color: 0xfff2cf }), 0, 0.86, fz + 0.04);
-    addTube(g, 0.15, 0.34, -0.25, 0.15, 0.32, 0.75, 0.045, chrome);
-    addBox(g, 0.08, 0.05, 0.05, dark, 0.17, 0.42, 0.02); addBox(g, 0.08, 0.05, 0.05, dark, -0.17, 0.42, 0.02);
+    // подножки и подставка
+    [-0.24, 0.24].forEach(x => addBox(g, 0.12, 0.03, 0.05, chrome, x, 0.34, 0.05));
+    addTube(g, -0.17, 0.3, 0.08, -0.26, 0.02, 0.2, 0.016, darkMetal, 8);
   } else if (kind === 'atv' || kind === 'atv_sport') {
     const sport = kind === 'atv_sport';
-    const w = 1.22 + (sport ? 0.1 : 0), long = 2.05 - (sport ? 0.1 : 0);
-    const wr = sport ? 0.29 : 0.28;
-    [[-0.56, -0.62], [0.56, -0.62], [-0.56, 0.62], [0.56, 0.62]].forEach(([x, z]) => addWheel(x, z + (sport ? 0.02 : 0), wr, 0.23));
-    addBox(g, 0.7, 0.16, 1.55, dark, 0, 0.38, 0);
-    addBox(g, 0.86, 0.18, 0.98, main, 0, 0.52, 0);
+    const w = 1.22 + (sport ? 0.1 : 0), long = 2.05 - (sport ? 0.08 : 0), wr = sport ? 0.31 : 0.3;
+    const wzF = -0.62, wzR = 0.66;
+    [[-0.56, wzF], [0.56, wzF], [-0.56, wzR], [0.56, wzR]].forEach(([x, z]) => addWheel(x, z, wr, 0.24, true));
+    // рама и рычаги
+    [-0.32, 0.32].forEach(x => {
+      addTube(g, x, 0.32, -0.82, x, 0.32, 0.86, 0.026, darkMetal);
+      addTube(g, x, 0.32, -0.82, x * 0.8, 0.56, -0.35, 0.022, darkMetal);
+      addTube(g, x, 0.32, 0.86, x * 0.8, 0.58, 0.42, 0.022, darkMetal);
+    });
+    [-0.5, 0.5].forEach(x => {
+      addTube(g, x * 0.55, 0.34, wzF, x * 0.96, wr, wzF, 0.028, steel);
+      addTube(g, x * 0.55, 0.45, wzF, x * 0.96, wr + 0.16, wzF, 0.022, steel);
+      addTube(g, x * 0.55, 0.36, wzR, x * 0.96, wr, wzR, 0.028, steel);
+      addTube(g, x * 0.55, 0.47, wzR, x * 0.96, wr + 0.16, wzR, 0.022, steel);
+      spring(x * 0.62, 0.52, wzF, x * 0.8, 0.82, wzF - 0.03, gold, 0.035);
+      spring(x * 0.62, 0.54, wzR, x * 0.8, 0.84, wzR + 0.03, gold, 0.035);
+      // крылья-арки
+      fenderArc(x * 1.02, wzF, wr, Math.PI * 0.98, 0.045, main, 0.075);
+      fenderArc(x * 1.02, wzR, wr, Math.PI * 0.9, 0.045, main, 0.075);
+    });
+    // нижняя защита
+    addBox(g, 0.62, 0.06, 1.28, darkMetal, 0, 0.28, 0.0);
+    const skid = addBox(g, 0.56, 0.04, 0.55, steel, 0, 0.29, -0.68); skid.rotation.x = 0.2;
+    // корпус
+    addSphere(g, 0.4, main, 0, 0.62, -0.28, 1.05, 0.72, 1.55);
+    addSphere(g, 0.36, main, 0, 0.64, 0.48, 1.0, 0.7, 1.3);
+    addBox(g, 0.56, 0.1, 0.74, main, 0, 0.6, 0.02);
     if (sport) {
-      const hood = addBox(g, 0.88, 0.26, 0.62, main, 0, 0.66, -0.6); hood.rotation.x = 0.18;
-      const tail = addBox(g, 0.88, 0.18, 0.45, main, 0, 0.66, 0.68); tail.rotation.x = -0.16;
-      addBox(g, 0.36, 0.1, 0.76, seat, 0, 0.84, 0.1);
+      addBox(g, 0.72, 0.09, 0.36, main, 0, 0.84, 0.72).rotation.x = -0.12;
+      addBox(g, 0.7, 0.05, 0.22, darkMetal, 0, 0.98, 0.88).rotation.x = -0.18;
+      addBox(g, 0.6, 0.05, 0.2, main, 0, 0.96, -0.86);
+      const hood = addSphere(g, 0.3, main, 0, 0.75, -0.62, 1.15, 0.72, 1.35);
+      addBox(g, 0.44, 0.035, 0.18, darkMetal, 0, 0.72, -0.98);
+      [-0.19, 0.19].forEach(x => addSphere(g, 0.055, whiteLamp, x, 0.75, -1.0, 1.3, 0.75, 0.35));
     } else {
-      addBox(g, 0.86, 0.28, 0.6, main, 0, 0.68, -0.58);
-      addBox(g, 0.86, 0.22, 0.5, main, 0, 0.65, 0.6);
-      addBox(g, 0.36, 0.12, 0.74, seat, 0, 0.8, 0.12);
-      addBox(g, 0.56, 0.05, 0.6, metal, 0, 0.86, -0.82);
-      for (let i = 0; i < 4; i++) addTube(g, -0.3 + i * 0.2, 0.87, -1.08, -0.3 + i * 0.2, 0.87, -0.55, 0.016, metal);
-      addBox(g, 0.56, 0.06, 0.5, metal, 0, 0.88, 0.92); for (let i = 0; i < 4; i++) addTube(g, -0.3 + i * 0.2, 0.88, 0.7, -0.3 + i * 0.2, 0.88, 1.15, 0.016, metal);
+      const hood = addSphere(g, 0.32, main, 0, 0.72, -0.62, 1.12, 0.78, 1.3);
+      addBox(g, 0.54, 0.2, 0.3, main, 0, 0.65, 0.68);
+      // багажники
+      addBox(g, 0.66, 0.045, 0.62, steel, 0, 0.9, -0.86);
+      [-0.33, -0.11, 0.11, 0.33].forEach(x => { addTube(g, x, 0.92, -1.16, x, 0.92, -0.56, 0.016, chrome, 8); addTube(g, x * 1.1, 0.87, -1.16, x * 1.1, 0.87, -0.56, 0.014, steel, 8); });
+      [-0.3, -0.1, 0.1, 0.3].forEach(z => addTube(g, -0.32, 0.91, z, 0.32, 0.91, z, 0.014, chrome, 8));
+      addBox(g, 0.64, 0.05, 0.5, steel, 0, 0.9, 0.95);
+      [-0.32, -0.11, 0.11, 0.32].forEach(x => addTube(g, x, 0.92, 0.7, x, 0.92, 1.2, 0.016, chrome, 8));
+      addBox(g, 0.6, 0.07, 0.14, darkMetal, 0, 0.78, 1.13);
     }
-    [-0.24, 0.24].forEach(x => addTube(g, x, 0.58, -0.56, x, 0.95, -0.78, 0.022, dark));
-    addTube(g, -0.36, 0.95, -0.78, 0.36, 0.95, -0.78, 0.025, dark);
-    [-0.36, 0.36].forEach(x => addCyl(g, 0.05, 0.045, 0.085, dark, x, 0.95, -0.78, 12).rotation.z = Math.PI / 2);
-    [-0.26, 0.26].forEach(x => { addCyl(g, 0.075, 0.085, 0.08, dark, x, 0.66, -0.9, 18).rotation.x = Math.PI / 2; addSphere(g, 0.055, new THREE.MeshBasicMaterial({ color: 0xfff2cf }), x, 0.66, -0.95); });
-    addBox(g, 0.5, 0.06, 0.16, dark, 0, 0.68, -0.88);
+    // седло
+    addSphere(g, 0.2, leather, 0, 0.84, 0.12, 1.55, 0.5, 2.3);
+    addBox(g, 0.34, 0.06, 0.72, leather, 0, 0.9, 0.1);
+    const stitch = addBox(g, 0.36, 0.012, 0.66, brownLeather, 0, 0.865, 0.1);
+    // руль, приборка, зеркала
+    [-0.24, 0.24].forEach(x => addTube(g, x, 0.62, -0.55, x, 1.0, -0.64, 0.022, darkMetal));
+    addTube(g, -0.38, 1.0, -0.64, 0.38, 1.0, -0.64, 0.026, darkMetal);
+    [-0.38, 0.38].forEach(x => {
+      addCyl(g, 0.035, 0.03, 0.14, rubber, x * 1.02, 1.0, -0.64, 14).rotation.z = Math.PI / 2;
+      addTube(g, x * 0.8, 1.02, -0.66, x * 1.15, 1.18, -0.68, 0.01, darkMetal, 8);
+      addSphere(g, 0.055, darkMetal, x * 1.22, 1.21, -0.68, 1.3, 0.72, 0.28);
+    });
+    addBox(g, 0.22, 0.1, 0.12, darkMetal, 0, 0.96, -0.72).rotation.x = -0.4;
+    addBox(g, 0.14, 0.06, 0.012, new THREE.MeshBasicMaterial({ color: 0x67d6e8 }), 0, 0.99, -0.79).rotation.x = -0.4;
+    // фары, решётка, бампер
+    if (sport) {
+      [-0.16, 0.16].forEach(x => { addCyl(g, 0.07, 0.06, 0.07, darkMetal, x, 0.68, -1.0, 16).rotation.x = Math.PI / 2; addSphere(g, 0.055, whiteLamp, x, 0.68, -1.045, 1.1, 0.8, 0.4); });
+    } else {
+      [-0.26, 0.26].forEach(x => { addCyl(g, 0.075, 0.065, 0.08, darkMetal, x, 0.68, -0.98, 16).rotation.x = Math.PI / 2; addSphere(g, 0.06, whiteLamp, x, 0.68, -1.025, 1.1, 0.8, 0.35); });
+      addBox(g, 0.32, 0.1, 0.05, darkMetal, 0, 0.64, -1.0);
+      for (let i = 0; i < 4; i++) addBox(g, 0.025, 0.075, 0.06, steel, -0.1 + i * 0.067, 0.64, -1.02);
+      addCyl(g, 0.055, 0.055, 0.09, steel, 0, 0.55, -1.05, 14).rotation.x = Math.PI / 2;
+      addTube(g, -0.42, 0.52, -1.02, 0.42, 0.52, -1.02, 0.03, darkMetal, 12);
+      addTube(g, -0.42, 0.52, -1.02, -0.52, 0.86, -0.9, 0.025, darkMetal, 10);
+      addTube(g, 0.42, 0.52, -1.02, 0.52, 0.86, -0.9, 0.025, darkMetal, 10);
+    }
+    // задний свет и выхлоп
+    [-0.26, 0.26].forEach(x => addBox(g, 0.12, 0.055, 0.04, redLamp, x, 0.72, 1.09));
+    addBox(g, 0.28, 0.08, 0.04, orangeLamp, 0, 0.64, 1.09);
+    tubePts([[0.22, 0.5, 0.05], [0.34, 0.42, 0.4], [0.36, 0.44, 0.86], [0.36, 0.5, 1.18]], 0.038, darkMetal);
+    const muf = addCyl(g, 0.085, 0.07, 0.42, steel, 0.36, 0.52, 1.02, 20); muf.rotation.x = Math.PI / 2;
+    addCyl(g, 0.07, 0.08, 0.05, chrome, 0.36, 0.52, 1.24, 16).rotation.x = Math.PI / 2;
+    [-0.44, 0.44].forEach(x => addBox(g, 0.16, 0.03, 0.4, darkMetal, x, 0.34, 0.05));
+    addBox(g, 0.18, 0.1, 0.14, darkMetal, 0, 0.42, 1.03);
+    addCyl(g, 0.035, 0.035, 0.06, chrome, 0, 0.42, 1.12, 12).rotation.x = Math.PI / 2;
   } else if (kind === 'snowmobile' || kind === 'snowmobile_touring') {
     const touring = kind === 'snowmobile_touring';
     const long = touring ? 3.1 : 2.95;
-    // rear track
-    addBox(g, 0.54, 0.24, 1.42, tire, 0, 0.24, 0.56);
-    for (let i = 0; i < 7; i++) addBox(g, 0.58, 0.06, 0.09, mat('#33363a', 0.9), 0, 0.14, 0.0 + i * 0.18);
-    addBox(g, 0.5, 0.12, 1.3, dark, 0, 0.4, 0.5);
-    addBox(g, 0.66, 0.2, 1.25, main, 0, 0.52, 0.38);
-    const hood = addBox(g, 0.72, 0.34, 1.0, main, 0, 0.66, -0.48); hood.rotation.x = 0.13;
-    addBox(g, 0.38, 0.16, 0.86, seat, 0, 0.76, 0.25);
-    if (touring) {
-      addBox(g, 0.6, 0.34, 0.18, seat, 0, 0.92, 0.76); addBox(g, 0.5, 0.3, 0.08, dark, 0, 0.9, 0.85);
-      addBox(g, 0.56, 0.06, 0.5, metal, 0, 0.72, 1.08);
-    }
-    const screen = addBox(g, 0.62, touring ? 0.42 : 0.3, 0.03, glass, 0, touring ? 1.0 : 0.95, -0.74); screen.rotation.x = -0.42;
-    addBox(g, 0.68, 0.09, 0.22, dark, 0, 0.8, -0.96);
-    addTube(g, -0.34, 0.86, -0.82, 0.34, 0.86, -0.82, 0.022, dark);
-    [-0.34, 0.34].forEach(x => addCyl(g, 0.05, 0.045, 0.08, dark, x, 0.86, -0.82, 12).rotation.z = Math.PI / 2);
-    [-0.45, 0.45].forEach(x => {
-      const ski = addBox(g, 0.16, 0.045, 0.95, dark, x, 0.055, -1.15); ski.rotation.x = 0.02;
-      const tip = addBox(g, 0.16, 0.05, 0.32, main, x, 0.12, -1.62); tip.rotation.x = -0.42;
-      addTube(g, x, 0.08, -1.0, x, 0.55, -0.82, 0.026, chrome);
-      addTube(g, x, 0.08, -1.35, x, 0.55, -0.9, 0.022, chrome);
+    // гусеница с грунтозацепами
+    addBox(g, 0.58, 0.26, 1.5, tire, 0, 0.27, 0.6);
+    for (let i = 0; i < 10; i++) addBox(g, 0.64, 0.07, 0.085, mat('#3b3e43', 0.9), 0, 0.15, 0.0 + i * 0.14);
+    addBox(g, 0.52, 0.12, 1.36, darkMetal, 0, 0.42, 0.54);
+    // катковые тележки по бокам
+    [-0.3, 0.3].forEach(x => {
+      addBox(g, 0.035, 0.09, 1.2, steel, x, 0.28, 0.54);
+      for (let k = 0; k < 4; k++) { const bw = addCyl(g, 0.075, 0.075, 0.05, darkMetal, x * 1.06, 0.22, 0.08 + k * 0.28, 14); bw.rotation.z = Math.PI / 2; addCyl(g, 0.038, 0.038, 0.06, chrome, x * 1.08, 0.22, 0.08 + k * 0.28, 12).rotation.z = Math.PI / 2; }
     });
-    [-0.3, 0.3].forEach(x => { addCyl(g, 0.065, 0.07, 0.09, dark, x, 0.68, -1.0, 18).rotation.x = Math.PI / 2; addSphere(g, 0.05, new THREE.MeshBasicMaterial({ color: 0xfff2cf }), x, 0.68, -1.05); });
+    // туннель и рама
+    addBox(g, 0.68, 0.14, 1.45, main, 0, 0.52, 0.5);
+    addBox(g, 0.72, 0.08, 0.6, darkMetal, 0, 0.62, 0.98);
+    // моторный отсек и обтекаемый капот
+    const hood = addSphere(g, 0.36, main, 0, 0.65, -0.42, 1.0, 0.82, 1.62);
+    addBox(g, 0.58, 0.3, 0.8, main, 0, 0.56, -0.34).rotation.x = 0.06;
+    for (let i = 0; i < 4; i++) addBox(g, 0.48, 0.025, 0.08, darkMetal, 0, 0.78 - i * 0.07, -0.86 + i * 0.09).rotation.x = 0.25;
+    // боковые панели и воздуховоды
+    [-0.31, 0.31].forEach(x => { addBox(g, 0.06, 0.24, 0.65, main, x, 0.66, -0.25); addBox(g, 0.015, 0.1, 0.26, darkMetal, x * 1.1, 0.66, -0.18); addBox(g, 0.015, 0.03, 0.3, cream, x * 1.12, 0.77, -0.28); });
+    // сиденье
+    addBox(g, 0.4, 0.16, 0.9, leather, 0, 0.78, 0.28);
+    const st = addBox(g, 0.42, 0.015, 0.82, brownLeather, 0, 0.865, 0.28);
+    addBox(g, 0.36, 0.04, 0.25, leather, 0, 0.9, -0.2).rotation.x = 0.15;
+    if (touring) {
+      const back = addBox(g, 0.6, 0.4, 0.18, leather, 0, 0.98, 0.76); back.rotation.x = -0.12;
+      addBox(g, 0.56, 0.05, 0.1, brownLeather, 0, 1.19, 0.78);
+      addBox(g, 0.66, 0.06, 0.55, steel, 0, 0.72, 1.12);
+      [-0.3, -0.1, 0.1, 0.3].forEach(x => addTube(g, x, 0.74, 0.84, x, 0.74, 1.38, 0.016, chrome, 8));
+      addBox(g, 0.74, 0.1, 0.12, darkMetal, 0, 0.76, 1.42);
+    }
+    // стекло
+    const wsShape = new THREE.Shape(); wsShape.moveTo(-0.3, 0); wsShape.quadraticCurveTo(-0.26, 0.3, 0, 0.42); wsShape.quadraticCurveTo(0.26, 0.3, 0.3, 0); wsShape.lineTo(0.24, 0); wsShape.quadraticCurveTo(0, 0.28, -0.24, 0); wsShape.closePath();
+    const ws = new THREE.Mesh(new THREE.ExtrudeGeometry(wsShape, { depth: 0.03, bevelEnabled: false, curveSegments: 16 }), glass); ws.position.set(0, 0.9, -0.76); ws.rotation.x = -0.42; ws.material.side = THREE.DoubleSide; g.add(ws);
+    addTube(g, -0.3, 0.91, -0.8, 0, 1.3, -0.68, 0.018, darkMetal, 12);
+    addTube(g, 0.3, 0.91, -0.8, 0, 1.3, -0.68, 0.018, darkMetal, 12);
+    // руль
+    [-0.24, 0.24].forEach(x => addTube(g, x, 0.82, -0.72, x, 1.02, -0.68, 0.02, darkMetal));
+    addTube(g, -0.38, 1.02, -0.68, 0.38, 1.02, -0.68, 0.026, darkMetal);
+    [-0.38, 0.38].forEach(x => addCyl(g, 0.036, 0.032, 0.14, rubber, x * 1.02, 1.02, -0.68, 14).rotation.z = Math.PI / 2);
+    addBox(g, 0.2, 0.08, 0.1, darkMetal, 0, 0.98, -0.74).rotation.x = -0.35;
+    addBox(g, 0.13, 0.055, 0.012, new THREE.MeshBasicMaterial({ color: 0x69d8e8 }), 0, 1.01, -0.8).rotation.x = -0.35;
+    // передняя подвеска и лыжи
+    [-0.48, 0.48].forEach(x => {
+      addTube(g, x * 0.55, 0.46, -0.62, x, 0.22, -1.08, 0.028, steel);
+      addTube(g, x * 0.55, 0.64, -0.48, x, 0.24, -1.05, 0.024, steel);
+      spring(x * 0.72, 0.68, -0.6, x * 0.9, 0.38, -0.96, gold, 0.038);
+      addTube(g, x, 0.2, -1.06, x, 0.52, -0.86, 0.028, chrome);
+      // лыжа
+      const ski = addBox(g, 0.17, 0.045, 0.98, darkMetal, x, 0.055, -1.18); ski.rotation.x = 0.025;
+      const tip = addBox(g, 0.17, 0.05, 0.36, darkMetal, x, 0.105, -1.68); tip.rotation.x = -0.4;
+      addTube(g, x, 0.07, -1.62, x, 0.2, -1.86, 0.024, darkMetal, 10);
+      addBox(g, 0.04, 0.045, 0.3, main, x, 0.085, -1.22);
+      addTube(g, x - 0.07, 0.09, -1.58, x - 0.07, 0.28, -1.8, 0.014, main, 8);
+      addTube(g, x + 0.07, 0.09, -1.58, x + 0.07, 0.28, -1.8, 0.014, main, 8);
+      addTube(g, x - 0.07, 0.28, -1.8, x + 0.07, 0.28, -1.8, 0.014, main, 8);
+    });
+    // фары и задний свет
+    [-0.24, 0.24].forEach(x => { addCyl(g, 0.075, 0.065, 0.09, darkMetal, x, 0.66, -0.94, 18).rotation.x = Math.PI / 2; addSphere(g, 0.06, whiteLamp, x, 0.66, -0.99, 1.15, 0.8, 0.35); });
+    addBox(g, 0.3, 0.06, 0.06, redLamp, 0, 0.56, 1.34);
+    addBox(g, 0.5, 0.14, 0.04, rubber, 0, 0.22, 1.37).rotation.x = 0.22;
+    addBox(g, 0.22, 0.16, 0.46, darkMetal, -0.36, 0.35, 0.78).rotation.z = 0.12;
+    addCyl(g, 0.045, 0.05, 0.42, steel, 0.34, 0.33, 0.72, 14).rotation.x = Math.PI / 2;
+    addBox(g, 0.05, 0.05, 0.16, chrome, 0.34, 0.33, 0.96);
   } else if (kind === 'buggy' || kind === 'buggy_sport') {
     const sport = kind === 'buggy_sport';
-    const w = 1.62 + (sport ? 0.1 : 0), long = 2.85 + (sport ? 0.15 : 0);
-    const wr = sport ? 0.34 : 0.33;
-    [[-w / 2 + 0.05, -long / 2 + 0.58], [w / 2 - 0.05, -long / 2 + 0.58], [-w / 2 + 0.05, long / 2 - 0.6], [w / 2 - 0.05, long / 2 - 0.6]].forEach(([x, z]) => addWheel(x, z, wr, 0.22));
-    addBox(g, w * 0.72, 0.2, long * 0.76, dark, 0, 0.5, 0);
-    addBox(g, w * 0.82, 0.2, long * 0.24, main, 0, 0.62, -long * 0.33);
-    addBox(g, w * 0.58, 0.34, long * 0.24, dark, 0, 0.7, long * 0.3);
-    addBox(g, w * 0.42, 0.18, long * 0.28, main, 0, 0.68, long * 0.38);
-    // roll cage
-    const cw = w * 0.36, czf = -long * 0.12, czr = long * 0.1, top = sport ? 1.32 : 1.42;
-    [[-cw, czf], [cw, czf], [-cw, czr], [cw, czr]].forEach(([x, z]) => addTube(g, x, 0.58, z, x, top, z - (z < 0 ? 0.06 : 0.12), 0.035, dark));
-    addTube(g, -cw, top, czf - 0.06, cw, top, czf - 0.06, 0.035, dark);
-    addTube(g, -cw, top, czr - 0.12, cw, top, czr - 0.12, 0.035, dark);
-    [-cw, cw].forEach(x => { addTube(g, x, top, czf - 0.06, x, top, czr - 0.12, 0.035, dark); addTube(g, x, 0.58, czr, x, top, czr - 0.12, 0.03, dark); });
-    addTube(g, -cw, top, czf - 0.06, -cw * 0.55, 0.68, -long * 0.24, 0.028, dark);
-    addTube(g, cw, top, czf - 0.06, cw * 0.55, 0.68, -long * 0.24, 0.028, dark);
-    // seats
-    [-0.24, 0.24].forEach(x => {
-      const st = addBox(g, 0.36, 0.14, 0.42, seat, x, 0.66, -0.02); st.rotation.x = -0.08;
-      const bk = addBox(g, 0.36, 0.5, 0.12, seat, x, 0.9, 0.16); bk.rotation.x = -0.18;
+    const w = 1.62 + (sport ? 0.08 : 0), long = 2.85 + (sport ? 0.12 : 0), wr = sport ? 0.36 : 0.34;
+    const wx = w / 2 - 0.1, wzF = -long / 2 + 0.6, wzR = long / 2 - 0.62;
+    [[-wx, wzF], [wx, wzF], [-wx, wzR], [wx, wzR]].forEach(([x, z]) => addWheel(x, z, wr, 0.25, true));
+    // рама и рычаги подвески
+    [-0.34, 0.34].forEach(x => {
+      addTube(g, x, 0.42, -long * 0.43, x, 0.42, long * 0.43, 0.032, darkMetal);
+      addTube(g, x, 0.42, -long * 0.43, x * 0.7, 0.72, -long * 0.18, 0.028, darkMetal);
+      addTube(g, x, 0.42, long * 0.43, x * 0.7, 0.76, long * 0.25, 0.028, darkMetal);
     });
-    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 20), dark); wheel.position.set(0, 0.9, -0.32); wheel.rotation.x = -0.9; wheel.castShadow = true; g.add(wheel);
+    [-1, 1].forEach(s => {
+      addTube(g, s * 0.36, 0.40, wzF, s * wx, wr, wzF, 0.034, steel);
+      addTube(g, s * 0.36, 0.55, wzF, s * wx, wr + 0.17, wzF, 0.026, steel);
+      addTube(g, s * 0.36, 0.42, wzR, s * wx, wr, wzR, 0.034, steel);
+      addTube(g, s * 0.36, 0.58, wzR, s * wx, wr + 0.17, wzR, 0.026, steel);
+      spring(s * 0.46, 0.62, wzF, s * 0.78, 0.95, wzF - 0.04, gold, 0.045);
+      spring(s * 0.46, 0.66, wzR, s * 0.78, 1.0, wzR + 0.04, gold, 0.045);
+      fenderArc(s * wx, wzF, wr, Math.PI * 0.9, 0.04, main, 0.075);
+      fenderArc(s * wx, wzR, wr, Math.PI * 0.72, 0.04, main, 0.075);
+    });
+    // пол и силовой каркас
+    addBox(g, w * 0.66, 0.06, long * 0.74, darkMetal, 0, 0.36, 0);
+    addBox(g, w * 0.72, 0.08, long * 0.24, main, 0, 0.42, -long * 0.34);
+    // клетка безопасности
+    const cw = w * 0.36, zf = -long * 0.15, zr = long * 0.12, top = sport ? 1.34 : 1.44;
+    [[-cw, zf], [cw, zf], [-cw, zr], [cw, zr]].forEach(([x, z]) => addTube(g, x, 0.44, z, x, top, z - (z < 0 ? 0.08 : 0.14), 0.038, darkMetal));
+    addTube(g, -cw, top, zf - 0.08, cw, top, zf - 0.08, 0.038, darkMetal);
+    addTube(g, -cw, top, zr - 0.14, cw, top, zr - 0.14, 0.038, darkMetal);
+    [-cw, cw].forEach(x => {
+      addTube(g, x, top, zf - 0.08, x, top, zr - 0.14, 0.038, darkMetal);
+      addTube(g, x, 0.44, zr, x, top, zr - 0.14, 0.034, darkMetal);
+      addTube(g, x, top, zr - 0.14, x * 0.5, 0.6, long * 0.46, 0.03, darkMetal);
+    });
+    // диагональные распорки и усилители
+    addTube(g, -cw, top, zf - 0.08, cw * 0.55, 0.74, -long * 0.1, 0.03, darkMetal);
+    addTube(g, cw, top, zf - 0.08, -cw * 0.55, 0.74, -long * 0.1, 0.03, darkMetal);
+    addTube(g, -cw, top, zr - 0.14, 0, 0.74, 0.05, 0.028, darkMetal);
+    addTube(g, cw, top, zr - 0.14, 0, 0.74, 0.05, 0.028, darkMetal);
+    addTube(g, -cw, top, zf - 0.08, 0, 0.7, 0.06, 0.028, darkMetal);
+    // сиденья с ремнями
+    [-0.24, 0.24].forEach(x => {
+      const st = addBox(g, 0.36, 0.13, 0.44, leather, x, 0.57, -0.02); st.rotation.x = -0.08;
+      const bk = addBox(g, 0.36, 0.5, 0.12, leather, x, 0.82, 0.17); bk.rotation.x = -0.2;
+      addBox(g, 0.37, 0.06, 0.13, brownLeather, x, 0.98, 0.2).rotation.x = -0.2;
+      addBox(g, 0.045, 0.42, 0.02, mat('#b7332d', 0.75), x - 0.11, 0.82, 0.105).rotation.x = -0.2;
+      addBox(g, 0.045, 0.42, 0.02, mat('#b7332d', 0.75), x + 0.11, 0.82, 0.105).rotation.x = -0.2;
+      addBox(g, 0.36, 0.03, 0.02, mat('#2a2d33', 0.7), x, 0.64, -0.02);
+    });
+    // торпедо, руль, приборы
+    addBox(g, w * 0.46, 0.1, 0.22, main, 0, 0.62, -long * 0.2);
+    addBox(g, w * 0.42, 0.035, 0.16, darkMetal, 0, 0.69, -long * 0.2);
+    [-0.16, 0.02, 0.2].forEach(x => { const gs = addCyl(g, 0.04, 0.04, 0.025, chrome, x, 0.72, -long * 0.145, 16); gs.rotation.x = Math.PI / 2; addCyl(g, 0.03, 0.03, 0.012, darkMetal, x, 0.72, -long * 0.132, 14).rotation.x = Math.PI / 2; });
+    const sw = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 8, 22), darkMetal); sw.position.set(0, 0.9, -0.28); sw.rotation.x = -0.85; sw.castShadow = true; g.add(sw);
+    addTube(g, 0, 0.88, -0.28, 0, 0.74, -0.38, 0.02, darkMetal, 8);
+    addBox(g, 0.28, 0.02, 0.02, darkMetal, 0, 0.9, -0.28).rotation.x = -0.85;
+    addTube(g, 0.1, 0.62, -0.28, 0.1, 0.86, -0.28, 0.012, darkMetal, 6);
+    addSphere(g, 0.03, darkMetal, 0.1, 0.88, -0.28);
+    // двигатель сзади
+    addBox(g, 0.44, 0.34, 0.44, engineMat, 0, 0.54, long * 0.32);
+    addSphere(g, 0.18, main, 0, 0.78, long * 0.3, 1.1, 0.6, 1.05);
+    for (let i = 0; i < 3; i++) addCyl(g, 0.055, 0.055, 0.3, chrome, -0.18 + i * 0.18, 0.74, long * 0.29, 12).rotation.z = 0.2;
+    tubePts([[-0.2, 0.65, long * 0.28], [-0.26, 0.55, long * 0.34], [-0.28, 0.58, long * 0.42], [-0.28, 0.68, long * 0.48]], 0.03, chrome);
+    const muff = addCyl(g, 0.065, 0.055, 0.4, steel, -0.28, 0.66, long * 0.46, 18); muff.rotation.x = Math.PI / 2;
+    // фары, светодиодная балка
     if (sport) {
-      addBox(g, w * 0.9, 0.04, 0.3, main, 0, 1.05, long * 0.46);
-      [-w * 0.4, w * 0.4].forEach(x => addBox(g, 0.04, 0.26, 0.22, dark, x, 0.92, long * 0.45));
-      addBox(g, w * 0.74, 0.08, long * 0.34, main, 0, 0.74, 0.2);
+      addBox(g, w * 0.4, 0.06, 0.12, darkMetal, 0, 0.93, top - 0.02);
+      for (let i = 0; i < 6; i++) addBox(g, 0.07, 0.05, 0.02, whiteLamp, -w * 0.15 + i * w * 0.06, 0.93, top + 0.045);
+      addBox(g, w * 0.86, 0.04, 0.26, main, 0, 1.0, long * 0.46);
+      [-w * 0.4, w * 0.4].forEach(x => addBox(g, 0.04, 0.24, 0.22, darkMetal, x, 0.87, long * 0.45));
+      addBox(g, w * 0.6, 0.07, 0.3, main, 0, 0.62, 0.28);
+    } else {
+      [-w * 0.26, w * 0.26].forEach(x => {
+        const bucket = addSphere(g, 0.13, main, x, 0.74, -long * 0.42, 1.1, 0.8, 0.65);
+        addCyl(g, 0.09, 0.085, 0.06, chrome, x, 0.74, -long * 0.43, 18).rotation.x = Math.PI / 2;
+        addSphere(g, 0.072, whiteLamp, x, 0.74, -long * 0.435, 1.0, 1.0, 0.35);
+      });
+      addBox(g, w * 0.62, 0.05, 0.26, darkMetal, 0, 0.5, -long * 0.4);
+      // запасное колесо сзади
+      const spare = new THREE.Group(); spare.position.set(0, 0.88, long * 0.46); g.add(spare);
+      const st = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.065, 10, 24), tire); st.rotation.x = Math.PI / 2; st.castShadow = true; spare.add(st);
+      const sr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.09, 18), steel); sr.rotation.x = Math.PI / 2; spare.add(sr);
+      addTube(g, 0, 0.72, long * 0.36, 0, 0.86, long * 0.45, 0.025, darkMetal, 8);
     }
-    [-0.42, 0.42].forEach(x => { addCyl(g, 0.075, 0.085, 0.08, dark, x, 0.72, -long * 0.43, 16).rotation.x = Math.PI / 2; addSphere(g, 0.055, new THREE.MeshBasicMaterial({ color: 0xfff2cf }), x, 0.72, -long * 0.48); });
-    addTube(g, -w * 0.38, 0.42, long * 0.46, w * 0.38, 0.42, long * 0.46, 0.045, chrome);
+    addBox(g, 0.5, 0.055, 0.05, redLamp, 0, 0.56, long * 0.492);
+    addBox(g, 0.42, 0.05, 0.05, orangeLamp, 0, 0.56, long * 0.492);
+    addTube(g, -w * 0.42, 0.4, long * 0.485, w * 0.42, 0.4, long * 0.485, 0.05, chrome, 14);
   }
 }
 
@@ -1595,6 +1923,7 @@ function rebuildWalls() {
     wallsGroup.add(group);
     // проёмы на этой стене — режем стену на куски вокруг них
     const holes = [];
+    const roundMasks = [];
     for (const o of state.openings) {
       if (o.wallId !== w.id) continue;
       if (o.type === 'walldecor' || o.cat === 'decor') continue;
@@ -1604,7 +1933,10 @@ function rebuildWalls() {
       const s1 = clamp(tt * len - wid / 2, 0, len), s2 = clamp(tt * len + wid / 2, 0, len);
       const y1 = clamp(o.sill || 0, 0, WALL_H - 0.1);
       const y2 = clamp(y1 + (o.height || 2.1), y1 + 0.15, WALL_H);
-      if (s2 - s1 > 0.03 && y2 - y1 > 0.03) holes.push({ s1, s2, y1, y2 });
+      if (s2 - s1 > 0.03 && y2 - y1 > 0.03) {
+        holes.push({ s1, s2, y1, y2 });
+        if (o.style === 'round') roundMasks.push({ s: tt * len, wid: s2 - s1, y1, hh: y2 - y1 });
+      }
     }
     const xsRaw = [0, len];
     holes.forEach(h => { xsRaw.push(h.s1, h.s2); });
@@ -1630,6 +1962,15 @@ function rebuildWalls() {
       // плинтус: не ставить в проёме двери (проём от пола)
       const doorGap = cover.some(h => h.y1 <= 0.08);
       if (!doorGap) addPiece(xa, xb, 0, 0.1, trimMat, WALL_T + 0.035, true);
+    }
+    // круглые окна: маскируем углы прямоугольного проёма, оставляя настоящее круглое отверстие
+    for (const rm of roundMasks) {
+      const hw = rm.wid / 2, hh = rm.hh / 2, erx = hw * 0.996, ery = hh * 0.996;
+      const shp = new THREE.Shape();
+      shp.moveTo(-hw, 0); shp.lineTo(hw, 0); shp.lineTo(hw, rm.hh); shp.lineTo(-hw, rm.hh); shp.closePath();
+      const hole = new THREE.Path(); hole.absellipse(0, hh, erx, ery, 0, Math.PI * 2, true, 0); shp.holes.push(hole);
+      const geo = new THREE.ExtrudeGeometry(shp, { depth: WALL_T, bevelEnabled: false, curveSegments: 56 }); geo.translate(0, 0, -WALL_T / 2);
+      const mask = new THREE.Mesh(geo, material); mask.position.set(rm.s - len / 2, rm.y1, 0); mask.castShadow = true; mask.receiveShadow = true; mask.userData.wallId = w.id; group.add(mask);
     }
     wallFadeItems.push({ group, wallMaterial: material, trimMaterial: trimMat, w });
     cx += (x1 + x2) / 2; cz += (z1 + z2) / 2; cN++;
@@ -2166,6 +2507,34 @@ function pickObject(e) {
   }
   return null;
 }
+function pickOpening(e) {
+  updateNdc(e);
+  const hits = raycaster.intersectObjects(openingsGroup.children, true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o) { if (o.userData && o.userData.openingId) return { id: o.userData.openingId }; o = o.parent; }
+  }
+  return null;
+}
+function wallPointAtClient(e) {
+  updateNdc(e);
+  const ray = raycaster.ray;
+  let best = null;
+  for (const w of state.walls) {
+    const dx = w.x2 - w.x1, dz = w.z2 - w.z1, len = Math.hypot(dx, dz); if (len < 0.05) continue;
+    const nx = -dz / len, nz = dx / len;
+    const denom = ray.direction.x * nx + ray.direction.z * nz;
+    if (Math.abs(denom) < 1e-6) continue;
+    const tt0 = ((w.x1 - ray.origin.x) * nx + (w.z1 - ray.origin.z) * nz) / denom;
+    if (tt0 <= 0.01) continue;
+    const px = ray.origin.x + ray.direction.x * tt0, py = ray.origin.y + ray.direction.y * tt0, pz = ray.origin.z + ray.direction.z * tt0;
+    if (py < 0 || py > WALL_H) continue;
+    const tt = ((px - w.x1) * dx + (pz - w.z1) * dz) / (len * len);
+    if (tt < 0 || tt > 1) continue;
+    if (!best || tt0 < best.dist) best = { wall: w, point: new THREE.Vector3(px, py, pz), tt, dist: tt0 };
+  }
+  return best;
+}
 function pickAny(e) {
   updateNdc(e);
   const hits = raycaster.intersectObjects([objectsGroup, openingsGroup, wallsGroup, floorsGroup], true);
@@ -2353,19 +2722,21 @@ function syncToolButtons() {
     place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · коснитесь клетки' : 'Объект · выберите в каталоге'),
     eyedropper: 'Пипетка · кликните объект, чтобы скопировать тип и цвет',
     hammer: 'Кувалда · кликните объект, стену или пол, чтобы удалить',
-    opening: (currentOpening ? currentOpening.name + ' · кликните по стене' : 'Дверь или окно · выберите в каталоге')
+    opening: (currentOpening ? currentOpening.name + ' · кликните по стене' : 'Дверь или окно · выберите в каталоге'),
+    moveOpening: 'Переместить · кликните новое место на стене, Esc — отмена'
   };
   $('statusPill').innerHTML = labels[tool] || 'Выбор';
   syncInspectorButtons();
 }
 function setTool(next) {
   if (next === 'catalog') { openCatalog(); return; }
-  if (!['select', 'wall', 'floor', 'place', 'eyedropper', 'hammer', 'opening'].includes(next)) return;
+  if (!['select', 'wall', 'floor', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening'].includes(next)) return;
   tool = next;
   wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel();
   floorDraw = null; clearFloorPreview();
   if (floorHover) { scene.remove(floorHover); floorHover.geometry.dispose(); floorHover.material.dispose(); floorHover = null; }
   clearGhost(); clearOpeningGhost();
+  if (next !== 'moveOpening') movingOpening = null;
   controls.enabled = (tool !== 'floor');
   if (tool === 'place' && currentObject) {
     buildGhostForCurrent();
@@ -2449,6 +2820,50 @@ function placeOpeningFromEvent(e) {
   showToast(item.name + ' установлен: ' + o.width.toFixed(2).replace('.', ',') + ' × ' + o.height.toFixed(2).replace('.', ',') + ' м', 'ok');
   return true;
 }
+
+function startOpeningMove(id) {
+  const o = state.openings.find(x => x.id === id); if (!o) return;
+  if (!state.walls.some(w => w.id === o.wallId)) { showToast('Проём не привязан к стене', 'warn'); return; }
+  movingOpening = { id, pending: null, origSill: o.sill || 0 };
+  setTool('moveOpening');
+  controls.enabled = false;
+  const ghost = buildOpening({ ...o, color: o.color || '#24262a' }, true);
+  ghost.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+  const w = state.walls.find(x => x.id === o.wallId);
+  if (w) { const dx = w.x2 - w.x1, dz = w.z2 - w.z1; ghost.position.set(w.x1 + dx * (o.t ?? 0.5), 0, w.z1 + dz * (o.t ?? 0.5)); ghost.rotation.y = Math.atan2(-dz, dx); }
+  openingGhost = ghost; scene.add(ghost);
+  syncToolButtons();
+  $('statusPill').innerHTML = 'Переместить · кликните новое место на стене, Esc — отмена';
+  showToast('Перемещение: наведите на стену и кликните в нужном месте');
+}
+function updateOpeningMoveGhost(e) {
+  if (!movingOpening) return;
+  const o = state.openings.find(x => x.id === movingOpening.id); if (!o) return;
+  const hit = wallPointAtClient(e);
+  if (!hit) { if (openingGhost) openingGhost.visible = false; return; }
+  if (openingGhost) openingGhost.visible = true;
+  const pl = openingPlacement({ width: o.width || 0.9, height: o.height, sill: o.sill }, hit.wall, hit.point); if (!pl) return;
+  let ns = o.sill || 0;
+  if (o.cat !== 'doors') { const hh = Math.min(o.height || 2.1, WALL_H - 0.06); ns = clamp(hit.point.y - hh / 2, 0.04, Math.max(0.04, WALL_H - hh - 0.03)); }
+  movingOpening.pending = { wallId: hit.wall.id, t: pl.t, sill: ns };
+  if (openingGhost) {
+    const w = hit.wall, dx = w.x2 - w.x1, dz = w.z2 - w.z1;
+    openingGhost.position.set(w.x1 + dx * pl.t, ns - movingOpening.origSill, w.z1 + dz * pl.t);
+    openingGhost.rotation.y = Math.atan2(-dz, dx);
+  }
+  $('statusPill').innerHTML = 'Переместить · кликните, чтобы поставить здесь · Esc — отмена';
+}
+function finishOpeningMove() {
+  if (!movingOpening) return;
+  const o = state.openings.find(x => x.id === movingOpening.id); const p = movingOpening.pending;
+  if (!o || !p) { showToast('Наведите на стену и кликните в нужном месте', 'warn'); return; }
+  o.wallId = p.wallId; o.t = p.t; if (o.cat !== 'doors' && p.sill != null) o.sill = p.sill;
+  clearOpeningGhost(); movingOpening = null;
+  rebuildWalls(); rebuildOpenings(); record(); updateStats();
+  setTool('select'); selectOpening(o.id); updateInspector();
+  showToast((o.name || 'Проём') + ' перемещён');
+}
+$('insOpeningMove').addEventListener('click', () => { if (selectedOpeningId) startOpeningMove(selectedOpeningId); });
 
 /* ---------- selection / inspector ---------- */
 function clearSelection() {
@@ -3041,6 +3456,11 @@ function onPointerDown(e) {
     e.preventDefault();
     return;
   }
+  if (tool === 'moveOpening') {
+    controls.enabled = false;
+    e.preventDefault();
+    return;
+  }
   if (tool === 'floor') {
     controls.enabled = false;
     const g = groundHit(e);
@@ -3061,7 +3481,8 @@ function onPointerDown(e) {
       dragging = { id: hit.id, startX: obj.x, startZ: obj.z, grabX: g ? g.x : obj.x, grabZ: g ? g.z : obj.z, moved: false };
       controls.enabled = false;
     } else {
-      const h = pickAny(e);
+      const ho = pickOpening(e);
+      const h = ho ? { type: 'opening', id: ho.id } : pickAny(e);
       if (h && h.type === 'opening') {
         selectOpening(h.id);
         draggingOpening = { id: h.id, moved: false };
@@ -3136,6 +3557,7 @@ function onPointerMove(e) {
   if (e.pointerType === 'mouse') {
     if (tool === 'place') updateGhostFromEvent(e);
     else if (tool === 'opening') updateOpeningGhost(e);
+    else if (tool === 'moveOpening') updateOpeningMoveGhost(e);
     else if (tool === 'wall' && wallStart) {
       const v = vertexHit(e); wallLastPoint = v;
       if (!wallExact) updateWallPreview(v);
@@ -3212,6 +3634,11 @@ function handleTap(e) {
   }
   if (tool === 'opening') {
     placeOpeningFromEvent(e);
+    return;
+  }
+  if (tool === 'moveOpening') {
+    if (movingOpening && !movingOpening.pending) updateOpeningMoveGhost(e);
+    finishOpeningMove();
     return;
   }
   if (tool === 'place') {
@@ -3317,6 +3744,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
   if (k === 'escape') {
+    if (tool === 'moveOpening') { clearOpeningGhost(); movingOpening = null; setTool('select'); if (selectedOpeningId) selectOpening(selectedOpeningId); showToast('Перемещение отменено'); return; }
     if (wallStart) { wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel(); syncToolButtons(); showToast('Построение стены отменено'); return; }
     if (document.querySelector('.panel.open')) { closeMobilePanels(); return; }
     if (tool !== 'select') { setTool('select'); return; }
