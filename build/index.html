@@ -17,7 +17,8 @@
       <img class="brand-logo" src="assets/logo-logistics.png" alt="Логотип Юниверсал Моторс">
       <div>
         <div class="brand-name">Юниверсал Моторс</div>
-        <div class="brand-sub">Планировщик пространства · Build Mode</div>
+        <div class="brand-sub" id="brandSub">Планировщик пространства · Build Mode</div>
+        <div class="view-badge" id="viewBadge" hidden>Режим просмотра</div>
       </div>
     </div>
     <div class="toolbar-wrap">
@@ -38,7 +39,8 @@
         <button type="button" class="tool" data-action="undo" id="btnUndo" title="Отменить"><span class="ico">↶</span><span>Отменить</span></button>
         <button type="button" class="tool" data-action="redo" id="btnRedo" title="Повторить"><span class="ico">↷</span><span>Повторить</span></button>
         <span class="toolbar-sep"></span>
-        <button type="button" class="tool" data-action="save" id="btnSave" title="Сохранить"><span class="ico">▼</span><span>Сохранить</span></button>
+        <button type="button" class="tool" data-action="save" id="btnSave" title="Сохранить и получить ссылку"><span class="ico">▼</span><span>Сохранить</span></button>
+        <button type="button" class="tool share-tool" data-action="share" id="btnShare" title="Получить ссылку для просмотра"><span class="ico">🔗</span><span>Ссылка</span></button>
         <button type="button" class="tool" data-action="load" id="btnLoad" title="Загрузить"><span class="ico">▲</span><span>Загрузить</span></button>
         <button type="button" class="tool" data-action="export" id="btnExport" title="Экспорт проекта в PDF (вид сверху)"><span class="ico">⇩</span><span>Экспорт</span></button>
         <button type="button" class="tool" data-action="import" id="btnImport" title="Импорт JSON"><span class="ico">⇧</span><span>Импорт</span></button>
@@ -258,6 +260,30 @@
     <div class="calc-foot">
       <button type="button" class="calc-btn" id="calcReset">Сбросить</button>
       <button type="button" class="calc-btn calc-primary" id="calcGo">Рассчитать</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="shareModal" hidden>
+  <div class="calc-modal share-modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="calc-head">
+      <div>
+        <div class="kicker">Ссылка на проект</div>
+        <h2 id="shareTitle">Отправить проект для просмотра</h2>
+      </div>
+      <button type="button" class="calc-close" id="shareClose" aria-label="Закрыть">×</button>
+    </div>
+    <div class="calc-body share-body">
+      <p class="share-desc">Получатель откроет проект в режиме просмотра: сможет вращать и масштабировать сцену, смотреть объекты и скачать PDF. Редактировать, перетаскивать и сохранять изменения он не сможет, а твой проект в браузере останется нетронутым.</p>
+      <textarea id="shareLink" readonly spellcheck="false" rows="4" aria-label="Ссылка на проект"></textarea>
+      <div class="share-info" id="shareInfo"></div>
+    </div>
+    <div class="calc-foot">
+      <button type="button" class="calc-btn" id="shareOpen">Открыть предпросмотр</button>
+      <div class="share-actions">
+        <button type="button" class="calc-btn" id="shareClose2">Закрыть</button>
+        <button type="button" class="calc-btn calc-primary" id="shareCopy">Копировать ссылку</button>
+      </div>
     </div>
   </div>
 </div>

@@ -367,3 +367,47 @@ button:disabled { opacity: 0.38; cursor: default; pointer-events: none; }
   .calc-body { padding: 14px 14px 2px; }
   .calc-head, .calc-foot { padding-left: 14px; padding-right: 14px; }
 }
+
+
+/* ---------- share link modal & view-only mode ---------- */
+.view-badge {
+  display: inline-flex; align-items: center; align-self: flex-start; margin-top: 3px;
+  padding: 3px 8px; border-radius: 999px; background: #fff3d6; border: 1px solid #e5c37a;
+  color: #7a5310; font-size: 9px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap;
+}
+.view-badge[hidden] { display: none !important; }
+.share-modal { width: min(760px, 100%); }
+.share-body { padding-bottom: 10px; }
+.share-desc { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+#shareLink {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 96px; padding: 11px 12px;
+  border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11px; line-height: 1.5;
+}
+#shareLink:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(233, 0, 28, 0.1); }
+.share-info { font-size: 11px; line-height: 1.45; color: var(--muted); min-height: 16px; }
+.share-info.warn { color: #9a5a00; font-weight: 700; }
+.share-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.share-tool .ico { font-size: 13px; }
+
+body.view-only .toolbar [data-tool],
+body.view-only #catalogToggle,
+body.view-only #btnCalc,
+body.view-only #btnRotate,
+body.view-only #btnColor,
+body.view-only #btnUndo,
+body.view-only #btnRedo,
+body.view-only #btnSave,
+body.view-only #btnShare,
+body.view-only #btnLoad,
+body.view-only #btnImport,
+body.view-only #btnClear,
+body.view-only .toolbar-sep,
+body.view-only .catalog-panel,
+body.view-only .inspector-panel,
+body.view-only .mobile-tabs,
+body.view-only .wall-panel,
+body.view-only .rot-wheel,
+body.view-only .bottombar > span:not(.room-metrics):not(.autosave) { display: none !important; }
+body.view-only .bottombar { justify-content: flex-end; gap: 16px; }
+body.view-only .autosave { color: var(--muted); }

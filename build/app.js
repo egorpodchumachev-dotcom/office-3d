@@ -299,6 +299,7 @@ let history = [], histIndex = -1, restoring = false;
 let dirty = false, autosaveTimer = null;
 let currentCat = 'walls';
 let searchQuery = '';
+let readOnly = false;
 let inspectorSync = false;
 let toastTimer = null;
 let hammering = false, hammerDeleted = 0, hammerChanged = false;
@@ -3802,6 +3803,7 @@ function syncToolButtons() {
 function setTool(next) {
   if (next === 'catalog') { openCatalog(); return; }
   if (!['select', 'wall', 'floor', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening'].includes(next)) return;
+  if (readOnly && next !== 'select') return;
   updateOutsideHint(0, 0, true);
   tool = next;
   wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel();
@@ -4279,7 +4281,7 @@ function initHistory() {
   history = [snapshot()]; histIndex = 0; updateUndoUI();
 }
 function record() {
-  if (restoring) return;
+  if (restoring || readOnly) return;
   const s = snapshot();
   if (history[histIndex] === s) return;
   history = history.slice(0, histIndex + 1);
@@ -4305,12 +4307,14 @@ function updateUndoUI() {
 
 /* ---------- save / load / export / import ---------- */
 function markDirty() {
+  if (readOnly) return;
   dirty = true;
   const el = $('autosave');
   el.textContent = 'Есть изменения · сохранение через 10 с';
   el.classList.remove('ok');
 }
 function saveLocal(silent = false) {
+  if (readOnly) return;
   try {
     localStorage.setItem(STORAGE_KEY, snapshot());
     dirty = false;
@@ -4323,6 +4327,7 @@ function saveLocal(silent = false) {
   } catch (e) { showToast('Не удалось сохранить: ' + e.message, 'error'); }
 }
 function loadLocal(silent = false) {
+  if (readOnly) return false;
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) { if (!silent) showToast('Сохранённого проекта пока нет', 'warn'); return false; }
   try {
@@ -4368,6 +4373,7 @@ $('importFile').addEventListener('change', (e) => {
 });
 
 function clearPlot() {
+  if (readOnly) return;
   state.walls = []; state.floors = []; state.openings = []; state.objects = []; state.nextId = 1;
   selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; wallStart = null; clearWallHelpers();
   rebuildAll(); record(); updateInspector();
@@ -4699,6 +4705,116 @@ async function exportPDF() {
   finally { pdfBusy = false; }
 }
 
+
+/* ---------- share link (snapshot in URL, read-only view) ---------- */
+let lastShareLink = '';
+function bytesToBase64Url(bytes) {
+  let bin = ''; const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function base64UrlToBytes(str) {
+  let s = String(str).replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function encodeSharePayload(json) {
+  const bytes = new TextEncoder().encode(json);
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+      const buf = new Uint8Array(await new Response(stream).arrayBuffer());
+      return 'gz.' + bytesToBase64Url(buf);
+    } catch (_) { /* fallback ниже */ }
+  }
+  return 'b.' + bytesToBase64Url(bytes);
+}
+async function decodeSharePayload(payload) {
+  let bytes;
+  if (payload.startsWith('gz.')) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Браузер не поддерживает сжатые ссылки');
+    const comp = base64UrlToBytes(payload.slice(3));
+    const stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream('gzip'));
+    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  } else if (payload.startsWith('b.')) {
+    bytes = base64UrlToBytes(payload.slice(2));
+  } else {
+    bytes = base64UrlToBytes(payload);
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function getSharePayloadFromHash() {
+  const m = String(location.hash || '').match(/^#view=(.+)$/);
+  return m ? m[1] : null;
+}
+async function buildShareLink() {
+  const payload = await encodeSharePayload(snapshot());
+  return location.origin + location.pathname + '#view=' + payload;
+}
+function closeShareModal() { const m = $('shareModal'); if (m) m.hidden = true; }
+async function openShareModal() {
+  if (readOnly) return;
+  showToast('Формируем ссылку на проект…');
+  let link;
+  try { link = await buildShareLink(); }
+  catch (e) { console.error(e); showToast('Не удалось сформировать ссылку: ' + e.message, 'error'); return; }
+  lastShareLink = link;
+  const ta = $('shareLink'); ta.value = link;
+  const info = $('shareInfo');
+  info.classList.remove('warn');
+  const len = link.length;
+  if (len > 30000) {
+    info.classList.add('warn');
+    info.textContent = `Ссылка длинная — ${len.toLocaleString('ru-RU')} символов. Некоторые мессенджеры могут её обрезать: лучше отправить по email, файлом или разбить проект.`;
+  } else if (len > 12000) {
+    info.textContent = `Длина ссылки: ${len.toLocaleString('ru-RU')} символов. Для мессенджеров лучше проверить, что ссылка не обрезалась.`;
+  } else {
+    info.textContent = `Длина ссылки: ${len.toLocaleString('ru-RU')} символов. Это снимок проекта: получатель увидит его в режиме просмотра без права редактирования.`;
+  }
+  $('shareModal').hidden = false;
+  setTimeout(() => { try { ta.focus(); ta.select(); } catch (_) {} }, 30);
+  showToast('Ссылка готова');
+}
+async function copyShareLink() {
+  const ta = $('shareLink'); if (!ta || !ta.value) return;
+  ta.focus(); ta.select();
+  let ok = false;
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(ta.value); ok = true; } } catch (_) {}
+  if (!ok) { try { ok = document.execCommand('copy'); } catch (_) {} }
+  showToast(ok ? 'Ссылка скопирована' : 'Не удалось скопировать — выделите ссылку и скопируйте вручную', ok ? 'ok' : 'warn');
+}
+function applyViewModeUI() {
+  document.body.classList.add('view-only');
+  const badge = $('viewBadge'); if (badge) badge.hidden = false;
+  const sub = $('brandSub'); if (sub) sub.textContent = 'Просмотр проекта · только чтение';
+  document.title = 'Юниверсал Моторс — Просмотр проекта';
+  const au = $('autosave'); if (au) { au.textContent = 'Только просмотр'; au.classList.remove('ok'); }
+  $('catalogPanel').classList.remove('open'); $('inspectorPanel').classList.remove('open');
+  const rw = $('rotWheel'); if (rw) rw.hidden = true;
+  setTool('select');
+  const sp = $('statusPill'); if (sp) sp.textContent = 'Просмотр проекта · вращайте камеру, масштабируйте колесом';
+}
+async function loadSharedFromUrl(payload) {
+  const data = await decodeSharePayload(payload);
+  if (!data || typeof data !== 'object') throw new Error('Некорректный файл проекта');
+  if (!Array.isArray(data.walls) && !Array.isArray(data.floors) && !Array.isArray(data.openings) && !Array.isArray(data.objects)) throw new Error('В ссылке нет данных проекта');
+  readOnly = true;
+  setStateFromData(data);
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+  rebuildAll(); updateInspector(); initHistory();
+  dirty = false;
+  applyViewModeUI();
+  return true;
+}
+$('shareLink') && $('shareLink').addEventListener('focus', (e) => { try { e.target.select(); } catch (_) {} });
+$('shareClose') && $('shareClose').addEventListener('click', closeShareModal);
+$('shareClose2') && $('shareClose2').addEventListener('click', closeShareModal);
+$('shareCopy') && $('shareCopy').addEventListener('click', copyShareLink);
+$('shareOpen') && $('shareOpen').addEventListener('click', () => { if (lastShareLink) window.open(lastShareLink, '_blank', 'noopener'); });
+$('shareModal') && $('shareModal').addEventListener('click', (e) => { if (e.target === $('shareModal')) closeShareModal(); });
+
 /* ---------- toolbar actions ---------- */
 $('toolbar').addEventListener('click', (e) => {
   const btn = e.target.closest('button'); if (!btn) return;
@@ -4716,7 +4832,8 @@ $('toolbar').addEventListener('click', (e) => {
   }
   else if (action === 'undo') undo();
   else if (action === 'redo') redo();
-  else if (action === 'save') saveLocal(false);
+  else if (action === 'save') { saveLocal(false); openShareModal(); }
+  else if (action === 'share') openShareModal();
   else if (action === 'load') loadLocal(false);
   else if (action === 'export') exportPDF();
   else if (action === 'import') $('importFile').click();
@@ -4874,6 +4991,7 @@ function isUiTarget(target) {
   return !!(target && target.closest && target.closest('.panel, .topbar, .bottombar, .mobile-tabs, .toast, .wall-panel, .rot-wheel, input, button, select'));
 }
 function onPointerDown(e) {
+  if (readOnly) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (isUiTarget(e.target)) return;
   pointerDown = { x: e.clientX, y: e.clientY, moved: false, pointerType: e.pointerType };
@@ -5195,10 +5313,15 @@ $('buildWallBtn').addEventListener('click', () => {
 /* ---------- keyboard ---------- */
 window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName || '').toLowerCase();
+  if (!$('shareModal').hidden) {
+    if (e.key === 'Escape') { e.preventDefault(); closeShareModal(); }
+    return;
+  }
   if (!$('calcModal').hidden) {
     if (e.key === 'Escape') { e.preventDefault(); closeCalc(); }
     return;
   }
+  if (readOnly) return;
   if (tag === 'input' || tag === 'textarea' || tag === 'select') {
     if (e.key === 'Escape') e.target.blur();
     return;
@@ -5316,7 +5439,7 @@ function animate() {
 
 /* ---------- autosave ---------- */
 autosaveTimer = setInterval(() => {
-  if (dirty) {
+  if (dirty && !readOnly) {
     try {
       localStorage.setItem(STORAGE_KEY, snapshot());
       dirty = false;
@@ -5328,14 +5451,21 @@ autosaveTimer = setInterval(() => {
   }
 }, 10000);
 window.addEventListener('beforeunload', () => {
-  if (dirty) { try { localStorage.setItem(STORAGE_KEY, snapshot()); } catch (_) {} }
+  if (dirty && !readOnly) { try { localStorage.setItem(STORAGE_KEY, snapshot()); } catch (_) {} }
 });
 
 /* ---------- start ---------- */
 renderCatalogMenu();
-setCatalogVisible(true);
-initState();
-animate();
+(async () => {
+  let shared = false;
+  const payload = getSharePayloadFromHash();
+  if (payload) {
+    try { shared = await loadSharedFromUrl(payload); }
+    catch (err) { console.error(err); setTimeout(() => showToast('Не удалось открыть проект по ссылке: ' + (err && err.message ? err.message : 'ошибка'), 'error'), 700); }
+  }
+  if (!shared) { setCatalogVisible(true); initState(); }
+  animate();
+})();
 
 // debugging / test hook
 window.__build = {
@@ -5351,6 +5481,7 @@ window.__build = {
   openCatalogSection, showCatalogMenu, placeOpeningFromEvent,
   get CATALOG() { return CATALOG; },
   rebuildAll, record, initHistory, resetCamera, topView, computeRoomMetrics, makePlanPDF, exportPDF, openCalc, closeCalc, calculateMaterials, exportJSON, snapFloorPoint, snapExistingFloorsToWalls,
+  buildShareLink, encodeSharePayload, decodeSharePayload, openShareModal, closeShareModal, get readOnly() { return readOnly; },
   get currentFloor() { return currentFloor; },
   set currentFloor(v) { currentFloor = v; },
   get currentObject() { return currentObject; },
