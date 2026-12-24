@@ -2282,7 +2282,7 @@ const CATALOG_SECTIONS = [
 ];
 const CATALOG_HINTS = {
   walls: 'Выберите материал стены, кликните начало и конец на плане — или введите точную длину в метрах и сантиметрах. Углы домов автоматически выравниваются под 90°.',
-  floors: 'Выберите покрытие пола и протяните мышь по диагонали — пол ляжет свободным прямоугольником без привязки к клеткам.',
+  floors: 'Выберите покрытие пола и протяните мышь по диагонали — края пола притягиваются к стенам и углам комнаты, чтобы не было щелей.',
   doors: 'Выберите дверь, затем кликните по стене — дверь встанет в это место. Ширину и высоту можно менять в инспекторе.',
   windows: 'Выберите окно, затем кликните по стене. Размер окна настраивается в метрах и сантиметрах.',
   tables: 'Столы руководителя и сотрудника, полукруглый офисный стол, угловые, круглые, овальные и другие. Ширина и длина настраиваются в м/см.',
@@ -2629,6 +2629,52 @@ function wallEndFromExact(start) {
 }
 
 /* ---------- floors (свободные прямоугольные зоны) ---------- */
+function wallAxisLines() {
+  const vx = [], hz = [];
+  for (const w of state.walls) {
+    const dx = w.x2 - w.x1, dz = w.z2 - w.z1;
+    if (Math.abs(dx) < 0.03 && Math.abs(dz) > 0.03) vx.push((w.x1 + w.x2) / 2);
+    if (Math.abs(dz) < 0.03 && Math.abs(dx) > 0.03) hz.push((w.z1 + w.z2) / 2);
+  }
+  return { vx, hz };
+}
+function snapFloorPoint(rawX, rawZ, threshold = 0.55) {
+  const { vx, hz } = wallAxisLines();
+  let x = rawX, z = rawZ;
+  let bx = null, bdx = threshold, bz = null, bdz = threshold;
+  for (const v of vx) { const d = Math.abs(rawX - v); if (d < bdx) { bdx = d; bx = v; } }
+  for (const v of hz) { const d = Math.abs(rawZ - v); if (d < bdz) { bdz = d; bz = v; } }
+  // угол комнаты: если точка рядом с концом стены — притягиваем к самому углу
+  let corner = null, cd = threshold;
+  for (const w of state.walls) {
+    for (const [cx, cz] of [[w.x1, w.z1], [w.x2, w.z2]]) {
+      const d = Math.hypot(rawX - cx, rawZ - cz);
+      if (d < cd) { cd = d; corner = { x: cx, z: cz }; }
+    }
+  }
+  if (corner) { x = corner.x; z = corner.z; }
+  else {
+    x = bx !== null ? bx : snapFree(rawX);
+    z = bz !== null ? bz : snapFree(rawZ);
+  }
+  return { x: clamp(x, -HALF, HALF), z: clamp(z, -HALF, HALF) };
+}
+function snapExistingFloorsToWalls(threshold = 0.45) {
+  const { vx, hz } = wallAxisLines();
+  if (!vx.length && !hz.length) return false;
+  const snapOne = (val, lines) => { let best = val, bd = threshold; for (const v of lines) { const d = Math.abs(val - v); if (d < bd) { bd = d; best = v; } } return best; };
+  let changed = false;
+  for (const f of state.floors) {
+    const xs = [Math.min(f.x1, f.x2), Math.max(f.x1, f.x2)];
+    const zs = [Math.min(f.z1, f.z2), Math.max(f.z1, f.z2)];
+    const nx = xs.map(v => snapOne(v, vx)), nz = zs.map(v => snapOne(v, hz));
+    if (Math.abs(nx[0] - xs[0]) > 1e-4 || Math.abs(nx[1] - xs[1]) > 1e-4 || Math.abs(nz[0] - zs[0]) > 1e-4 || Math.abs(nz[1] - zs[1]) > 1e-4) {
+      f.x1 = nx[0]; f.x2 = nx[1]; f.z1 = nz[0]; f.z2 = nz[1]; changed = true;
+    }
+  }
+  return changed;
+}
+
 function clearFloorPreview() {
   if (floorPreview) { scene.remove(floorPreview); floorPreview.geometry.dispose(); floorPreview.material.dispose(); floorPreview = null; }
 }
@@ -3208,6 +3254,7 @@ function loadLocal(silent = false) {
     const data = JSON.parse(raw);
     setStateFromData(data);
     selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+    snapExistingFloorsToWalls();
     rebuildAll(); updateInspector(); initHistory();
     dirty = false;
     const el = $('autosave'); el.textContent = 'Загружено из браузера'; el.classList.add('ok');
@@ -3233,6 +3280,7 @@ function importJSONFile(file) {
       const data = parsed.state || parsed;
       if (!data || typeof data !== 'object' || (!Array.isArray(data.walls) && !Array.isArray(data.objects))) throw new Error('Неверный формат');
       setStateFromData(data); selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+      snapExistingFloorsToWalls();
       rebuildAll(); updateInspector(); initHistory(); markDirty();
       showToast('Проект импортирован', 'ok');
     } catch (e) { showToast('Не удалось импортировать: ' + e.message, 'error'); }
@@ -3776,8 +3824,8 @@ function onPointerDown(e) {
     controls.enabled = false;
     const g = groundHit(e);
     if (g && g.inside) {
-      const x = snapFree(g.x), z = snapFree(g.z);
-      floorDraw = { x1: x, z1: z, x2: x, z2: z };
+      const sp = snapFloorPoint(g.x, g.z);
+      floorDraw = { x1: sp.x, z1: sp.z, x2: sp.x, z2: sp.z };
       updateFloorPreview();
     }
     e.preventDefault();
@@ -3819,8 +3867,8 @@ function onPointerMove(e) {
   }
   if (floorDraw) {
     const g = groundHit(e); if (!g) return;
-    floorDraw.x2 = clamp(snapFree(g.x), -HALF, HALF);
-    floorDraw.z2 = clamp(snapFree(g.z), -HALF, HALF);
+    const sp = snapFloorPoint(g.x, g.z);
+    floorDraw.x2 = sp.x; floorDraw.z2 = sp.z;
     if (pointerDown) pointerDown.moved = true;
     updateFloorPreview();
     return;
@@ -4128,7 +4176,9 @@ function initState() {
     dirty = false;
   }
   selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+  const alignedFloors = snapExistingFloorsToWalls();
   rebuildAll(); updateInspector(); initHistory();
+  if (alignedFloors) dirty = true;
   if (window.innerWidth > 900) {
     $('catalogPanel').classList.remove('open'); $('inspectorPanel').classList.remove('open');
   }
@@ -4199,7 +4249,7 @@ window.__build = {
   get wallFadeItems() { return wallFadeItems; },
   openCatalogSection, showCatalogMenu, placeOpeningFromEvent,
   get CATALOG() { return CATALOG; },
-  rebuildAll, record, initHistory, resetCamera, topView, computeRoomMetrics, makePlanPDF, exportPDF, openCalc, closeCalc, calculateMaterials, exportJSON,
+  rebuildAll, record, initHistory, resetCamera, topView, computeRoomMetrics, makePlanPDF, exportPDF, openCalc, closeCalc, calculateMaterials, exportJSON, snapFloorPoint, snapExistingFloorsToWalls,
   get currentFloor() { return currentFloor; },
   set currentFloor(v) { currentFloor = v; },
   get currentObject() { return currentObject; },
