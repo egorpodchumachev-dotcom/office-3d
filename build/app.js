@@ -503,6 +503,28 @@ const CATALOG = [
   { id: 'hole_install', cat: 'holes', kind: 'floorhole', group: 'Проёмы в перекрытии', name: 'Проём под инсталляцию', color: '#3a3d42', radius: 0.5 },
   { id: 'hole_comm', cat: 'holes', kind: 'floorhole', group: 'Проёмы в перекрытии', name: 'Проём под коммуникации', color: '#3a3d42', radius: 0.5 },
   { id: 'hole_dumbwaiter', cat: 'holes', kind: 'floorhole', group: 'Проёмы в перекрытии', name: 'Проём под подъёмник', color: '#3a3d42', radius: 0.5 },
+
+  /* ----- столбы и балки (несущие конструкции под потолок) ----- */
+  { id: 'column_square_white', cat: 'structure', kind: 'column_square_white', group: 'Колонны', name: 'Колонна квадратная белая', color: '#ece8e0', radius: 0.17, baseW: 0.34, baseL: 0.34, baseH: 2.5 },
+  { id: 'column_square_concrete', cat: 'structure', kind: 'column_square_concrete', group: 'Колонны', name: 'Колонна квадратная бетонная', color: '#9b9a94', radius: 0.21, baseW: 0.42, baseL: 0.42, baseH: 2.5 },
+  { id: 'column_round_white', cat: 'structure', kind: 'column_round_white', group: 'Колонны', name: 'Колонна круглая белая', color: '#f0ece4', radius: 0.16, baseW: 0.32, baseL: 0.32, baseH: 2.5 },
+  { id: 'column_round_concrete', cat: 'structure', kind: 'column_round_concrete', group: 'Колонны', name: 'Колонна круглая бетонная', color: '#a3a29c', radius: 0.19, baseW: 0.38, baseL: 0.38, baseH: 2.5 },
+  { id: 'column_round_dark', cat: 'structure', kind: 'column_round_dark', group: 'Колонны', name: 'Колонна круглая графит', color: '#3f4348', radius: 0.17, baseW: 0.34, baseL: 0.34, baseH: 2.5 },
+  { id: 'column_i_metal', cat: 'structure', kind: 'column_i_metal', group: 'Колонны', name: 'Колонна двутавр металлическая', color: '#7b838a', radius: 0.15, baseW: 0.26, baseL: 0.3, baseH: 2.5 },
+  { id: 'column_wood', cat: 'structure', kind: 'column_wood', group: 'Колонны', name: 'Колонна деревянная', color: '#9b7b55', radius: 0.14, baseW: 0.28, baseL: 0.28, baseH: 2.5 },
+  { id: 'column_brick', cat: 'structure', kind: 'column_brick', group: 'Колонны', name: 'Колонна кирпичная', color: '#9e6b52', radius: 0.21, baseW: 0.42, baseL: 0.42, baseH: 2.5 },
+  { id: 'column_slim_white', cat: 'structure', kind: 'column_slim_white', group: 'Колонны', name: 'Колонна узкая белая', color: '#ece9e3', radius: 0.11, baseW: 0.22, baseL: 0.22, baseH: 2.5 },
+  { id: 'column_capital', cat: 'structure', kind: 'column_capital', group: 'Колонны', name: 'Колонна с капителью', color: '#dfd8ca', radius: 0.23, baseW: 0.46, baseL: 0.46, baseH: 2.5 },
+  { id: 'beam_wood', cat: 'structure', kind: 'beam_wood', group: 'Балки', name: 'Балка деревянная', color: '#8b6a45', radius: 1.5, baseW: 3.0, baseL: 0.22, baseH: 0.28, ceil: true },
+  { id: 'beam_wood_dark', cat: 'structure', kind: 'beam_wood_dark', group: 'Балки', name: 'Балка деревянная тёмная', color: '#4a392b', radius: 1.5, baseW: 3.0, baseL: 0.22, baseH: 0.28, ceil: true },
+  { id: 'beam_metal_i', cat: 'structure', kind: 'beam_metal_i', group: 'Балки', name: 'Балка металлическая двутавр', color: '#7d858c', radius: 1.5, baseW: 3.0, baseL: 0.2, baseH: 0.3, ceil: true },
+  { id: 'beam_metal_round', cat: 'structure', kind: 'beam_metal_round', group: 'Балки', name: 'Балка металлическая круглая', color: '#8d949b', radius: 1.5, baseW: 3.0, baseL: 0.16, baseH: 0.16, ceil: true },
+  { id: 'beam_concrete', cat: 'structure', kind: 'beam_concrete', group: 'Балки', name: 'Балка бетонная', color: '#a2a19b', radius: 1.6, baseW: 3.2, baseL: 0.32, baseH: 0.36, ceil: true },
+  { id: 'beam_white', cat: 'structure', kind: 'beam_white', group: 'Балки', name: 'Балка белая', color: '#eeebe4', radius: 1.5, baseW: 3.0, baseL: 0.22, baseH: 0.26, ceil: true },
+  { id: 'beam_black', cat: 'structure', kind: 'beam_black', group: 'Балки', name: 'Балка чёрная', color: '#2c2f33', radius: 1.5, baseW: 3.0, baseL: 0.2, baseH: 0.26, ceil: true },
+  { id: 'beam_double', cat: 'structure', kind: 'beam_double', group: 'Балки', name: 'Балка двойная', color: '#8b6a45', radius: 1.5, baseW: 3.0, baseL: 0.46, baseH: 0.28, ceil: true },
+  { id: 'beam_wood_round', cat: 'structure', kind: 'beam_wood_round', group: 'Балки', name: 'Балка деревянная круглая', color: '#9a7954', radius: 1.5, baseW: 3.0, baseL: 0.2, baseH: 0.2, ceil: true },
+  { id: 'beam_led', cat: 'structure', kind: 'beam_led', group: 'Балки', name: 'Балка-короб с подсветкой', color: '#d8d2c6', radius: 1.5, baseW: 3.0, baseL: 0.28, baseH: 0.24, ceil: true },
 ];
 
 for (const it of CATALOG) {
@@ -3571,6 +3593,85 @@ function buildStairs(g, kind, main, darkWood, metal, white, dark) {
   }
 }
 
+
+function buildStructure(g, kind, main, darkWood, metal, white, dark) {
+  const spec = OBJECT_BY_KIND[kind] || {};
+  const H = spec.baseH || WALL_H;
+  const trim = mat('#c9c4ba', 0.82);
+  if (kind.startsWith('column_')) {
+    const W = spec.baseW || 0.34, D = spec.baseL || 0.34;
+    const isRound = kind.includes('round') || kind.includes('slim') || kind.includes('capital');
+    if (kind === 'column_i_metal') {
+      addBox(g, W * 0.3, H, D, main, 0, H / 2, 0);
+      addBox(g, W, H, 0.035, main, 0, H / 2, D / 2 - 0.018);
+      addBox(g, W, H, 0.035, main, 0, H / 2, -D / 2 + 0.018);
+      addBox(g, W * 1.25, 0.035, D * 1.1, mat('#5f666c', 0.5, 0.6), 0, 0.018, 0);
+      addBox(g, W * 1.25, 0.035, D * 1.1, mat('#5f666c', 0.5, 0.6), 0, H - 0.018, 0);
+    } else if (isRound) {
+      addCyl(g, W / 2, W / 2, H, main, 0, H / 2, 0, 24);
+      if (kind === 'column_capital') {
+        addCyl(g, W * 0.72, W * 0.62, 0.12, main, 0, H - 0.06, 0, 24);
+        addCyl(g, W * 0.74, W * 0.74, 0.06, trim, 0, 0.03, 0, 24);
+        addCyl(g, W * 0.66, W * 0.58, 0.07, main, 0, H - 0.155, 0, 24);
+      } else if (kind === 'column_slim_white') {
+        addCyl(g, W * 0.65, W * 0.65, 0.05, trim, 0, 0.025, 0, 20);
+        addCyl(g, W * 0.65, W * 0.65, 0.05, trim, 0, H - 0.025, 0, 20);
+      } else {
+        addCyl(g, W * 0.62, W * 0.62, 0.07, trim, 0, 0.035, 0, 20);
+        addCyl(g, W * 0.62, W * 0.62, 0.06, trim, 0, H - 0.03, 0, 20);
+      }
+    } else {
+      addBox(g, W, H, D, main, 0, H / 2, 0);
+      if (kind === 'column_brick') {
+        const mortar = mat('#d2b8a3', 0.9);
+        for (let y = 0.22; y < H - 0.1; y += 0.24) {
+          addBox(g, W + 0.006, 0.012, D + 0.006, mortar, 0, y, 0);
+        }
+        addBox(g, W + 0.03, 0.07, D + 0.03, mat('#857565', 0.9), 0, 0.035, 0);
+      } else {
+        addBox(g, W * 1.14, 0.07, D * 1.14, trim, 0, 0.035, 0);
+        addBox(g, W * 1.14, 0.06, D * 1.14, trim, 0, H - 0.03, 0);
+      }
+      if (kind === 'column_wood') {
+        addBox(g, W + 0.012, 0.04, D + 0.012, darkWood, 0, 0.11, 0);
+        addBox(g, W + 0.012, 0.04, D + 0.012, darkWood, 0, H - 0.13, 0);
+      }
+      if (kind === 'column_square_concrete') {
+        addBox(g, W * 1.1, 0.1, D * 1.1, mat('#85847f', 0.9), 0, 0.05, 0);
+      }
+    }
+    return;
+  }
+  if (kind.startsWith('beam_')) {
+    // Origin at ceiling level: the beam occupies y from 0 down to -H.
+    const L = spec.baseW || 3.0, W = spec.baseL || 0.22;
+    if (kind === 'beam_metal_i') {
+      addBox(g, L, 0.032, W, main, 0, -0.016, 0);
+      addBox(g, L, 0.032, W, main, 0, -H + 0.016, 0);
+      addBox(g, L, H - 0.064, 0.036, main, 0, -H / 2, 0);
+    } else if (kind === 'beam_metal_round' || kind === 'beam_wood_round') {
+      const c = addCyl(g, W / 2, W / 2, L, main, 0, -H / 2, 0, 18);
+      c.rotation.z = Math.PI / 2;
+    } else if (kind === 'beam_double') {
+      addBox(g, L, H, W * 0.36, main, 0, -H / 2, -W * 0.32);
+      addBox(g, L, H, W * 0.36, main, 0, -H / 2, W * 0.32);
+    } else if (kind === 'beam_led') {
+      addBox(g, L, H, W, main, 0, -H / 2, 0);
+      addBox(g, L * 0.94, 0.028, W * 0.55, mat('#c9b98f', 0.35, 0.1), 0, -H - 0.012, 0);
+      addBox(g, L * 0.97, 0.022, W * 0.75, mat('#fff3d6', 0.3, 0), 0, -H - 0.036, 0);
+    } else if (kind === 'beam_concrete') {
+      addBox(g, L, H, W, main, 0, -H / 2, 0);
+      addBox(g, L + 0.06, 0.04, W + 0.06, mat('#8d8c87', 0.9), 0, -0.02, 0);
+    } else {
+      addBox(g, L, H, W, main, 0, -H / 2, 0);
+      if (kind === 'beam_wood' || kind === 'beam_wood_dark') {
+        addBox(g, 0.05, H + 0.006, W + 0.02, darkWood, -L / 2 + 0.025, -H / 2, 0);
+        addBox(g, 0.05, H + 0.006, W + 0.02, darkWood, L / 2 - 0.025, -H / 2, 0);
+      }
+    }
+  }
+}
+
 function buildObject(kindRaw, color) {
   const itemDef = OBJECT_BY_KIND[kindRaw];
   const kind = KIND_ALIAS[kindRaw] || (itemDef && itemDef.baseKind) || kindRaw;
@@ -3582,7 +3683,8 @@ function buildObject(kindRaw, color) {
   const dark = mat('#1f1f23', 0.55);
   const EXTRA_KINDS = new Set(['table_conf_oval', 'table_conf_long', 'table_coffee_glass', 'chair_conf', 'reception_desk', 'tribune', 'screen_office', 'proj_office', 'speaker_conf', 'water_cooler', 'coffee_machine', 'kettle', 'microwave', 'fridge_mini', 'laptop', 'scanner', 'phone_office', 'speaker_bt', 'trash_bin', 'fire_extinguisher', 'safe', 'coat_rack', 'umbrella_stand', 'file_cabinet4', 'doc_cabinet', 'archive_shelf', 'doc_trays', 'folders', 'archive_box', 'kitchen_set', 'dining_table', 'fridge', 'sink_basin', 'toilet']);
   const NEW_KINDS = new Set(['bath_tub', 'bath_shower', 'bath_shower_walk', 'bath_bidet', 'bath_washer', 'bath_cabinet', 'bath_sink_cabinet', 'kitchen_island', 'kitchen_stove', 'kitchen_pantry', 'kitchen_bar_counter', 'home_fireplace', 'home_console', 'home_shoe_cabinet', 'home_armchair_wing', 'home_tv_console', 'office_pedestal_3', 'office_pedestal_2', 'office_pedestal_door', 'printer_stand', 'office_locker_low', 'office_nightstand', 'office_file_low', 'brand_mug', 'brand_notebook', 'brand_folder', 'brand_desk_flag', 'brand_calendar', 'brand_pen', 'brand_banner', 'brand_sign_floor', 'brand_doormat', 'brand_box', 'brand_umbrella']);
-  if (kind.startsWith('stair_')) buildStairs(g, kind, main, darkWood, metal, white, dark);
+  if (kind.startsWith('column_') || kind.startsWith('beam_')) buildStructure(g, kind, main, darkWood, metal, white, dark);
+  else if (kind.startsWith('stair_')) buildStairs(g, kind, main, darkWood, metal, white, dark);
   else if (EXTRA_KINDS.has(kind)) buildExtra(g, kind, main, darkWood, metal, white, dark);
   else if (NEW_KINDS.has(kind)) buildNewItems(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('table_')) buildTable(g, kind, main, darkWood, metal, white, dark);
@@ -4225,6 +4327,12 @@ function iconSvg(item) {
   if (item.cat === 'holes') {
     return `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" fill="#ddd6cb" stroke="rgba(0,0,0,.15)"/><rect x="20" y="23" width="24" height="18" fill="#3a3d42" stroke="#E9001C" stroke-width="2.5" stroke-dasharray="5 3"/><path d="M20 23 L44 41 M44 23 L20 41" stroke="rgba(255,255,255,.45)" stroke-width="2"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
   }
+  if (item.cat === 'structure') {
+    if (item.kind.startsWith('beam_')) {
+      return `<svg viewBox="0 0 64 64"><line x1="4" y1="10" x2="60" y2="10" stroke="#b9b2a7" stroke-width="2"/><rect x="7" y="17" width="50" height="12" rx="2" fill="${c}" stroke="rgba(0,0,0,.22)"/><rect x="11" y="36" width="42" height="6" rx="2" fill="${c}" stroke="rgba(0,0,0,.15)"/><line x1="10" y1="23.5" x2="54" y2="23.5" stroke="rgba(255,255,255,.25)" stroke-width="2"/></svg>`;
+    }
+    return `<svg viewBox="0 0 64 64"><rect x="22" y="14" width="20" height="36" fill="${c}" stroke="rgba(0,0,0,.22)"/><rect x="16" y="48" width="32" height="6" fill="${c}" stroke="rgba(0,0,0,.22)"/><rect x="16" y="10" width="32" height="5" fill="${c}" stroke="rgba(0,0,0,.18)"/><line x1="32" y1="20" x2="32" y2="46" stroke="rgba(255,255,255,.22)" stroke-width="2"/></svg>`;
+  }
   if (item.cat === 'walls' || item.cat === 'floors') {
     let pat = '';
     const fin = item.finish || '';
@@ -4423,6 +4531,7 @@ const CATALOG_SECTIONS = [
   { cat: 'home',      label: 'Кухня и санузел', icon: '⌂', desc: 'Гарнитур с мойкой, обеденный стол, холодильник, санузел' },
   { cat: 'decor',     label: 'Декор, цветы и доски', icon: '❦', desc: 'Цветы, растения, доски, картины, шторы, бренд-декор' },
   { cat: 'stairs',    label: 'Лестницы',     icon: '◩', desc: 'Прямые, Г- и П-образные, лофт, винтовые — размеры меняются' },
+  { cat: 'structure', label: 'Колонны и балки', icon: '⌸', desc: '10 колонн и 10 балок: бетон, дерево, металл, белые и тёмные' },
   { cat: 'holes',     label: 'Проёмы в полу', icon: '◫', desc: 'Проёмы в перекрытии под лестницу' },
   { cat: 'light',     label: 'Освещение',    icon: '✦', desc: '15: торшеры, настольные и офисные потолочные' }
 ];
@@ -4440,6 +4549,7 @@ const CATALOG_HINTS = {
   home: 'Кухня, ванная и гостиная: гарнитур, остров, плита, холодильник, ванна, душевая, раковина, унитаз, камин и консоль. Настенные — кликом по стене.',
   decor: 'Растения, цветы, доски, постеры, часы, а также бренд ЮМ: объёмный логотип, слоган, таблички, кружки, папки, ролл-ап, стойка и коврик. Настенные — кликом по стене.',
   stairs: 'Лестницы для второго этажа: выберите тип и поставьте на плане. Ширина и длина меняются в инспекторе; высота — 2,7 м до уровня второго этажа.',
+  structure: 'Колонны стоят от пола до потолка (2,5 м) и держат перекрытие. Балки крепятся под потолком: «длина» — пролёт, «ширина сечения» и «высота балки» настраиваются в инспекторе. Колесо или R — поворот на любой угол.',
   holes: 'Проём в перекрытии: выберите инструмент и протяните мышь по диагонали на этаже — пол в этом месте будет вырезан (например, под лестницу).',
   light: 'Торшеры, лампы-дуги, шары, цилиндры, фонари и офисные потолочные светильники.'
 };
@@ -5202,8 +5312,12 @@ function updateInspector() {
       fillMC('insStorDM', 'insStorDCm', obj.l || itemMeta.baseL * sm);
       fillMC('insStorHM', 'insStorHCm', obj.h || itemMeta.baseH * sm);
     }
+    const isStruct = itemMeta.cat === 'structure';
+    $('insStorWLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Длина (пролёт)' : 'Ширина') : 'Ширина (вдоль стены)';
+    $('insStorDLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Ширина сечения' : 'Глубина') : 'Толщина (глубина)';
+    $('insStorHLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Высота балки' : 'Высота до потолка') : 'Длина (высота)';
     $('insDelete').textContent = 'Удалить объект';
-    $('insNote').textContent = (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? 'Шкаф/стеллаж: ширина — вдоль стены, толщина — глубина, длина — высота. Размеры меняются отдельно, предмет прижимается к стене.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.')));
+    $('insNote').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Балка крепится под потолком: длина — пролёт, ширина и высота — сечение. Перетаскивайте мышью, колесо или R — поворот.' : 'Колонна стоит от пола до потолка. Ширина, глубина и высота настраиваются отдельно; колесо или R — поворот.') : (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? 'Шкаф/стеллаж: ширина — вдоль стены, толщина — глубина, длина — высота. Размеры меняются отдельно, предмет прижимается к стене.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.')));
   } else if (wall) {
     const wItem = wall.finish ? CATALOG.find(x => x.cat === 'walls' && (x.id === wall.finish || x.finish === wall.finish)) : CATALOG.find(x => x.cat === 'walls' && x.color === wall.color && !x.finish);
     const { len, angle } = wallLengthAngle(wall);
