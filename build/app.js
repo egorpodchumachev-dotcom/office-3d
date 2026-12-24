@@ -2043,6 +2043,7 @@ function rebuildOpenings() {
     g.position.set(w.x1 + dx * tt, 0, w.z1 + dz * tt);
     g.rotation.y = Math.atan2(-dz, dx);
     g.userData.openingId = o.id;
+    g.userData.baseSill = o.sill || 0;
     openingsGroup.add(g);
   }
 }
@@ -2050,7 +2051,8 @@ function refreshOpeningGroup(o) {
   const w = state.walls.find(x => x.id === o.wallId); if (!w) return null;
   const g = openingsGroup.children.find(c => c.userData.openingId === o.id); if (!g) return null;
   const dx = w.x2 - w.x1, dz = w.z2 - w.z1;
-  g.position.set(w.x1 + dx * (o.t ?? 0.5), 0, w.z1 + dz * (o.t ?? 0.5));
+  const yShift = (o.sill || 0) - (g.userData.baseSill || 0);
+  g.position.set(w.x1 + dx * (o.t ?? 0.5), yShift, w.z1 + dz * (o.t ?? 0.5));
   g.rotation.y = Math.atan2(-dz, dx);
   return g;
 }
@@ -3011,7 +3013,7 @@ function updateInspector() {
     $('insColor').value = opening.color || '#2b2d31'; $('insColorText').textContent = String(opening.color || '#2b2d31').toUpperCase();
     show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false);
     $('insDelete').textContent = isWallDec ? 'Удалить декор' : (isDoor ? 'Удалить дверь' : 'Удалить окно');
-    $('insNote').textContent = isWallDec ? 'Настенный декор можно перетаскивать по стене мышью; ширина, высота и цвет меняются здесь.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Дверь или окно можно перетаскивать мышью вдоль стены или на другую стену.';
+    $('insNote').textContent = isWallDec ? 'Настенный декор перетаскивается мышью свободно по всей плоскости стены: и вдоль, и вверх-вниз. Ширина, высота и цвет меняются здесь.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Окно можно двигать по стене и вдоль, и вверх-вниз; дверь — вдоль стены или на другую стену.';
   } else {
     const w = Math.abs(floor.x2 - floor.x1), d = Math.abs(floor.z2 - floor.z1);
     $('inspectorTitle').textContent = 'Пол';
@@ -3877,7 +3879,15 @@ function onPointerDown(e) {
       const h = ho ? { type: 'opening', id: ho.id } : pickAny(e);
       if (h && h.type === 'opening') {
         selectOpening(h.id);
-        draggingOpening = { id: h.id, moved: false };
+        const o = state.openings.find(x => x.id === h.id);
+        let startY = null, startCursorT = null;
+        const hp = wallPointAtClient(e);
+        if (o && hp) {
+          startY = hp.point.y;
+          const pl0 = openingPlacement({ width: o.width || 0.9, height: o.height, sill: o.sill || 0 }, hp.wall, hp.point);
+          if (pl0) startCursorT = pl0.t;
+        }
+        draggingOpening = { id: h.id, moved: false, startSill: o ? (o.sill || 0) : 0, startY, startT: o ? (o.t ?? 0.5) : 0.5, startWallId: o ? o.wallId : null, startCursorT };
         controls.enabled = false;
         e.preventDefault();
         return;
@@ -3909,20 +3919,36 @@ function onPointerMove(e) {
   if (draggingOpening) {
     if (!pointerDown || !pointerDown.moved) return;
     draggingOpening.moved = true;
-    const o = state.openings.find(x => x.id === draggingOpening.id); if (!o) return;
-    const hit = wallHitAtClient(e);
+    const d = draggingOpening;
+    const o = state.openings.find(x => x.id === d.id); if (!o) return;
+    const hit = wallPointAtClient(e);
     let wall = null, point = null;
     if (hit) { wall = hit.wall; point = hit.point; }
     else {
-      const g = groundHit(e); const w = state.walls.find(x => x.id === o.wallId);
-      if (g && w) { wall = w; point = new THREE.Vector3(g.x, 1.0, g.z); }
+      const h2 = wallHitAtClient(e);
+      if (h2) { wall = h2.wall; point = h2.point; }
     }
     if (!wall || !point) return;
-    const pl = openingPlacement({ width: o.width || o.width === 0 ? o.width : 0.9, height: o.height, sill: o.sill }, wall, point);
+    const pl = openingPlacement({ width: o.width || 0.9, height: o.height, sill: o.sill || 0 }, wall, point);
     if (!pl) return;
-    if (o.wallId === wall.id && Math.abs((o.t ?? 0.5) - pl.t) < 0.0004) return;
-    o.wallId = wall.id; o.t = pl.t;
-    refreshOpeningGroup(o); updateSelectionVisual();
+    let nt = pl.t;
+    if (d.startCursorT != null && d.startWallId === wall.id) {
+      const len = Math.hypot(wall.x2 - wall.x1, wall.z2 - wall.z1);
+      const effW = Math.min(o.width || 0.9, Math.max(0.25, len - 0.06));
+      const half = (effW / 2 + 0.02) / len;
+      nt = half >= 0.5 ? 0.5 : clamp(d.startT + (pl.t - d.startCursorT), half, 1 - half);
+    }
+    const isDoor = o.type === 'door' || o.cat === 'doors';
+    let ns = o.sill || 0;
+    if (!isDoor && d.startY != null) {
+      const hh = Math.min(o.height || 2.1, WALL_H - 0.06);
+      ns = clamp(d.startSill + (point.y - d.startY), 0.04, Math.max(0.04, WALL_H - hh - 0.03));
+    }
+    if (o.wallId === wall.id && Math.abs((o.t ?? 0.5) - nt) < 0.0004 && Math.abs((o.sill || 0) - ns) < 0.0004) return;
+    o.wallId = wall.id; o.t = nt;
+    if (!isDoor) o.sill = ns;
+    refreshOpeningGroup(o);
+    updateSelectionVisual();
     return;
   }
   if (dragging) {
@@ -3982,7 +4008,7 @@ function onPointerUp(e) {
     if (d.moved) {
       const o = state.openings.find(x => x.id === d.id);
       rebuildWalls();
-      if (o) refreshOpeningGroup(o);
+      rebuildOpenings();
       updateSelectionVisual(); updateInspector(); record();
       showToast((o && o.name ? o.name : 'Проём') + ' перемещён');
     }
