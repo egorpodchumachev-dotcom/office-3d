@@ -7,7 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
    Юниверсал Моторс — Build Mode / планировщик пространства
    ============================================================ */
 const GRID = 50, HALF = 25, WALL_H = 2.5, WALL_T = 0.2;
-const STORAGE_KEY = 'um_build_mode_v5';
+const STORAGE_KEY = 'um_build_mode_v6';
 
 const OBJECT_META = {};
 const CATALOG = [
@@ -134,6 +134,20 @@ const CATALOG = [
   { id: 'buggy',             cat: 'transport', kind: 'buggy',             group: 'Багги',        name: 'Багги',                 color: '#d18a2a', baseW: 1.62, baseL: 2.85, radius: 1.45 },
   { id: 'buggy_sport',       cat: 'transport', kind: 'buggy_sport',       group: 'Багги',        name: 'Багги спортивный',      color: '#3a3d42', baseW: 1.72, baseL: 3.0,  radius: 1.5 },
 
+  /* ----- оргтехника ----- */
+  { id: 'printer_office', cat: 'equipment', kind: 'printer_office', group: 'Оргтехника', name: 'МФУ офисный принтер', color: '#d9d6cf', radius: 0.42, elev: true },
+  { id: 'system_unit',    cat: 'equipment', kind: 'system_unit',    group: 'Оргтехника', name: 'Системный блок ПК', color: '#25272b', radius: 0.32, elev: true },
+  { id: 'monitor_22',     cat: 'equipment', kind: 'monitor_22',     group: 'Мониторы', name: 'Монитор 22" офисный',        color: '#25272b', radius: 0.30, elev: true },
+  { id: 'monitor_24',     cat: 'equipment', kind: 'monitor_24',     group: 'Мониторы', name: 'Монитор 24" офисный',        color: '#25272b', radius: 0.32, elev: true },
+  { id: 'monitor_24_vertical', cat: 'equipment', kind: 'monitor_24_vertical', group: 'Мониторы', name: 'Монитор 24" вертикальный', color: '#25272b', radius: 0.30, elev: true },
+  { id: 'monitor_27',     cat: 'equipment', kind: 'monitor_27',     group: 'Мониторы', name: 'Монитор 27" офисный',        color: '#25272b', radius: 0.35, elev: true },
+  { id: 'monitor_27_curve', cat: 'equipment', kind: 'monitor_27_curve', group: 'Мониторы', name: 'Монитор 27" изогнутый',   color: '#25272b', radius: 0.36, elev: true },
+  { id: 'monitor_29_uw',  cat: 'equipment', kind: 'monitor_29_uw',  group: 'Мониторы', name: 'Монитор 29" ультраширокий', color: '#25272b', radius: 0.40, elev: true },
+  { id: 'monitor_32',     cat: 'equipment', kind: 'monitor_32',     group: 'Мониторы', name: 'Монитор 32" 4K',             color: '#25272b', radius: 0.39, elev: true },
+  { id: 'monitor_34_uw',  cat: 'equipment', kind: 'monitor_34_uw',  group: 'Мониторы', name: 'Монитор 34" ультраширокий изогнутый', color: '#25272b', radius: 0.45, elev: true },
+  { id: 'monitor_38_curve', cat: 'equipment', kind: 'monitor_38_curve', group: 'Мониторы', name: 'Монитор 38" изогнутый', color: '#25272b', radius: 0.48, elev: true },
+  { id: 'monitor_49_curve', cat: 'equipment', kind: 'monitor_49_curve', group: 'Мониторы', name: 'Монитор 49" полукруглый изогнутый', color: '#25272b', radius: 0.62, elev: true },
+
   /* ----- декор ----- */
   { id: 'rug_rect',    cat: 'decor', kind: 'rug_rect',    group: 'Декор', name: 'Ковёр прямоугольный', color: '#8b4038', radius: 0.30 },
   { id: 'rug_round',   cat: 'decor', kind: 'rug_round',   group: 'Декор', name: 'Ковёр круглый',       color: '#8a6d55', radius: 0.30 },
@@ -152,6 +166,14 @@ const CATALOG = [
   { id: 'wall_flowers_pots',  cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Настенные горшочки с цветами', style: 'wf_pots', color: '#b89d7a', width: 0.9, height: 0.5, sill: 1.35, radius: 0.3 },
   { id: 'wall_flowers_basket',cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Подвесное кашпо с цветами', style: 'wf_basket', color: '#9e7d56', width: 0.55, height: 0.8, sill: 1.25, radius: 0.3 },
   { id: 'wall_flowers_shelf', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Полка с цветами и вазой', style: 'wf_shelf', color: '#e6e0d5', width: 0.85, height: 0.75, sill: 1.2, radius: 0.3 },
+  { id: 'wb_magnet', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные доски', name: 'Магнитная доска', style: 'wb_magnet', color: '#aeb3b8', width: 1.5, height: 0.9, sill: 1.2, radius: 0.4 },
+  { id: 'wb_wood',   cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные доски', name: 'Магнитная доска в деревянной раме', style: 'wb_wood', color: '#8b6a47', width: 1.5, height: 0.9, sill: 1.2, radius: 0.4 },
+  { id: 'wb_glass',  cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные доски', name: 'Стеклянная магнитная доска', style: 'wb_glass', color: '#3a4046', width: 1.4, height: 0.9, sill: 1.2, radius: 0.4 },
+  { id: 'wb_flip',   cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные доски', name: 'Лидборд настенный (флипчарт)', style: 'wb_flip', color: '#9a9da1', width: 0.8, height: 1.15, sill: 1.0, radius: 0.35 },
+  { id: 'wb_cork',   cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные доски', name: 'Пробковая доска', style: 'wb_cork', color: '#8b6a47', width: 1.2, height: 0.9, sill: 1.3, radius: 0.38 },
+  { id: 'wb_kanban', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные доски', name: 'Канбан-доска', style: 'wb_kanban', color: '#3f444b', width: 1.6, height: 0.9, sill: 1.2, radius: 0.42 },
+  { id: 'wb_led',    cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные доски', name: 'LED-доска (лидборд)', style: 'wb_led', color: '#1f2125', width: 1.3, height: 0.75, sill: 1.3, radius: 0.38 },
+  { id: 'wb_info',   cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные доски', name: 'Информационный стенд', style: 'wb_info', color: '#8b8e92', width: 1.4, height: 1.05, sill: 1.1, radius: 0.42 },
   { id: 'vase',        cat: 'decor', kind: 'vase',        group: 'Декор', name: 'Ваза',                color: '#c1a789', radius: 0.20 },
   { id: 'vase_floor',  cat: 'decor', kind: 'vase_floor',  group: 'Декор', name: 'Напольная ваза',      color: '#b59b7e', radius: 0.26 },
   { id: 'mirror',      cat: 'decor', kind: 'mirror',      group: 'Декор', name: 'Зеркало',             color: '#b9a17f', radius: 0.30 },
@@ -842,6 +864,76 @@ function addTube(g, x1, y1, z1, x2, y2, z2, radius, material, seg = 10) {
   m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
 }
 
+const boardTexCache = new Map();
+function makeBoardTexture(style) {
+  if (boardTexCache.has(style)) return boardTexCache.get(style);
+  const c = document.createElement('canvas'); c.width = 640; c.height = 400;
+  const x = c.getContext('2d');
+  const line = (x1, y1, x2, y2) => { x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
+  const note = (nx, ny, nw, nh, col, title) => {
+    x.save(); x.translate(nx, ny); x.rotate((Math.sin(nx * 0.07) * 0.06)); x.fillStyle = col; x.fillRect(0, 0, nw, nh);
+    x.fillStyle = 'rgba(0,0,0,.38)'; x.font = 'bold 11px Arial'; if (title) x.fillText(title.slice(0, 14), 6, 16);
+    x.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < 4; i++) x.fillRect(6, 26 + i * 10, nw * (0.45 + (i % 2) * 0.25), 3);
+    x.restore();
+  };
+  if (style === 'wb_cork') {
+    x.fillStyle = '#b98557'; x.fillRect(0, 0, 640, 400);
+    for (let i = 0; i < 1600; i++) { x.fillStyle = `rgba(${90 + (i % 50)},${55 + (i % 30)},20,${0.05 + (i % 4) * 0.02})`; x.fillRect((i * 97) % 640, (i * 61) % 400, 3, 2); }
+    note(38, 40, 150, 150, '#f4f1e6', 'План'); note(212, 66, 130, 120, '#f5e17a', 'Задачи'); note(372, 34, 150, 140, '#f3d7dc', 'Клиенты'); note(488, 190, 120, 120, '#e4f1dc', 'Идеи'); note(92, 220, 160, 130, '#dceaf4', 'Отгрузки');
+    [[100, 52], [270, 78], [430, 48], [540, 204], [160, 234], [120, 52]].forEach(([px, py], i) => { x.fillStyle = ['#d43b3b', '#2f6fb5', '#e0a12f', '#3b9a62'][i % 4]; x.beginPath(); x.arc(px, py, 6, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(px - 2, py - 2, 2, 0, Math.PI * 2); x.fill(); });
+  } else if (style === 'wb_kanban') {
+    x.fillStyle = '#f6f5f1'; x.fillRect(0, 0, 640, 400);
+    const cols = [{ w: 200, t: 'НОВОЕ', c: '#9ec5e8' }, { w: 200, t: 'В РАБОТЕ', c: '#f0d48a' }, { w: 200, t: 'ГОТОВО', c: '#a9d8b4' }];
+    cols.forEach((col, ci) => {
+      const cx = 10 + ci * 210; x.fillStyle = col.c; x.fillRect(cx, 10, 200, 36); x.fillStyle = '#26303a'; x.font = 'bold 16px Arial'; x.fillText(col.t, cx + 12, 34);
+      const sticky = ['#fff2a8', '#cfe8ff', '#ffd6d6', '#d8f2d0']; for (let i = 0; i < 4; i++) note(cx + 10, 58 + i * 78, 180, 62, sticky[(i + ci) % sticky.length], ['Заявка', 'Проверить', 'Согласовать', 'Отгрузка', 'Звонок'][(i + ci) % 5]);
+    });
+  } else if (style === 'wb_led') {
+    x.fillStyle = '#07121c'; x.fillRect(0, 0, 640, 400);
+    const gr = x.createLinearGradient(0, 0, 640, 400); gr.addColorStop(0, 'rgba(22,100,140,.35)'); gr.addColorStop(1, 'rgba(18,40,80,.15)'); x.fillStyle = gr; x.fillRect(0, 0, 640, 400);
+    x.fillStyle = '#6fe3ff'; x.font = 'bold 26px Arial'; x.fillText('ЛИДБОРД', 28, 44);
+    x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '14px Arial'; x.fillText('Продажи · заявки · логистика', 28, 68);
+    x.fillStyle = '#f2c14e'; x.font = 'bold 56px Arial'; x.fillText('184', 34, 160); x.fillStyle = '#7fe3b0'; x.font = 'bold 42px Arial'; x.fillText('92%', 220, 160); x.fillStyle = '#ff8b7a'; x.font = 'bold 42px Arial'; x.fillText('24', 390, 160);
+    x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '13px Arial'; x.fillText('лидов', 38, 186); x.fillText('выполнено', 224, 186); x.fillText('в работе', 394, 186);
+    for (let i = 0; i < 10; i++) { const h = 26 + (i * 47) % 110; x.fillStyle = i % 2 ? '#3ca4d8' : '#6fe3ff'; x.fillRect(38 + i * 34, 330 - h, 18, h); }
+    x.strokeStyle = '#f2c14e'; x.lineWidth = 4; x.beginPath(); for (let i = 0; i < 8; i++) { const px = 400 + i * 28, py = 300 - ((i * 53) % 100); if (i === 0) x.moveTo(px, py); else x.lineTo(px, py); } x.stroke();
+    for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(111,227,255,.12)'; x.fillRect(0, i * 10, 640, 1); }
+  } else if (style === 'wb_flip') {
+    x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, 640, 400);
+    x.fillStyle = '#d6312b'; x.fillRect(0, 0, 640, 58); x.fillStyle = '#fff'; x.font = 'bold 26px Arial'; x.fillText('ЛИДБОРД · ПЛАН ПРОДАЖ', 26, 39);
+    x.strokeStyle = '#2a2d33'; x.lineWidth = 2; x.strokeRect(26, 78, 588, 290);
+    x.fillStyle = '#2a2d33'; x.font = 'bold 14px Arial'; x.fillText('№', 40, 104); x.fillText('Клиент / лид', 86, 104); x.fillText('Ответственный', 300, 104); x.fillText('Статус', 486, 104);
+    x.beginPath(); x.moveTo(26, 114); x.lineTo(614, 114); x.moveTo(72, 78); x.lineTo(72, 368); x.moveTo(286, 78); x.lineTo(286, 368); x.moveTo(470, 78); x.lineTo(470, 368); x.stroke();
+    const rows = ['ООО «Мотореспект»', 'ООО «ПСИ-Депо»', 'ИП Смирнов', 'ООО «Логистик Плюс»', 'ООО «Автолайн»', 'ООО «СеверТранс»'];
+    x.font = '14px Arial'; rows.forEach((r, i) => { const y = 138 + i * 36; x.fillStyle = '#24262a'; x.fillText(String(i + 1), 44, y); x.fillText(r, 86, y); x.fillText(['Иванов', 'Петрова', 'Сидоров', 'Кузнецов'][i % 4], 302, y); x.fillStyle = ['#3a9b63', '#d3902a', '#3b79b8', '#b34a4a'][i % 4]; x.fillRect(486, y - 13, 94, 20); x.fillStyle = '#fff'; x.font = 'bold 11px Arial'; x.fillText(['В работе', 'Согласование', 'Встреча', 'Отгрузка'][i % 4], 492, y + 1); x.font = '14px Arial'; });
+    x.strokeStyle = '#3b79b8'; x.lineWidth = 5; x.beginPath(); x.moveTo(40, 360); x.lineTo(170, 342); x.lineTo(310, 350); x.lineTo(450, 322); x.lineTo(600, 336); x.stroke();
+  } else if (style === 'wb_info') {
+    x.fillStyle = '#f7f6f2'; x.fillRect(0, 0, 640, 400);
+    x.fillStyle = '#3f444b'; x.fillRect(0, 0, 640, 56); x.fillStyle = '#fff'; x.font = 'bold 25px Arial'; x.fillText('ИНФОРМАЦИЯ ДЛЯ СОТРУДНИКОВ', 24, 37);
+    const cols = ['#cfe3f3', '#f4d9d3', '#d9efd3', '#f6e8b6', '#e2d9f1', '#f1dcc4'];
+    for (let i = 0; i < 6; i++) { const cx = 18 + (i % 3) * 205, cy = 72 + Math.floor(i / 3) * 158; x.fillStyle = cols[i]; x.fillRect(cx, cy, 190, 140); x.fillStyle = 'rgba(255,255,255,.72)'; x.fillRect(cx + 10, cy + 12, 170, 116); x.fillStyle = '#2f6fa5'; x.font = 'bold 13px Arial'; x.fillText(['График', 'Памятка', 'Правила', 'Телефоны', 'Безопасность', 'Объявления'][i], cx + 18, cy + 32); x.fillStyle = 'rgba(0,0,0,.22)'; for (let r = 0; r < 4; r++) x.fillRect(cx + 18, cy + 44 + r * 14, 130 - (r % 2) * 32, 4); x.strokeStyle = 'rgba(0,0,0,.12)'; x.strokeRect(cx + 10, cy + 12, 170, 116); }
+  } else if (style === 'wb_glass') {
+    const gr = x.createLinearGradient(0, 0, 640, 400); gr.addColorStop(0, '#dceceb'); gr.addColorStop(0.5, '#eef6f4'); gr.addColorStop(1, '#c9dfe0'); x.fillStyle = gr; x.fillRect(0, 0, 640, 400);
+    x.strokeStyle = 'rgba(40,90,100,.16)'; x.lineWidth = 1; for (let i = 0; i <= 640; i += 40) { line(i, 0, i, 400); } for (let j = 0; j <= 400; j += 40) { line(0, j, 640, j); }
+    x.fillStyle = 'rgba(25,70,80,.6)'; x.font = 'bold 22px Arial'; x.fillText('ПЛАН НА МЕСЯЦ', 32, 46);
+    x.strokeStyle = 'rgba(40,90,100,.3)'; x.lineWidth = 2; x.strokeRect(32, 74, 260, 120); x.strokeRect(312, 74, 296, 250);
+    x.fillStyle = 'rgba(35,95,110,.5)'; for (let i = 0; i < 5; i++) x.fillRect(48, 96 + i * 18, 210 - (i % 3) * 25, 5);
+    x.fillStyle = 'rgba(214,49,43,.65)'; x.fillRect(334, 96, 80, 50); x.fillStyle = 'rgba(47,111,181,.5)'; x.fillRect(430, 96, 150, 20); x.fillRect(430, 128, 110, 12);
+    [[100, 60], [260, 60], [420, 60], [560, 60]].forEach(([px, py], i) => { x.fillStyle = ['#d6312b', '#e0a12f', '#2f6fb5', '#3b9a62'][i]; x.beginPath(); x.arc(px, py, 9, 0, Math.PI * 2); x.fill(); });
+  } else {
+    // белая магнитная доска
+    x.fillStyle = style === 'wb_wood' ? '#faf8f2' : '#f8f8f5'; x.fillRect(0, 0, 640, 400);
+    x.strokeStyle = 'rgba(70,90,110,.08)'; x.lineWidth = 1; for (let i = 0; i <= 640; i += 40) line(i, 0, i, 400); for (let j = 0; j <= 400; j += 40) line(0, j, 640, j);
+    x.fillStyle = '#2f6fa5'; x.font = 'bold 26px Arial'; x.fillText('ПЛАН РАБОТЫ НА НЕДЕЛЮ', 30, 48);
+    x.strokeStyle = 'rgba(30,60,90,.25)'; x.lineWidth = 2; x.strokeRect(30, 72, 270, 170); x.strokeRect(320, 72, 288, 100);
+    x.fillStyle = 'rgba(30,60,90,.45)'; x.font = '16px Arial'; const tasks = ['Понедельник — отгрузки', 'Вторник — звонки клиентам', 'Среда — план закупок', 'Четверг — совещание', 'Пятница — отчёты']; tasks.forEach((tt, i) => x.fillText(tt, 46, 104 + i * 28));
+    x.fillStyle = '#2f6fb5'; for (let i = 0; i < 5; i++) { x.fillRect(330 + i * 50, 150 - (i % 3) * 20, 26, 26 + (i % 3) * 20); }
+    note(44, 270, 170, 100, '#fff3a8', 'Важно'); note(240, 280, 150, 90, '#ffd9d9', 'Срочно'); note(430, 200, 170, 130, '#d8f0dc', 'Идеи');
+    [[94, 280], [290, 290], [480, 210]].forEach(([px, py], i) => { x.fillStyle = ['#d6312b', '#2f6fb5', '#e0a12f'][i]; x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.fill(); });
+  }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; boardTexCache.set(style, tex); return tex;
+}
+
 /* ---------- двери и окна ---------- */
 function buildOpening(o, ghost = false) {
   const g = new THREE.Group();
@@ -852,6 +944,47 @@ function buildOpening(o, ghost = false) {
   const isDoor = o.cat === 'doors' || o.type === 'door';
   const style = o.style || 'office_glass';
   const col = o.color || item.color || '#2b2d31';
+  if (style.startsWith('wb_')) {
+    const base = sill;
+    const frameTone = style === 'wb_wood' || style === 'wb_cork' ? col : (style === 'wb_led' ? '#1f2125' : (style === 'wb_glass' ? '#3a4046' : '#aeb3b8'));
+    const frameM = ghost ? new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.35 }) : mat(frameTone, 0.5, style === 'wb_glass' || style === 'wb_led' ? 0.5 : 0.25);
+    const darkM = ghost ? frameM : mat('#24262a', 0.5, 0.35);
+    const ft = style === 'wb_glass' ? 0.028 : (style === 'wb_led' ? 0.055 : 0.052);
+    const depth = WALL_T + 0.06;
+    const faceZ = WALL_T / 2 + 0.014;
+    addBox(g, w + ft * 2, ft, depth, frameM, 0, base + h + ft / 2, 0);
+    addBox(g, w + ft * 2, ft, depth, frameM, 0, base - ft / 2, 0);
+    addBox(g, ft, h, depth, frameM, -w / 2 - ft / 2, base + h / 2, 0);
+    addBox(g, ft, h, depth, frameM, w / 2 + ft / 2, base + h / 2, 0);
+    addBox(g, w, h, WALL_T - 0.015, style === 'wb_led' ? mat('#090c10', 0.35, 0.3) : mat(style === 'wb_cork' ? '#8d6038' : (style === 'wb_glass' ? '#b6d0d1' : '#e9e7e1'), style === 'wb_glass' ? 0.25 : 0.72), 0, base + h / 2, 0);
+    const tex = ghost ? null : makeBoardTexture(style);
+    if (!ghost) {
+      const boardMat = new THREE.MeshStandardMaterial({ map: tex, roughness: style === 'wb_glass' ? 0.18 : 0.42, metalness: style === 'wb_glass' ? 0.15 : 0.02 });
+      if (style === 'wb_led') { boardMat.emissive = new THREE.Color(0xffffff); boardMat.emissiveMap = tex; boardMat.emissiveIntensity = 1.05; boardMat.color = new THREE.Color(0x111111); }
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.012, h - 0.012), boardMat); front.position.set(0, base + h / 2, faceZ); g.add(front);
+      const backTex = tex.clone(); backTex.needsUpdate = true; backTex.wrapS = THREE.RepeatWrapping; backTex.repeat.x = -1;
+      const backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.5 });
+      if (style === 'wb_led') { backMat.color = new THREE.Color(0x111111); backMat.emissiveMap = tex; backMat.emissive = new THREE.Color(0xffffff); backMat.emissiveIntensity = 0.8; }
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.012, h - 0.012), backMat); back.position.set(0, base + h / 2, -faceZ); back.rotation.y = Math.PI; g.add(back);
+    }
+    if (style === 'wb_flip') {
+      addBox(g, w * 0.92, h * 0.86, 0.035, mat('#fbfaf4', 0.88), 0, base + h * 0.46, depth / 2 + 0.03);
+      addBox(g, w * 0.98, 0.07, depth + 0.05, darkM, 0, base + h + 0.02, 0);
+      addBox(g, w * 0.46, 0.05, 0.12, darkM, 0, base + h * 0.92, depth / 2 + 0.06);
+      addBox(g, w * 0.94, 0.055, 0.16, frameM, 0, base - 0.03, depth / 2 + 0.05);
+      [0, 1, 2].forEach(i => addBox(g, 0.022, 0.02, 0.022, mat(['#d6312b', '#2f6fb5', '#3a9b63'][i], 0.7), -w * 0.25 + i * w * 0.25, base - 0.002, depth / 2 + 0.08));
+    } else if (style === 'wb_led') {
+      addBox(g, w * 0.94, 0.035, 0.11, darkM, 0, base - 0.055, depth / 2 + 0.035);
+      addLight(g, 0x7fdcff, base + h / 2, 1.6);
+    } else if (style !== 'wb_glass') {
+      addBox(g, w * 0.72, 0.04, 0.13, frameM, 0, base - 0.025, depth / 2 + 0.05);
+      [0, 1, 2].forEach(i => addTube(g, -w * 0.16 + i * w * 0.16, base + 0.005, depth / 2 + 0.06, w * 0.18 + i * w * 0.16, base + 0.005, depth / 2 + 0.06, 0.012, mat(['#243b55', '#c0392b', '#2d6a4f'][i], 0.7), 10));
+      [[-w * 0.34, h * 0.72], [w * 0.28, h * 0.78], [-w * 0.12, h * 0.3], [w * 0.38, h * 0.35]].forEach(([mx, my], i) => {
+        const mag = addCyl(g, 0.032, 0.032, 0.018, mat(['#d6312b', '#2f6fb5', '#e0a12f', '#3b9a63'][i], 0.45), mx, base + my, depth / 2 + 0.02, 18); mag.rotation.x = Math.PI / 2;
+      });
+    }
+    return g;
+  }
   if (style.startsWith('wf_')) {
     const woodMat = ghost ? new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.35 }) : mat(col, 0.72, 0.04);
     const darkFrame = ghost ? woodMat : mat('#2a2c30', 0.45, 0.45);
@@ -911,6 +1044,18 @@ function buildOpening(o, ghost = false) {
       addFlower(w * 0.2, base + 0.43, 0.02, '#e7a4bf', 0.045);
       addFlower(w * 0.27, base + 0.38, 0.01, '#c94c5a', 0.042);
     }
+    // дублируем композицию на обе стороны стены, чтобы цветы были видны и изнутри, и снаружи
+    const sOff = WALL_T / 2 + 0.018;
+    const originals = g.children.slice();
+    originals.forEach(ch => {
+      const ox = ch.position.x, oz = ch.position.z, oy = ch.position.y;
+      ch.position.z = oz + sOff;
+      const cl = ch.clone(true);
+      cl.position.set(-ox, oy, -oz - sOff);
+      cl.rotation.y = (ch.rotation.y || 0) + Math.PI;
+      cl.rotation.z = -(ch.rotation.z || 0);
+      g.add(cl);
+    });
     return g;
   }
   const frameMat = ghost ? new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.35 }) : mat(col, style.includes('office') ? 0.42 : 0.62, style.includes('office') || style === 'metal_glass' || style === 'vitrage' ? 0.55 : 0.05);
@@ -1271,6 +1416,128 @@ function buildCeilingLamp(g, kind, main, darkWood, metal, white, dark) {
   g.traverse(o => { if (o.isMesh) { o.castShadow = false; if (o.material && o.material.emissive) { /* keep emissive */ } } });
 }
 
+const screenTexCache = new Map();
+function makeScreenTexture(seed) {
+  if (screenTexCache.has(seed)) return screenTexCache.get(seed);
+  const c = document.createElement('canvas'); c.width = 512; c.height = 288;
+  const x = c.getContext('2d');
+  const palettes = [
+    ['#0b1f33', '#123c5c', '#57b7e8', '#f2c14e'], ['#15122b', '#2c2456', '#9b7bff', '#61d4c4'],
+    ['#0d241d', '#175343', '#5bd39a', '#f4a259'], ['#1b2233', '#324565', '#7fb4ec', '#e6c36a']
+  ];
+  const pal = palettes[seed % palettes.length];
+  const gr = x.createLinearGradient(0, 0, 512, 288); gr.addColorStop(0, pal[0]); gr.addColorStop(1, pal[1]);
+  x.fillStyle = gr; x.fillRect(0, 0, 512, 288);
+  // окна рабочего стола
+  x.fillStyle = 'rgba(255,255,255,0.1)'; x.strokeStyle = 'rgba(255,255,255,0.28)'; x.lineWidth = 2;
+  x.fillRect(44, 44, 210, 132); x.strokeRect(44, 44, 210, 132);
+  x.fillStyle = 'rgba(255,255,255,0.16)'; x.fillRect(58, 58, 90, 10); x.fillRect(58, 78, 178, 6); x.fillRect(58, 92, 150, 6); x.fillRect(58, 106, 194, 6);
+  x.fillRect(270, 44, 198, 72); x.strokeRect(270, 44, 198, 72);
+  x.fillRect(270, 128, 92, 48); x.strokeRect(270, 128, 92, 48); x.fillRect(376, 128, 92, 48); x.strokeRect(376, 128, 92, 48);
+  for (let i = 0; i < 7; i++) { x.fillStyle = pal[2]; x.globalAlpha = 0.55 + (i % 3) * 0.15; const bh = 12 + ((i * 37 + seed * 11) % 44); x.fillRect(292 + i * 22, 184 - bh, 12, bh); }
+  x.globalAlpha = 1;
+  x.fillStyle = pal[3]; x.beginPath(); x.arc(436, 178, 12, 0, Math.PI * 2); x.fill();
+  // панель задач
+  x.fillStyle = 'rgba(6,10,18,0.72)'; x.fillRect(0, 254, 512, 34);
+  const icons = ['#7ad7f0', '#f2c14e', '#8bd17c', '#ff8a7a', '#b49bff'];
+  icons.forEach((col, i) => { x.fillStyle = col; const s = 16; x.fillRect(16 + i * 26, 263, s, s); });
+  x.fillStyle = 'rgba(255,255,255,0.75)'; x.fillRect(420, 267, 70, 8);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  screenTexCache.set(seed, tex); return tex;
+}
+function buildEquipment(g, kind, main, darkWood, metal, white, dark) {
+  const darkMetal = mat('#24262a', 0.46, 0.55);
+  const black = mat('#151619', 0.5, 0.25);
+  const chrome = mat('#b9bdc2', 0.28, 0.86);
+  if (kind === 'printer_office') {
+    const body = mat('#dcd9d2', 0.62, 0.08);
+    addBox(g, 0.54, 0.24, 0.42, body, 0, 0.16, 0);
+    addBox(g, 0.56, 0.055, 0.44, mat('#c9c5bd', 0.55, 0.1), 0, 0.307, 0);
+    addBox(g, 0.42, 0.07, 0.28, mat('#d2cfc7', 0.55, 0.1), 0, 0.37, -0.06);
+    addBox(g, 0.34, 0.02, 0.2, mat('#efede8', 0.88), 0, 0.415, -0.06);
+    // лоток и бумага
+    addBox(g, 0.38, 0.035, 0.11, mat('#bdb9b0', 0.6, 0.1), 0, 0.145, 0.255);
+    addBox(g, 0.32, 0.012, 0.09, mat('#f3f1ea', 0.9), 0, 0.17, 0.28);
+    addBox(g, 0.4, 0.02, 0.15, mat('#cfccc4', 0.55, 0.1), 0, 0.1, 0.24);
+    // панель управления
+    addBox(g, 0.24, 0.01, 0.085, mat('#2a2c30', 0.45, 0.2), 0.1, 0.34, 0.185).rotation.x = 0.35;
+    addBox(g, 0.1, 0.012, 0.05, new THREE.MeshStandardMaterial({ color: 0x2f5f76, emissive: 0x3a8fb5, emissiveIntensity: 0.7, roughness: 0.3 }), 0.04, 0.35, 0.19).rotation.x = 0.35;
+    [0.13, 0.17, 0.21].forEach(x => addCyl(g, 0.011, 0.011, 0.012, mat('#8d9094', 0.5, 0.4), x, 0.354, 0.188, 10).rotation.x = 0.35);
+    addSphere(g, 0.016, new THREE.MeshBasicMaterial({ color: 0x4de08a }), 0.23, 0.337, 0.211);
+    addBox(g, 0.2, 0.02, 0.02, mat('#b7b3aa', 0.6), 0, 0.055, 0.2);
+    [[-0.2, -0.15], [0.2, -0.15], [-0.2, 0.15], [0.2, 0.15]].forEach(([x, z]) => addBox(g, 0.045, 0.045, 0.045, black, x, 0.025, z));
+    addBox(g, 0.2, 0.02, 0.1, mat('#a9a59d', 0.6, 0.15), 0, 0.31, 0.19);
+  } else if (kind === 'system_unit') {
+    const caseMat = mat('#24262b', 0.42, 0.45);
+    addBox(g, 0.23, 0.46, 0.45, caseMat, 0, 0.24, 0);
+    addBox(g, 0.26, 0.035, 0.47, darkMetal, 0, 0.475, 0);
+    [[-0.09, -0.18], [0.09, -0.18], [-0.09, 0.18], [0.09, 0.18]].forEach(([x, z]) => addCyl(g, 0.025, 0.032, 0.025, black, x, 0.013, z, 12));
+    // лицевая панель
+    addBox(g, 0.205, 0.42, 0.018, mat('#1b1c20', 0.38, 0.5), 0, 0.24, 0.232);
+    const rgb1 = new THREE.MeshStandardMaterial({ color: 0x1e4e68, emissive: 0x3dbbff, emissiveIntensity: 1.1, roughness: 0.4 });
+    const rgb2 = new THREE.MeshStandardMaterial({ color: 0x4b2758, emissive: 0xc35bff, emissiveIntensity: 1.0, roughness: 0.4 });
+    [0.37, 0.24].forEach((cy, i) => {
+      const ringM = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 8, 24), mat('#2c2f34', 0.4, 0.5)); ringM.position.set(0.005, cy, 0.243); g.add(ringM);
+      const glow = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.008, 8, 24), i ? rgb2 : rgb1); glow.position.set(0.005, cy, 0.245); g.add(glow);
+      addCyl(g, 0.014, 0.014, 0.012, darkMetal, 0.005, cy, 0.244, 12).rotation.x = Math.PI / 2;
+    });
+    addCyl(g, 0.018, 0.018, 0.01, new THREE.MeshBasicMaterial({ color: 0x62e6a1 }), -0.07, 0.45, 0.245, 14).rotation.x = Math.PI / 2;
+    addBox(g, 0.07, 0.012, 0.01, mat('#34373c', 0.5), 0.055, 0.45, 0.244);
+    // стеклянная боковая крышка и внутренности
+    const glassSide = new THREE.MeshStandardMaterial({ color: 0x1a2530, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }); glassSide.envMapIntensity = 1.3;
+    addBox(g, 0.008, 0.41, 0.4, glassSide, 0.118, 0.245, 0);
+    addBox(g, 0.015, 0.3, 0.3, mat('#2a5a45', 0.6, 0.2), 0.104, 0.3, -0.02);
+    addBox(g, 0.03, 0.12, 0.22, mat('#3f444b', 0.45, 0.6), 0.09, 0.26, 0.02);
+    addCyl(g, 0.055, 0.055, 0.03, mat('#3a3d42', 0.5, 0.5), 0.185, 0.33, 0.08, 20).rotation.z = Math.PI / 2;
+    addBox(g, 0.02, 0.07, 0.08, mat('#b44a3c', 0.55, 0.3), 0.185, 0.33, 0.08);
+    addBox(g, 0.012, 0.2, 0.02, new THREE.MeshStandardMaterial({ color: 0x5f6cff, emissive: 0x5f6cff, emissiveIntensity: 0.8 }), 0.102, 0.3, -0.16);
+  } else if (kind.startsWith('monitor')) {
+    const specs = {
+      monitor_22:        { w: 0.49, h: 0.30, curve: 0,  baseW: 0.30, stand: 0.24 },
+      monitor_24:        { w: 0.54, h: 0.33, curve: 0,  baseW: 0.33, stand: 0.26 },
+      monitor_24_vertical:{ w: 0.33, h: 0.55, curve: 0, baseW: 0.30, stand: 0.27 },
+      monitor_27:        { w: 0.62, h: 0.36, curve: 0,  baseW: 0.36, stand: 0.28 },
+      monitor_27_curve:  { w: 0.62, h: 0.36, curve: 36, baseW: 0.36, stand: 0.28 },
+      monitor_29_uw:     { w: 0.70, h: 0.28, curve: 0,  baseW: 0.38, stand: 0.27 },
+      monitor_32:        { w: 0.72, h: 0.42, curve: 0,  baseW: 0.40, stand: 0.30 },
+      monitor_34_uw:     { w: 0.83, h: 0.35, curve: 42, baseW: 0.42, stand: 0.30 },
+      monitor_38_curve:  { w: 0.88, h: 0.38, curve: 46, baseW: 0.44, stand: 0.30 },
+      monitor_49_curve:  { w: 1.14, h: 0.37, curve: 140, baseW: 0.62, stand: 0.31 }
+    };
+    const sp = specs[kind] || specs.monitor_24;
+    const seed = Object.keys(specs).indexOf(kind) + 1;
+    const tex = makeScreenTexture(seed);
+    const screenMat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.72, roughness: 0.34, metalness: 0.05, side: THREE.DoubleSide });
+    const bezel = mat('#1a1b1e', 0.4, 0.32);
+    const standMat = mat('#2d3035', 0.36, 0.55);
+    const yc = sp.stand + sp.h / 2;
+    addBox(g, sp.baseW, 0.026, 0.2, standMat, 0, 0.013, -0.03);
+    addBox(g, sp.baseW * 0.8, 0.012, 0.16, mat('#202226', 0.5, 0.4), 0, 0.03, -0.03);
+    addBox(g, 0.07, sp.stand - 0.02, 0.055, standMat, 0, (sp.stand + 0.02) / 2, -0.07);
+    addBox(g, 0.12, 0.09, 0.07, standMat, 0, sp.stand - 0.01, -0.04);
+    if (kind === 'monitor_49_curve') { addBox(g, 0.28, 0.025, 0.16, standMat, 0, sp.stand - 0.03, -0.02); addBox(g, 0.12, 0.14, 0.08, standMat, 0, sp.stand + 0.02, -0.05); }
+    if (sp.curve > 0) {
+      const th = sp.curve * Math.PI / 180;
+      const rad = (sp.w / 2) / Math.sin(Math.min(Math.PI / 2.05, th / 2));
+      const frameMesh = new THREE.Mesh(new THREE.CylinderGeometry(rad + 0.022, rad + 0.022, sp.h + 0.045, 64, 1, true, -th / 2, th), bezel);
+      frameMesh.rotation.y = Math.PI; frameMesh.position.set(0, yc, rad); frameMesh.material.side = THREE.DoubleSide; g.add(frameMesh);
+      const scr = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, sp.h, 64, 1, true, -th / 2, th), screenMat);
+      scr.rotation.y = Math.PI; scr.position.set(0, yc, rad); g.add(scr);
+      // верхняя и нижняя кромки
+      [yc - sp.h / 2 - 0.012, yc + sp.h / 2 + 0.012].forEach(y => {
+        const edge = new THREE.Mesh(new THREE.CylinderGeometry(rad + 0.025, rad + 0.025, 0.025, 64, 1, true, -th / 2, th), bezel);
+        edge.rotation.y = Math.PI; edge.position.set(0, y, rad); edge.material.side = THREE.DoubleSide; g.add(edge);
+      });
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+    } else {
+      const panel = addBox(g, sp.w + 0.028, sp.h + 0.028, 0.045, bezel, 0, yc, -0.028);
+      addBox(g, sp.w * 0.58, sp.h * 0.58, 0.07, mat('#25272b', 0.45, 0.35), 0, yc, -0.075);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(sp.w, sp.h), screenMat); scr.position.set(0, yc, -0.004); g.add(scr);
+      addBox(g, 0.03, 0.03, 0.006, mat('#3a3d42', 0.4, 0.4), 0, yc - sp.h / 2 - 0.005, -0.004);
+    }
+  }
+}
+
 function buildObject(kindRaw, color) {
   const kind = KIND_ALIAS[kindRaw] || kindRaw;
   const g = new THREE.Group();
@@ -1284,6 +1551,7 @@ function buildObject(kindRaw, color) {
   else if (['chair', 'chair_soft', 'chair_arm', 'chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor', 'stool_round', 'stool_square', 'bar_stool', 'armchair', 'lounge', 'bench', 'pouf', 'sofa2', 'sofa3', 'sofa_l', 'sofa_bed'].includes(kind)) buildSeat(g, kind, main, darkWood, metal, white, dark);
   else if (['wardrobe', 'wardrobe_wide', 'dresser', 'shelf', 'bookshelf', 'cabinet', 'sideboard', 'tv_stand', 'rack', 'chest'].includes(kind)) buildStorage(g, kind, main, darkWood, metal, white, dark);
   else if (['rug_rect', 'rug_round', 'plant_fig', 'plant_slim', 'tree', 'bush', 'plant_cactus', 'plant_orchid', 'vase', 'vase_floor', 'mirror', 'sculpture', 'basket', 'floor_clock', 'decor_books'].includes(kind)) buildDecor(g, kind, main, darkWood, metal, white, dark);
+  else if (kind === 'printer_office' || kind === 'system_unit' || kind.startsWith('monitor_')) buildEquipment(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('ceil_')) buildCeilingLamp(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('lamp')) buildLamp(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('vitrine_') || ['shelf_tall', 'shelf_low', 'shelf_open', 'shelf_glass', 'shelf_corner'].includes(kind)) buildShowcase(g, kind, main, darkWood, metal, white, dark);
@@ -1441,7 +1709,29 @@ function objectScaleFor(o) {
   return { x: o.scale ?? 1, y: o.scale ?? 1, z: o.scale ?? 1 };
 }
 function isCeilingKind(kind) { const m = OBJECT_BY_KIND[kind]; return !!(m && m.ceil); }
-function objectY(kind) { return isCeilingKind(kind) ? WALL_H : 0; }
+function isElevKind(kind) { const m = OBJECT_BY_KIND[kind]; return !!(m && m.elev); }
+function objectBaseY(o) {
+  if (isCeilingKind(o.kind)) return WALL_H;
+  if (isElevKind(o.kind)) return clamp(o.y || 0, 0, WALL_H - 0.08);
+  return 0;
+}
+function findTableTopAt(x, z, ignoreId = null) {
+  let best = null;
+  for (const o of state.objects) {
+    if (o.id === ignoreId) continue;
+    const meta = OBJECT_BY_KIND[o.kind];
+    if (!meta || meta.cat !== 'tables') continue;
+    const bw = o.w || meta.baseW || 1.2, bl = o.l || meta.baseL || 0.7;
+    const a = deg(o.rot || 0), dx = x - o.x, dz = z - o.z;
+    const lx = dx * Math.cos(a) - dz * Math.sin(a);
+    const lz = dx * Math.sin(a) + dz * Math.cos(a);
+    if (Math.abs(lx) <= bw / 2 + 0.04 && Math.abs(lz) <= bl / 2 + 0.04) {
+      const top = 0.795 * (o.scale ?? 1);
+      if (best === null || top > best) best = top;
+    }
+  }
+  return best;
+}
 function getRoomBounds() {
   if (!state.walls.length) return null;
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -1488,7 +1778,7 @@ function rebuildObjects() {
   disposeGroup(objectsGroup);
   for (const o of state.objects) {
     const g = buildObject(o.kind, o.color);
-    g.position.set(o.x, objectY(o.kind), o.z);
+    g.position.set(o.x, objectBaseY(o), o.z);
     g.rotation.y = deg(o.rot || 0);
     const sc = objectScaleFor(o); g.scale.set(sc.x, sc.y, sc.z);
     g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -1592,7 +1882,17 @@ function iconSvg(item) {
   else if (k === 'sculpture') art = `<rect x="22" y="42" width="20" height="10" fill="#cfc8bc"/><circle cx="32" cy="28" r="11" fill="none" stroke="${c}" stroke-width="6"/><circle cx="39" cy="20" r="5" fill="${c}"/>`;
   else if (k === 'basket') art = `<path d="M18 26 H46 L42 50 H22 Z" fill="${c}"/><ellipse cx="32" cy="26" rx="14" ry="4" fill="none" stroke="${c}" stroke-width="3"/>`;
   else if (k === 'floor_clock') art = `<rect x="22" y="12" width="20" height="42" rx="2" fill="${c}"/><circle cx="32" cy="24" r="7" fill="#f4f0e7"/><path d="M32 19 V24 L36 26" stroke="#222" stroke-width="1.5" fill="none"/>`;
-  else if (k.startsWith('flower_') || k === 'walldecor') {
+  else if (k.startsWith('monitor')) {
+    const curved = /curve|_uw/.test(k);
+    art = `<rect x="9" y="14" width="46" height="28" rx="2" fill="#2a2d33"/><rect x="12" y="17" width="40" height="22" fill="${curved ? 'url(#g)' : '#3c7fa3'}"/><path d="M28 42 H36 V49 H28 Z M22 50 H42" stroke="#2a2d33" stroke-width="4" fill="none"/><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2a6a91"/><stop offset=".5" stop-color="#57b7e8"/><stop offset="1" stop-color="#2a6a91"/></linearGradient></defs>`;
+  } else if (k === 'printer_office') {
+    art = `<rect x="14" y="25" width="36" height="23" rx="2" fill="${c}"/><rect x="19" y="13" width="26" height="13" fill="#c7c3ba"/><rect x="21" y="15" width="22" height="2.5" fill="#f4f1ea"/><rect x="19" y="42" width="26" height="5" fill="#f4f1ea"/><circle cx="43" cy="48" r="2" fill="#4de08a"/><rect x="20" y="33" width="12" height="4" rx="1" fill="#3a8fb5"/>`;
+  } else if (k === 'system_unit') {
+    art = `<rect x="20" y="9" width="24" height="46" rx="2" fill="${c}"/><circle cx="32" cy="21" r="7" fill="#23343f" stroke="#3dbbff" stroke-width="2"/><circle cx="32" cy="37" r="7" fill="#2c2338" stroke="#c35bff" stroke-width="2"/><circle cx="32" cy="49" r="2" fill="#62e6a1"/>`;
+  } else if (item.style && String(item.style).startsWith('wb_')) {
+    const led = item.style === 'wb_led';
+    art = led ? `<rect x="9" y="15" width="46" height="30" rx="2" fill="#1f2125"/><rect x="13" y="19" width="38" height="22" fill="#0d2b3c"/><path d="M17 36 V28 M23 36 V24 M29 36 V31 M35 36 V22 M41 36 V26 M47 36 V20" stroke="#6fe3ff" stroke-width="2.5"/><rect x="17" y="19" width="22" height="3" fill="#f2c14e"/>` : `<rect x="8" y="14" width="48" height="34" rx="2" fill="#f7f6f1" stroke="${c}" stroke-width="4"/><path d="M14 24 H30 M14 30 H42 M14 36 H35" stroke="#2f6fa5" stroke-width="2" opacity=".55"/><rect x="36" y="22" width="12" height="10" fill="#fff3a8"/><circle cx="42" cy="27" r="1.6" fill="#d6312b"/><path d="M18 49 H46" stroke="${c}" stroke-width="3"/>`;
+  } else if (k.startsWith('flower_') || k === 'walldecor') {
     art = `<path d="M32 48 V28 M32 34 C24 33 20 28 20 22 C27 22 32 27 32 34 M32 39 C40 38 44 33 44 27 C37 27 32 32 32 39" stroke="${c}" stroke-width="3" fill="none"/><rect x="23" y="46" width="18" height="12" rx="2" fill="#c6b39a"/>${k === 'walldecor' ? `<rect x="12" y="14" width="6" height="36" rx="2" fill="#6d4c35"/>` : ''}${k.startsWith('flower_sun') ? `<circle cx="32" cy="20" r="9" fill="#e6b83c"/><circle cx="32" cy="20" r="4" fill="#5a3d24"/>` : `<circle cx="32" cy="21" r="7" fill="${c}"/><circle cx="32" cy="21" r="2.5" fill="#e6b84a"/>`}`;
   } else if (k.startsWith('ceil_')) {
     art = `<rect x="10" y="14" width="44" height="12" rx="2" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><rect x="14" y="24" width="36" height="7" fill="#fff3cf"/><path d="M20 31 V38 M44 31 V38 M15 41 H49" stroke="#ffe4a8" stroke-width="2" opacity=".8"/>`;
@@ -1626,7 +1926,8 @@ const CATALOG_SECTIONS = [
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
   { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
-  { cat: 'decor',     label: 'Декор и цветы', icon: '❦', desc: '23: растения, цветы напольные и настенные' },
+  { cat: 'equipment', label: 'Оргтехника',   icon: '▣', desc: 'Принтер, системный блок, 10 мониторов' },
+  { cat: 'decor',     label: 'Декор, цветы и доски', icon: '❦', desc: '31: цветы, растения, магнитные доски, лидборды' },
   { cat: 'light',     label: 'Освещение',    icon: '✦', desc: '15: торшеры, настольные и офисные потолочные' }
 ];
 const CATALOG_HINTS = {
@@ -1639,7 +1940,8 @@ const CATALOG_HINTS = {
   soft: 'Диваны, кресла-кровати и кровати разных размеров и форм.',
   storage: 'Шкафы, комоды, стеллажи, витрины и витрины-прилавки — всё для мебели и шоурума.',
   transport: 'Мотоциклы, квадроциклы, снегоходы и багги. Ширину и длину можно задать в метрах и сантиметрах.',
-  decor: 'Напольные и настенные цветы, растения, вазы, ковры, зеркала, скульптуры и часы. Настенные цветы ставятся кликом по стене.',
+  equipment: 'Принтер, системный блок и 10 мониторов. Мониторы можно перетаскивать на стол — они сами встанут на столешницу; высота настраивается в инспекторе.',
+  decor: 'Напольные и настенные цветы, магнитные доски, лидборды, канбан, LED-доски, растения, вазы и часы. Настённые предметы ставятся кликом по стене, размер настраивается в инспекторе.',
   light: 'Торшеры, лампы-дуги, шары, цилиндры, фонари и офисные потолочные светильники.'
 };
 function renderCatalogMenu() {
@@ -1822,6 +2124,25 @@ function groundHit(e) {
   const inside = p.x >= -HALF && p.x <= HALF && p.z >= -HALF && p.z <= HALF;
   return { x: p.x, z: p.z, cx: Math.floor(p.x + HALF), cz: Math.floor(p.z + HALF), inside };
 }
+function tableHitPoint(e) {
+  updateNdc(e);
+  const hits = raycaster.intersectObjects(objectsGroup.children, true);
+  for (const h of hits) {
+    let o = h.object, oid = null;
+    while (o) { if (o.userData && o.userData.itemId) { oid = o.userData.itemId; break; } o = o.parent; }
+    if (oid === null) continue;
+    const obj = objectById(oid); const meta = obj && OBJECT_BY_KIND[obj.kind];
+    if (meta && meta.cat === 'tables') return { x: h.point.x, z: h.point.z };
+  }
+  return null;
+}
+function placementPoint(e) {
+  if (currentObject && isElevKind(currentObject.kind)) {
+    const tp = tableHitPoint(e);
+    if (tp) return { x: tp.x, z: tp.z, inside: true, onTable: true };
+  }
+  return groundHit(e);
+}
 function vertexHit(e) {
   const g = groundHit(e); if (!g) return null;
   const x = clamp(snapFree(g.x), -HALF, HALF), z = clamp(snapFree(g.z), -HALF, HALF);
@@ -1981,6 +2302,7 @@ function placeObjectAt(x, z) {
   const item = OBJECT_BY_KIND[currentObject.kind];
   const obj = { id: state.nextId++, kind: currentObject.kind, x, z, rot: ghostRot, scale, color: currentObject.color };
   if (item && item.baseW && item.baseL) { obj.w = currentObject.w || item.baseW; obj.l = currentObject.l || item.baseL; }
+  if (item && item.elev) obj.y = findTableTopAt(x, z) ?? 0;
   state.objects.push(obj);
   rebuildObjects(); record(); updateStats();
   selectObject(obj.id);
@@ -1993,14 +2315,17 @@ function placeObjectAt(x, z) {
 let ghostCell = { x: 0.5, z: 0.5 };
 function updateGhostPositionFromCell(x, z) {
   if (ghostGroup) {
-    ghostGroup.position.set(x, isCeilingKind(currentObject.kind) ? WALL_H : 0.03, z);
+    let gy = 0.03;
+    if (isCeilingKind(currentObject.kind)) gy = WALL_H;
+    else if (isElevKind(currentObject.kind)) { const top = findTableTopAt(x, z); gy = (top === null ? (currentObject.y || 0) : top) + 0.03; }
+    ghostGroup.position.set(x, gy, z);
     ghostGroup.rotation.y = deg(ghostRot);
     ghostGroup.scale.setScalar(ghostScale);
   }
 }
 function updateGhostFromEvent(e) {
   if (tool !== 'place' || !currentObject) return;
-  const g = groundHit(e); if (!g) return;
+  const g = placementPoint(e); if (!g) return;
   if (!g.inside) { if (ghostGroup) ghostGroup.visible = false; return; }
   if (ghostGroup) ghostGroup.visible = true;
   const cp = clampToRoom(g.x, g.z, { kind: currentObject.kind, rot: ghostRot, scale: ghostScale, w: currentObject.w, l: currentObject.l });
@@ -2148,7 +2473,7 @@ function updateInspector() {
   if (!obj && !wall && !floor && !opening) {
     $('inspectorEmpty').hidden = false; $('inspectorBody').hidden = true;
     $('inspectorTitle').textContent = 'Объект';
-    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false);
+    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insElevBlock', false);
     inspectorSync = false; return;
   }
   $('inspectorEmpty').hidden = true; $('inspectorBody').hidden = false;
@@ -2163,14 +2488,19 @@ function updateInspector() {
     $('insColor').value = obj.color; $('insColorText').textContent = String(obj.color).toUpperCase();
     const itemMeta = OBJECT_BY_KIND[obj.kind] || meta;
     const hasSize = !!(itemMeta.baseW && itemMeta.baseL);
-    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', !hasSize); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize);
+    const hasElev = !!itemMeta.elev;
+    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', !hasSize); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize); show('insElevBlock', hasElev);
+    if (hasElev) {
+      const oy = obj.y || 0;
+      $('insElevM').value = Math.floor(oy + 1e-6); $('insElevCm').value = Math.min(99, Math.max(0, Math.round((oy - Math.floor(oy + 1e-6)) * 100)));
+    }
     if (hasSize) {
       const ow = obj.w || itemMeta.baseW, ol = obj.l || itemMeta.baseL;
       $('insObjWM').value = Math.floor(ow + 1e-6); $('insObjWCm').value = Math.min(99, Math.max(0, Math.round((ow - Math.floor(ow + 1e-6)) * 100)));
       $('insObjLM').value = Math.floor(ol + 1e-6); $('insObjLCm').value = Math.min(99, Math.max(0, Math.round((ol - Math.floor(ol + 1e-6)) * 100)));
     }
     $('insDelete').textContent = 'Удалить объект';
-    $('insNote').textContent = hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.';
+    $('insNote').textContent = hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.');
   } else if (wall) {
     const wItem = CATALOG.find(x => x.cat === 'walls' && x.color === wall.color);
     const { len, angle } = wallLengthAngle(wall);
@@ -2180,7 +2510,7 @@ function updateInspector() {
     $('insWallM').value = Math.floor(len + 1e-6);
     $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
     $('insWallAngle').value = Math.round(angle);
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false); show('insElevBlock', false);
     $('insDelete').textContent = 'Удалить стену';
     $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
   } else if (opening) {
@@ -2191,14 +2521,14 @@ function updateInspector() {
     $('insOpeningWM').value = Math.floor(opening.width + 1e-6); $('insOpeningWCm').value = Math.min(99, Math.max(0, Math.round((opening.width - Math.floor(opening.width + 1e-6)) * 100)));
     $('insOpeningHM').value = Math.floor(opening.height + 1e-6); $('insOpeningHCm').value = Math.min(99, Math.max(0, Math.round((opening.height - Math.floor(opening.height + 1e-6)) * 100)));
     $('insColor').value = opening.color || '#2b2d31'; $('insColorText').textContent = String(opening.color || '#2b2d31').toUpperCase();
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', !isWallDec); show('insTransportBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insElevBlock', false);
     $('insDelete').textContent = isWallDec ? 'Удалить декор' : (isDoor ? 'Удалить дверь' : 'Удалить окно');
-    $('insNote').textContent = isWallDec ? 'Настенный декор привязан к стене; цвет каркаса можно менять.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Дверь или окно привязаны к стене.';
+    $('insNote').textContent = isWallDec ? 'Настенный декор привязан к стене: ширину, высоту и цвет можно менять.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Дверь или окно привязаны к стене.';
   } else {
     const w = Math.abs(floor.x2 - floor.x1), d = Math.abs(floor.z2 - floor.z1);
     $('inspectorTitle').textContent = 'Пол';
     $('insKind').textContent = floorItem ? `Пол · ${floorItem.name} · ${w.toFixed(2).replace('.', ',')}×${d.toFixed(2).replace('.', ',')} м` : 'Пол';
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insElevBlock', false);
     $('insDelete').textContent = 'Удалить пол';
     $('insNote').textContent = 'Пол — свободная прямоугольная зона без привязки к клеткам. Размер и материал указаны в типе.';
   }
@@ -2211,7 +2541,7 @@ function updateInspectorObject(mutator, rec = true) {
   if (cp.x !== obj.x || cp.z !== obj.z) { obj.x = cp.x; obj.z = cp.z; updateInspector(); }
   const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
   if (g) {
-    g.position.set(obj.x, objectY(obj.kind), obj.z);
+    g.position.set(obj.x, objectBaseY(obj), obj.z);
     g.rotation.y = deg(obj.rot || 0);
     const sc = objectScaleFor(obj); g.scale.set(sc.x, sc.y, sc.z);
   }
@@ -2295,6 +2625,16 @@ function applyOpeningDims() {
   showToast('Размер проёма изменён');
 }
 ['insOpeningWM', 'insOpeningWCm', 'insOpeningHM', 'insOpeningHCm'].forEach(id => $(id).addEventListener('change', applyOpeningDims));
+function applyObjectHeight() {
+  if (inspectorSync) return;
+  const obj = objectById(selectedId); if (!obj) return;
+  const m = Number(String($('insElevM').value).replace(',', '.')) || 0;
+  const cm = Number(String($('insElevCm').value).replace(',', '.')) || 0;
+  obj.y = clamp(m + cm / 100, 0, WALL_H - 0.08);
+  updateInspectorObject(o => {}, true); updateInspector();
+  showToast('Высота: ' + (obj.y).toFixed(2).replace('.', ',') + ' м');
+}
+['insElevM', 'insElevCm'].forEach(id => $(id).addEventListener('change', applyObjectHeight));
 function applyObjectSize() {
   if (inspectorSync) return;
   const obj = objectById(selectedId); if (!obj) return;
@@ -2566,7 +2906,7 @@ function positionRotationWheel() {
   const obj = objectById(selectedId);
   if (!obj) { el.hidden = true; return; }
   const ws = $('workspace').getBoundingClientRect();
-  const p = projectToClient(obj.x, isCeilingKind(obj.kind) ? WALL_H - 0.15 : 0.02, obj.z);
+  const p = projectToClient(obj.x, objectBaseY(obj) + 0.02, obj.z);
   let left = p.x - ws.left;
   let top = p.y - ws.top + 24;
   left = clamp(left, 44, Math.max(44, ws.width - 44));
@@ -2579,7 +2919,7 @@ function applyObjectRotation(obj) {
   const cp = clampToRoom(obj.x, obj.z, obj);
   obj.x = cp.x; obj.z = cp.z;
   const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
-  if (g) { g.position.set(obj.x, objectY(obj.kind), obj.z); g.rotation.y = deg(obj.rot || 0); }
+  if (g) { g.position.set(obj.x, objectBaseY(obj), obj.z); g.rotation.y = deg(obj.rot || 0); }
   updateSelectionVisual(); updateInspector(); positionRotationWheel();
 }
 (function initRotWheel() {
@@ -2747,10 +3087,12 @@ function onPointerMove(e) {
       if (!pathCrossesWall(obj.x, obj.z, cx.x, obj.z)) { nx = cx.x; nz = obj.z; }
       else { const cz = clampToRoom(obj.x, nz, obj); if (!pathCrossesWall(obj.x, obj.z, obj.x, cz.z)) { nx = obj.x; nz = cz.z; } else { nx = obj.x; nz = obj.z; } }
     }
-    if (Math.abs(nx - obj.x) < 0.0001 && Math.abs(nz - obj.z) < 0.0001) return;
-    obj.x = nx; obj.z = nz;
+    const elev = isElevKind(obj.kind);
+    const nY = elev ? (findTableTopAt(nx, nz, obj.id) ?? 0) : objectBaseY(obj);
+    if (Math.abs(nx - obj.x) < 0.0001 && Math.abs(nz - obj.z) < 0.0001 && (!elev || Math.abs(nY - (obj.y || 0)) < 0.0001)) return;
+    obj.x = nx; obj.z = nz; if (elev) obj.y = nY;
     const grp = objectsGroup.children.find(c2 => c2.userData.itemId === obj.id);
-    if (grp) grp.position.set(nx, objectY(obj.kind), nz);
+    if (grp) grp.position.set(nx, objectBaseY(obj), nz);
     updateSelectionVisual(); updateInspector(); positionRotationWheel();
     return;
   }
@@ -2825,7 +3167,7 @@ function handleTap(e) {
     return;
   }
   if (tool === 'place') {
-    const g = groundHit(e);
+    const g = placementPoint(e);
     if (!g || !g.inside) { showToast('Кликните внутри участка', 'warn'); return; }
     placeObjectAt(g.x, g.z);
     return;
@@ -2974,6 +3316,7 @@ function demoState() {
   add('rug_rect', 26, 25);
   add('vase', 24, 25);
   add('plant_fig', 27, 26);
+  objects.push({ id: id++, kind: 'monitor_27', x: cellCenter(25) + 0.02, z: cellCenter(24) - 0.06, rot: 0, scale: 1, y: 0.795, color: OBJECT_META.monitor_27.color });
   return { walls, floors, openings, objects, nextId: id };
 }
 function initState() {
