@@ -162,6 +162,18 @@ const CATALOG = [
   { id: 'flower_daisies',   cat: 'decor', kind: 'flower_daisies',   group: 'Цветы', name: 'Ромашки в горшке',       color: '#f0ede4', radius: 0.32 },
   { id: 'flower_sunflowers',cat: 'decor', kind: 'flower_sunflowers',group: 'Цветы', name: 'Подсолнухи',             color: '#e6b83c', radius: 0.34 },
   { id: 'flower_lavender',  cat: 'decor', kind: 'flower_lavender',  group: 'Цветы', name: 'Лаванда в горшке',       color: '#8e7bb8', radius: 0.30 },
+  { id: 'flower_tbl_roses',     cat: 'decor', kind: 'flower_tbl_roses',     group: 'Настольные цветы', name: 'Розы в настольном горшке', color: '#c9555d', radius: 0.17, elev: true },
+  { id: 'flower_tbl_tulips',    cat: 'decor', kind: 'flower_tbl_tulips',    group: 'Настольные цветы', name: 'Тюльпаны в горшке',        color: '#e0707c', radius: 0.16, elev: true },
+  { id: 'flower_tbl_daisies',   cat: 'decor', kind: 'flower_tbl_daisies',   group: 'Настольные цветы', name: 'Ромашки настольные',       color: '#f0ede4', radius: 0.16, elev: true },
+  { id: 'flower_tbl_sunflowers',cat: 'decor', kind: 'flower_tbl_sunflowers',group: 'Настольные цветы', name: 'Мини-подсолнухи',          color: '#e6b83c', radius: 0.17, elev: true },
+  { id: 'flower_tbl_lavender',  cat: 'decor', kind: 'flower_tbl_lavender',  group: 'Настольные цветы', name: 'Лаванда настольная',       color: '#8e7bb8', radius: 0.15, elev: true },
+  { id: 'flower_tbl_cactus',    cat: 'decor', kind: 'flower_tbl_cactus',    group: 'Настольные цветы', name: 'Кактус настольный',        color: '#4f8f58', radius: 0.15, elev: true },
+  { id: 'flower_tbl_succulent', cat: 'decor', kind: 'flower_tbl_succulent', group: 'Настольные цветы', name: 'Суккулент в горшке',       color: '#6fa36c', radius: 0.15, elev: true },
+  { id: 'flower_tbl_orchid',    cat: 'decor', kind: 'flower_tbl_orchid',    group: 'Настольные цветы', name: 'Мини-орхидея',             color: '#d8a6c4', radius: 0.18, elev: true },
+  { id: 'flower_tbl_gerbera',   cat: 'decor', kind: 'flower_tbl_gerbera',   group: 'Настольные цветы', name: 'Гербера в горшке',         color: '#e58a3a', radius: 0.16, elev: true },
+  { id: 'flower_tbl_peony',     cat: 'decor', kind: 'flower_tbl_peony',     group: 'Настольные цветы', name: 'Пионы в настольном горшке', color: '#e9c4cf', radius: 0.17, elev: true },
+  { id: 'flower_tbl_hyacinth',  cat: 'decor', kind: 'flower_tbl_hyacinth',  group: 'Настольные цветы', name: 'Гиацинт в горшке',         color: '#9a7fc4', radius: 0.15, elev: true },
+  { id: 'flower_tbl_herbs',     cat: 'decor', kind: 'flower_tbl_herbs',     group: 'Настольные цветы', name: 'Пряные травы в горшке',    color: '#5c8d52', radius: 0.16, elev: true },
   { id: 'wall_flowers_box',   cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Настенный ящик с цветами', style: 'wf_box', color: '#6d4c35', width: 0.85, height: 0.5, sill: 1.35, radius: 0.3 },
   { id: 'wall_flowers_pots',  cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Настенные горшочки с цветами', style: 'wf_pots', color: '#b89d7a', width: 0.9, height: 0.5, sill: 1.35, radius: 0.3 },
   { id: 'wall_flowers_basket',cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Настенные цветы', name: 'Подвесное кашпо с цветами', style: 'wf_basket', color: '#9e7d56', width: 0.55, height: 0.8, sill: 1.25, radius: 0.3 },
@@ -678,6 +690,134 @@ function addLathe(g, profile, material, seg = 32) {
   const m = new THREE.Mesh(new THREE.LatheGeometry(pts, seg), material);
   m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
 }
+function buildTabletopFlower(g, kind, main) {
+  const leaf = mat('#3f7a4b', 0.72), leaf2 = mat('#5a8f56', 0.78), stemM = mat('#4c7a44', 0.86);
+  const potCols = {
+    flower_tbl_roses: '#e6dfd3', flower_tbl_tulips: '#bd795b', flower_tbl_daisies: '#b9c5d0',
+    flower_tbl_sunflowers: '#b9815f', flower_tbl_lavender: '#ddd6ca', flower_tbl_cactus: '#c58665',
+    flower_tbl_succulent: '#b9b3a8', flower_tbl_orchid: '#ece7df', flower_tbl_gerbera: '#d8cbb8',
+    flower_tbl_peony: '#cfd0d2', flower_tbl_hyacinth: '#8fa2b5', flower_tbl_herbs: '#bd795b'
+  };
+  const potMat = mat(potCols[kind] || '#cdbfa9', 0.55, 0.05);
+  // небольшой керамический горшок с блюдцем
+  addCyl(g, 0.113, 0.113, 0.016, mat(new THREE.Color(potCols[kind] || '#cdbfa9').offsetHSL(0, 0, -0.06).getStyle(), 0.55, 0.05), 0, 0.008, 0, 24);
+  addLathe(g, [[0.001, 0.012], [0.078, 0.012], [0.096, 0.038], [0.106, 0.135], [0.11, 0.165], [0.096, 0.165], [0.001, 0.15]], potMat, 24);
+  addCyl(g, 0.115, 0.115, 0.016, mat(new THREE.Color(potCols[kind] || '#cdbfa9').offsetHSL(0, 0, -0.03).getStyle(), 0.5, 0.06), 0, 0.16, 0, 24);
+  addCyl(g, 0.092, 0.092, 0.02, mat('#4b3b2a', 0.95), 0, 0.164, 0, 20);
+  const bloom = (x, y, z, colr, r = 0.045, petals = 8, pS = 1.0, center = '#e6b84a') => {
+    for (let p = 0; p < petals; p++) {
+      const a = p * Math.PI * 2 / petals;
+      const pm = addSphere(g, r, mat(colr, 0.78), x + Math.cos(a) * r * 0.62, y + Math.sin(a) * 0.18 * r, z + Math.sin(a) * r * 0.62, 1.35 * pS, 0.36, 0.85 * pS);
+      pm.rotation.y = -a; pm.rotation.z = Math.cos(a) * 0.22;
+    }
+    if (center) addSphere(g, r * 0.36, mat(center, 0.8), x, y + 0.012, z, 1, 0.7, 1);
+  };
+  const leafAt = (x, y, z, rr, ang, tilt = 0.6, m = leaf) => {
+    const lf = addSphere(g, rr, m, x, y, z, 0.42, 1.0, 0.72);
+    lf.rotation.y = ang; lf.rotation.z = tilt; return lf;
+  };
+  if (kind === 'flower_tbl_cactus') {
+    const cm = mat('#4f8f58', 0.8), cm2 = mat('#3f7a4b', 0.8);
+    addCyl(g, 0.052, 0.058, 0.17, cm, 0, 0.265, 0, 16);
+    addSphere(g, 0.055, cm, 0, 0.35, 0, 1, 1.15, 1);
+    [[-0.09, 0.29, 0.011], [0.085, 0.32, -0.011]].forEach(([x, y], i) => {
+      const arm = addCyl(g, 0.032, 0.036, 0.095, cm2, x, y, 0, 12); arm.rotation.z = (i ? -0.95 : 0.95);
+      addSphere(g, 0.04, cm, x + (i ? 0.04 : -0.04), y + 0.045, 0, 1, 1.1, 1);
+    });
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; addBox(g, 0.008, 0.16, 0.008, mat('#78b177', 0.82), Math.sin(a) * 0.052, 0.27, Math.cos(a) * 0.052); }
+    bloom(0.015, 0.405, 0.02, '#e78da6', 0.03, 6, 0.85, '#f1cc58');
+  } else if (kind === 'flower_tbl_succulent') {
+    const cols = ['#6fa36c', '#7fb07a', '#5f9361', '#8bbd88'];
+    for (let ring = 0; ring < 3; ring++) {
+      const n = [10, 7, 4][ring], rr = [0.085, 0.060, 0.035][ring], yy = 0.19 + ring * 0.028;
+      for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + ring * 0.5; leafAt(Math.cos(a) * rr * 0.55, yy, Math.sin(a) * rr * 0.55, rr, -a, 0.45 + ring * 0.16, mat(cols[(i + ring) % cols.length], 0.72)); }
+    }
+    addSphere(g, 0.025, mat('#d7a0a7', 0.75), 0, 0.275, 0);
+  } else if (kind === 'flower_tbl_lavender') {
+    for (let i = 0; i < 9; i++) {
+      const a = i * 1.9, rr = 0.035 + (i % 3) * 0.035, h = 0.25 + (i % 4) * 0.045;
+      addTube(g, Math.sin(a) * 0.025, 0.17, Math.cos(a) * 0.025, Math.sin(a) * rr, h, Math.cos(a) * rr, 0.006, stemM);
+      for (let s = 0; s < 4; s++) addSphere(g, 0.021, mat(main.color.getStyle(), 0.82), Math.sin(a) * rr, h + 0.01 + s * 0.028, Math.cos(a) * rr, 1, 1.3, 1);
+    }
+    for (let i = 0; i < 8; i++) { const a = i * 1.6; leafAt(Math.sin(a) * 0.065, 0.2 + (i % 2) * 0.025, Math.cos(a) * 0.065, 0.055, a, 0.9, i % 2 ? leaf : leaf2); }
+  } else if (kind === 'flower_tbl_orchid') {
+    // мини-орхидея: дуга-цветонос с 5 цветками
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.17, 0), new THREE.Vector3(0.01, 0.31, 0), new THREE.Vector3(0.07, 0.42, 0.015), new THREE.Vector3(0.15, 0.44, 0.02), new THREE.Vector3(0.2, 0.39, 0.025)]);
+    const arch = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.007, 8, false), stemM); arch.castShadow = true; g.add(arch);
+    const pts = [[0.075, 0.405, 0.015], [0.115, 0.435, 0.018], [0.155, 0.425, 0.02], [0.19, 0.395, 0.023]];
+    pts.forEach(([x, y, z], idx) => {
+      const cols = ['#e7b3cb', '#f0d3df', '#d99abb', '#f2c7d8'];
+      for (let p = 0; p < 5; p++) { const a = -Math.PI / 2 + (p - 2) * 0.55; const pm = addSphere(g, 0.034, mat(cols[idx % cols.length], 0.76), x + Math.sin(a) * 0.028, y + Math.cos(a) * 0.015, z, 1.2, 0.42, 0.8); pm.rotation.z = a * 0.7; }
+      addSphere(g, 0.015, mat('#e7c355', 0.75), x, y + 0.002, z + 0.012);
+    });
+    [-1, 1].forEach((s, i) => { const lf = leafAt(s * 0.065, 0.215, 0.015, 0.08, 0, 0.35, i ? leaf2 : leaf); lf.scale.set(0.42, 0.55, 0.95); });
+    leafAt(0, 0.205, -0.04, 0.065, 0.6, 0.8, leaf2);
+  } else if (kind === 'flower_tbl_tulips') {
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.55, rr = 0.035 + (i % 2) * 0.03, h = 0.34 + (i % 3) * 0.035;
+      addTube(g, Math.sin(a) * 0.02, 0.16, Math.cos(a) * 0.02, Math.sin(a) * rr, h, Math.cos(a) * rr, 0.007, stemM);
+      const cols = ['#e0707c', '#f09aa3', '#f4c4c8'];
+      const cup = addSphere(g, 0.042, mat(cols[i % 3], 0.78), Math.sin(a) * rr, h + 0.028, Math.cos(a) * rr, 1.05, 1.35, 1.0);
+      for (let p = 0; p < 3; p++) { const pm = addSphere(g, 0.03, mat(cols[(i + p) % 3], 0.76), Math.sin(a) * rr + Math.cos(p * 2.1) * 0.018, h + 0.048, Math.cos(a) * rr + Math.sin(p * 2.1) * 0.018, 0.8, 1.5, 0.8); pm.rotation.z = Math.cos(p * 2.1) * 0.35; }
+    }
+    [-1, 1].forEach((s, i) => { const lf = leafAt(s * 0.065, 0.235, 0, 0.095, 0, 0.35 * s, i ? leaf : leaf2); lf.scale.set(0.34, 0.95, 0.6); lf.rotation.z = s * 0.45; });
+  } else if (kind === 'flower_tbl_sunflowers') {
+    [0, 1, 2].forEach(i => {
+      const x = (i - 1) * 0.055, z = i % 2 ? -0.03 : 0.035, h = 0.34 + (i === 1 ? 0.06 : 0);
+      addTube(g, x * 0.2, 0.16, z * 0.2, x, h, z, 0.008, stemM);
+      const fy = h + 0.015;
+      for (let p = 0; p < 10; p++) { const a = p * Math.PI / 5; const petal = addSphere(g, 0.042, mat(main.color.getStyle(), 0.76), x + Math.cos(a) * 0.05, fy, z + Math.sin(a) * 0.05, 1.3, 0.3, 0.62); petal.rotation.y = -a; }
+      addSphere(g, 0.044, mat('#5a3d24', 0.86), x, fy + 0.012, z, 1, 0.5, 1);
+      leafAt(x + (i % 2 ? 0.04 : -0.04), 0.24, z, 0.065, i * 1.2, 0.9, i % 2 ? leaf : leaf2);
+    });
+  } else if (kind === 'flower_tbl_daisies' || kind === 'flower_tbl_gerbera') {
+    const isGerbera = kind === 'flower_tbl_gerbera';
+    const n = isGerbera ? 4 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.25, rr = isGerbera ? 0.04 + (i % 2) * 0.03 : 0.03 + (i % 3) * 0.03, h = (isGerbera ? 0.3 : 0.24) + (i % 3) * 0.035;
+      addTube(g, Math.sin(a) * 0.02, 0.16, Math.cos(a) * 0.02, Math.sin(a) * rr, h, Math.cos(a) * rr, 0.006, stemM);
+      if (isGerbera) {
+        const cols = [main.color.getStyle(), '#f3b04e', '#e0707c', '#f0d08a'];
+        bloom(Math.sin(a) * rr, h + 0.02, Math.cos(a) * rr, cols[i % cols.length], 0.052, 12, 1.1, '#6b4423');
+      } else bloom(Math.sin(a) * rr, h + 0.015, Math.cos(a) * rr, main.color.getStyle(), 0.038, 9, 0.95, '#e6b84a');
+    }
+    for (let i = 0; i < 6; i++) { const a = i * 1.25; leafAt(Math.sin(a) * 0.06, 0.195 + (i % 2) * 0.02, Math.cos(a) * 0.06, 0.055, a, 0.95, i % 2 ? leaf : leaf2); }
+  } else if (kind === 'flower_tbl_roses' || kind === 'flower_tbl_peony') {
+    const isPeony = kind === 'flower_tbl_peony';
+    const heads = isPeony ? [[0, 0.36, 0, 0.06], [-0.075, 0.31, 0.03, 0.052], [0.07, 0.33, -0.025, 0.055], [0.015, 0.29, 0.075, 0.048]] : [[0, 0.4, 0, 0.047], [-0.07, 0.34, 0.03, 0.042], [0.065, 0.36, -0.03, 0.042], [0.01, 0.32, 0.065, 0.039], [-0.03, 0.31, -0.06, 0.038]];
+    heads.forEach(([x, y, z, r], idx) => {
+      addTube(g, x * 0.25, 0.16, z * 0.25, x, y - r * 0.5, z, 0.007, stemM);
+      if (isPeony) {
+        for (let layer = 0; layer < 3; layer++) {
+          const n = 7 - layer, rr = r * (1 - layer * 0.2), off = layer * 0.016;
+          for (let p = 0; p < n; p++) { const a = p * Math.PI * 2 / n + layer * 0.5; const c = new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, layer === 2 ? 0.08 : (p % 2 ? 0.04 : -0.02)).getStyle(); addSphere(g, rr * 0.55, mat(c, 0.8), x + Math.cos(a) * rr * 0.55, y + off, z + Math.sin(a) * rr * 0.55, 1.1, 0.7, 1.0); }
+        }
+        addSphere(g, r * 0.25, mat('#e7c355', 0.8), x, y + 0.035, z);
+      } else {
+        for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3; const c = new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, p % 2 ? 0.05 : -0.04).getStyle(); const pm = addSphere(g, r * 0.62, mat(c, 0.76), x + Math.cos(a) * r * 0.4, y, z + Math.sin(a) * r * 0.4, 1.15, 0.62, 0.88); pm.rotation.y = -a; }
+        addSphere(g, r * 0.36, mat('#a93842', 0.76), x, y + 0.015, z);
+      }
+      leafAt(x + 0.04, 0.23 + idx * 0.015, z + 0.02, 0.055, idx * 1.4, 0.75, idx % 2 ? leaf : leaf2);
+    });
+    for (let i = 0; i < 5; i++) { const a = i * 1.3; leafAt(Math.sin(a) * 0.06, 0.2, Math.cos(a) * 0.06, 0.055, a, 0.95, i % 2 ? leaf : leaf2); }
+  } else if (kind === 'flower_tbl_hyacinth') {
+    for (let i = 0; i < 3; i++) {
+      const x = (i - 1) * 0.05, z = i % 2 ? 0.03 : -0.025, h = 0.28 + i * 0.02;
+      addCyl(g, 0.012, 0.014, 0.14, stemM, x, 0.23, z, 10);
+      for (let s = 0; s < 13; s++) { const a = s * 2.4, rr = 0.03 * (1 - s / 20); addSphere(g, 0.021, mat(main.color.getStyle(), 0.78), x + Math.cos(a) * rr, 0.27 + s * 0.016, z + Math.sin(a) * rr, 0.9, 0.9, 0.9); }
+      addSphere(g, 0.018, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, -0.12).getStyle(), 0.78), x, 0.49, z);
+    }
+    for (let i = 0; i < 6; i++) { const a = i * 1.2; const lf = leafAt(Math.sin(a) * 0.055, 0.21, Math.cos(a) * 0.055, 0.07, a, 0.4, i % 2 ? leaf : leaf2); lf.scale.set(0.42, 1.0, 0.55); lf.rotation.z = Math.sin(a) * 0.35; }
+  } else {
+    // пряные травы
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.2, rr = 0.025 + (i % 4) * 0.022, h = 0.22 + (i % 5) * 0.032;
+      addTube(g, Math.sin(a) * 0.02, 0.16, Math.cos(a) * 0.02, Math.sin(a) * rr, h, Math.cos(a) * rr, 0.005, stemM);
+      leafAt(Math.sin(a) * rr, h + 0.005, Math.cos(a) * rr, 0.042, a, 0.75, i % 3 ? leaf : leaf2);
+      if (i % 4 === 0) addSphere(g, 0.017, mat(main.color.getStyle(), 0.78), Math.sin(a) * rr, h + 0.052, Math.cos(a) * rr, 1, 1, 1);
+    }
+  }
+}
 function buildDecor(g, kind, main, darkWood, metal, white, dark) {
   if (kind === 'rug_rect') {
     addBox(g, 1.3, 0.025, 1.3, main, 0, 0.015, 0);
@@ -770,6 +910,7 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
       addBox(g, bw - 0.012, bh, 0.012, mat('#eadfc9', 0.9), (i % 2 ? 0.025 : -0.015), 0.025 + i * 0.055, (i % 2 ? -0.015 : 0.02) + bd / 2 * Math.cos((i - 2) * 0.09));
     }
   } else if (kind.startsWith('flower_')) {
+    if (kind.startsWith('flower_tbl_')) { buildTabletopFlower(g, kind, main); return; }
     const leaf = mat('#3f7a4b', 0.72), leaf2 = mat('#5a8f56', 0.76), stem = mat('#4c7a44', 0.86);
     const ceramic = kind === 'flower_lavender' ? mat('#d8d2c7', 0.55, 0.1) : mat('#c8b8a5', 0.7);
     addLathe(g, [[0.001, 0], [0.14, 0], [0.18, 0.03], [0.19, 0.16], [0.17, 0.24], [0.175, 0.27], [0.15, 0.27], [0.001, 0.24]], ceramic, 28);
@@ -1879,7 +2020,7 @@ function buildObject(kindRaw, color) {
   else if (kind.startsWith('bed_') || kind === 'daybed') buildBed(g, kind, main, darkWood, metal, white, dark);
   else if (['chair', 'chair_soft', 'chair_arm', 'chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor', 'stool_round', 'stool_square', 'bar_stool', 'armchair', 'lounge', 'bench', 'pouf', 'sofa2', 'sofa3', 'sofa_l', 'sofa_bed'].includes(kind)) buildSeat(g, kind, main, darkWood, metal, white, dark);
   else if (['wardrobe', 'wardrobe_wide', 'dresser', 'shelf', 'bookshelf', 'cabinet', 'sideboard', 'tv_stand', 'rack', 'chest'].includes(kind)) buildStorage(g, kind, main, darkWood, metal, white, dark);
-  else if (['rug_rect', 'rug_round', 'plant_fig', 'plant_slim', 'tree', 'bush', 'plant_cactus', 'plant_orchid', 'vase', 'vase_floor', 'mirror', 'sculpture', 'basket', 'floor_clock', 'decor_books'].includes(kind)) buildDecor(g, kind, main, darkWood, metal, white, dark);
+  else if (kind.startsWith('flower_') || ['rug_rect', 'rug_round', 'plant_fig', 'plant_slim', 'tree', 'bush', 'plant_cactus', 'plant_orchid', 'vase', 'vase_floor', 'mirror', 'sculpture', 'basket', 'floor_clock', 'decor_books'].includes(kind)) buildDecor(g, kind, main, darkWood, metal, white, dark);
   else if (kind === 'printer_office' || kind === 'system_unit' || kind.startsWith('monitor_')) buildEquipment(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('ceil_')) buildCeilingLamp(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('lamp')) buildLamp(g, kind, main, darkWood, metal, white, dark);
@@ -2721,8 +2862,10 @@ function wallCollision(x, z, radius) {
 }
 function overlapsAny(x, z, kind, scale, ignoreId = null) {
   const r = (OBJECT_META[kind]?.radius || 0.4) * scale;
+  const targetElev = isElevKind(kind);
   for (const o of state.objects) {
     if (o.id === ignoreId) continue;
+    if (targetElev && (OBJECT_BY_KIND[o.kind]?.cat === 'tables')) continue;
     const or = (OBJECT_META[o.kind]?.radius || 0.4) * (o.scale ?? 1);
     if (Math.hypot(x - o.x, z - o.z) < (r + or) * 0.72) return true;
   }
@@ -2990,7 +3133,7 @@ function updateInspector() {
       fillMC('insStorHM', 'insStorHCm', obj.h || itemMeta.baseH * sm);
     }
     $('insDelete').textContent = 'Удалить объект';
-    $('insNote').textContent = hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? 'Шкаф/стеллаж: ширина — вдоль стены, толщина — глубина, длина — высота. Размеры меняются отдельно, предмет прижимается к стене.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.'));
+    $('insNote').textContent = (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? 'Шкаф/стеллаж: ширина — вдоль стены, толщина — глубина, длина — высота. Размеры меняются отдельно, предмет прижимается к стене.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.')));
   } else if (wall) {
     const wItem = CATALOG.find(x => x.cat === 'walls' && x.color === wall.color);
     const { len, angle } = wallLengthAngle(wall);
