@@ -300,6 +300,7 @@ let displayAllLevels = false;
 let viewFloorFilter = 'all';
 let currentHole = null;
 let holeDraw = null, holePreview = null;
+let showUnderlay = true;
 function levelOf(x) { return Math.max(0, Math.min(MAX_LEVEL, Number(x && x.level) || 0)); }
 function levelBaseY(lv) { return Math.max(0, Math.min(MAX_LEVEL, Number(lv) || 0)) * LEVEL_ELEV; }
 function itemShown(x) { return displayAllLevels || levelOf(x) === activeLevel; }
@@ -446,6 +447,7 @@ function updateOutsideHint(x, z, forceHide = false) {
 }
 
 const floorsGroup = new THREE.Group(); scene.add(floorsGroup);
+const underlayGroup = new THREE.Group(); scene.add(underlayGroup);
 const wallsGroup = new THREE.Group(); scene.add(wallsGroup);
 const openingsGroup = new THREE.Group(); scene.add(openingsGroup);
 let wallFadeItems = [], wallsCenter = { x: 0, z: 0 };
@@ -3236,8 +3238,56 @@ function rebuildObjects() {
   }
   updateSelectionVisual();
 }
+function rebuildUnderlay() {
+  disposeGroup(underlayGroup);
+  if (readOnly || displayAllLevels || activeLevel <= 0 || !showUnderlay) return;
+  const src = activeLevel - 1;
+  const y = levelBaseY(activeLevel) + 0.012;
+  const lineMat = new THREE.LineBasicMaterial({ color: 0x2f6fa5, transparent: true, opacity: 0.72, depthWrite: false });
+  const fillMat = new THREE.MeshBasicMaterial({ color: 0x9db9d1, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+  const wallMat = new THREE.MeshBasicMaterial({ color: 0x2f6fa5, transparent: true, opacity: 0.46, depthWrite: false });
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0x1f4f7a, transparent: true, opacity: 0.8, depthWrite: false });
+  let any = false;
+  for (const f of state.floors) {
+    if (levelOf(f) !== src) continue;
+    const x1 = Math.min(f.x1, f.x2), x2 = Math.max(f.x1, f.x2), z1 = Math.min(f.z1, f.z2), z2 = Math.max(f.z1, f.z2);
+    const w = x2 - x1, d = z2 - z1; if (w < 0.05 || d < 0.05) continue;
+    any = true;
+    const fill = new THREE.Mesh(new THREE.PlaneGeometry(w, d), fillMat);
+    fill.rotation.x = -Math.PI / 2; fill.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); fill.renderOrder = 2; underlayGroup.add(fill);
+    const pts = [new THREE.Vector3(x1, y + 0.002, z1), new THREE.Vector3(x2, y + 0.002, z1), new THREE.Vector3(x2, y + 0.002, z2), new THREE.Vector3(x1, y + 0.002, z2)];
+    const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), lineMat); loop.renderOrder = 3; underlayGroup.add(loop);
+    const ew = 0.05, eh = 0.01;
+    [[(x1+x2)/2, z1, w, ew], [(x1+x2)/2, z2, w, ew], [x1, (z1+z2)/2, ew, d], [x2, (z1+z2)/2, ew, d]].forEach(([ex, ez, sx, sz]) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(sx, eh, sz), edgeMat); b.position.set(ex, y + 0.005, ez); b.renderOrder = 3; underlayGroup.add(b);
+    });
+  }
+  for (const w of state.walls) {
+    if (levelOf(w) !== src) continue;
+    const dx = w.x2 - w.x1, dz = w.z2 - w.z1, len = Math.hypot(dx, dz); if (len < 0.02) continue;
+    any = true;
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(len, 0.012, WALL_T), wallMat);
+    strip.position.set((w.x1 + w.x2) / 2, y + 0.004, (w.z1 + w.z2) / 2);
+    strip.rotation.y = Math.atan2(-dz, dx); strip.renderOrder = 3; underlayGroup.add(strip);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(w.x1, y + 0.012, w.z1), new THREE.Vector3(w.x2, y + 0.012, w.z2)]), new THREE.LineBasicMaterial({ color: 0x1f4f7a, transparent: true, opacity: 0.85, depthWrite: false }));
+    line.renderOrder = 4; underlayGroup.add(line);
+    [[w.x1, w.z1], [w.x2, w.z2]].forEach(([px, pz]) => {
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(0.045, 14), new THREE.MeshBasicMaterial({ color: 0x1f4f7a, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+      dot.rotation.x = -Math.PI / 2; dot.position.set(px, y + 0.014, pz); dot.renderOrder = 4; underlayGroup.add(dot);
+    });
+  }
+  if (!any) {
+    // если внизу пока пусто — показываем только лёгкую сетку-ориентир 1×1 м на плоскости этажа
+    const mat = new THREE.LineBasicMaterial({ color: 0x2f6fa5, transparent: true, opacity: 0.18, depthWrite: false });
+    for (let k = -HALF; k <= HALF; k++) {
+      const l1 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(k, y, -HALF), new THREE.Vector3(k, y, HALF)]), mat);
+      const l2 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-HALF, y, k), new THREE.Vector3(HALF, y, k)]), mat);
+      l1.renderOrder = 1; l2.renderOrder = 1; underlayGroup.add(l1); underlayGroup.add(l2);
+    }
+  }
+}
 function rebuildAll() {
-  rebuildWalls(); rebuildFloors(); rebuildOpenings(); rebuildObjects();
+  rebuildWalls(); rebuildFloors(); rebuildOpenings(); rebuildObjects(); rebuildUnderlay();
   updateInspector(); updateStats(); updateUndoUI();
 }
 
@@ -5062,6 +5112,11 @@ function updateLevelButtons() {
   all.classList.toggle('active', readOnly && displayAllLevels);
   l0.classList.toggle('active', !displayAllLevels && activeLevel === 0);
   l1.classList.toggle('active', !displayAllLevels && activeLevel === 1);
+  const ub = $('btnUnderlay');
+  if (ub) {
+    ub.hidden = readOnly || activeLevel === 0;
+    ub.classList.toggle('active', showUnderlay);
+  }
 }
 function setActiveLevel(lv, silent = false) {
   if (lv === 'all') {
@@ -5091,10 +5146,10 @@ function setActiveLevel(lv, silent = false) {
     $('statusPill').textContent = `Просмотр проекта · ${lv + 1} этаж · вращайте камеру`;
   }
   rebuildAll(); updateLevelButtons(); updateStats(); updateInspector();
-  if (!silent && !readOnly) showToast(`Активен ${lv + 1} этаж`);
+  if (!silent && !readOnly) showToast(lv > 0 ? `Активен ${lv + 1} этаж · голубая подложка ${lv} этажа` : `Активен ${lv + 1} этаж`);
 }
 $('levelSwitch') && $('levelSwitch').addEventListener('click', (e) => {
-  const btn = e.target.closest('.level-btn'); if (!btn) return;
+  const btn = e.target.closest('.level-btn'); if (!btn || !btn.dataset.level) return;
   const val = btn.dataset.level;
   if (val === 'all') { if (readOnly) setActiveLevel('all'); return; }
   if (readOnly && displayAllLevels) {
@@ -5106,6 +5161,13 @@ $('levelSwitch') && $('levelSwitch').addEventListener('click', (e) => {
     return;
   }
   setActiveLevel(Number(val));
+});
+$('btnUnderlay') && $('btnUnderlay').addEventListener('click', () => {
+  if (readOnly || activeLevel === 0) return;
+  showUnderlay = !showUnderlay;
+  rebuildUnderlay();
+  updateLevelButtons();
+  showToast(showUnderlay ? 'Подложка нижнего этажа включена' : 'Подложка нижнего этажа скрыта');
 });
 function resetCamera() {
   const mobile = window.innerWidth <= 900;

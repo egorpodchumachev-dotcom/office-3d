@@ -426,3 +426,6 @@ body.view-only .autosave { color: var(--muted); }
 .level-btn:hover { background: var(--panel-2); }
 .level-btn.active { background: var(--red); color: #fff; box-shadow: 0 2px 6px rgba(233, 0, 28, 0.25); }
 body.view-only .level-switch { display: inline-flex !important; }
+
+.level-btn.underlay-btn { margin-left: 3px; padding: 0 8px; font-size: 10px; }
+.level-btn.underlay-btn.active { background: #2f6fa5; color: #fff; box-shadow: 0 2px 6px rgba(47, 111, 165, 0.28); }
