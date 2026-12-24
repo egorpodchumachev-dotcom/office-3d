@@ -7,6 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
    Юниверсал Моторс — Build Mode / планировщик пространства
    ============================================================ */
 const GRID = 50, HALF = 25, WALL_H = 2.5, WALL_T = 0.2;
+const SLAB_T = 0.2, LEVEL_ELEV = WALL_H + SLAB_T, MAX_LEVEL = 1;
 const STORAGE_KEY = 'um_build_mode_v6';
 
 const OBJECT_META = {};
@@ -271,6 +272,16 @@ const CATALOG = [
   { id: 'brand_plate', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Табличка с логотипом ЮМ', style: 'bd_plate', color: '#f2f0ea', width: 0.46, height: 0.18, sill: 1.7, radius: 0.18 },
   { id: 'brand_plate_office', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Табличка «Офис»', style: 'bd_plate_office', color: '#f2f0ea', width: 0.34, height: 0.16, sill: 1.62, radius: 0.15 },
   { id: 'brand_stand', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Стенд с логотипом ЮМ', style: 'bd_stand', color: '#E9001C', width: 1.2, height: 0.9, sill: 1.05, radius: 0.5 },
+
+  /* ----- лестницы ----- */
+  { id: 'stair_straight', cat: 'stairs', kind: 'stair_straight', group: 'Лестницы', name: 'Лестница прямая', color: '#8b6a45', baseW: 1.0, baseL: 2.8, radius: 1.4 },
+  { id: 'stair_l', cat: 'stairs', kind: 'stair_l', group: 'Лестницы', name: 'Лестница Г-образная', color: '#8b6a45', baseW: 1.8, baseL: 2.2, radius: 1.45 },
+  { id: 'stair_p', cat: 'stairs', kind: 'stair_p', group: 'Лестницы', name: 'Лестница П-образная', color: '#7d6247', baseW: 1.8, baseL: 2.4, radius: 1.5 },
+  { id: 'stair_loft', cat: 'stairs', kind: 'stair_loft', group: 'Лестницы', name: 'Лестница лофт на металле', color: '#4b5057', baseW: 0.95, baseL: 2.7, radius: 1.35 },
+  { id: 'stair_spiral', cat: 'stairs', kind: 'stair_spiral', group: 'Лестницы', name: 'Лестница винтовая', color: '#8f9498', baseW: 1.5, baseL: 1.5, radius: 0.85 },
+
+  /* ----- проёмы в перекрытии ----- */
+  { id: 'floor_hole', cat: 'holes', kind: 'floorhole', group: 'Проёмы в перекрытии', name: 'Проём в полу (под лестницу)', color: '#3a3d42', radius: 0.5 },
 ];
 
 for (const it of CATALOG) {
@@ -283,7 +294,16 @@ const FLOOR_BY_ID = Object.fromEntries(CATALOG.filter(x => x.cat === 'floors').m
 const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => !['walls', 'floors', 'doors', 'windows'].includes(x.cat)).map(x => [x.kind, x]));
 
 /* ---------- state ---------- */
-let state = { walls: [], floors: [], openings: [], objects: [], nextId: 1 };
+let state = { walls: [], floors: [], openings: [], objects: [], holes: [], nextId: 1 };
+let activeLevel = 0;
+let displayAllLevels = false;
+let viewFloorFilter = 'all';
+let currentHole = null;
+let holeDraw = null, holePreview = null;
+function levelOf(x) { return Math.max(0, Math.min(MAX_LEVEL, Number(x && x.level) || 0)); }
+function levelBaseY(lv) { return Math.max(0, Math.min(MAX_LEVEL, Number(lv) || 0)) * LEVEL_ELEV; }
+function itemShown(x) { return displayAllLevels || levelOf(x) === activeLevel; }
+function activeWalls() { return state.walls.filter(w => levelOf(w) === activeLevel); }
 let tool = 'select';
 let selectedId = null, selectedWallId = null, selectedFloorKey = null, selectedOpeningId = null;
 let currentWall = CATALOG.find(x => x.id === 'wall_light');
@@ -2790,6 +2810,76 @@ function buildExtra(g, kind, main, darkWood, metal, white, dark) {
   return true;
 }
 
+
+/* ---------- лестницы на второй этаж ---------- */
+function buildStairs(g, kind, main, darkWood, metal, white, dark) {
+  const chrome = mat('#b9bdc2', 0.3, 0.8);
+  const rise = LEVEL_ELEV / 14;
+  const railM = mat('#c3c7cb', 0.28, 0.82);
+  const run = (x0, z0, dx, dz, width, steps, runLen, startY, opts = {}) => {
+    const grp = new THREE.Group();
+    grp.position.set(x0, 0, z0);
+    grp.rotation.y = Math.atan2(dx, dz);
+    g.add(grp);
+    const stepD = runLen / steps;
+    const riseStep = opts.rise || rise;
+    const treadM = opts.tread || main;
+    const riserM = opts.riser || darkWood;
+    for (let i = 0; i < steps; i++) {
+      const topY = startY + (i + 1) * riseStep;
+      const zc = (i + 0.5) * stepD;
+      addBox(grp, width, 0.045, stepD + 0.025, treadM, 0, topY - 0.0225, zc);
+      if (!opts.open) {
+        addBox(grp, width, riseStep, 0.03, riserM, 0, topY - riseStep / 2, i * stepD + 0.015);
+      }
+      if (opts.posts && (i % 3 === 0 || i === steps - 1)) {
+        [-1, 1].forEach(s => addCyl(grp, 0.016, 0.016, 0.92, railM, s * (width / 2 - 0.04), topY + 0.46, zc, 10));
+      }
+    }
+    if (opts.rail !== false) {
+      const railY0 = startY + 0.95, railY1 = startY + steps * riseStep + 0.95;
+      [-1, 1].forEach(s => {
+        addTube(grp, s * (width / 2 - 0.04), railY0, 0, s * (width / 2 - 0.04), railY1, runLen, 0.022, railM, 10);
+        addCyl(grp, 0.018, 0.018, 0.95, railM, s * (width / 2 - 0.04), startY + 0.475, 0.02, 10);
+        addCyl(grp, 0.018, 0.018, 0.95, railM, s * (width / 2 - 0.04), startY + steps * riseStep + 0.475, runLen - 0.02, 10);
+      });
+    }
+    if (opts.stringers) {
+      const diag = Math.hypot(runLen, steps * riseStep);
+      [-1, 1].forEach(s => {
+        const st = addBox(grp, 0.055, 0.22, diag, opts.stringers, s * (width / 2 - 0.015), startY + steps * riseStep / 2 - 0.03, runLen / 2);
+        st.rotation.x = -Math.atan2(steps * riseStep, runLen);
+      });
+    }
+    return grp;
+  };
+  if (kind === 'stair_straight') {
+    run(0, -1.4, 0, 1, 1.0, 14, 2.8, 0, { stringers: darkWood });
+  } else if (kind === 'stair_loft') {
+    run(0, -1.35, 0, 1, 0.95, 14, 2.7, 0, { open: true, riser: dark, stringers: dark, posts: true, tread: main });
+  } else if (kind === 'stair_l') {
+    run(-0.45, -1.1, 0, 1, 0.85, 7, 0.9, 0, {});
+    addBox(g, 0.87, 0.045, 1.02, main, -0.45, 7 * rise - 0.0225, 0.35);
+    addBox(g, 0.85, 0.24, 0.04, darkWood, -0.45, 7 * rise - 0.16, 0.85);
+    run(-0.45, 0.65, 1, 0, 0.85, 7, 1.35, 7 * rise, {});
+  } else if (kind === 'stair_p') {
+    run(-0.45, -1.2, 0, 1, 0.85, 7, 1.5, 0, {});
+    addBox(g, 1.78, 0.045, 0.9, main, 0, 7 * rise - 0.0225, 0.75);
+    run(0.45, 0.3, 0, -1, 0.85, 7, 1.5, 7 * rise, {});
+  } else if (kind === 'stair_spiral') {
+    addCyl(g, 0.065, 0.075, LEVEL_ELEV, dark, 0, LEVEL_ELEV / 2, 0, 20);
+    cy2: for (let i = 0; i < 14; i++) {
+      const a = i * Math.PI / 7 + 0.3, topY = (i + 1) * rise;
+      const step = addBox(g, 0.74, 0.045, 0.28, main, Math.cos(a) * 0.46, topY - 0.0225, Math.sin(a) * 0.46);
+      step.rotation.y = -a;
+      const post = addCyl(g, 0.014, 0.014, 0.9, railM, Math.cos(a) * 0.78, topY + 0.45, Math.sin(a) * 0.78, 8);
+    }
+    const pts = [];
+    for (let i = 0; i <= 14; i++) { const a = i * Math.PI / 7 + 0.3; pts.push(new THREE.Vector3(Math.cos(a) * 0.78, (i + 0.5) * rise + 0.9, Math.sin(a) * 0.78)); }
+    for (let i = 0; i < pts.length - 1; i++) addTube(g, pts[i].x, pts[i].y, pts[i].z, pts[i + 1].x, pts[i + 1].y, pts[i + 1].z, 0.018, railM, 8);
+  }
+}
+
 function buildObject(kindRaw, color) {
   const kind = KIND_ALIAS[kindRaw] || kindRaw;
   const g = new THREE.Group();
@@ -2799,7 +2889,8 @@ function buildObject(kindRaw, color) {
   const white = mat('#ebe7df', 0.85);
   const dark = mat('#1f1f23', 0.55);
   const EXTRA_KINDS = new Set(['table_conf_oval', 'table_conf_long', 'table_coffee_glass', 'chair_conf', 'reception_desk', 'tribune', 'screen_office', 'proj_office', 'speaker_conf', 'water_cooler', 'coffee_machine', 'kettle', 'microwave', 'fridge_mini', 'laptop', 'scanner', 'phone_office', 'speaker_bt', 'trash_bin', 'fire_extinguisher', 'safe', 'coat_rack', 'umbrella_stand', 'file_cabinet4', 'doc_cabinet', 'archive_shelf', 'doc_trays', 'folders', 'archive_box', 'kitchen_set', 'dining_table', 'fridge', 'sink_basin', 'toilet']);
-  if (EXTRA_KINDS.has(kind)) buildExtra(g, kind, main, darkWood, metal, white, dark);
+  if (kind.startsWith('stair_')) buildStairs(g, kind, main, darkWood, metal, white, dark);
+  else if (EXTRA_KINDS.has(kind)) buildExtra(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('table_')) buildTable(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('bed_') || kind === 'daybed') buildBed(g, kind, main, darkWood, metal, white, dark);
   else if (['chair', 'chair_soft', 'chair_arm', 'chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor', 'stool_round', 'stool_square', 'bar_stool', 'armchair', 'lounge', 'bench', 'pouf', 'sofa2', 'sofa3', 'sofa_l', 'sofa_bed'].includes(kind)) buildSeat(g, kind, main, darkWood, metal, white, dark);
@@ -2835,6 +2926,7 @@ function rebuildWalls() {
   wallFadeItems = [];
   let cx = 0, cz = 0, cN = 0;
   for (const w of state.walls) {
+    if (!itemShown(w)) continue;
     const x1 = w.x1, z1 = w.z1, x2 = w.x2, z2 = w.z2;
     const dx = x2 - x1, dz = z2 - z1;
     const len = Math.hypot(dx, dz);
@@ -2843,7 +2935,7 @@ function rebuildWalls() {
     const material = new THREE.MeshStandardMaterial({ color: new THREE.Color(w.color || '#e8e3d9'), roughness: 0.88, transparent: true, opacity: 1 });
     const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8f5ef, roughness: 0.82, transparent: true, opacity: 1 });
     const group = new THREE.Group();
-    group.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
+    group.position.set((x1 + x2) / 2, levelBaseY(w.level), (z1 + z2) / 2);
     group.rotation.y = rotY;
     group.userData.wallId = w.id;
     wallsGroup.add(group);
@@ -2940,24 +3032,57 @@ function floorMaterialFor(id, w = 1, d = 1) {
   }
   return m;
 }
+function floorRectsWithHoles(x1, z1, x2, z2, holes) {
+  const xs = [x1, x2], zs = [z1, z2];
+  const hs = [];
+  for (const h of holes) {
+    const hx1 = Math.max(x1, Math.min(h.x1, h.x2)), hx2 = Math.min(x2, Math.max(h.x1, h.x2));
+    const hz1 = Math.max(z1, Math.min(h.z1, h.z2)), hz2 = Math.min(z2, Math.max(h.z1, h.z2));
+    if (hx2 - hx1 < 0.01 || hz2 - hz1 < 0.01) continue;
+    hs.push({ x1: hx1, x2: hx2, z1: hz1, z2: hz2 });
+    xs.push(hx1, hx2); zs.push(hz1, hz2);
+  }
+  if (!hs.length) return [{ x1, z1, x2, z2 }];
+  const uniq = (arr) => { arr.sort((a, b) => a - b); const out = []; for (const v of arr) if (!out.length || v - out[out.length - 1] > 0.004) out.push(v); return out; };
+  const ux = uniq(xs), uz = uniq(zs), rects = [];
+  for (let i = 0; i < ux.length - 1; i++) for (let j = 0; j < uz.length - 1; j++) {
+    const ax1 = ux[i], ax2 = ux[i + 1], az1 = uz[j], az2 = uz[j + 1];
+    if (ax2 - ax1 < 0.02 || az2 - az1 < 0.02) continue;
+    const mx = (ax1 + ax2) / 2, mz = (az1 + az2) / 2;
+    let cut = false;
+    for (const h of hs) if (mx > h.x1 && mx < h.x2 && mz > h.z1 && mz < h.z2) { cut = true; break; }
+    if (!cut) rects.push({ x1: ax1, z1: az1, x2: ax2, z2: az2 });
+  }
+  return rects;
+}
 function rebuildFloors() {
   disposeGroup(floorsGroup);
   for (const f of state.floors) {
+    if (!itemShown(f)) continue;
+    const lv = levelOf(f);
+    const base = levelBaseY(lv);
+    const thick = lv === 0 ? 0.04 : SLAB_T;
+    const cy = lv === 0 ? 0.02 : base - thick / 2;
     const x1 = Math.min(f.x1, f.x2), x2 = Math.max(f.x1, f.x2);
     const z1 = Math.min(f.z1, f.z2), z2 = Math.max(f.z1, f.z2);
-    const w = x2 - x1, d = z2 - z1;
-    if (w < 0.05 || d < 0.05) continue;
-    const tile = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), floorMaterialFor(f.mat, w, d));
-    tile.position.set((x1 + x2) / 2, 0.02, (z1 + z2) / 2);
-    tile.receiveShadow = true; tile.castShadow = false;
-    tile.userData.floorId = f.id;
-    floorsGroup.add(tile);
+    if (x2 - x1 < 0.05 || z2 - z1 < 0.05) continue;
+    const lvHoles = (state.holes || []).filter(h => levelOf(h) === lv);
+    for (const r of floorRectsWithHoles(x1, z1, x2, z2, lvHoles)) {
+      const w = r.x2 - r.x1, d = r.z2 - r.z1;
+      if (w < 0.02 || d < 0.02) continue;
+      const tile = new THREE.Mesh(new THREE.BoxGeometry(w, thick, d), floorMaterialFor(f.mat, w, d));
+      tile.position.set((r.x1 + r.x2) / 2, cy, (r.z1 + r.z2) / 2);
+      tile.receiveShadow = true; tile.castShadow = false;
+      tile.userData.floorId = f.id;
+      floorsGroup.add(tile);
+    }
   }
 }
 function updateOneFloorTile() { rebuildFloors(); }
 function rebuildOpenings() {
   disposeGroup(openingsGroup);
   for (const o of state.openings) {
+    if (!itemShown(o)) continue;
     const w = state.walls.find(w => w.id === o.wallId); if (!w) continue;
     const dx = w.x2 - w.x1, dz = w.z2 - w.z1, len = Math.hypot(dx, dz); if (len < 0.08) continue;
     const effW = Math.min(o.width || 0.9, Math.max(0.25, len - 0.06));
@@ -2965,7 +3090,7 @@ function rebuildOpenings() {
     const tt = halfT >= 0.5 ? 0.5 : clamp(o.t ?? 0.5, halfT, 1 - halfT);
     o.t = tt;
     const g = buildOpening({ ...o, width: effW });
-    g.position.set(w.x1 + dx * tt, 0, w.z1 + dz * tt);
+    g.position.set(w.x1 + dx * tt, levelBaseY(o.level), w.z1 + dz * tt);
     g.rotation.y = openingRotY(w, o);
     g.userData.openingId = o.id;
     g.userData.baseSill = o.sill || 0;
@@ -2976,7 +3101,7 @@ function refreshOpeningGroup(o) {
   const w = state.walls.find(x => x.id === o.wallId); if (!w) return null;
   const g = openingsGroup.children.find(c => c.userData.openingId === o.id); if (!g) return null;
   const dx = w.x2 - w.x1, dz = w.z2 - w.z1;
-  const yShift = (o.sill || 0) - (g.userData.baseSill || 0);
+  const yShift = levelBaseY(o.level) + (o.sill || 0) - (g.userData.baseSill || 0);
   g.position.set(w.x1 + dx * (o.t ?? 0.5), yShift, w.z1 + dz * (o.t ?? 0.5));
   g.rotation.y = openingRotY(w, o);
   return g;
@@ -2996,14 +3121,16 @@ function objectScaleFor(o) {
 function isCeilingKind(kind) { const m = OBJECT_BY_KIND[kind]; return !!(m && m.ceil); }
 function isElevKind(kind) { const m = OBJECT_BY_KIND[kind]; return !!(m && m.elev); }
 function objectBaseY(o) {
-  if (isCeilingKind(o.kind)) return WALL_H;
-  if (isElevKind(o.kind)) return clamp(o.y || 0, 0, WALL_H - 0.08);
-  return 0;
+  const base = levelBaseY(o.level);
+  if (isCeilingKind(o.kind)) return base + WALL_H;
+  if (isElevKind(o.kind)) return base + clamp(o.y || 0, 0, WALL_H - 0.08);
+  return base;
 }
 function findTableTopAt(x, z, ignoreId = null) {
   let best = null;
   for (const o of state.objects) {
     if (o.id === ignoreId) continue;
+    if (levelOf(o) !== activeLevel) continue;
     const meta = OBJECT_BY_KIND[o.kind];
     const isTable = meta && (meta.cat === 'tables' || o.kind === 'dining_table');
     if (!isTable) continue;
@@ -3019,9 +3146,10 @@ function findTableTopAt(x, z, ignoreId = null) {
   return best;
 }
 function getRoomBounds() {
-  if (!state.walls.length) return null;
+  const boundsWalls = state.walls.filter(itemShown);
+  if (!boundsWalls.length) return null;
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (const w of state.walls) {
+  for (const w of boundsWalls) {
     for (const [x, z] of [[w.x1, w.z1], [w.x2, w.z2]]) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
   }
   if (!isFinite(minX) || maxX - minX < 0.3 || maxZ - minZ < 0.3) return null;
@@ -3043,7 +3171,8 @@ function clampToRoom(x, z, spec, prev = null) {
   const { ex, ez } = objectExtents(spec);
   const limX = Math.max(0.05, HALF - ex), limZ = Math.max(0.05, HALF - ez);
   x = clamp(x, -limX, limX); z = clamp(z, -limZ, limZ);
-  if (!state.walls.length) return { x, z };
+  const lvlWalls = activeWalls();
+  if (!lvlWalls.length) return { x, z };
   // Предмет можно ставить в любом месте участка (в т.ч. вне комнаты), но его габарит
   // не должен пересекать стены: выталкиваем footprint из толщины каждой стены.
   // Если задана предыдущая позиция prev — не даём случайно «перепрыгнуть» стену:
@@ -3051,7 +3180,7 @@ function clampToRoom(x, z, spec, prev = null) {
   const CROSS_T = 0.45;
   for (let iter = 0; iter < 6; iter++) {
     let moved = false;
-    for (const w of state.walls) {
+    for (const w of lvlWalls) {
       const dx = w.x2 - w.x1, dz = w.z2 - w.z1, len = Math.hypot(dx, dz);
       if (len < 0.02) continue;
       const ux = dx / len, uz = dz / len, nx = -uz, nz = ux;
@@ -3090,12 +3219,13 @@ function segsIntersect(x1, z1, x2, z2, x3, z3, x4, z4) {
 }
 function pathCrossesWall(x1, z1, x2, z2) {
   if (Math.hypot(x2 - x1, z2 - z1) < 1e-4) return false;
-  for (const w of state.walls) if (segsIntersect(x1, z1, x2, z2, w.x1, w.z1, w.x2, w.z2)) return true;
+  for (const w of activeWalls()) if (segsIntersect(x1, z1, x2, z2, w.x1, w.z1, w.x2, w.z2)) return true;
   return false;
 }
 function rebuildObjects() {
   disposeGroup(objectsGroup);
   for (const o of state.objects) {
+    if (!itemShown(o)) continue;
     const g = buildObject(o.kind, o.color);
     g.position.set(o.x, objectBaseY(o), o.z);
     g.rotation.y = deg(o.rot || 0);
@@ -3147,6 +3277,9 @@ function updateSelectionVisual() {
 /* ---------- catalog ---------- */
 function iconSvg(item) {
   const c = item.color;
+  if (item.cat === 'holes') {
+    return `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" fill="#ddd6cb" stroke="rgba(0,0,0,.15)"/><rect x="20" y="23" width="24" height="18" fill="#3a3d42" stroke="#E9001C" stroke-width="2.5" stroke-dasharray="5 3"/><path d="M20 23 L44 41 M44 23 L20 41" stroke="rgba(255,255,255,.45)" stroke-width="2"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
+  }
   if (item.cat === 'walls' || item.cat === 'floors') {
     const pat = item.cat === 'floors' ? `<path d="M0 32 H64 M0 48 H64 M18 24 V64 M42 24 V64" stroke="rgba(0,0,0,.16)" stroke-width="1.5"/>` : '';
     return `<svg viewBox="0 0 64 64" preserveAspectRatio="none"><rect width="64" height="64" fill="${c}"/>${pat}<rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.12)"/></svg>`;
@@ -3277,6 +3410,10 @@ function iconSvg(item) {
   else if (k === 'umbrella_stand') art = `<path d="M21 23 H43 L40 53 H24 Z" fill="${c}"/><ellipse cx="32" cy="23" rx="11" ry="3.5" fill="#2a2d32"/><path d="M28 23 V12 Q28 8 24 10 M35 23 V14 Q35 10 39 12 M41 16 V8" stroke="#2a2d32" stroke-width="2.5" fill="none"/>`;
   else if (k === 'sink_basin') art = `<rect x="19" y="34" width="26" height="21" fill="${c}"/><rect x="14" y="27" width="36" height="7" rx="2" fill="#e8e5de"/><ellipse cx="32" cy="30" rx="11" ry="3" fill="#aeb3b8"/><path d="M32 27 V15 Q32 11 38 13 V21" stroke="#aeb3b8" stroke-width="3" fill="none"/><path d="M28 44 H36 M28 48 H36" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>`;
   else if (k === 'toilet') art = `<rect x="23" y="12" width="18" height="16" rx="2" fill="${c}"/><ellipse cx="32" cy="38" rx="11" ry="14" fill="${c}"/><ellipse cx="32" cy="36" rx="8" ry="10" fill="#d9d7d1"/><path d="M24 52 H40" stroke="${c}" stroke-width="4"/><circle cx="32" cy="16" r="2" fill="#aeb3b8"/>`;
+  else if (k.startsWith('stair_')) {
+    if (k === 'stair_spiral') art = `<ellipse cx="32" cy="52" rx="18" ry="6" fill="none" stroke="${c}" stroke-width="3"/><path d="M32 52 V14 M32 14 L18 24 M32 22 L46 32 M32 32 L18 42 M32 42 L46 50" stroke="${c}" stroke-width="3" fill="none"/><circle cx="32" cy="12" r="3" fill="${c}"/>`;
+    else art = `<path d="M15 50 H25 V43 H35 V36 H45 V29 H53 V52 H15 Z" fill="${c}"/><path d="M15 50 L53 22" stroke="#c3c7cb" stroke-width="2.5"/><path d="M19 50 V38 M26 43 V31 M33 36 V24 M40 29 V18" stroke="#c3c7cb" stroke-width="2"/>`;
+  }
   else art = `<rect x="18" y="18" width="28" height="28" fill="${c}"/>`;
   return `<svg viewBox="0 0 64 64">${art}<rect x="1" y="1" width="62" height="62" fill="none" stroke="${stroke}"/></svg>`;
 }
@@ -3297,6 +3434,8 @@ const CATALOG_SECTIONS = [
   { cat: 'equipment', label: 'Техника и быт', icon: '▣', desc: 'Оргтехника, переговорная техника, бытовая техника, безопасность' },
   { cat: 'home',      label: 'Кухня и санузел', icon: '⌂', desc: 'Гарнитур с мойкой, обеденный стол, холодильник, санузел' },
   { cat: 'decor',     label: 'Декор, цветы и доски', icon: '❦', desc: 'Цветы, растения, доски, картины, шторы, бренд-декор' },
+  { cat: 'stairs',    label: 'Лестницы',     icon: '◩', desc: 'Прямые, Г- и П-образные, лофт, винтовые — размеры меняются' },
+  { cat: 'holes',     label: 'Проёмы в полу', icon: '◫', desc: 'Проёмы в перекрытии под лестницу' },
   { cat: 'light',     label: 'Освещение',    icon: '✦', desc: '15: торшеры, настольные и офисные потолочные' }
 ];
 const CATALOG_HINTS = {
@@ -3312,6 +3451,8 @@ const CATALOG_HINTS = {
   equipment: 'Оргтехника, переговорная техника, бытовая техника, гаджеты, безопасность и уборка. Настольные предметы сами встают на стол; настенные — кликом по стене.',
   home: 'Кухонный гарнитур, обеденный стол, холодильник, навесные шкафчики, раковина, унитаз, сушилка и зеркало. Настенные предметы ставятся кликом по стене.',
   decor: 'Напольные и настенные цветы, магнитные доски, лидборды, канбан, LED-доски, растения, вазы и часы. Настённые предметы ставятся кликом по стене, размер настраивается в инспекторе.',
+  stairs: 'Лестницы для второго этажа: выберите тип и поставьте на плане. Ширина и длина меняются в инспекторе; высота — 2,7 м до уровня второго этажа.',
+  holes: 'Проём в перекрытии: выберите инструмент и протяните мышь по диагонали на этаже — пол в этом месте будет вырезан (например, под лестницу).',
   light: 'Торшеры, лампы-дуги, шары, цилиндры, фонари и офисные потолочные светильники.'
 };
 function renderCatalogMenu() {
@@ -3360,6 +3501,7 @@ function renderCatalog() {
     const isOpening = item.cat === 'doors' || item.cat === 'windows' || item.mount === 'wall';
     const active = (item.cat === 'walls' && tool === 'wall' && currentWall && currentWall.id === item.id)
       || (item.cat === 'floors' && tool === 'floor' && currentFloor && currentFloor.id === item.id)
+      || (item.cat === 'holes' && tool === 'floorHole' && currentHole && currentHole.id === item.id)
       || (isOpening && tool === 'opening' && currentOpening && currentOpening.id === item.id)
       || (!isOpening && item.cat !== 'walls' && item.cat !== 'floors' && tool === 'place' && currentObject && currentObject.catalogId === item.id);
     const sub = item.group || (item.cat === 'walls' ? 'Стены' : item.cat === 'floors' ? 'Полы' : 'Предмет');
@@ -3376,6 +3518,9 @@ function chooseCatalog(id) {
   if (selectedId || selectedWallId || selectedFloorKey || selectedOpeningId) clearSelection();
   if (item.cat === 'walls') {
     currentWall = item; setTool('wall'); showToast('Стена: ' + item.name + '. Кликните начало и конец стены.');
+  } else if (item.cat === 'holes') {
+    currentHole = item; currentObject = null; setTool('floorHole');
+    showToast('Проём в полу: протяните мышь по диагонали на плане');
   } else if (item.cat === 'floors') {
     currentFloor = item; setTool('floor'); showToast('Пол: ' + item.name + '. Протяните мышь по диагонали.');
   } else if (item.cat === 'doors' || item.cat === 'windows' || item.mount === 'wall') {
@@ -3440,7 +3585,7 @@ function drawWallGhost(end) {
   const len = Math.hypot(dx, dz);
   if (len < 0.03) return;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, WALL_H, WALL_T), new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.3, depthWrite: false }));
-  mesh.position.set((wallStart.x + end.x) / 2, WALL_H / 2, (wallStart.z + end.z) / 2);
+  mesh.position.set((wallStart.x + end.x) / 2, levelBaseY(activeLevel) + WALL_H / 2, (wallStart.z + end.z) / 2);
   mesh.rotation.y = Math.atan2(-dz, dx);
   wallGhost = mesh; scene.add(mesh);
 }
@@ -3491,6 +3636,7 @@ function updateNdc(e) {
   raycaster.setFromCamera(ndc, camera);
 }
 function groundHit(e) {
+  groundPlane.constant = -levelBaseY(activeLevel);
   updateNdc(e);
   const p = new THREE.Vector3();
   if (!raycaster.ray.intersectPlane(groundPlane, p)) return null;
@@ -3543,7 +3689,7 @@ function wallPointAtClient(e) {
   updateNdc(e);
   const ray = raycaster.ray;
   let best = null;
-  for (const w of state.walls) {
+  for (const w of activeWalls()) {
     const dx = w.x2 - w.x1, dz = w.z2 - w.z1, len = Math.hypot(dx, dz); if (len < 0.05) continue;
     const nx = -dz / len, nz = dx / len;
     const denom = ray.direction.x * nx + ray.direction.z * nz;
@@ -3551,7 +3697,8 @@ function wallPointAtClient(e) {
     const tt0 = ((w.x1 - ray.origin.x) * nx + (w.z1 - ray.origin.z) * nz) / denom;
     if (tt0 <= 0.01) continue;
     const px = ray.origin.x + ray.direction.x * tt0, py = ray.origin.y + ray.direction.y * tt0, pz = ray.origin.z + ray.direction.z * tt0;
-    if (py < 0 || py > WALL_H) continue;
+    const wb = levelBaseY(w.level);
+    if (py < wb || py > wb + WALL_H) continue;
     const tt = ((px - w.x1) * dx + (pz - w.z1) * dz) / (len * len);
     if (tt < 0 || tt > 1) continue;
     if (!best || tt0 < best.dist) best = { wall: w, point: new THREE.Vector3(px, py, pz), tt, dist: tt0 };
@@ -3577,7 +3724,7 @@ function pickAny(e) {
 /* ---------- walls ---------- */
 function nearestWallVertex(x, z, maxDist = 0.48) {
   let best = null, bd = maxDist;
-  for (const w of state.walls) {
+  for (const w of activeWalls()) {
     for (const [vx, vz] of [[w.x1, w.z1], [w.x2, w.z2]]) {
       const d = Math.hypot(vx - x, vz - z);
       if (d < bd) { bd = d; best = { x: vx, z: vz }; }
@@ -3586,7 +3733,7 @@ function nearestWallVertex(x, z, maxDist = 0.48) {
   return best;
 }
 function attachedWallsAt(x, z) {
-  return state.walls.filter(w => Math.hypot(w.x1 - x, w.z1 - z) < 0.06 || Math.hypot(w.x2 - x, w.z2 - z) < 0.06);
+  return activeWalls().filter(w => Math.hypot(w.x1 - x, w.z1 - z) < 0.06 || Math.hypot(w.x2 - x, w.z2 - z) < 0.06);
 }
 function snapWallStart(raw) {
   const v = nearestWallVertex(raw.x, raw.z, 0.48);
@@ -3629,14 +3776,14 @@ function constrainWallEnd(start, vertex) {
   return smartWallEnd(start, { x: clamp(snapFree(vertex.x), -HALF, HALF), z: clamp(snapFree(vertex.z), -HALF, HALF) });
 }
 function wallExists(x1, z1, x2, z2) {
-  return state.walls.some(w => (Math.hypot(w.x1 - x1, w.z1 - z1) < 0.02 && Math.hypot(w.x2 - x2, w.z2 - z2) < 0.02)
+  return activeWalls().some(w => (Math.hypot(w.x1 - x1, w.z1 - z1) < 0.02 && Math.hypot(w.x2 - x2, w.z2 - z2) < 0.02)
     || (Math.hypot(w.x1 - x2, w.z1 - z2) < 0.02 && Math.hypot(w.x2 - x1, w.z2 - z1) < 0.02));
 }
 function addWallSegment(start, end) {
   const len = Math.hypot(end.x - start.x, end.z - start.z);
   if (len < 0.05) return false;
   if (wallExists(start.x, start.z, end.x, end.z)) { showToast('Такая стена уже есть', 'warn'); return false; }
-  state.walls.push({ id: state.nextId++, x1: start.x, z1: start.z, x2: end.x, z2: end.z, color: currentWall.color });
+  state.walls.push({ id: state.nextId++, level: activeLevel, x1: start.x, z1: start.z, x2: end.x, z2: end.z, color: currentWall.color });
   return true;
 }
 function wallLengthAngle(w) {
@@ -3654,7 +3801,7 @@ function wallEndFromExact(start) {
 /* ---------- floors (свободные прямоугольные зоны) ---------- */
 function wallAxisLines() {
   const vx = [], hz = [];
-  for (const w of state.walls) {
+  for (const w of activeWalls()) {
     const dx = w.x2 - w.x1, dz = w.z2 - w.z1;
     if (Math.abs(dx) < 0.03 && Math.abs(dz) > 0.03) vx.push((w.x1 + w.x2) / 2);
     if (Math.abs(dz) < 0.03 && Math.abs(dx) > 0.03) hz.push((w.z1 + w.z2) / 2);
@@ -3669,7 +3816,7 @@ function snapFloorPoint(rawX, rawZ, threshold = 0.55) {
   for (const v of hz) { const d = Math.abs(rawZ - v); if (d < bdz) { bdz = d; bz = v; } }
   // угол комнаты: если точка рядом с концом стены — притягиваем к самому углу
   let corner = null, cd = threshold;
-  for (const w of state.walls) {
+  for (const w of activeWalls()) {
     for (const [cx, cz] of [[w.x1, w.z1], [w.x2, w.z2]]) {
       const d = Math.hypot(rawX - cx, rawZ - cz);
       if (d < cd) { cd = d; corner = { x: cx, z: cz }; }
@@ -3688,6 +3835,7 @@ function snapExistingFloorsToWalls(threshold = 0.45) {
   const snapOne = (val, lines) => { let best = val, bd = threshold; for (const v of lines) { const d = Math.abs(val - v); if (d < bd) { bd = d; best = v; } } return best; };
   let changed = false;
   for (const f of state.floors) {
+    if (levelOf(f) !== activeLevel) continue;
     const xs = [Math.min(f.x1, f.x2), Math.max(f.x1, f.x2)];
     const zs = [Math.min(f.z1, f.z2), Math.max(f.z1, f.z2)];
     const nx = xs.map(v => snapOne(v, vx)), nz = zs.map(v => snapOne(v, hz));
@@ -3708,9 +3856,32 @@ function updateFloorPreview() {
   const z1 = Math.min(floorDraw.z1, floorDraw.z2), z2 = Math.max(floorDraw.z1, floorDraw.z2);
   const w = Math.max(0.02, x2 - x1), d = Math.max(0.02, z2 - z1);
   const m = new THREE.Mesh(new THREE.BoxGeometry(1, 0.04, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(currentFloor.color), transparent: true, opacity: 0.55, depthWrite: false }));
-  m.scale.set(w, 1, d); m.position.set((x1 + x2) / 2, 0.065, (z1 + z2) / 2);
+  m.scale.set(w, 1, d); m.position.set((x1 + x2) / 2, levelBaseY(activeLevel) + 0.065, (z1 + z2) / 2);
   floorPreview = m; scene.add(m);
   $('statusPill').innerHTML = `Пол · ${w.toFixed(2).replace('.', ',')} × ${d.toFixed(2).replace('.', ',')} м`;
+}
+function clearHolePreview() {
+  if (holePreview) { scene.remove(holePreview); holePreview.geometry.dispose(); holePreview.material.dispose(); holePreview = null; }
+}
+function updateHolePreview() {
+  clearHolePreview();
+  if (!holeDraw) return;
+  const x1 = Math.min(holeDraw.x1, holeDraw.x2), x2 = Math.max(holeDraw.x1, holeDraw.x2);
+  const z1 = Math.min(holeDraw.z1, holeDraw.z2), z2 = Math.max(holeDraw.z1, holeDraw.z2);
+  const w = Math.max(0.02, x2 - x1), d = Math.max(0.02, z2 - z1);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 0.025, 1), new THREE.MeshBasicMaterial({ color: 0x2a2d32, transparent: true, opacity: 0.55, depthWrite: false }));
+  m.scale.set(w, 1, d); m.position.set((x1 + x2) / 2, levelBaseY(activeLevel) + 0.055, (z1 + z2) / 2);
+  holePreview = m; scene.add(m);
+  $('statusPill').innerHTML = `Проём в полу · ${w.toFixed(2).replace('.', ',')} × ${d.toFixed(2).replace('.', ',')} м`;
+}
+function holeAtPoint(x, z) {
+  for (const h of (state.holes || [])) {
+    if (levelOf(h) !== activeLevel) continue;
+    const x1 = Math.min(h.x1, h.x2), x2 = Math.max(h.x1, h.x2);
+    const z1 = Math.min(h.z1, h.z2), z2 = Math.max(h.z1, h.z2);
+    if (x >= x1 && x <= x2 && z >= z1 && z <= z2) return h;
+  }
+  return null;
 }
 
 /* ---------- object placement / collision ---------- */
@@ -3723,7 +3894,7 @@ function pointSegDist(px, pz, x1, z1, x2, z2) {
   return Math.hypot(px - (x1 + t * dx), pz - (z1 + t * dz));
 }
 function wallCollision(x, z, radius) {
-  for (const w of state.walls) {
+  for (const w of activeWalls()) {
     const d = pointSegDist(x, z, w.x1, w.z1, w.x2, w.z2);
     if (d < radius + WALL_T / 2 + 0.02) return true;
   }
@@ -3734,6 +3905,7 @@ function overlapsAny(x, z, kind, scale, ignoreId = null) {
   const targetElev = isElevKind(kind);
   for (const o of state.objects) {
     if (o.id === ignoreId) continue;
+    if (levelOf(o) !== activeLevel) continue;
     if (targetElev && (OBJECT_BY_KIND[o.kind]?.cat === 'tables')) continue;
     const or = (OBJECT_META[o.kind]?.radius || 0.4) * (o.scale ?? 1);
     if (Math.hypot(x - o.x, z - o.z) < (r + or) * 0.72) return true;
@@ -3749,7 +3921,7 @@ function placeObjectAt(x, z) {
   x = roomPos.x; z = roomPos.z;
   const overlap = overlapsAny(x, z, currentObject.kind, scale);
   const item = OBJECT_BY_KIND[currentObject.kind];
-  const obj = { id: state.nextId++, kind: currentObject.kind, x, z, rot: ghostRot, scale, color: currentObject.color };
+  const obj = { id: state.nextId++, level: activeLevel, kind: currentObject.kind, x, z, rot: ghostRot, scale, color: currentObject.color };
   if (item && item.baseW && item.baseL) { obj.w = currentObject.w || item.baseW; obj.l = currentObject.l || item.baseL; if (item.baseH) obj.h = currentObject.h || item.baseH; }
   if (item && item.elev) obj.y = findTableTopAt(x, z) ?? 0;
   state.objects.push(obj);
@@ -3765,8 +3937,10 @@ let ghostCell = { x: 0.5, z: 0.5 };
 function updateGhostPositionFromCell(x, z) {
   if (ghostGroup) {
     let gy = 0.03;
-    if (isCeilingKind(currentObject.kind)) gy = WALL_H;
-    else if (isElevKind(currentObject.kind)) { const top = findTableTopAt(x, z); gy = (top === null ? (currentObject.y || 0) : top) + 0.03; }
+    const base = levelBaseY(activeLevel);
+    if (isCeilingKind(currentObject.kind)) gy = base + WALL_H;
+    else if (isElevKind(currentObject.kind)) { const top = findTableTopAt(x, z); gy = base + (top === null ? (currentObject.y || 0) : top) + 0.03; }
+    else gy = base + 0.03;
     ghostGroup.position.set(x, gy, z);
     ghostGroup.rotation.y = deg(ghostRot);
     ghostGroup.scale.setScalar(ghostScale);
@@ -3791,6 +3965,7 @@ function syncToolButtons() {
     select: 'Выбор · кликните объект или пустое место',
     wall: wallStart ? 'Стена · задайте длину или кликните конец' : 'Стена · кликните начало стены',
     floor: 'Пол · ' + currentFloor.name + ' · протяните мышь по площади пола',
+    floorHole: 'Проём в полу · протяните мышь по диагонали',
     place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · коснитесь клетки' : 'Объект · выберите в каталоге'),
     eyedropper: 'Пипетка · кликните объект, чтобы скопировать тип и цвет',
     hammer: 'Кувалда · кликните объект, стену или пол, чтобы удалить',
@@ -3800,18 +3975,20 @@ function syncToolButtons() {
   $('statusPill').innerHTML = labels[tool] || 'Выбор';
   syncInspectorButtons();
 }
+function isDrawTool(t = tool) { return t === 'floor' || t === 'floorHole'; }
 function setTool(next) {
   if (next === 'catalog') { openCatalog(); return; }
-  if (!['select', 'wall', 'floor', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening'].includes(next)) return;
+  if (!['select', 'wall', 'floor', 'floorHole', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening'].includes(next)) return;
   if (readOnly && next !== 'select') return;
   updateOutsideHint(0, 0, true);
   tool = next;
   wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel();
   floorDraw = null; clearFloorPreview();
+  holeDraw = null; clearHolePreview();
   if (floorHover) { scene.remove(floorHover); floorHover.geometry.dispose(); floorHover.material.dispose(); floorHover = null; }
   clearGhost(); clearOpeningGhost();
   if (next !== 'moveOpening') movingOpening = null;
-  controls.enabled = (tool !== 'floor');
+  controls.enabled = !(tool === 'floor' || tool === 'floorHole');
   if (tool === 'place' && currentObject) {
     buildGhostForCurrent();
     const c = ghostCell; if (ghostGroup) ghostGroup.visible = true;
@@ -3850,12 +4027,12 @@ function wallHitAtClient(e) {
   const g = groundHit(e);
   if (g) {
     let best = null, bd = 0.65;
-    for (const w of state.walls) {
+    for (const w of activeWalls()) {
       const dx = w.x2 - w.x1, dz = w.z2 - w.z1, l2 = dx * dx + dz * dz; if (l2 < 0.001) continue;
       const tt = clamp(((g.x - w.x1) * dx + (g.z - w.z1) * dz) / l2, 0, 1);
       const px = w.x1 + dx * tt, pz = w.z1 + dz * tt;
       const d = Math.hypot(g.x - px, g.z - pz);
-      if (d < bd) { bd = d; best = { wall: w, point: new THREE.Vector3(px, 1.0, pz) }; }
+      if (d < bd) { bd = d; best = { wall: w, point: new THREE.Vector3(px, levelBaseY(activeLevel) + 1.0, pz) }; }
     }
     if (best) return best;
   }
@@ -3892,7 +4069,7 @@ function updateOpeningGhost(e) {
   const dx = hit.wall.x2 - hit.wall.x1, dz = hit.wall.z2 - hit.wall.z1;
   const g = buildOpening({ ...currentOpening, width: pl.width }, true);
   const side = currentOpening.mount === 'wall' ? (wallSideForPoint(hit.wall, hit.point.x, hit.point.z) || wallSideFromCamera(hit.wall)) : 1;
-  g.position.set(hit.wall.x1 + dx * pl.t, 0, hit.wall.z1 + dz * pl.t);
+  g.position.set(hit.wall.x1 + dx * pl.t, levelBaseY(hit.wall.level), hit.wall.z1 + dz * pl.t);
   g.rotation.y = Math.atan2(-dz, dx) + (currentOpening.mount === 'wall' && side < 0 ? Math.PI : 0);
   g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
   openingGhost = g; scene.add(g);
@@ -3904,7 +4081,7 @@ function placeOpeningFromEvent(e) {
   const pl = openingPlacement(currentOpening, hit.wall, hit.point); if (!pl) return false;
   const item = currentOpening;
   const side = item.mount === 'wall' ? (wallSideForPoint(hit.wall, hit.point.x, hit.point.z) || wallSideFromCamera(hit.wall)) : 1;
-  const o = { id: state.nextId++, cat: item.cat, type: item.kind, style: item.style, name: item.name, color: item.color, width: pl.width, height: Math.min(item.height || 2.1, WALL_H - (item.sill || 0)), sill: item.sill || 0, wallId: pl.wall.id, t: pl.t };
+  const o = { id: state.nextId++, level: levelOf(pl.wall), cat: item.cat, type: item.kind, style: item.style, name: item.name, color: item.color, width: pl.width, height: Math.min(item.height || 2.1, WALL_H - (item.sill || 0)), sill: item.sill || 0, wallId: pl.wall.id, t: pl.t };
   if (item.mount === 'wall') o.side = side;
   state.openings.push(o);
   rebuildWalls(); rebuildOpenings(); clearOpeningGhost(); record(); updateStats(); selectOpening(o.id); setTool('select');
@@ -3921,7 +4098,7 @@ function startOpeningMove(id) {
   const ghost = buildOpening({ ...o, color: o.color || '#24262a' }, true);
   ghost.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
   const w = state.walls.find(x => x.id === o.wallId);
-  if (w) { const dx = w.x2 - w.x1, dz = w.z2 - w.z1; ghost.position.set(w.x1 + dx * (o.t ?? 0.5), 0, w.z1 + dz * (o.t ?? 0.5)); ghost.rotation.y = openingRotY(w, o); }
+  if (w) { const dx = w.x2 - w.x1, dz = w.z2 - w.z1; ghost.position.set(w.x1 + dx * (o.t ?? 0.5), levelBaseY(o.level), w.z1 + dz * (o.t ?? 0.5)); ghost.rotation.y = openingRotY(w, o); }
   openingGhost = ghost; scene.add(ghost);
   syncToolButtons();
   $('statusPill').innerHTML = 'Переместить · кликните новое место на стене, Esc — отмена';
@@ -3940,7 +4117,7 @@ function updateOpeningMoveGhost(e) {
   movingOpening.pending = { wallId: hit.wall.id, t: pl.t, sill: ns, side };
   if (openingGhost) {
     const w = hit.wall, dx = w.x2 - w.x1, dz = w.z2 - w.z1;
-    openingGhost.position.set(w.x1 + dx * pl.t, ns - movingOpening.origSill, w.z1 + dz * pl.t);
+    openingGhost.position.set(w.x1 + dx * pl.t, levelBaseY(w.level) + ns - movingOpening.origSill, w.z1 + dz * pl.t);
     openingGhost.rotation.y = Math.atan2(-dz, dx) + (o.type === 'walldecor' && side < 0 ? Math.PI : 0);
   }
   $('statusPill').innerHTML = 'Переместить · кликните, чтобы поставить здесь · Esc — отмена';
@@ -4246,16 +4423,18 @@ function syncInspectorButtons() {
 
 /* ---------- history ---------- */
 function snapshot() {
-  return JSON.stringify({ walls: state.walls, floors: state.floors, openings: state.openings, objects: state.objects, nextId: state.nextId });
+  return JSON.stringify({ walls: state.walls, floors: state.floors, openings: state.openings, objects: state.objects, holes: state.holes || [], activeLevel, nextId: state.nextId });
 }
 function setStateFromData(data) {
   state.walls = Array.isArray(data.walls) ? data.walls : [];
   state.floors = Array.isArray(data.floors) ? data.floors : [];
   state.openings = Array.isArray(data.openings) ? data.openings : [];
+  state.holes = Array.isArray(data.holes) ? data.holes : [];
   state.objects = (Array.isArray(data.objects) ? data.objects : []).map(o => {
     if (typeof o.x === 'number' && typeof o.z === 'number') return o;
     return { ...o, x: cellCenter(o.cx ?? 25), z: cellCenter(o.cz ?? 25) };
   });
+  activeLevel = Math.max(0, Math.min(MAX_LEVEL, Number(data.activeLevel) || 0));
   state.nextId = data.nextId || computeNextId();
 }
 function computeNextId() {
@@ -4264,6 +4443,7 @@ function computeNextId() {
   state.floors.forEach(f => max = Math.max(max, f.id || 0));
   state.openings.forEach(o => max = Math.max(max, o.id || 0));
   state.objects.forEach(o => max = Math.max(max, o.id || 0));
+  (state.holes || []).forEach(h => max = Math.max(max, h.id || 0));
   return max + 1;
 }
 function restoreSnapshot(snapStr) {
@@ -4273,7 +4453,7 @@ function restoreSnapshot(snapStr) {
   if (selectedWallId && !state.walls.find(w => w.id === selectedWallId)) selectedWallId = null;
   if (selectedFloorKey && !state.floors.some(f => f.id === selectedFloorKey)) selectedFloorKey = null;
   if (selectedOpeningId && !state.openings.some(o => o.id === selectedOpeningId)) selectedOpeningId = null;
-  rebuildAll(); updateInspector(); syncInspectorButtons(); syncToolButtons();
+  rebuildAll(); updateInspector(); syncInspectorButtons(); syncToolButtons(); updateLevelButtons();
   if (ghostGroup) { buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.x, ghostCell.z); }
   restoring = false;
 }
@@ -4335,7 +4515,7 @@ function loadLocal(silent = false) {
     setStateFromData(data);
     selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
     snapExistingFloorsToWalls();
-    rebuildAll(); updateInspector(); initHistory();
+    rebuildAll(); updateInspector(); initHistory(); updateLevelButtons(); resetCamera();
     dirty = false;
     const el = $('autosave'); el.textContent = 'Загружено из браузера'; el.classList.add('ok');
     if (!silent) showToast('Проект загружен', 'ok');
@@ -4361,7 +4541,7 @@ function importJSONFile(file) {
       if (!data || typeof data !== 'object' || (!Array.isArray(data.walls) && !Array.isArray(data.objects))) throw new Error('Неверный формат');
       setStateFromData(data); selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
       snapExistingFloorsToWalls();
-      rebuildAll(); updateInspector(); initHistory(); markDirty();
+      rebuildAll(); updateInspector(); initHistory(); updateLevelButtons(); resetCamera(); markDirty();
       showToast('Проект импортирован', 'ok');
     } catch (e) { showToast('Не удалось импортировать: ' + e.message, 'error'); }
   };
@@ -4374,15 +4554,21 @@ $('importFile').addEventListener('change', (e) => {
 
 function clearPlot() {
   if (readOnly) return;
-  state.walls = []; state.floors = []; state.openings = []; state.objects = []; state.nextId = 1;
+  const lvl = activeLevel;
+  const removedWallIds = new Set(state.walls.filter(w => levelOf(w) === lvl).map(w => w.id));
+  state.walls = state.walls.filter(w => levelOf(w) !== lvl);
+  state.openings = state.openings.filter(o => levelOf(o) !== lvl && !removedWallIds.has(o.wallId));
+  state.floors = state.floors.filter(f => levelOf(f) !== lvl);
+  state.objects = state.objects.filter(o => levelOf(o) !== lvl);
+  state.holes = (state.holes || []).filter(h => levelOf(h) !== lvl);
   selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; wallStart = null; clearWallHelpers();
   rebuildAll(); record(); updateInspector();
-  showToast('Участок очищен');
+  showToast(`Этаж ${lvl + 1} очищен`);
 }
 
 /* ---------- stats / toast ---------- */
-function computeRoomMetrics() {
-  const walls = state.walls || [];
+function computeRoomMetrics(level = activeLevel) {
+  const walls = (state.walls || []).filter(w => levelOf(w) === level);
   if (walls.length) {
     const rnd = v => Math.round(v * 1000) / 1000;
     const key = (x, z) => rnd(x) + '|' + rnd(z);
@@ -4428,7 +4614,7 @@ function computeRoomMetrics() {
   }
   if (state.floors && state.floors.length) {
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, area = 0;
-    for (const f of state.floors) {
+    for (const f of state.floors.filter(f => levelOf(f) === level)) {
       const x1 = Math.min(f.x1, f.x2), x2 = Math.max(f.x1, f.x2), z1 = Math.min(f.z1, f.z2), z2 = Math.max(f.z1, f.z2);
       minX = Math.min(minX, x1); maxX = Math.max(maxX, x2); minZ = Math.min(minZ, z1); maxZ = Math.max(maxZ, z2); area += (x2 - x1) * (z2 - z1);
     }
@@ -4438,12 +4624,20 @@ function computeRoomMetrics() {
 }
 function fmtRu(n, digits = 1) { return Number(n || 0).toFixed(digits).replace('.', ','); }
 function updateStats() {
-  const floorArea = state.floors.reduce((s, f) => s + Math.max(0, Math.abs((f.x2 - f.x1) * (f.z2 - f.z1))), 0);
+  const onLvl = (x) => displayAllLevels || levelOf(x) === activeLevel;
+  const floors = state.floors.filter(onLvl);
+  let floorArea = floors.reduce((s, f) => s + Math.max(0, Math.abs((f.x2 - f.x1) * (f.z2 - f.z1))), 0);
+  const holeArea = (state.holes || []).filter(onLvl).reduce((s, h) => s + Math.abs((h.x2 - h.x1) * (h.z2 - h.z1)), 0);
+  floorArea = Math.max(0, floorArea - Math.min(floorArea, holeArea));
+  const nWalls = state.walls.filter(onLvl).length, nOpen = state.openings.filter(onLvl).length, nObj = state.objects.filter(onLvl).length;
   const pl = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return n + ' ' + (m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c); };
-  $('inspectorStats').textContent = `Участок ${GRID}×${GRID} · ${pl(state.walls.length, 'стена', 'стены', 'стен')} · ${pl(state.openings.length, 'проём', 'проёма', 'проёмов')} · пол ${floorArea.toFixed(1).replace('.', ',')} м² · ${pl(state.objects.length, 'объект', 'объекта', 'объектов')}`;
-  const rm = computeRoomMetrics();
+  const lvlLabel = displayAllLevels ? 'Все этажи' : `Этаж ${activeLevel + 1}`;
+  $('inspectorStats').textContent = `${lvlLabel} · Участок ${GRID}×${GRID} · ${pl(nWalls, 'стена', 'стены', 'стен')} · ${pl(nOpen, 'проём', 'проёма', 'проёмов')} · пол ${floorArea.toFixed(1).replace('.', ',')} м² · ${pl(nObj, 'объект', 'объекта', 'объектов')}`;
+  let rm;
+  if (displayAllLevels) { const a = computeRoomMetrics(0), b = computeRoomMetrics(1); rm = { area: a.area + b.area, perimeter: a.perimeter + b.perimeter }; }
+  else rm = computeRoomMetrics(activeLevel);
   const el = $('roomMetrics');
-  if (el) el.innerHTML = `Площадь помещения: <b>${fmtRu(rm.area, 1)} м²</b> · Периметр: <b>${fmtRu(rm.perimeter, 1)} м</b>`;
+  if (el) el.innerHTML = `${lvlLabel} · Площадь: <b>${fmtRu(rm.area, 1)} м²</b> · Периметр: <b>${fmtRu(rm.perimeter, 1)} м</b>`;
 }
 function showToast(msg, type = '') {
   const el = $('toast');
@@ -4793,14 +4987,17 @@ function applyViewModeUI() {
   const au = $('autosave'); if (au) { au.textContent = 'Только просмотр'; au.classList.remove('ok'); }
   $('catalogPanel').classList.remove('open'); $('inspectorPanel').classList.remove('open');
   const rw = $('rotWheel'); if (rw) rw.hidden = true;
+  displayAllLevels = true; viewFloorFilter = 'all';
+  rebuildAll(); updateLevelButtons(); resetCamera();
   setTool('select');
-  const sp = $('statusPill'); if (sp) sp.textContent = 'Просмотр проекта · вращайте камеру, масштабируйте колесом';
+  const sp = $('statusPill'); if (sp) sp.textContent = 'Просмотр проекта · все этажи · вращайте камеру';
 }
 async function loadSharedFromUrl(payload) {
   const data = await decodeSharePayload(payload);
   if (!data || typeof data !== 'object') throw new Error('Некорректный файл проекта');
   if (!Array.isArray(data.walls) && !Array.isArray(data.floors) && !Array.isArray(data.openings) && !Array.isArray(data.objects)) throw new Error('В ссылке нет данных проекта');
   readOnly = true;
+  displayAllLevels = true; viewFloorFilter = 'all';
   setStateFromData(data);
   selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
   rebuildAll(); updateInspector(); initHistory();
@@ -4857,15 +5054,71 @@ $('globalColor').addEventListener('input', (e) => {
 $('globalColor').addEventListener('change', () => { if (selectedId || selectedWallId || selectedOpeningId || (tool === 'place' && currentObject)) record(); });
 
 /* ---------- camera ---------- */
+
+function updateLevelButtons() {
+  const all = $('lvlAll'), l0 = $('lvl0'), l1 = $('lvl1');
+  if (!all || !l0 || !l1) return;
+  all.hidden = !readOnly;
+  all.classList.toggle('active', readOnly && displayAllLevels);
+  l0.classList.toggle('active', !displayAllLevels && activeLevel === 0);
+  l1.classList.toggle('active', !displayAllLevels && activeLevel === 1);
+}
+function setActiveLevel(lv, silent = false) {
+  if (lv === 'all') {
+    if (!readOnly) return;
+    viewFloorFilter = 'all'; displayAllLevels = true;
+    selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+    rebuildAll(); updateLevelButtons(); resetCamera(); updateStats();
+    const rm = $('roomMetrics'); if (rm) {}
+    if ($('statusPill')) $('statusPill').textContent = 'Просмотр проекта · все этажи · вращайте камеру';
+    return;
+  }
+  lv = Math.max(0, Math.min(MAX_LEVEL, Number(lv) || 0));
+  const oldBase = displayAllLevels ? LEVEL_ELEV / 2 : levelBaseY(activeLevel);
+  const wasAll = displayAllLevels;
+  if (!wasAll && lv === activeLevel) return;
+  displayAllLevels = false; viewFloorFilter = lv; activeLevel = lv;
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+  wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel();
+  if (floorDraw || holeDraw) { floorDraw = null; holeDraw = null; clearFloorPreview(); clearHolePreview(); }
+  clearGhost(); clearOpeningGhost();
+  if (!readOnly) {
+    const delta = levelBaseY(lv) - oldBase;
+    camera.position.y += delta; controls.target.y += delta; controls.update();
+    setTool('select');
+  } else {
+    setTool('select');
+    $('statusPill').textContent = `Просмотр проекта · ${lv + 1} этаж · вращайте камеру`;
+  }
+  rebuildAll(); updateLevelButtons(); updateStats(); updateInspector();
+  if (!silent && !readOnly) showToast(`Активен ${lv + 1} этаж`);
+}
+$('levelSwitch') && $('levelSwitch').addEventListener('click', (e) => {
+  const btn = e.target.closest('.level-btn'); if (!btn) return;
+  const val = btn.dataset.level;
+  if (val === 'all') { if (readOnly) setActiveLevel('all'); return; }
+  if (readOnly && displayAllLevels) {
+    // из режима «все этажи» переходим к показу одного этажа
+    displayAllLevels = false; activeLevel = Number(val); viewFloorFilter = activeLevel;
+    selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+    rebuildAll(); updateLevelButtons(); updateStats();
+    $('statusPill').textContent = `Просмотр проекта · ${activeLevel + 1} этаж · вращайте камеру`;
+    return;
+  }
+  setActiveLevel(Number(val));
+});
 function resetCamera() {
   const mobile = window.innerWidth <= 900;
-  camera.position.set(mobile ? 15 : 6.8, mobile ? 17 : 8.2, mobile ? 20 : 9.2);
-  controls.target.set(0.5, 0.55, 0.5);
+  const base = displayAllLevels ? LEVEL_ELEV / 2 : levelBaseY(activeLevel);
+  const extra = displayAllLevels ? 2.6 : 0;
+  camera.position.set(mobile ? 15 + extra : 6.8 + extra, (mobile ? 17 : 8.2) + base, (mobile ? 20 : 9.2) + extra);
+  controls.target.set(0.5, 0.55 + base, 0.5);
   controls.update();
 }
 function topView() {
-  camera.position.set(0, 52, 0.01);
-  controls.target.set(0, 0, 0);
+  const base = displayAllLevels ? LEVEL_ELEV / 2 : levelBaseY(activeLevel);
+  camera.position.set(0, 52 + (displayAllLevels ? LEVEL_ELEV : 0), 0.01);
+  controls.target.set(0, base, 0);
   controls.update();
 }
 
@@ -4924,7 +5177,7 @@ function applyObjectRotation(obj) {
   });
   const finish = (e) => {
     if (!wheelDrag) return;
-    const changed = wheelDrag.changed; wheelDrag = null; controls.enabled = (tool !== 'floor');
+    const changed = wheelDrag.changed; wheelDrag = null; controls.enabled = !isDrawTool();
     try { el.releasePointerCapture(e.pointerId); } catch (_) {}
     if (changed) { record(); const o = objectById(selectedId); showToast('Поворот: ' + Math.round(o ? (o.rot || 0) : 0) + '°'); }
     positionRotationWheel();
@@ -4934,7 +5187,20 @@ function applyObjectRotation(obj) {
 })();
 
 function deleteAtClient(e, allowStructure = true) {
-  const hit = pickAny(e); if (!hit) return false;
+  const hit = pickAny(e);
+  if (!hit) {
+    if (!allowStructure) return false;
+    const g = groundHit(e);
+    if (g) {
+      const h = holeAtPoint(g.x, g.z);
+      if (h) {
+        state.holes = state.holes.filter(x => x.id !== h.id);
+        rebuildFloors(); hammerDeleted++; hammerChanged = true; updateStats();
+        return true;
+      }
+    }
+    return false;
+  }
   if (hit.type === 'object') {
     const idx = state.objects.findIndex(o => o.id === hit.id); if (idx < 0) return false;
     state.objects.splice(idx, 1);
@@ -5024,6 +5290,17 @@ function onPointerDown(e) {
     e.preventDefault();
     return;
   }
+  if (tool === 'floorHole') {
+    controls.enabled = false;
+    const g = groundHit(e);
+    if (g && g.inside) {
+      const sp = snapFloorPoint(g.x, g.z);
+      holeDraw = { x1: sp.x, z1: sp.z, x2: sp.x, z2: sp.z };
+      updateHolePreview();
+    }
+    e.preventDefault();
+    return;
+  }
   if (tool === 'select') {
     const hit = pickObject(e);
     if (hit) {
@@ -5072,6 +5349,14 @@ function onPointerMove(e) {
     floorDraw.x2 = sp.x; floorDraw.z2 = sp.z;
     if (pointerDown) pointerDown.moved = true;
     updateFloorPreview();
+    return;
+  }
+  if (holeDraw) {
+    const g = groundHit(e); if (!g) return;
+    const sp = snapFloorPoint(g.x, g.z);
+    holeDraw.x2 = sp.x; holeDraw.z2 = sp.z;
+    if (pointerDown) pointerDown.moved = true;
+    updateHolePreview();
     return;
   }
   if (draggingOpening) {
@@ -5142,19 +5427,33 @@ function onPointerMove(e) {
 }
 function onPointerUp(e) {
   if (hammering) {
-    hammering = false; controls.enabled = (tool !== 'floor'); pointerDown = null;
+    hammering = false; controls.enabled = !isDrawTool(); pointerDown = null;
     if (hammerChanged) { record(); updateStats(); syncInspectorButtons(); showToast('Удалено: ' + hammerDeleted); }
+    syncToolButtons();
+    return;
+  }
+  if (holeDraw) {
+    const d = holeDraw; holeDraw = null; clearHolePreview();
+    controls.enabled = !isDrawTool(); pointerDown = null;
+    const x1 = Math.min(d.x1, d.x2), x2 = Math.max(d.x1, d.x2);
+    const z1 = Math.min(d.z1, d.z2), z2 = Math.max(d.z1, d.z2);
+    const w = x2 - x1, dep = z2 - z1;
+    if (w >= 0.1 && dep >= 0.1) {
+      state.holes.push({ id: state.nextId++, level: activeLevel, x1, z1, x2, z2 });
+      rebuildFloors(); record(); updateStats();
+      showToast(`Проём в полу: ${w.toFixed(2).replace('.', ',')} × ${dep.toFixed(2).replace('.', ',')} м`, 'ok');
+    } else showToast('Протяните мышь, чтобы задать проём', 'warn');
     syncToolButtons();
     return;
   }
   if (floorDraw) {
     const d = floorDraw; floorDraw = null; clearFloorPreview();
-    controls.enabled = (tool !== 'floor'); pointerDown = null;
+    controls.enabled = !isDrawTool(); pointerDown = null;
     const x1 = Math.min(d.x1, d.x2), x2 = Math.max(d.x1, d.x2);
     const z1 = Math.min(d.z1, d.z2), z2 = Math.max(d.z1, d.z2);
     const w = x2 - x1, dep = z2 - z1;
     if (w >= 0.1 && dep >= 0.1) {
-      state.floors.push({ id: state.nextId++, x1, z1, x2, z2, mat: currentFloor.id });
+      state.floors.push({ id: state.nextId++, level: activeLevel, x1, z1, x2, z2, mat: currentFloor.id });
       rebuildFloors(); record(); updateStats();
       showToast(`Пол добавлен: ${w.toFixed(2).replace('.', ',')} × ${dep.toFixed(2).replace('.', ',')} м`, 'ok');
     } else showToast('Протяните мышь, чтобы задать площадь пола', 'warn');
@@ -5162,7 +5461,7 @@ function onPointerUp(e) {
     return;
   }
   if (draggingOpening) {
-    const d = draggingOpening; draggingOpening = null; controls.enabled = (tool !== 'floor'); pointerDown = null;
+    const d = draggingOpening; draggingOpening = null; controls.enabled = !isDrawTool(); pointerDown = null;
     if (d.moved) {
       const o = state.openings.find(x => x.id === d.id);
       rebuildWalls();
@@ -5173,7 +5472,7 @@ function onPointerUp(e) {
     return;
   }
   if (dragging) {
-    const d = dragging; dragging = null; controls.enabled = (tool !== 'floor');
+    const d = dragging; dragging = null; controls.enabled = !isDrawTool();
     updateOutsideHint(0, 0, true);
     if (d.moved) {
       record();
@@ -5292,7 +5591,7 @@ function handleTap(e) {
 renderer.domElement.addEventListener('pointerdown', onPointerDown, true);
 window.addEventListener('pointermove', onPointerMove);
 window.addEventListener('pointerup', onPointerUp);
-window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; draggingOpening = null; floorDraw = null; clearFloorPreview(); hammering = false; controls.enabled = (tool !== 'floor'); });
+window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; draggingOpening = null; floorDraw = null; holeDraw = null; clearFloorPreview(); clearHolePreview(); hammering = false; controls.enabled = !isDrawTool(); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
 ['buildWallM', 'buildWallCm', 'buildWallAngle'].forEach(id => {
@@ -5399,12 +5698,15 @@ function initState() {
     dirty = false;
   }
   selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+  displayAllLevels = false;
   const alignedFloors = snapExistingFloorsToWalls();
   rebuildAll(); updateInspector(); initHistory();
   if (alignedFloors) dirty = true;
   if (window.innerWidth > 900) {
     $('catalogPanel').classList.remove('open'); $('inspectorPanel').classList.remove('open');
   }
+  updateLevelButtons();
+  resetCamera();
   setTool('select');
   renderCatalog();
 }
@@ -5471,6 +5773,9 @@ renderCatalogMenu();
 window.__build = {
   get state() { return state; },
   get tool() { return tool; },
+  get activeLevel() { return activeLevel; },
+  get displayAllLevels() { return displayAllLevels; },
+  setActiveLevel, updateLevelButtons,
   setTool, selectObject, chooseCatalog, placeObjectAt, addWallSegment, setTool,
   undo, redo, saveLocal, loadLocal, exportJSON, clearPlot, rotateSelected,
   pickObject, pickAny, groundHit, vertexHit, renderCatalog, demoState, setStateFromData, buildObject,
@@ -5478,6 +5783,9 @@ window.__build = {
   get OBJECT_META() { return OBJECT_META; },
   get wallFadeItems() { return wallFadeItems; },
   get openingsGroup() { return openingsGroup; },
+  get wallsGroup() { return wallsGroup; },
+  get floorsGroup() { return floorsGroup; },
+  get objectsGroup() { return objectsGroup; },
   openCatalogSection, showCatalogMenu, placeOpeningFromEvent,
   get CATALOG() { return CATALOG; },
   rebuildAll, record, initHistory, resetCamera, topView, computeRoomMetrics, makePlanPDF, exportPDF, openCalc, closeCalc, calculateMaterials, exportJSON, snapFloorPoint, snapExistingFloorsToWalls,

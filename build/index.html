@@ -23,6 +23,13 @@
     </div>
     <div class="toolbar-wrap">
       <div class="toolbar" id="toolbar" role="toolbar" aria-label="Инструменты">
+        <div class="level-switch" id="levelSwitch" role="group" aria-label="Этажи">
+          <span class="level-label">Этаж</span>
+          <button type="button" class="level-btn" id="lvlAll" data-level="all" hidden>Все</button>
+          <button type="button" class="level-btn active" id="lvl0" data-level="0">1 этаж</button>
+          <button type="button" class="level-btn" id="lvl1" data-level="1">2 этаж</button>
+        </div>
+        <span class="toolbar-sep"></span>
         <button type="button" class="tool catalog-toggle" id="catalogToggle" title="Открыть / скрыть каталог"><span class="ico">☰</span><span>Каталог</span></button>
         <button type="button" class="tool calc-tool" id="btnCalc" title="Калькулятор материалов"><span class="ico">∑</span><span>Калькулятор</span></button>
         <span class="toolbar-sep"></span>
