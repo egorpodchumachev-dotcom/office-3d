@@ -545,6 +545,7 @@ let currentHole = null;
 let holeDraw = null, holePreview = null;
 let showUnderlay = true;
 let showDimensions = false;
+let previewMode = false, previewSaved = null;
 const WALK_STORAGE_NAME = 'um_build_projects_v1';
 let walkMode = false, walkYaw = 0, walkPitch = 0, walkPos = new THREE.Vector3(), walkKeys = {}, walkSaved = null, walkDragging = false, walkLastX = 0, walkLastY = 0, walkTime = 0;
 function levelOf(x) { return Math.max(0, Math.min(MAX_LEVEL, Number(x && x.level) || 0)); }
@@ -6218,10 +6219,58 @@ $('projectList') && $('projectList').addEventListener('click', (e) => {
   else if (btn.dataset.projAction === 'delete') deleteSavedProject(id);
 });
 
+
+function updatePreviewButton() {
+  const b = $('btnPreview'); if (!b) return;
+  b.classList.toggle('active', previewMode);
+  const lab = b.querySelector('span:last-child');
+  if (lab) lab.textContent = previewMode ? 'Выйти' : 'Просмотр';
+  b.title = previewMode ? 'Выйти из режима просмотра' : 'Режим просмотра: все этажи, без редактирования';
+}
+function enterPreview() {
+  if (previewMode || (readOnly && !previewMode)) return;
+  if (walkMode) exitWalk();
+  previewSaved = {
+    activeLevel, displayAllLevels,
+    cam: camera.position.clone(), target: controls.target.clone(),
+    catOpen: $('catalogPanel').classList.contains('open'),
+    catCollapsed: $('catalogPanel').classList.contains('collapsed'),
+    inspOpen: $('inspectorPanel').classList.contains('open')
+  };
+  previewMode = true; readOnly = true;
+  applyViewModeUI();
+  updatePreviewButton();
+  showToast('Режим просмотра: все этажи, без редактирования. Выход — «Выйти» или Esc');
+}
+function exitPreview() {
+  if (!previewMode) return;
+  if (walkMode) exitWalk();
+  previewMode = false; readOnly = false;
+  document.body.classList.remove('view-only');
+  const badge = $('viewBadge'); if (badge) badge.hidden = true;
+  const sub = $('brandSub'); if (sub) sub.textContent = 'Планировщик пространства · Build Mode';
+  document.title = 'Юниверсал Моторс — Планировщик пространства';
+  const au = $('autosave'); if (au) { au.textContent = 'Автосохранение включено'; au.classList.remove('ok'); }
+  if ($('btnProjects')) $('btnProjects').hidden = false;
+  const ps = previewSaved || { activeLevel, displayAllLevels: false, cam: null, target: null, catOpen: true, inspOpen: false };
+  displayAllLevels = false; activeLevel = Math.max(0, Math.min(MAX_LEVEL, Number(ps.activeLevel) || 0)); viewFloorFilter = activeLevel;
+  $('catalogPanel').classList.toggle('open', !!ps.catOpen);
+  $('catalogPanel').classList.toggle('collapsed', !!ps.catCollapsed);
+  $('inspectorPanel').classList.toggle('open', !!ps.inspOpen);
+  rebuildAll(); updateLevelButtons(); updateStats(); updateInspector();
+  if (ps.cam && ps.target) { camera.position.copy(ps.cam); controls.target.copy(ps.target); controls.update(); } else resetCamera();
+  setTool('select');
+  updatePreviewButton();
+  previewSaved = null;
+  showToast('Режим редактирования');
+}
+
 function applyViewModeUI() {
   if (walkMode) exitWalk();
   document.body.classList.add('view-only');
   if ($('btnProjects')) $('btnProjects').hidden = true;
+  if ($('btnPreview')) { $('btnPreview').hidden = !previewMode; }
+  updatePreviewButton();
   const badge = $('viewBadge'); if (badge) badge.hidden = false;
   const sub = $('brandSub'); if (sub) sub.textContent = 'Просмотр проекта · только чтение';
   document.title = 'Юниверсал Моторс — Просмотр проекта';
@@ -6281,6 +6330,7 @@ $('toolbar').addEventListener('click', (e) => {
   else if (action === 'dims') { showDimensions = !showDimensions; rebuildDimensions(); updateLevelButtons(); showToast(showDimensions ? 'Размеры включены' : 'Размеры скрыты'); }
   else if (action === 'walk') { if (walkMode) exitWalk(); else enterWalk(); }
   else if (action === 'projects') openProjects();
+  else if (action === 'preview') { if (previewMode) exitPreview(); else enterPreview(); }
 });
 $('globalColor').addEventListener('input', (e) => {
   const color = e.target.value;
@@ -6436,6 +6486,7 @@ document.addEventListener('mousemove', (e) => {
 });
 window.addEventListener('keyup', (e) => { if (walkMode) { const k = e.key.toLowerCase(); delete walkKeys[k]; } });
 $('walkExit') && $('walkExit').addEventListener('click', exitWalk);
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && previewMode && !walkMode) { e.preventDefault(); exitPreview(); } });
 
 function updateLevelButtons() {
   const all = $('lvlAll'), l0 = $('lvl0'), l1 = $('lvl1');
@@ -7192,6 +7243,8 @@ window.__build = {
   get state() { return state; },
   get tool() { return tool; },
   get activeLevel() { return activeLevel; },
+  get previewMode() { return previewMode; },
+  enterPreview, exitPreview,
   get displayAllLevels() { return displayAllLevels; },
   setActiveLevel, updateLevelButtons,
   setTool, selectObject, chooseCatalog, placeObjectAt, addWallSegment, setTool,

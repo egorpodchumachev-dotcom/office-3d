@@ -465,3 +465,8 @@ body.walk-active .topbar { display: none !important; }
 @media (max-width: 900px) {
   .walk-tip { font-size: 11px; white-space: normal; text-align: center; width: calc(100vw - 32px); border-radius: 14px; }
 }
+
+/* preview mode button */
+body.view-only #btnPreview { display: inline-flex !important; }
+body.view-only #btnPreview[hidden] { display: none !important; }
+#btnPreview.active { background: var(--red); color: #fff; border-color: var(--red); }
