@@ -6817,8 +6817,31 @@ function applyObjectRotation(obj) {
   el.addEventListener('pointercancel', finish);
 })();
 
+function pickTruck(e) {
+  if (!state.truck || activeLevel !== 0 || !truckGroup.visible) return null;
+  updateNdc(e);
+  const hits = raycaster.intersectObjects(truckGroup.children, true);
+  return hits.length ? hits[0] : null;
+}
+function deleteTruckTemplate() {
+  if (!state.truck) return false;
+  state.truck = null;
+  state.walls = state.walls.filter(w => levelOf(w) !== 0);
+  state.floors = state.floors.filter(f => levelOf(f) !== 0);
+  state.objects = state.objects.filter(o => levelOf(o) !== 0);
+  state.openings = state.openings.filter(o => levelOf(o) !== 0);
+  state.holes = (state.holes || []).filter(h => levelOf(h) !== 0);
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+  rebuildAll(); updateInspector(); updateLevelButtons();
+  showToast('Грузовик удалён целиком');
+  return true;
+}
 function deleteAtClient(e, allowStructure = true) {
   const hit = pickAny(e);
+  if (state.truck && activeLevel === 0 && ((hit && hit.type === 'floor') || (!hit && pickTruck(e)))) {
+    hammerDeleted++; hammerChanged = true;
+    return deleteTruckTemplate();
+  }
   if (!hit) {
     if (!allowStructure) return false;
     const g = groundHit(e);
