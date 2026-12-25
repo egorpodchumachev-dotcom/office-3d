@@ -510,6 +510,7 @@ const CATALOG = [
   { id: 'truck_man', cat: 'trucks', kind: 'truck_template', truckId: 'truck_man', group: 'Готовые кузова', name: 'MAN TGL 12.250 · 45 м³', color: '#c7d2dc', radius: 2.5 },
   { id: 'truck_sprinter_311', cat: 'trucks', kind: 'truck_template', truckId: 'truck_sprinter_311', group: 'Готовые кузова', name: 'Sprinter 311 · 14 м³', color: '#f3f4f5', radius: 2.5 },
   { id: 'truck_sprinter_316', cat: 'trucks', kind: 'truck_template', truckId: 'truck_sprinter_316', group: 'Готовые кузова', name: 'Sprinter 316 LONG · 15 м³', color: '#dfe6ec', radius: 2.5 },
+  { id: 'truck_universal', cat: 'trucks', kind: 'truck_template', truckId: 'truck_universal', group: 'Готовые кузова', name: 'Универсальный кузов · размеры регулируются', color: '#eef1f4', radius: 2.5 },
 
   /* ----- столбы и балки (несущие конструкции под потолок) ----- */
   { id: 'column_square_white', cat: 'structure', kind: 'column_square_white', group: 'Колонны', name: 'Колонна квадратная белая', color: '#ece8e0', radius: 0.17, baseW: 0.34, baseL: 0.34, baseH: 2.5 },
@@ -539,7 +540,8 @@ const TRUCK_MODELS = [
   { id: 'truck_isuzu', name: 'ISUZU', L: 6.18, W: 2.48, H: 2.40, vol: 36, payload: 4, pallets: 15, cabLen: 1.90, wheelR: 0.40, van: false, color: '#eceef0' },
   { id: 'truck_man', name: 'MAN TGL 12.250', L: 7.45, W: 2.43, H: 2.50, vol: 45, payload: 6, pallets: 18, cabLen: 2.00, wheelR: 0.44, van: false, color: '#c7d2dc' },
   { id: 'truck_sprinter_311', name: 'Sprinter 311', L: 4.30, W: 1.75, H: 1.90, vol: 14, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, color: '#f3f4f5' },
-  { id: 'truck_sprinter_316', name: 'Sprinter 316 LONG', L: 4.60, W: 1.75, H: 1.90, vol: 15, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, color: '#dfe6ec' }
+  { id: 'truck_sprinter_316', name: 'Sprinter 316 LONG', L: 4.60, W: 1.75, H: 1.90, vol: 15, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, color: '#dfe6ec' },
+  { id: 'truck_universal', name: 'Универсальный кузов', L: 6.00, W: 2.45, H: 2.50, vol: 36.75, payload: 5, pallets: 15, cabLen: 1.95, wheelR: 0.43, van: false, adjustable: true, color: '#eef1f4' }
 ];
 for (const it of CATALOG) {
   if (!['walls', 'floors', 'doors', 'windows', 'trucks'].includes(it.cat)) {
@@ -4214,6 +4216,14 @@ function rebuildObjects() {
 }
 
 function truckModelFor(id) { return TRUCK_MODELS.find(x => x.id === id) || null; }
+function currentTruckSpec() {
+  if (!state.truck) return null;
+  const base = truckModelFor(state.truck.id);
+  if (!base) return state.truck;
+  const t = state.truck;
+  const L = t.L || base.L, W = t.W || base.W, H = t.H || base.H;
+  return { ...base, L, W, H, vol: t.vol || Math.round(L * W * H * 100) / 100, pallets: t.pallets || base.pallets, payload: t.payload != null ? t.payload : base.payload };
+}
 function buildTruckVisual(spec) {
   const g = new THREE.Group();
   const L = spec.L, W = spec.W, H = spec.H, cabLen = spec.cabLen || 1.9;
@@ -4260,7 +4270,7 @@ function buildTruckVisual(spec) {
   }
   // cab
   const cabW = Math.min(W + 0.02, 2.46);
-  const cabTop = spec.van ? 2.18 : Math.max(H + 0.04, 2.36);
+  const cabTop = spec.van ? 2.18 : Math.min(2.65, Math.max(H + 0.04, 2.2));
   const cabBase = 0.55, cabH = cabTop - cabBase, cabX = -L / 2 - cabLen / 2;
   addBox(g, cabLen, cabH, cabW, cabMat, cabX, cabBase + cabH / 2, 0);
   addBox(g, cabLen * 0.86, 0.22, cabW * 0.94, cabMat, cabX - cabLen * 0.08, cabTop + 0.08, 0);
@@ -4280,7 +4290,7 @@ function buildTruckVisual(spec) {
 function rebuildTruck() {
   disposeGroup(truckGroup);
   if (!state.truck) return;
-  const spec = truckModelFor(state.truck.id); if (!spec) return;
+  const spec = currentTruckSpec(); if (!spec) return;
   truckGroup.visible = activeLevel === 0 || displayAllLevels;
   const g = buildTruckVisual(spec);
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -4299,13 +4309,42 @@ function applyTruckTemplate(item) {
   const hw = (x1, z1, x2, z2) => state.walls.push({ id: id++, x1, z1, x2, z2, color: '#dfe2e5', level: 0, hide: true });
   hw(-bx, -bz, bx, -bz); hw(bx, -bz, bx, bz); hw(bx, bz, -bx, bz); hw(-bx, bz, -bx, -bz);
   state.floors.push({ id: id++, x1: -spec.L / 2, z1: -spec.W / 2, x2: spec.L / 2, z2: spec.W / 2, mat: 'floor_truck', level: 0 });
-  state.truck = { id: spec.id, name: spec.name, L: spec.L, W: spec.W, H: spec.H, vol: spec.vol, payload: spec.payload, pallets: spec.pallets };
+  state.truck = { id: spec.id, name: spec.name, L: spec.L, W: spec.W, H: spec.H, vol: spec.vol, payload: spec.payload, pallets: spec.pallets, adjustable: !!spec.adjustable };
   state.nextId = id;
   setTool('select');
   rebuildAll(); record(); updateLevelButtons(); updateInspector();
   const base = levelBaseY(0);
   camera.position.set(8.6, 7.3, 8.4); controls.target.set(-0.3, 0.9, 0); controls.update();
   showToast(`Кузов ${spec.name}: ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ставьте грузы из каталога`, 'ok');
+}
+function syncTruckRoomGeometry(spec) {
+  const bx = spec.L / 2 + WALL_T / 2, bz = spec.W / 2 + WALL_T / 2;
+  const coords = [[-bx, -bz, bx, -bz], [bx, -bz, bx, bz], [bx, bz, -bx, bz], [-bx, bz, -bx, -bz]];
+  const hidden = state.walls.filter(w => w.hide && levelOf(w) === 0);
+  for (let i = 0; i < 4; i++) {
+    if (hidden[i]) Object.assign(hidden[i], { x1: coords[i][0], z1: coords[i][1], x2: coords[i][2], z2: coords[i][3] });
+    else state.walls.push({ id: state.nextId++, x1: coords[i][0], z1: coords[i][1], x2: coords[i][2], z2: coords[i][3], color: '#dfe2e5', level: 0, hide: true });
+  }
+  const fl = state.floors.find(f => levelOf(f) === 0 && f.mat === 'floor_truck') || state.floors.find(f => levelOf(f) === 0);
+  if (fl) { fl.x1 = -spec.L / 2; fl.z1 = -spec.W / 2; fl.x2 = spec.L / 2; fl.z2 = spec.W / 2; }
+  else state.floors.push({ id: state.nextId++, x1: -spec.L / 2, z1: -spec.W / 2, x2: spec.L / 2, z2: spec.W / 2, mat: 'floor_truck', level: 0 });
+}
+function resizeTruckDimensions(L, W, H) {
+  if (!state.truck || !state.truck.adjustable) return;
+  L = clamp(Number(L) || 6, 3, 12); W = clamp(Number(W) || 2.45, 1.6, 2.6); H = clamp(Number(H) || 2.5, 1.7, 3.0);
+  state.truck.L = Math.round(L * 100) / 100; state.truck.W = Math.round(W * 100) / 100; state.truck.H = Math.round(H * 100) / 100;
+  state.truck.vol = Math.round(L * W * H * 100) / 100;
+  state.truck.pallets = Math.max(1, Math.floor(L * W / 0.96));
+  const spec = currentTruckSpec();
+  syncTruckRoomGeometry(spec);
+  for (const o of state.objects) {
+    if (levelOf(o) !== 0) continue;
+    const ex = objectExtents(o);
+    const limX = Math.max(0, spec.L / 2 - ex.ex), limZ = Math.max(0, spec.W / 2 - ex.ez);
+    o.x = clamp(o.x, -limX, limX); o.z = clamp(o.z, -limZ, limZ);
+  }
+  rebuildAll(); record(); updateInspector();
+  showToast(`Универсальный кузов: ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ${fmtRu(spec.vol, 1)} м³`, 'ok');
 }
 function objectApproxHeight(o) {
   const meta = OBJECT_BY_KIND[o.kind] || {};
@@ -4344,17 +4383,34 @@ function computeTruckLoad(spec) {
 function updateTruckHud() {
   const el = $('truckHud'); if (!el) return;
   if (!state.truck || activeLevel !== 0 || displayAllLevels) { el.hidden = true; return; }
-  const spec = truckModelFor(state.truck.id) || state.truck;
+  const spec = currentTruckSpec(); if (!spec) { el.hidden = true; return; }
   const m = computeTruckLoad(spec);
   const pctA = m.area ? Math.min(100, Math.round(m.usedArea / m.area * 100)) : 0;
   const pctV = m.vol ? Math.min(100, Math.round(m.usedVol / m.vol * 100)) : 0;
   el.hidden = false;
-  el.innerHTML = `<div class="th-head"><span class="th-name">⛟ ${spec.name}</span><span class="th-dim">Кузов ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ${fmtRu(m.vol, 0)} м³ · ${String(spec.payload).replace('.', ',')} т · ${spec.pallets} паллет</span></div>
+  const controls = spec.adjustable ? `<div class="th-controls">
+      <label>Длина, м <input type="number" data-truck-dim="L" min="3" max="12" step="0.05" value="${spec.L.toFixed(2)}"></label>
+      <label>Ширина, м <input type="number" data-truck-dim="W" min="1.6" max="2.6" step="0.05" value="${spec.W.toFixed(2)}"></label>
+      <label>Высота, м <input type="number" data-truck-dim="H" min="1.7" max="3" step="0.05" value="${spec.H.toFixed(2)}"></label>
+      <span class="th-hint">размеры кузова</span>
+    </div>` : '';
+  el.innerHTML = `<div class="th-head"><span class="th-name">⛟ ${spec.name}</span><span class="th-dim">Кузов ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ${fmtRu(m.vol, 1)} м³ · ${String(spec.payload).replace('.', ',')} т · ${spec.pallets} паллет</span></div>
+    ${controls}
     <div class="th-row"><span class="th-lab">Пол</span><div class="th-bar"><i style="width:${pctA}%;background:#E9001C"></i></div><b>${fmtRu(m.usedArea, 1)} / ${fmtRu(m.area, 1)} м²</b><span class="th-free">свободно ${fmtRu(m.freeArea, 1)} м²</span></div>
     <div class="th-row"><span class="th-lab">Объём</span><div class="th-bar"><i style="width:${pctV}%;background:#2f6fa5"></i></div><b>${fmtRu(m.usedVol, 1)} / ${fmtRu(m.vol, 1)} м³</b><span class="th-free">свободно ${fmtRu(m.freeVol, 1)} м³</span></div>
     <div class="th-foot">Паллетомест: <b>≈ ${m.palletsUsed} из ${spec.pallets}</b> · осталось <b>${m.freePallets}</b>${m.outside ? ` · <span class="th-warn">вне кузова: ${m.outside}</span>` : ''}${m.overHeight ? ` · <span class="th-warn">выше кузова: ${m.overHeight}</span>` : ''}</div>`;
 }
 
+if ($('truckHud')) $('truckHud').addEventListener('change', (e) => {
+  const el = e.target.closest && e.target.closest('[data-truck-dim]');
+  if (!el || !state.truck || !state.truck.adjustable) return;
+  const spec = currentTruckSpec(); if (!spec) return;
+  const dims = { L: spec.L, W: spec.W, H: spec.H };
+  const v = Number(String(el.value).replace(',', '.'));
+  if (!isFinite(v)) return;
+  dims[el.dataset.truckDim] = v;
+  resizeTruckDimensions(dims.L, dims.W, dims.H);
+});
 function makeLabelSprite(text, opts = {}) {
   const c = document.createElement('canvas'); c.width = 320; c.height = 84;
   const x = c.getContext('2d');
@@ -4382,6 +4438,7 @@ function rebuildDimensions() {
     dimsGroup.add(sp);
   }
   for (const f of state.floors) {
+    if (state.truck && activeLevel === 0 && !displayAllLevels) continue;
     if (!displayAllLevels && levelOf(f) !== activeLevel) continue;
     const x1 = Math.min(f.x1, f.x2), x2 = Math.max(f.x1, f.x2), z1 = Math.min(f.z1, f.z2), z2 = Math.max(f.z1, f.z2);
     const fw = x2 - x1, fd = z2 - z1; if (fw < 0.2 || fd < 0.2) continue;
@@ -4391,7 +4448,7 @@ function rebuildDimensions() {
     dimsGroup.add(sp);
   }
   if (state.truck && activeLevel === 0 && !displayAllLevels) {
-    const spec = truckModelFor(state.truck.id) || state.truck;
+    const spec = currentTruckSpec();
     const base = levelBaseY(0);
     // floor-to-roof height dimension from truck specs
     const hx = -spec.L / 2 - 0.12, hz = -spec.W / 2 - 0.12;
@@ -4409,6 +4466,8 @@ function rebuildDimensions() {
     tick(0.02); tick(spec.H);
     const hSp = makeLabelSprite(`Высота ${fmt(spec.H)} м`, { scaleX: 1.75, scaleY: 0.42, font: 32, bg: 'rgba(255,251,244,0.95)' });
     hSp.position.set(hx, base + spec.H / 2, hz); hSp.renderOrder = 42; dimsGroup.add(hSp);
+    const cSp = makeLabelSprite(`${fmt(spec.L)} × ${fmt(spec.W)} × ${fmt(spec.H)} м`, { scaleX: 2.5, scaleY: 0.5, font: 30, bg: 'rgba(255,251,244,0.96)' });
+    cSp.position.set(0, base + 0.14, 0); cSp.renderOrder = 42; dimsGroup.add(cSp);
     // interior length and width labels (do not use wall centerlines with wall thickness)
     const lSp = makeLabelSprite(`${fmt(spec.L)} м`, { scaleX: Math.min(1.55, 0.74 + spec.L * 0.065), scaleY: 0.4 });
     lSp.position.set(0, base + spec.H + 0.16, spec.W / 2 + 0.28); dimsGroup.add(lSp);
@@ -4721,7 +4780,7 @@ const CATALOG_SECTIONS = [
   { cat: 'chairs',    label: 'Стулья и кресла', icon: '♟', desc: '16: офисные кресла, переговорные, стулья, пуфы' },
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
   { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины, архив, ресепшн' },
-  { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '5 готовых кузовов: Atego, ISUZU, MAN, Sprinter 311 и 316' },
+  { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '5 готовых кузовов + универсальный с регулировкой Д×Ш×В' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
   { cat: 'equipment', label: 'Техника и быт', icon: '▣', desc: 'Оргтехника, переговорная техника, бытовая техника, безопасность' },
   { cat: 'home',      label: 'Кухня и санузел', icon: '⌂', desc: 'Гарнитур с мойкой, обеденный стол, холодильник, санузел' },
@@ -4740,7 +4799,7 @@ const CATALOG_HINTS = {
   chairs: 'Офисные кресла руководителя, сотрудника, эргономичное, оператора, посетителя, а также стулья, кресла и пуфы.',
   soft: 'Диваны, кресла-кровати и кровати: односпальные, двуспальные, king-size, с ящиками, балдахином и круглые.',
   storage: 'Шкафы, комоды, стеллажи, витрины, картотеки и офисные тумбы: подкатные, под принтер, приставные и для документов.',
-  trucks: 'Выберите кузов — он загрузится как готовая комната: кабина декоративная, внутрь кузова ставьте грузы из каталога. Сверху видно, сколько площади, объёма и паллетомест занято и сколько осталось.',
+  trucks: 'Выберите кузов — он загрузится как готовая комната: кабина декоративная, внутрь кузова ставьте грузы из каталога. У универсального кузова длина, ширина и высота регулируются прямо в верхней панели. Кнопка «Размеры» показывает точные Д×Ш×В.',
   transport: 'Мотоциклы, квадроциклы, снегоходы и багги. Ширину и длину можно задать в метрах и сантиметрах.',
   equipment: 'Оргтехника, переговорная техника, бытовая техника, гаджеты, безопасность и уборка. Настольные предметы сами встают на стол; настенные — кликом по стене.',
   home: 'Кухня, ванная и гостиная: гарнитур, остров, плита, холодильник, ванна, душевая, раковина, унитаз, камин и консоль. Настенные — кликом по стене.',
@@ -5978,7 +6037,7 @@ function updateStats() {
   else rm = computeRoomMetrics(activeLevel);
   const el = $('roomMetrics');
   if (state.truck && activeLevel === 0 && !displayAllLevels) {
-    const spec = truckModelFor(state.truck.id) || state.truck;
+    const spec = currentTruckSpec();
     const tm = computeTruckLoad(spec);
     $('inspectorStats').textContent = `${lvlLabel} · Кузов ${spec.name} · ${fmtRu(spec.L, 2)}×${fmtRu(spec.W, 2)}×${fmtRu(spec.H, 2)} м · свободно ${fmtRu(tm.freeArea, 1)} м²`;
     if (el) el.innerHTML = `Кузов ${spec.name} · Площадь: <b>${fmtRu(tm.area, 1)} м²</b> · Свободно: <b>${fmtRu(tm.freeArea, 1)} м²</b> · Объём: <b>${fmtRu(tm.freeVol, 1)} / ${fmtRu(tm.vol, 1)} м³</b>`;

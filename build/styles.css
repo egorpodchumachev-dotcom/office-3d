@@ -495,3 +495,9 @@ body.view-only #btnPreview[hidden] { display: none !important; }
 body.view-only .truck-hud, body.walk-active .truck-hud { display: none !important; }
 @media (max-width: 1180px) { .truck-hud { width: min(520px, calc(100% - 380px)); min-width: 360px; } }
 @media (max-width: 900px) { .truck-hud { left: 10px; right: 10px; top: 8px; transform: none; width: auto; min-width: 0; padding: 8px 10px; } .truck-hud .th-free { display: none; } }
+
+.truck-hud .th-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 7px; pointer-events: auto; }
+.truck-hud .th-controls label { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #5f584f; font-weight: 700; }
+.truck-hud .th-controls input { width: 64px; padding: 3px 6px; border: 1px solid rgba(60,50,35,.24); border-radius: 7px; font-size: 12px; font-weight: 700; background: #fffdf8; color: #26231f; }
+.truck-hud .th-hint { font-size: 10px; color: #9a9084; margin-left: auto; }
+@media (max-width: 900px) { .truck-hud .th-controls { gap: 6px; } .truck-hud .th-controls input { width: 52px; } .truck-hud .th-hint { display: none; } }
