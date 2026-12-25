@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261225-sharp1">
+<link rel="stylesheet" href="styles.css?v=20261225-roof2">
 </head>
 <body>
 <div id="app">
@@ -34,13 +34,14 @@
         <button type="button" class="tool catalog-toggle" id="catalogToggle" title="Открыть / скрыть каталог"><span class="ico">☰</span><span>Каталог</span></button>
         <button type="button" class="tool calc-tool" id="btnCalc" title="Калькулятор материалов"><span class="ico">∑</span><span>Калькулятор</span></button>
         <span class="toolbar-sep"></span>
-        <button type="button" class="tool active" data-tool="select" id="toolSelect" title="Выбор (H)"><span class="ico">↖</span><span>Выбор</span></button>
+        <button type="button" class="tool select-tool active" data-tool="select" id="toolSelect" title="Выбор (H)"><span class="ico">↖</span><span>Выбор</span></button>
         <button type="button" class="tool" data-tool="wall" id="toolWall" title="Стена (B)"><span class="ico">▥</span><span>Стена</span></button>
         <button type="button" class="tool" data-tool="floor" id="toolFloor" title="Пол (F)"><span class="ico">▦</span><span>Пол</span></button>
         <button type="button" class="tool" data-tool="catalog" id="toolObject" title="Объект из каталога"><span class="ico">▣</span><span>Объект</span></button>
+        <button type="button" class="tool tape-tool" data-tool="tape" id="toolTape" title="Рулетка — измерить расстояние (M)"><span class="ico">⟷</span><span>Рулетка</span></button>
         <span class="toolbar-sep"></span>
         <button type="button" class="tool" data-tool="eyedropper" id="toolEyedropper" title="Пипетка (E)"><span class="ico">◉</span><span>Пипетка</span></button>
-        <button type="button" class="tool" data-tool="hammer" id="toolHammer" title="Кувалда (K)"><span class="ico">✕</span><span>Кувалда</span></button>
+        <button type="button" class="tool hammer-tool" data-tool="hammer" id="toolHammer" title="Кувалда (K)"><span class="ico">✕</span><span>Кувалда</span></button>
         <button type="button" class="tool" data-action="rotate" id="btnRotate" title="Повернуть на 90° (R)"><span class="ico">↻</span><span>Поворот</span></button>
         <button type="button" class="tool" data-action="color" id="btnColor" title="Сменить цвет"><span class="ico">◐</span><span>Цвет</span></button>
         <span class="toolbar-sep"></span>
@@ -136,6 +137,11 @@
           </div>
           <div class="field-block"><span id="insStorHLabel">Высота</span>
             <div class="dim-row"><input type="number" id="insStorHM" min="0" max="3" step="1"><span>м</span><input type="number" id="insStorHCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+        </div>
+        <div class="wall-dims" id="insRoofBlock" hidden>
+          <div class="field-block">Наклон крыши, °
+            <div class="dim-row"><input type="number" id="insRoofPitch" min="0" max="60" step="0.5"><span>°</span></div>
           </div>
         </div>
         <div class="wall-dims" id="insWeightBlock" hidden>
@@ -345,6 +351,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261225-sharp1"></script>
+<script type="module" src="app.js?v=20261225-roof2"></script>
 </body>
 </html>

@@ -501,3 +501,17 @@ body.view-only .truck-hud, body.walk-active .truck-hud { display: none !importan
 .truck-hud .th-controls input { width: 64px; padding: 3px 6px; border: 1px solid rgba(60,50,35,.24); border-radius: 7px; font-size: 12px; font-weight: 700; background: #fffdf8; color: #26231f; }
 .truck-hud .th-hint { font-size: 10px; color: #9a9084; margin-left: auto; }
 @media (max-width: 900px) { .truck-hud .th-controls { gap: 6px; } .truck-hud .th-controls input { width: 52px; } .truck-hud .th-hint { display: none; } }
+
+/* accent toolbar buttons: select / hammer / tape */
+.tool.select-tool { background: #fff4f4; border-color: #e9001c; color: #9f0011; font-weight: 800; box-shadow: 0 0 0 1px rgba(233,0,28,.12); }
+.tool.select-tool .ico { color: #e9001c; font-size: 15px; }
+.tool.select-tool:hover { background: #ffe9e9; border-color: #c90018; }
+.tool.hammer-tool { background: #fff1ee; border: 2px solid #d92d20; color: #8f1d12; font-weight: 800; }
+.tool.hammer-tool .ico { color: #d92d20; font-size: 15px; }
+.tool.hammer-tool:hover { background: #ffe4df; border-color: #b42318; }
+.tool.hammer-tool.active { background: #b42318; border-color: #b42318; color: #fff; box-shadow: 0 4px 12px rgba(180,35,24,.32); }
+.tool.tape-tool { background: #fff7e6; border: 2px solid #c77700; color: #8a4b05; font-weight: 800; }
+.tool.tape-tool .ico { color: #c77700; font-size: 16px; }
+.tool.tape-tool:hover { background: #ffefc9; border-color: #a85f00; }
+.tool.tape-tool.active { background: #c77700; border-color: #c77700; color: #fff; box-shadow: 0 4px 12px rgba(199,119,0,.32); }
+.tool.tape-tool.active .ico { color: #fff; }

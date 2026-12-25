@@ -517,6 +517,7 @@ const CATALOG = [
   { id: 'truck_open', cat: 'trucks', kind: 'truck_template', truckId: 'truck_open', group: 'Типы кузовов', name: 'Открытый борт · 40 м³ · 5 т', color: '#dfe4e7', radius: 2.5 },
   { id: 'truck_flatbed', cat: 'trucks', kind: 'truck_template', truckId: 'truck_flatbed', group: 'Типы кузовов', name: 'Трал · 12 т', color: '#cfd5d9', radius: 2.5 },
   { id: 'truck_container', cat: 'trucks', kind: 'truck_template', truckId: 'truck_container', group: 'Типы кузовов', name: 'Контейнер 20 футов · 33 м³ · 20 т', color: '#8fa1ad', radius: 2.5 },
+  { id: 'truck_container40', cat: 'trucks', kind: 'truck_template', truckId: 'truck_container40', group: 'Типы кузовов', name: 'Контейнер 40 футов · 67 м³ · 26 т', color: '#6f8ca0', radius: 2.5 },
 
   /* ----- склад: паллеты и коробки ----- */
   { id: 'wh_pallet_euro', cat: 'warehouse', kind: 'wh_pallet_euro', group: 'Паллеты', name: 'Европаллет 1200×800', color: '#b98a55', radius: 0.6, baseW: 1.2, baseL: 0.8, baseH: 0.144 },
@@ -573,6 +574,12 @@ const CATALOG = [
   { id: 'beam_double', cat: 'structure', kind: 'beam_double', group: 'Балки', name: 'Балка двойная', color: '#8b6a45', radius: 1.5, baseW: 3.0, baseL: 0.46, baseH: 0.28, ceil: true },
   { id: 'beam_wood_round', cat: 'structure', kind: 'beam_wood_round', group: 'Балки', name: 'Балка деревянная круглая', color: '#9a7954', radius: 1.5, baseW: 3.0, baseL: 0.2, baseH: 0.2, ceil: true },
   { id: 'beam_led', cat: 'structure', kind: 'beam_led', group: 'Балки', name: 'Балка-короб с подсветкой', color: '#d8d2c6', radius: 1.5, baseW: 3.0, baseL: 0.28, baseH: 0.24, ceil: true },
+  { id: 'roof_flat', cat: 'roofs', kind: 'roof_flat', group: 'Формы крыш', name: 'Крыша плоская', color: '#707880', radius: 3.0, baseW: 6, baseL: 8, baseH: 0.15, ceil: true },
+  { id: 'roof_shed', cat: 'roofs', kind: 'roof_shed', group: 'Формы крыш', name: 'Крыша односкатная', color: '#8a5a45', radius: 3.0, baseW: 6, baseL: 8, baseH: 3.46, ceil: true },
+  { id: 'roof_gable', cat: 'roofs', kind: 'roof_gable', group: 'Формы крыш', name: 'Крыша двускатная', color: '#6b4a3a', radius: 3.0, baseW: 6, baseL: 8, baseH: 1.73, ceil: true },
+  { id: 'roof_hip', cat: 'roofs', kind: 'roof_hip', group: 'Формы крыш', name: 'Крыша вальмовая', color: '#4e5a63', radius: 3.0, baseW: 6, baseL: 8, baseH: 1.73, ceil: true },
+  { id: 'roof_pyramid', cat: 'roofs', kind: 'roof_pyramid', group: 'Формы крыш', name: 'Крыша шатровая', color: '#7a4a3a', radius: 3.0, baseW: 6, baseL: 8, baseH: 1.73, ceil: true },
+  { id: 'roof_arch', cat: 'roofs', kind: 'roof_arch', group: 'Формы крыш', name: 'Крыша арочная', color: '#9aa3a8', radius: 3.0, baseW: 6, baseL: 8, baseH: 3.0, ceil: true }
 ];
 
 const TRUCK_MODELS = [
@@ -587,9 +594,10 @@ const TRUCK_MODELS = [
   { id: 'truck_iso', name: 'Изотермический 3,5 т', L: 5.20, W: 2.20, H: 2.20, vol: 25, payload: 3.5, pallets: 11, cabLen: 1.90, wheelR: 0.41, van: false, bodyType: 'iso', bodyColor: '#e2e8eb', color: '#f1f3f4' },
   { id: 'truck_open', name: 'Открытый борт 5 т', L: 6.50, W: 2.45, H: 2.50, vol: 40, payload: 5, pallets: 16, cabLen: 1.95, wheelR: 0.43, van: false, bodyType: 'open', bodyColor: '#dfe4e7', color: '#eef0f2' },
   { id: 'truck_flatbed', name: 'Трал 12 т', L: 9.00, W: 2.50, H: 1.20, vol: 27, payload: 12, pallets: 20, cabLen: 2.00, wheelR: 0.44, van: false, bodyType: 'flatbed', bodyColor: '#cfd5d9', color: '#d7dde1' },
-  { id: 'truck_container', name: 'Контейнер 20 футов', L: 5.90, W: 2.35, H: 2.39, vol: 33, payload: 20, pallets: 11, cabLen: 2.00, wheelR: 0.43, van: false, bodyType: 'container', bodyColor: '#8fa1ad', color: '#f0f2f4' }
+  { id: 'truck_container', name: 'Контейнер 20 футов', L: 5.90, W: 2.35, H: 2.39, vol: 33, payload: 20, pallets: 11, cabLen: 2.00, wheelR: 0.43, van: false, bodyType: 'container', bodyColor: '#8fa1ad', color: '#f0f2f4' },
+  { id: 'truck_container40', name: 'Контейнер 40 футов', L: 12.03, W: 2.35, H: 2.39, vol: 67, payload: 26, pallets: 24, cabLen: 2.00, wheelR: 0.43, van: false, bodyType: 'container', bodyColor: '#6f8ca0', color: '#f0f2f4' }
 ];
-const EDITABLE_FURNITURE_CATS = new Set(['tables', 'chairs', 'soft', 'storage', 'home', 'equipment', 'warehouse']);
+const EDITABLE_FURNITURE_CATS = new Set(['tables', 'chairs', 'soft', 'storage', 'home', 'equipment', 'warehouse', 'roofs']);
 function defaultBaseHeight(it) {
   const k = it.kind;
   if (k.startsWith('table_') || k === 'dining_table') return 0.78;
@@ -645,6 +653,7 @@ function defaultWeightForItem(it) {
   if (it.cat === 'transport') return 500;
   if (it.cat === 'stairs') return 120;
   if (it.cat === 'structure') return 150;
+  if (it.cat === 'roofs') return 450;
   return 10;
 }
 for (const it of CATALOG) { if (it.weight == null) it.weight = defaultWeightForItem(it); }
@@ -3723,6 +3732,94 @@ function buildStairs(g, kind, main, darkWood, metal, white, dark) {
 }
 
 
+
+function buildRoof(g, kind, main, darkWood, metal, white, dark, opts = {}) {
+  const W = clamp(Number(opts.w != null ? opts.w : (opts.baseW != null ? opts.baseW : 6)) || 6, 1, 40);
+  const L = clamp(Number(opts.l != null ? opts.l : (opts.baseL != null ? opts.baseL : 8)) || 8, 1, 40);
+  let H = Number(opts.h != null ? opts.h : opts.baseH);
+  if (!isFinite(H) || H <= 0) H = kind === 'roof_shed' ? 3.46 : (kind === 'roof_flat' ? 0.15 : 1.73);
+  H = clamp(H, 0.03, 12);
+  const roofM = new THREE.MeshStandardMaterial({ color: main.color.clone(), roughness: 0.72, metalness: 0.18, side: THREE.DoubleSide });
+  const trim = mat('#4a5058', 0.62, 0.25);
+  const T = 0.09;
+  const surf = (tris) => {
+    const pos = [];
+    tris.forEach(tr => tr.forEach(v => pos.push(v.x, v.y, v.z)));
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, roofM); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; g.add(m);
+  };
+  const addExtrude = (pts, depth, zPos) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
+    sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, steps: 1 });
+    geo.translate(0, 0, -depth / 2);
+    const mesh = new THREE.Mesh(geo, roofM); mesh.position.set(0, 0, zPos); mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh);
+  };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  if (kind === 'roof_flat') {
+    const ang = Math.atan2(H, W), sl = Math.hypot(W, H);
+    const panel = addBoxSharp(g, sl, 0.12, L + 0.12, roofM, 0, H / 2, 0); panel.rotation.z = ang;
+    [-1, 1].forEach(s => {
+      addBoxSharp(g, 0.09, 0.16, L + 0.16, trim, s * W / 2, H / 2 + 0.02, 0);
+      addBoxSharp(g, W + 0.12, 0.16, 0.09, trim, 0, H / 2 + 0.02, s * (L / 2 + 0.03));
+    });
+  } else if (kind === 'roof_gable') {
+    const ang = Math.atan2(H, W / 2), sl = Math.hypot(W / 2, H);
+    [-1, 1].forEach(s => {
+      const p = addBoxSharp(g, sl, T, L + 0.14, roofM, s * W / 4, H / 2, 0); p.rotation.z = -s * ang;
+      addBoxSharp(g, 0.08, 0.14, L + 0.14, trim, s * W / 2, 0.03, 0);
+    });
+    [-1, 1].forEach(s => addExtrude([[-W / 2, 0], [W / 2, 0], [0, H]], 0.08, s * (L / 2 - 0.04)));
+    addBoxSharp(g, 0.11, 0.09, L + 0.18, trim, 0, H + 0.01, 0);
+  } else if (kind === 'roof_shed') {
+    const ang = Math.atan2(H, W), sl = Math.hypot(W, H);
+    const p = addBoxSharp(g, sl, T, L + 0.14, roofM, 0, H / 2, 0); p.rotation.z = ang;
+    [-1, 1].forEach(s => addExtrude([[-W / 2, 0], [W / 2, 0], [W / 2, H]], 0.08, s * (L / 2 - 0.04)));
+    addBoxSharp(g, 0.10, 0.12, L + 0.16, trim, W / 2, H, 0);
+    addBoxSharp(g, 0.08, 0.14, L + 0.16, trim, -W / 2, 0.03, 0);
+  } else if (kind === 'roof_hip') {
+    const A = V(-W / 2, 0, -L / 2), B = V(W / 2, 0, -L / 2), C = V(W / 2, 0, L / 2), D = V(-W / 2, 0, L / 2);
+    if (L >= W) {
+      const r = (L - W) / 2, R1 = V(0, H, -r), R2 = V(0, H, r);
+      surf([[A, D, R2], [A, R2, R1], [B, C, R2], [B, R2, R1], [A, B, R1], [D, C, R2]]);
+      addBoxSharp(g, 0.11, 0.09, Math.max(0.12, L - W) + 0.14, trim, 0, H + 0.01, 0);
+    } else {
+      const r = (W - L) / 2, R1 = V(-r, H, 0), R2 = V(r, H, 0);
+      surf([[A, B, R2], [A, R2, R1], [D, C, R2], [D, R2, R1], [A, D, R1], [B, C, R2]]);
+      addBoxSharp(g, Math.max(0.12, W - L) + 0.14, 0.09, 0.11, trim, 0, H + 0.01, 0);
+    }
+    [-1, 1].forEach(s => {
+      addBoxSharp(g, 0.08, 0.14, L + 0.10, trim, s * W / 2, 0.03, 0);
+      addBoxSharp(g, W + 0.10, 0.14, 0.08, trim, 0, 0.03, s * L / 2);
+    });
+  } else if (kind === 'roof_pyramid') {
+    const A = V(-W / 2, 0, -L / 2), B = V(W / 2, 0, -L / 2), C = V(W / 2, 0, L / 2), D = V(-W / 2, 0, L / 2), P = V(0, H, 0);
+    surf([[A, B, P], [B, C, P], [C, D, P], [D, A, P]]);
+    addBoxSharp(g, 0.12, 0.09, 0.12, trim, 0, H + 0.01, 0);
+    [-1, 1].forEach(s => {
+      addBoxSharp(g, 0.08, 0.14, L + 0.10, trim, s * W / 2, 0.03, 0);
+      addBoxSharp(g, W + 0.10, 0.14, 0.08, trim, 0, 0.03, s * L / 2);
+    });
+  } else if (kind === 'roof_arch') {
+    const N = 20, arc = [];
+    for (let i = 0; i <= N; i++) { const th = i / N * Math.PI; arc.push(V(Math.cos(th) * W / 2, Math.sin(th) * H, 0)); }
+    const tris = [];
+    for (let i = 0; i < N; i++) {
+      const p1 = arc[i], p2 = arc[i + 1];
+      const a1 = V(p1.x, p1.y, -L / 2), b1 = V(p2.x, p2.y, -L / 2), a2 = V(p1.x, p1.y, L / 2), b2 = V(p2.x, p2.y, L / 2);
+      tris.push([a1, b1, b2], [a1, b2, a2]);
+      const c1 = V(0, 0, -L / 2), c2 = V(0, 0, L / 2);
+      tris.push([c1, a1, b1], [c2, b2, a2]);
+    }
+    surf(tris);
+    [-1, 1].forEach(s => addBoxSharp(g, 0.09, 0.14, L + 0.10, trim, s * W / 2, 0.03, 0));
+  }
+}
+
 function buildWarehouse(g, kind, main, darkWood, metal, white, dark) {
   const spec = OBJECT_BY_KIND[kind] || {};
   const W = spec.baseW || 0.40, L = spec.baseL || 0.30, H = spec.baseH || 0.30;
@@ -3835,7 +3932,7 @@ function buildStructure(g, kind, main, darkWood, metal, white, dark) {
   }
 }
 
-function buildObject(kindRaw, color) {
+function buildObject(kindRaw, color, opt = null) {
   const itemDef = OBJECT_BY_KIND[kindRaw];
   const kind = KIND_ALIAS[kindRaw] || (itemDef && itemDef.baseKind) || kindRaw;
   const g = new THREE.Group();
@@ -3846,7 +3943,8 @@ function buildObject(kindRaw, color) {
   const dark = mat('#1f1f23', 0.55);
   const EXTRA_KINDS = new Set(['table_conf_oval', 'table_conf_long', 'table_coffee_glass', 'chair_conf', 'reception_desk', 'tribune', 'screen_office', 'proj_office', 'speaker_conf', 'water_cooler', 'coffee_machine', 'kettle', 'microwave', 'fridge_mini', 'laptop', 'scanner', 'phone_office', 'speaker_bt', 'trash_bin', 'fire_extinguisher', 'safe', 'coat_rack', 'umbrella_stand', 'file_cabinet4', 'doc_cabinet', 'archive_shelf', 'doc_trays', 'folders', 'archive_box', 'kitchen_set', 'dining_table', 'fridge', 'sink_basin', 'toilet']);
   const NEW_KINDS = new Set(['bath_tub', 'bath_shower', 'bath_shower_walk', 'bath_bidet', 'bath_washer', 'bath_cabinet', 'bath_sink_cabinet', 'kitchen_island', 'kitchen_stove', 'kitchen_pantry', 'kitchen_bar_counter', 'home_fireplace', 'home_console', 'home_shoe_cabinet', 'home_armchair_wing', 'home_tv_console', 'office_pedestal_3', 'office_pedestal_2', 'office_pedestal_door', 'printer_stand', 'office_locker_low', 'office_nightstand', 'office_file_low', 'brand_mug', 'brand_notebook', 'brand_folder', 'brand_desk_flag', 'brand_calendar', 'brand_pen', 'brand_banner', 'brand_sign_floor', 'brand_doormat', 'brand_box', 'brand_umbrella']);
-  if (kind.startsWith('wh_')) buildWarehouse(g, kind, main, darkWood, metal, white, dark);
+  if (kind.startsWith('roof_')) buildRoof(g, kind, main, darkWood, metal, white, dark, opt || itemDef || {});
+  else if (kind.startsWith('wh_')) buildWarehouse(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('column_') || kind.startsWith('beam_')) buildStructure(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('stair_')) buildStairs(g, kind, main, darkWood, metal, white, dark);
   else if (EXTRA_KINDS.has(kind)) buildExtra(g, kind, main, darkWood, metal, white, dark);
@@ -4242,6 +4340,14 @@ function objectScaleFor(o) {
   return { x: baseScale, y: baseScale, z: baseScale };
 }
 function isCeilingKind(kind) { const m = OBJECT_BY_KIND[kind]; return !!(m && m.ceil); }
+function isRoofKind(kind) { const m = OBJECT_BY_KIND[kind]; return !!(m && m.cat === 'roofs'); }
+function roofSpanFactor(W, kind) { return kind === 'roof_shed' ? W : W / 2; }
+function roofPitchFor(obj) {
+  const m = OBJECT_BY_KIND[obj.kind] || {};
+  const W = Number(obj.w) || m.baseW || 6;
+  const H = Number(obj.h) || m.baseH || 1;
+  return Math.atan2(H, roofSpanFactor(W, obj.kind)) * 180 / Math.PI;
+}
 function isElevKind(kind) { const m = OBJECT_BY_KIND[kind]; return !!(m && m.elev); }
 function objectBaseY(o) {
   const base = levelBaseY(o.level);
@@ -4294,6 +4400,7 @@ function clampToRoom(x, z, spec, prev = null) {
   const { ex, ez } = objectExtents(spec);
   const limX = Math.max(0.05, HALF - ex), limZ = Math.max(0.05, HALF - ez);
   x = clamp(x, -limX, limX); z = clamp(z, -limZ, limZ);
+  if (isRoofKind(spec.kind)) return { x, z };
   const lvlWalls = activeWalls();
   if (!lvlWalls.length) return { x, z };
   // Предмет можно ставить в любом месте участка (в т.ч. вне комнаты), но его габарит
@@ -4349,10 +4456,11 @@ function rebuildObjects() {
   disposeGroup(objectsGroup);
   for (const o of state.objects) {
     if (!itemShown(o)) continue;
-    const g = buildObject(o.kind, o.color);
+    const g = buildObject(o.kind, o.color, o);
     g.position.set(o.x, objectBaseY(o), o.z);
     g.rotation.y = deg(o.rot || 0);
-    const sc = objectScaleFor(o); g.scale.set(safePosNum(sc.x, 1), safePosNum(sc.y, 1), safePosNum(sc.z, 1));
+    const sc = isRoofKind(o.kind) ? { x: 1, y: 1, z: 1 } : objectScaleFor(o);
+    g.scale.set(safePosNum(sc.x, 1), safePosNum(sc.y, 1), safePosNum(sc.z, 1));
     g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     g.userData.itemId = o.id;
     objectsGroup.add(g);
@@ -4372,6 +4480,7 @@ function currentTruckSpec() {
 function buildTruckVisual(spec) {
   const g = new THREE.Group(); g.userData.truckPart = 'body';
   const cabG = new THREE.Group(); cabG.userData.truckPart = 'cab'; g.add(cabG);
+  const CAB_GAP = 0.13; cabG.position.x = -CAB_GAP;
   const L = spec.L, W = spec.W, H = spec.H, cabLen = spec.cabLen || 1.9;
   const bt = spec.bodyType || (spec.van ? 'van' : 'box');
   const bodyColor = spec.bodyColor || '#e6e9ec';
@@ -4806,6 +4915,9 @@ function iconSvg(item) {
     }
     return `<svg viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="34" rx="1" fill="${c}" stroke="rgba(60,35,10,.35)" stroke-width="1.5"/><rect x="12" y="18" width="40" height="34" fill="none" stroke="rgba(255,255,255,.22)"/><rect x="30" y="18" width="4" height="34" fill="rgba(240,225,190,.75)"/><rect x="15" y="22" width="10" height="8" fill="rgba(255,252,245,.8)"/><path d="M16 35 H24 M16 39 H22" stroke="rgba(70,45,20,.5)" stroke-width="1.6"/><path d="M12 24 L52 46 M52 24 L12 46" stroke="rgba(60,35,10,.14)" stroke-width="1.5"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
   }
+  if (item.cat === 'roofs') {
+    return `<svg viewBox="0 0 64 64"><path d="M6 34 L32 12 L58 34 L58 39 L32 18 L6 39 Z" fill="${c}" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/><rect x="14" y="38" width="36" height="14" fill="rgba(255,255,255,.45)" stroke="rgba(0,0,0,.18)"/></svg>`;
+  }
   if (item.cat === 'trucks') {
     return `<svg viewBox="0 0 64 64"><rect x="4" y="26" width="36" height="22" rx="2" fill="${c}" stroke="rgba(0,0,0,.22)"/><path d="M9 31 H35 M9 36 H35" stroke="rgba(0,0,0,.12)" stroke-width="1.6"/><path d="M40 30 H50 L57 40 V48 H40 Z" fill="#5b6a78"/><rect x="45" y="32" width="9" height="8" rx="1.5" fill="rgba(170,215,232,.7)"/><circle cx="17" cy="49" r="5.5" fill="#22262b"/><circle cx="48" cy="49" r="5.5" fill="#22262b"/><circle cx="17" cy="49" r="2" fill="#b9bdc2"/><circle cx="48" cy="49" r="2" fill="#b9bdc2"/></svg>`;
   }
@@ -5012,13 +5124,14 @@ const CATALOG_SECTIONS = [
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
   { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины, архив, ресепшн' },
   { cat: 'warehouse', label: 'Склад', icon: '▩', desc: 'Европаллет, американский паллет, 15 квадратных и 15 прямоугольных коробок с ровными гранями — размеры редактируются' },
-  { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '12 кузовов: фургоны, тент, рефрижератор, изотермический, открытый борт, трал, контейнер' },
+  { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '13 кузовов: фургоны, тент, рефрижератор, изотермический, открытый борт, трал, контейнеры 20 и 40 футов' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
   { cat: 'equipment', label: 'Техника и быт', icon: '▣', desc: 'Оргтехника, переговорная техника, бытовая техника, безопасность' },
   { cat: 'home',      label: 'Кухня и санузел', icon: '⌂', desc: 'Гарнитур с мойкой, обеденный стол, холодильник, санузел' },
   { cat: 'decor',     label: 'Декор, цветы и доски', icon: '❦', desc: 'Цветы, растения, доски, картины, шторы, бренд-декор' },
   { cat: 'stairs',    label: 'Лестницы',     icon: '◩', desc: 'Прямые, Г- и П-образные, лофт, винтовые — размеры меняются' },
   { cat: 'structure', label: 'Колонны и балки', icon: '⌸', desc: '10 колонн и 10 балок: бетон, дерево, металл, белые и тёмные' },
+  { cat: 'roofs', label: 'Крыши', icon: '△', desc: '6 форм крыш: плоская, односкатная, двускатная, вальмовая, шатровая, арочная' },
   { cat: 'holes',     label: 'Проёмы в полу', icon: '◫', desc: 'Проёмы в перекрытии под лестницу' },
   { cat: 'light',     label: 'Освещение',    icon: '✦', desc: '15: торшеры, настольные и офисные потолочные' }
 ];
@@ -5039,6 +5152,7 @@ const CATALOG_HINTS = {
   decor: 'Растения, цветы, доски, постеры, часы, а также бренд ЮМ: объёмный логотип, слоган, таблички, кружки, папки, ролл-ап, стойка и коврик. Настенные — кликом по стене.',
   stairs: 'Лестницы для второго этажа: выберите тип и поставьте на плане. Ширина и длина меняются в инспекторе; высота — 2,7 м до уровня второго этажа.',
   structure: 'Колонны стоят от пола до потолка (2,5 м) и держат перекрытие. Балки крепятся под потолком: «длина» — пролёт, «ширина сечения» и «высота балки» настраиваются в инспекторе. Колесо или R — поворот на любой угол.',
+  roofs: 'Выберите форму крыши и поставьте её на плане этажа — крыша автоматически встанет на верх стен этого этажа. Ширина, глубина и высота конька меняются в инспекторе; наклон в градусах пересчитывает высоту конька.',
   holes: 'Проём в перекрытии: выберите инструмент и протяните мышь по диагонали на этаже — пол в этом месте будет вырезан (например, под лестницу).',
   light: 'Торшеры, лампы-дуги, шары, цилиндры, фонари и офисные потолочные светильники.'
 };
@@ -5145,7 +5259,7 @@ function clearGhost() {
 function buildGhostForCurrent() {
   clearGhost();
   if (!currentObject) return;
-  const g = buildObject(currentObject.kind, currentObject.color);
+  const g = buildObject(currentObject.kind, currentObject.color, currentObject);
   const c = new THREE.Color(currentObject.color);
   g.traverse(o => {
     if (o.isLight || o.userData.isBlob) { o.visible = false; return; }
@@ -5154,7 +5268,9 @@ function buildGhostForCurrent() {
       o.castShadow = false; o.receiveShadow = false;
     }
   });
-  if (currentObject.baseW && currentObject.baseL) {
+  if (isRoofKind(currentObject.kind)) {
+    g.scale.set(1, 1, 1);
+  } else if (currentObject.baseW && currentObject.baseL) {
     const gy = currentObject.baseH ? ((currentObject.h || currentObject.baseH) / currentObject.baseH) : ghostScale;
     g.scale.set((currentObject.w || currentObject.baseW) / currentObject.baseW, gy, (currentObject.l || currentObject.baseL) / currentObject.baseL);
   }
@@ -5498,11 +5614,13 @@ function wallCollision(x, z, radius) {
   return false;
 }
 function overlapsAny(x, z, kind, scale, ignoreId = null) {
+  if (isCeilingKind(kind)) return false;
   const r = (OBJECT_META[kind]?.radius || 0.4) * scale;
   const targetElev = isElevKind(kind);
   for (const o of state.objects) {
     if (o.id === ignoreId) continue;
     if (levelOf(o) !== activeLevel) continue;
+    if (isCeilingKind(o.kind)) continue;
     if (targetElev && (OBJECT_BY_KIND[o.kind]?.cat === 'tables')) continue;
     const or = (OBJECT_META[o.kind]?.radius || 0.4) * (o.scale ?? 1);
     if (Math.hypot(x - o.x, z - o.z) < (r + or) * 0.72) return true;
@@ -5558,7 +5676,7 @@ function updateGhostFromEvent(e) {
 
 /* ---------- tool management ---------- */
 function syncToolButtons() {
-  const map = { select: 'toolSelect', wall: 'toolWall', floor: 'toolFloor', place: 'toolObject', eyedropper: 'toolEyedropper', hammer: 'toolHammer' };
+  const map = { select: 'toolSelect', wall: 'toolWall', floor: 'toolFloor', place: 'toolObject', eyedropper: 'toolEyedropper', hammer: 'toolHammer', tape: 'toolTape' };
   document.querySelectorAll('.toolbar .tool[data-tool]').forEach(b => b.classList.toggle('active', b.id === map[tool]));
   const labels = {
     select: 'Выбор · кликните объект или пустое место',
@@ -5568,6 +5686,7 @@ function syncToolButtons() {
     place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · кликните для установки (можно несколько; Esc — завершить)' : 'Объект · выберите в каталоге'),
     eyedropper: 'Пипетка · кликните объект, чтобы скопировать тип и цвет',
     hammer: 'Кувалда · кликните объект, стену или пол, чтобы удалить',
+    tape: tapeStart ? (tapeEnd ? 'Рулетка · ' + (Math.hypot(tapeEnd.x - tapeStart.x, tapeEnd.z - tapeStart.z)).toFixed(2).replace('.', ',') + ' м · кликните для нового замера' : 'Рулетка · кликните вторую точку (Esc — завершить)') : 'Рулетка · кликните первую точку, затем вторую (Esc — завершить)',
     opening: (currentOpening ? currentOpening.name + ' · кликните по стене' : 'Дверь или окно · выберите в каталоге'),
     moveOpening: 'Переместить · кликните новое место на стене, Esc — отмена'
   };
@@ -5577,9 +5696,10 @@ function syncToolButtons() {
 function isDrawTool(t = tool) { return t === 'floor' || t === 'floorHole'; }
 function setTool(next) {
   if (next === 'catalog') { openCatalog(); return; }
-  if (!['select', 'wall', 'floor', 'floorHole', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening'].includes(next)) return;
+  if (!['select', 'wall', 'floor', 'floorHole', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening', 'tape'].includes(next)) return;
   if (readOnly && next !== 'select') return;
   updateOutsideHint(0, 0, true);
+  if (next !== tool) clearTapeMeasure();
   tool = next;
   wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel();
   floorDraw = null; clearFloorPreview();
@@ -5772,7 +5892,7 @@ function updateInspector() {
   if (!obj && !wall && !floor && !opening) {
     $('inspectorEmpty').hidden = false; $('inspectorBody').hidden = true;
     $('inspectorTitle').textContent = 'Объект';
-    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false);
+    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
     inspectorSync = false; return;
   }
   $('inspectorEmpty').hidden = true; $('inspectorBody').hidden = false;
@@ -5790,7 +5910,7 @@ function updateInspector() {
     const hasStoreDims = !!(itemMeta.baseW && itemMeta.baseL && itemMeta.baseH);
     const hasSize = !!(itemMeta.baseW && itemMeta.baseL && !itemMeta.baseH);
     const hasElev = !!itemMeta.elev;
-    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', !hasSize && !hasStoreDims); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize); show('insStorageBlock', hasStoreDims); show('insElevBlock', hasElev); show('insWeightBlock', true);
+    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', !hasSize && !hasStoreDims); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); const isRoof = itemMeta.cat === 'roofs'; show('insTransportBlock', hasSize); show('insStorageBlock', hasStoreDims); show('insElevBlock', hasElev); show('insWeightBlock', !isRoof); show('insRoofBlock', isRoof);
     const fillMC = (mId, cId, v) => { $(mId).value = Math.floor(v + 1e-6); $(cId).value = Math.min(99, Math.max(0, Math.round((v - Math.floor(v + 1e-6)) * 100))); };
     if (hasElev) {
       const oy = obj.y || 0;
@@ -5806,12 +5926,14 @@ function updateInspector() {
       fillMC('insStorDM', 'insStorDCm', obj.l || itemMeta.baseL * sm);
       fillMC('insStorHM', 'insStorHCm', obj.h || itemMeta.baseH * sm);
     }
+    if (isRoof) $('insRoofPitch').value = (Math.round(roofPitchFor(obj) * 10) / 10).toFixed(1);
     const isStruct = itemMeta.cat === 'structure';
-    $('insStorWLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Длина (пролёт)' : 'Ширина') : 'Ширина';
-    $('insStorDLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Ширина сечения' : 'Глубина') : 'Глубина';
-    $('insStorHLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Высота балки' : 'Высота до потолка') : 'Высота';
+    $('insStorWLabel').textContent = isRoof ? 'Ширина' : (isStruct ? (obj.kind.startsWith('beam_') ? 'Длина (пролёт)' : 'Ширина') : 'Ширина');
+    $('insStorDLabel').textContent = isRoof ? 'Глубина' : (isStruct ? (obj.kind.startsWith('beam_') ? 'Ширина сечения' : 'Глубина') : 'Глубина');
+    $('insStorHLabel').textContent = isRoof ? 'Высота конька' : (isStruct ? (obj.kind.startsWith('beam_') ? 'Высота балки' : 'Высота до потолка') : 'Высота');
     $('insDelete').textContent = 'Удалить объект';
     $('insNote').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Балка крепится под потолком: длина — пролёт, ширина и высота — сечение. Перетаскивайте мышью, колесо или R — поворот.' : 'Колонна стоит от пола до потолка. Ширина, глубина и высота настраиваются отдельно; колесо или R — поворот.') : (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? (itemMeta.cat === 'warehouse' ? 'Склад: ширина, глубина и высота меняются отдельно. Коробки можно ставить друг на друга стрелками ↑/↓.' : 'Мебель: ширина, глубина и высота меняются отдельно; предмет прижимается к стенам и не ломается.') : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот. ↑ / ↓ — поднять или опустить предмет.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°. ↑ / ↓ — поднять или опустить предмет по высоте.')));
+    if (isRoof) $('insNote').textContent = 'Крыша стоит сверху стен выбранного этажа. Ширина, глубина и высота конька меняются в инспекторе; наклон в градусах пересчитывает высоту конька.';
   } else if (wall) {
     const wItem = wall.finish ? CATALOG.find(x => x.cat === 'walls' && (x.id === wall.finish || x.finish === wall.finish)) : CATALOG.find(x => x.cat === 'walls' && x.color === wall.color && !x.finish);
     const { len, angle } = wallLengthAngle(wall);
@@ -5821,7 +5943,7 @@ function updateInspector() {
     $('insWallM').value = Math.floor(len + 1e-6);
     $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
     $('insWallAngle').value = Math.round(angle);
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
     $('insDelete').textContent = 'Удалить стену';
     $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
   } else if (opening) {
@@ -5832,7 +5954,7 @@ function updateInspector() {
     $('insOpeningWM').value = Math.floor(opening.width + 1e-6); $('insOpeningWCm').value = Math.min(99, Math.max(0, Math.round((opening.width - Math.floor(opening.width + 1e-6)) * 100)));
     $('insOpeningHM').value = Math.floor(opening.height + 1e-6); $('insOpeningHCm').value = Math.min(99, Math.max(0, Math.round((opening.height - Math.floor(opening.height + 1e-6)) * 100)));
     $('insColor').value = opening.color || '#2b2d31'; $('insColorText').textContent = String(opening.color || '#2b2d31').toUpperCase();
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
     $('insOpeningFlip').hidden = !isWallDec;
     $('insDelete').textContent = isWallDec ? 'Удалить декор' : (isDoor ? 'Удалить дверь' : 'Удалить окно');
     $('insNote').textContent = isWallDec ? 'Настенный декор перетаскивается мышью свободно по всей плоскости стены: и вдоль, и вверх-вниз. Ширина, высота и цвет меняются здесь.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Окно можно двигать по стене и вдоль, и вверх-вниз; дверь — вдоль стены или на другую стену.';
@@ -5840,7 +5962,7 @@ function updateInspector() {
     const w = Math.abs(floor.x2 - floor.x1), d = Math.abs(floor.z2 - floor.z1);
     $('inspectorTitle').textContent = 'Пол';
     $('insKind').textContent = floorItem ? `Пол · ${floorItem.name} · ${w.toFixed(2).replace('.', ',')}×${d.toFixed(2).replace('.', ',')} м` : 'Пол';
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
     $('insDelete').textContent = 'Удалить пол';
     $('insNote').textContent = 'Пол — свободная прямоугольная зона без привязки к клеткам. Размер и материал указаны в типе.';
   }
@@ -5857,14 +5979,19 @@ function updateInspectorObject(mutator, rec = true) {
   obj.scale = clamp(safePosNum(obj.scale, 1), 0.2, 4);
   if (obj.w != null) obj.w = clamp(safePosNum(obj.w, 0.3), 0.05, 30);
   if (obj.l != null) obj.l = clamp(safePosNum(obj.l, 0.3), 0.05, 30);
-  if (obj.h != null) obj.h = clamp(safePosNum(obj.h, 1), 0.05, WALL_H);
+  const isRoofObj = isRoofKind(obj.kind);
+  if (obj.h != null) obj.h = clamp(safePosNum(obj.h, 1), 0.03, isRoofObj ? 12 : WALL_H);
   const cp = clampToRoom(obj.x, obj.z, obj, { x: prevX, z: prevZ });
   if (cp.x !== obj.x || cp.z !== obj.z) { obj.x = cp.x; obj.z = cp.z; updateInspector(); }
-  const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
-  if (g) {
-    g.position.set(obj.x, objectBaseY(obj), obj.z);
-    g.rotation.y = deg(obj.rot || 0);
-    const sc = objectScaleFor(obj); g.scale.set(safePosNum(sc.x, 1), safePosNum(sc.y, 1), safePosNum(sc.z, 1));
+  if (isRoofObj) {
+    rebuildObjects();
+  } else {
+    const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
+    if (g) {
+      g.position.set(obj.x, objectBaseY(obj), obj.z);
+      g.rotation.y = deg(obj.rot || 0);
+      const sc = objectScaleFor(obj); g.scale.set(safePosNum(sc.x, 1), safePosNum(sc.y, 1), safePosNum(sc.z, 1));
+    }
   }
   updateOutsideHint(obj.x, obj.z);
   updateSelectionVisual(); updateStats();
@@ -5986,9 +6113,10 @@ function applyStorageSize() {
   const meta = OBJECT_BY_KIND[obj.kind] || {};
   if (!meta.baseH) return;
   const readM = (mId, cId) => (Number(String($(mId).value).replace(',', '.')) || 0) + (Number(String($(cId).value).replace(',', '.')) || 0) / 100;
-  const nw = clamp(readM('insStorWM', 'insStorWCm'), 0.2, 15);
-  const nd = clamp(readM('insStorDM', 'insStorDCm'), 0.08, 5);
-  const nh = clamp(readM('insStorHM', 'insStorHCm'), 0.1, WALL_H);
+  const isRoof = meta.cat === 'roofs';
+  const nw = clamp(readM('insStorWM', 'insStorWCm'), isRoof ? 1 : 0.2, isRoof ? 40 : 15);
+  const nd = clamp(readM('insStorDM', 'insStorDCm'), isRoof ? 1 : 0.08, isRoof ? 40 : 5);
+  const nh = clamp(readM('insStorHM', 'insStorHCm'), isRoof ? 0.03 : 0.1, isRoof ? 12 : WALL_H);
   obj.w = nw; obj.l = nd; obj.h = nh;
   const cp = clampToRoom(obj.x, obj.z, obj); obj.x = cp.x; obj.z = cp.z;
   updateInspectorObject(o => {}, true); updateInspector();
@@ -5997,6 +6125,18 @@ function applyStorageSize() {
 [['insStorWM','insStorWCm'],['insStorDM','insStorDCm'],['insStorHM','insStorHCm']].forEach(([mId, cId]) => {
   $(mId).addEventListener('change', () => { if (!inspectorSync) $(cId).value = 0; applyStorageSize(); });
   $(cId).addEventListener('change', applyStorageSize);
+});
+$('insRoofPitch').addEventListener('change', () => {
+  if (inspectorSync) return;
+  const obj = objectById(selectedId); if (!obj || !isRoofKind(obj.kind)) return;
+  const p = Number(String($('insRoofPitch').value).replace(',', '.'));
+  if (!isFinite(p)) { updateInspector(); return; }
+  const pp = clamp(p, 0, 60);
+  const m = OBJECT_BY_KIND[obj.kind] || {};
+  const W = Number(obj.w) || m.baseW || 6;
+  const nh = clamp(roofSpanFactor(W, obj.kind) * Math.tan(pp * Math.PI / 180), 0.03, 12);
+  updateInspectorObject(o => { o.h = nh; o.pitch = pp; }, true); updateInspector();
+  showToast('Наклон крыши: ' + fmtRu(pp, 1) + '° · высота конька ' + fmtRu(nh, 2) + ' м');
 });
 $('insWeightKg').addEventListener('change', () => {
   if (inspectorSync) return;
@@ -7257,6 +7397,50 @@ function updateWallTransparency() {
   }
 }
 
+
+/* ---------- tape measure ---------- */
+let tapeStart = null, tapeEnd = null, tapeGroup = null;
+function snapTapePoint(x, z) { return { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 }; }
+function clearTapeVisual() { if (tapeGroup) { scene.remove(tapeGroup); disposeGroup(tapeGroup); tapeGroup = null; } }
+function clearTapeMeasure() { clearTapeVisual(); tapeStart = null; tapeEnd = null; }
+function drawTapeMeasure(a, b, preview = false, distOverride = null) {
+  clearTapeVisual();
+  const d = distOverride != null ? distOverride : Math.hypot(b.x - a.x, b.z - a.z);
+  const y = levelBaseY(activeLevel) + 0.06;
+  const grp = new THREE.Group(); grp.renderOrder = 60;
+  const color = preview ? 0xd97706 : 0xe9001c;
+  const lineMat = new THREE.MeshBasicMaterial({ color, depthTest: false, depthWrite: false });
+  const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+  const line = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.02, d), 0.018, 0.045), lineMat);
+  line.position.set(mx, y, mz); line.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); line.renderOrder = 60; grp.add(line);
+  const pointMat = new THREE.MeshBasicMaterial({ color, depthTest: false, depthWrite: false });
+  [a, b].forEach(p => {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.10, 18), pointMat);
+    cap.position.set(p.x, y + 0.03, p.z); cap.renderOrder = 61; grp.add(cap);
+  });
+  const sp = makeLabelSprite(fmtRu(d, 2) + ' м', { scaleX: 1.55, scaleY: 0.44, font: 36, bg: preview ? 'rgba(255,247,230,0.97)' : 'rgba(255,255,255,0.98)', border: preview ? 'rgba(199,119,0,0.85)' : 'rgba(233,0,28,0.8)' });
+  sp.position.set(mx, y + 0.38, mz); sp.renderOrder = 62; grp.add(sp);
+  tapeGroup = grp; scene.add(grp);
+}
+function handleTapeClick(e) {
+  const g = groundHit(e);
+  if (!g || !g.inside) { showToast('Кликните внутри участка', 'warn'); return; }
+  const p = snapTapePoint(g.x, g.z);
+  if (!tapeStart || tapeEnd) {
+    clearTapeVisual(); tapeStart = p; tapeEnd = null;
+    drawTapeMeasure(p, p, true, 0);
+    showToast('Рулетка: первая точка поставлена — кликните вторую');
+    syncToolButtons();
+    return;
+  }
+  const d = Math.hypot(p.x - tapeStart.x, p.z - tapeStart.z);
+  if (d < 0.02) { showToast('Выберите вторую точку подальше', 'warn'); return; }
+  tapeEnd = p;
+  drawTapeMeasure(tapeStart, tapeEnd, false, d);
+  showToast('Расстояние: ' + fmtRu(d, 2) + ' м');
+  syncToolButtons();
+}
+
 /* ---------- pointer interaction ---------- */
 function isUiTarget(target) {
   return !!(target && target.closest && target.closest('.panel, .topbar, .bottombar, .mobile-tabs, .toast, .wall-panel, .rot-wheel, input, button, select'));
@@ -7271,6 +7455,11 @@ function onPointerDown(e) {
     controls.enabled = false; hammering = true; hammerDeleted = 0; hammerChanged = false;
     deleteAtClient(e, true);
     if (hammerDeleted) $('statusPill').innerHTML = 'Кувалда · удалено: ' + hammerDeleted;
+    e.preventDefault();
+    return;
+  }
+  if (tool === 'tape') {
+    controls.enabled = false;
     e.preventDefault();
     return;
   }
@@ -7349,6 +7538,10 @@ function onPointerMove(e) {
   }
   if (pointerDown) {
     if (Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 7) pointerDown.moved = true;
+  }
+  if (tool === 'tape' && tapeStart && !tapeEnd && !pointerDown) {
+    const g = groundHit(e);
+    if (g && g.inside) drawTapeMeasure(tapeStart, snapTapePoint(g.x, g.z), true);
   }
   if (floorDraw) {
     const g = groundHit(e); if (!g) return;
@@ -7494,13 +7687,14 @@ function onPointerUp(e) {
     return;
   }
   const wasDown = pointerDown; pointerDown = null;
-  if (tool === 'opening') controls.enabled = true;
+  if (tool === 'opening' || tool === 'tape') controls.enabled = true;
   if (!wasDown || wasDown.moved) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   handleTap(e);
 }
 function handleTap(e) {
   if (isUiTarget(e.target)) return;
+  if (tool === 'tape') { handleTapeClick(e); return; }
   if (tool === 'wall') {
     const v = vertexHit(e);
     if (!v || !v.inside) return;
@@ -7664,6 +7858,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'f' || k === 'а') { setTool('floor'); return; }
   if (k === 'e' || k === 'у') { setTool('eyedropper'); return; }
   if (k === 'k' || k === 'л') { setTool('hammer'); return; }
+  if (k === 'm' || k === 'ь') { setTool('tape'); return; }
   if (k === 'r' || k === 'к') { e.preventDefault(); if (e.shiftKey && tool === 'place' && currentObject) { const keep = selectedId; selectedId = null; rotateSelected(-90); selectedId = keep; updateSelectionVisual(); updateInspector(); } else rotateSelected(e.shiftKey ? -90 : 90); return; }
   if (k === 'delete' || k === 'backspace') { e.preventDefault(); if (tool === 'hammer') return; deleteSelected(); return; }
 });
