@@ -6135,8 +6135,9 @@ function drawWallGhost(end) {
   const dx = end.x - wallStart.x, dz = end.z - wallStart.z;
   const len = Math.hypot(dx, dz);
   if (len < 0.03) return;
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, WALL_H, WALL_T), new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.3, depthWrite: false }));
-  mesh.position.set((wallStart.x + end.x) / 2, levelBaseY(activeLevel) + WALL_H / 2, (wallStart.z + end.z) / 2);
+  const H = wallExact?.h || readBuildWallExact().h || WALL_H;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, H, WALL_T), new THREE.MeshBasicMaterial({ color: 0xE9001C, transparent: true, opacity: 0.3, depthWrite: false }));
+  mesh.position.set((wallStart.x + end.x) / 2, levelBaseY(activeLevel) + H / 2, (wallStart.z + end.z) / 2);
   mesh.rotation.y = Math.atan2(-dz, dx);
   wallGhost = mesh; scene.add(mesh);
 }
@@ -6155,7 +6156,9 @@ function readBuildWallExact() {
   const m = Number(String($('buildWallM').value).replace(',', '.')) || 0;
   const cm = Number(String($('buildWallCm').value).replace(',', '.')) || 0;
   const ang = Number(String($('buildWallAngle').value).replace(',', '.')) || 0;
-  return { len: Math.max(0.05, m + cm / 100), angleDeg: ((ang % 360) + 360) % 360 };
+  const hm = Number(String($('buildWallHM').value).replace(',', '.')) || 0;
+  const hc = Number(String($('buildWallHCm').value).replace(',', '.')) || 0;
+  return { len: Math.max(0.05, m + cm / 100), angleDeg: ((ang % 360) + 360) % 360, h: clamp(hm + hc / 100, 1.2, 8) };
 }
 function finishWall(end) {
   if (!wallStart) return false;
@@ -6164,12 +6167,13 @@ function finishWall(end) {
   if (nearEnd && Math.hypot(nearEnd.x - start.x, nearEnd.z - start.z) > 0.05) end = nearEnd;
   const len = Math.hypot(end.x - start.x, end.z - start.z);
   if (len < 0.05) { showToast('Слишком короткая стена', 'warn'); return false; }
-  const ok = addWallSegment(start, end);
+  const bh = clamp(wallExact ? wallExact.h : readBuildWallExact().h, 1.2, 8);
+  const ok = addWallSegment(start, end, bh);
   wallStart = null; wallExact = null; wallLastPoint = null;
   clearWallHelpers(); hideWallPanel();
   if (ok) {
     rebuildWalls(); record(); updateStats(); updateInspector(); syncToolButtons();
-    showToast('Стена добавлена: ' + len.toFixed(2).replace('.', ',') + ' м', 'ok');
+    showToast('Стена добавлена: ' + len.toFixed(2).replace('.', ',') + ' м · высота ' + bh.toFixed(2).replace('.', ',') + ' м', 'ok');
   } else syncToolButtons();
   return ok;
 }
@@ -6330,11 +6334,11 @@ function wallExists(x1, z1, x2, z2) {
   return activeWalls().some(w => (Math.hypot(w.x1 - x1, w.z1 - z1) < 0.02 && Math.hypot(w.x2 - x2, w.z2 - z2) < 0.02)
     || (Math.hypot(w.x1 - x2, w.z1 - z2) < 0.02 && Math.hypot(w.x2 - x1, w.z2 - z1) < 0.02));
 }
-function addWallSegment(start, end) {
+function addWallSegment(start, end, height = WALL_H) {
   const len = Math.hypot(end.x - start.x, end.z - start.z);
   if (len < 0.05) return false;
   if (wallExists(start.x, start.z, end.x, end.z)) { showToast('Такая стена уже есть', 'warn'); return false; }
-  state.walls.push({ id: state.nextId++, level: activeLevel, x1: start.x, z1: start.z, x2: end.x, z2: end.z, color: currentWall.color, finish: currentWall.finish || null });
+  state.walls.push({ id: state.nextId++, level: activeLevel, x1: start.x, z1: start.z, x2: end.x, z2: end.z, color: currentWall.color, finish: currentWall.finish || null, h: clamp(Number(height) || WALL_H, 1.2, 8) });
   return true;
 }
 function wallHeightOf(w) {
@@ -6808,9 +6812,12 @@ function updateInspector() {
       $('insWallM').value = Math.floor(len + 1e-6);
       $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
       $('insWallAngle').value = Math.round(angle);
+      const whv = wallHeightOf(wall);
+      $('insWallHM').value = Math.floor(whv + 1e-6);
+      $('insWallHCm').value = Math.min(99, Math.max(0, Math.round((whv - Math.floor(whv + 1e-6)) * 100)));
       show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insRoomBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
       $('insDelete').textContent = 'Удалить стену';
-      $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
+      $('insNote').textContent = 'Длина, угол и высота стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
     }
   } else if (opening) {
     const isDoor = opening.type === 'door';
@@ -6899,6 +6906,8 @@ function applyInspectorWallDims() {
   const m = Number(String($('insWallM').value).replace(',', '.')) || 0;
   const cm = Number(String($('insWallCm').value).replace(',', '.')) || 0;
   const ang = Number(String($('insWallAngle').value).replace(',', '.')) || 0;
+  const hm = Number(String($('insWallHM').value).replace(',', '.')) || 0;
+  const hc = Number(String($('insWallHCm').value).replace(',', '.')) || 0;
   const len = m + cm / 100;
   if (!(len > 0.05)) { updateInspector(); return; }
   const a = deg(ang);
@@ -6906,6 +6915,18 @@ function applyInspectorWallDims() {
   const nz = clamp(wall.z1 + Math.sin(a) * len, -HALF, HALF);
   if (Math.hypot(nx - wall.x1, nz - wall.z1) < 0.05) { updateInspector(); return; }
   wall.x2 = nx; wall.z2 = nz;
+  const nh = clamp(hm + hc / 100, 1.2, 8);
+  const oldH = wallHeightOf(wall);
+  wall.h = nh;
+  if (Math.abs(nh - oldH) > 0.001) {
+    for (const o of state.openings) {
+      if (o.wallId !== wall.id) continue;
+      if (o.height != null) o.height = Math.min(o.height, Math.max(0.4, nh - (o.sill || 0) - 0.06));
+      if (o.type === 'window' || (o.cat === 'windows' && o.type !== 'walldecor')) {
+        o.sill = clamp(Number(o.sill) || 0, 0.04, Math.max(0.04, nh - (o.height || 1.4) - 0.04));
+      }
+    }
+  }
   rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); updateStats(); updateInspector(); record();
   showToast('Размер стены изменён');
 }
@@ -6965,6 +6986,8 @@ $('insRoomHCm').addEventListener('change', applyInspectorRoomDims);
 
 $('insWallCm').addEventListener('change', applyInspectorWallDims);
 $('insWallAngle').addEventListener('change', applyInspectorWallDims);
+$('insWallHM').addEventListener('change', () => { if (!inspectorSync) $('insWallHCm').value = 0; applyInspectorWallDims(); });
+$('insWallHCm').addEventListener('change', applyInspectorWallDims);
 $('insColor').addEventListener('input', () => {
   if (inspectorSync) return;
   const color = $('insColor').value;
@@ -8734,7 +8757,7 @@ window.addEventListener('pointerup', onPointerUp);
 window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; draggingOpening = null; floorDraw = null; holeDraw = null; clearFloorPreview(); clearHolePreview(); hammering = false; controls.enabled = !isDrawTool(); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
-['buildWallM', 'buildWallCm', 'buildWallAngle'].forEach(id => {
+['buildWallM', 'buildWallCm', 'buildWallAngle', 'buildWallHM', 'buildWallHCm'].forEach(id => {
   $(id).addEventListener('input', () => {
     if (!wallStart) return;
     wallExact = readBuildWallExact();
