@@ -512,6 +512,25 @@ const CATALOG = [
   { id: 'truck_sprinter_316', cat: 'trucks', kind: 'truck_template', truckId: 'truck_sprinter_316', group: 'Готовые кузова', name: 'Sprinter 316 LONG · 15 м³', color: '#dfe6ec', radius: 2.5 },
   { id: 'truck_universal', cat: 'trucks', kind: 'truck_template', truckId: 'truck_universal', group: 'Готовые кузова', name: 'Универсальный кузов · размеры регулируются', color: '#eef1f4', radius: 2.5 },
 
+  /* ----- склад: паллеты и коробки ----- */
+  { id: 'wh_pallet_euro', cat: 'warehouse', kind: 'wh_pallet_euro', group: 'Паллеты', name: 'Европаллет 1200×800', color: '#b98a55', radius: 0.6, baseW: 1.2, baseL: 0.8, baseH: 0.144 },
+  { id: 'wh_pallet_us', cat: 'warehouse', kind: 'wh_pallet_us', group: 'Паллеты', name: 'Американский паллет 48×40"', color: '#c19a67', radius: 0.61, baseW: 1.219, baseL: 1.016, baseH: 0.14 },
+  { id: 'wh_box_small', cat: 'warehouse', kind: 'wh_box_small', group: 'Коробки', name: 'Коробка малая 30×20×20', color: '#c89a63', radius: 0.15, baseW: 0.3, baseL: 0.2, baseH: 0.2 },
+  { id: 'wh_box_tall', cat: 'warehouse', kind: 'wh_box_tall', group: 'Коробки', name: 'Коробка узкая высокая 20×20×35', color: '#c3915c', radius: 0.1, baseW: 0.2, baseL: 0.2, baseH: 0.35 },
+  { id: 'wh_box_med', cat: 'warehouse', kind: 'wh_box_med', group: 'Коробки', name: 'Коробка средняя 40×30×30', color: '#c89a63', radius: 0.2, baseW: 0.4, baseL: 0.3, baseH: 0.3 },
+  { id: 'wh_box_flat', cat: 'warehouse', kind: 'wh_box_flat', group: 'Коробки', name: 'Коробка средняя плоская 50×40×20', color: '#c9a06c', radius: 0.25, baseW: 0.5, baseL: 0.4, baseH: 0.2 },
+  { id: 'wh_box_med_tall', cat: 'warehouse', kind: 'wh_box_med_tall', group: 'Коробки', name: 'Коробка средняя высокая 35×35×50', color: '#bd8b55', radius: 0.17, baseW: 0.35, baseL: 0.35, baseH: 0.5 },
+  { id: 'wh_box_big', cat: 'warehouse', kind: 'wh_box_big', group: 'Коробки', name: 'Коробка большая 60×40×40', color: '#c89a63', radius: 0.3, baseW: 0.6, baseL: 0.4, baseH: 0.4 },
+  { id: 'wh_box_big_flat', cat: 'warehouse', kind: 'wh_box_big_flat', group: 'Коробки', name: 'Коробка большая плоская 70×50×25', color: '#c79b66', radius: 0.35, baseW: 0.7, baseL: 0.5, baseH: 0.25 },
+  { id: 'wh_box_big_tall', cat: 'warehouse', kind: 'wh_box_big_tall', group: 'Коробки', name: 'Коробка большая высокая 50×40×60', color: '#b98550', radius: 0.25, baseW: 0.5, baseL: 0.4, baseH: 0.6 },
+  { id: 'wh_box_square', cat: 'warehouse', kind: 'wh_box_square', group: 'Коробки', name: 'Коробка квадратная 45×45×45', color: '#c69862', radius: 0.23, baseW: 0.45, baseL: 0.45, baseH: 0.45 },
+  { id: 'wh_box_narrow', cat: 'warehouse', kind: 'wh_box_narrow', group: 'Коробки', name: 'Коробка узкая длинная 80×25×30', color: '#cb9e68', radius: 0.4, baseW: 0.8, baseL: 0.25, baseH: 0.3 },
+  { id: 'wh_box_long', cat: 'warehouse', kind: 'wh_box_long', group: 'Коробки', name: 'Коробка длинная 100×30×30', color: '#c3915c', radius: 0.5, baseW: 1.0, baseL: 0.3, baseH: 0.3 },
+  { id: 'wh_box_wide', cat: 'warehouse', kind: 'wh_box_wide', group: 'Коробки', name: 'Коробка широкая 90×60×40', color: '#c89a63', radius: 0.45, baseW: 0.9, baseL: 0.6, baseH: 0.4 },
+  { id: 'wh_box_xl', cat: 'warehouse', kind: 'wh_box_xl', group: 'Коробки', name: 'Коробка XL 110×70×50', color: '#bd8b55', radius: 0.55, baseW: 1.1, baseL: 0.7, baseH: 0.5 },
+  { id: 'wh_box_archive', cat: 'warehouse', kind: 'wh_box_archive', group: 'Коробки', name: 'Коробка архивная 50×35×30', color: '#d0b58c', radius: 0.25, baseW: 0.5, baseL: 0.35, baseH: 0.3 },
+  { id: 'wh_box_postal', cat: 'warehouse', kind: 'wh_box_postal', group: 'Коробки', name: 'Коробка почтовая 25×18×10', color: '#d8c19d', radius: 0.12, baseW: 0.25, baseL: 0.18, baseH: 0.1 },
+
   /* ----- столбы и балки (несущие конструкции под потолок) ----- */
   { id: 'column_square_white', cat: 'structure', kind: 'column_square_white', group: 'Колонны', name: 'Колонна квадратная белая', color: '#ece8e0', radius: 0.17, baseW: 0.34, baseL: 0.34, baseH: 2.5 },
   { id: 'column_square_concrete', cat: 'structure', kind: 'column_square_concrete', group: 'Колонны', name: 'Колонна квадратная бетонная', color: '#9b9a94', radius: 0.21, baseW: 0.42, baseL: 0.42, baseH: 2.5 },
@@ -543,6 +562,44 @@ const TRUCK_MODELS = [
   { id: 'truck_sprinter_316', name: 'Sprinter 316 LONG', L: 4.60, W: 1.75, H: 1.90, vol: 15, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, archFrom: 2.40, archWidth: 1.30, color: '#dfe6ec' },
   { id: 'truck_universal', name: 'Универсальный кузов', L: 6.00, W: 2.45, H: 2.50, vol: 36.75, payload: 5, pallets: 15, cabLen: 1.95, wheelR: 0.43, van: false, adjustable: true, color: '#eef1f4' }
 ];
+const EDITABLE_FURNITURE_CATS = new Set(['tables', 'chairs', 'soft', 'storage', 'home', 'equipment', 'warehouse']);
+function defaultBaseHeight(it) {
+  const k = it.kind;
+  if (k.startsWith('table_') || k === 'dining_table') return 0.78;
+  if (k.startsWith('bed_') || k === 'daybed') return 0.60;
+  if (k.startsWith('sofa') || k === 'armchair' || k === 'lounge') return 0.85;
+  if (k === 'pouf') return 0.42;
+  if (k === 'bench') return 0.45;
+  if (k === 'bar_stool') return 1.05;
+  if (k.startsWith('chair') || k.startsWith('stool') || k === 'reception_desk' || k === 'tribune') return 0.95;
+  if (k === 'fridge') return 1.85;
+  if (k === 'kitchen_set') return 2.10;
+  if (k === 'sink_basin') return 0.85;
+  if (k === 'toilet') return 0.80;
+  if (k.startsWith('home_')) return 1.00;
+  if (it.cat === 'equipment') {
+    if (k.startsWith('monitor')) return 0.42;
+    if (k === 'laptop') return 0.05;
+    if (k === 'printer_office' || k === 'printer') return 0.36;
+    if (k === 'scanner') return 0.14;
+    if (k === 'system_unit') return 0.45;
+    if (k === 'water_cooler') return 1.05;
+    if (k === 'coffee_machine' || k === 'microwave') return 0.34;
+    if (k === 'phone_office' || k === 'speaker_bt' || k === 'proj_office') return 0.16;
+    if (k === 'safe') return 0.60;
+    if (k === 'trash_bin') return 0.55;
+    if (k === 'fire_extinguisher') return 0.60;
+    return 0.45;
+  }
+  if (it.cat === 'warehouse') return it.baseH || 0.3;
+  return 0.80;
+}
+for (const it of CATALOG) {
+  if (!EDITABLE_FURNITURE_CATS.has(it.cat)) continue;
+  if (it.baseW == null) it.baseW = it.footW || Math.max(0.3, (it.radius || 0.35) * 2);
+  if (it.baseL == null) it.baseL = it.footL || Math.max(0.3, (it.radius || 0.35) * 2);
+  if (it.baseH == null) it.baseH = defaultBaseHeight(it);
+}
 for (const it of CATALOG) {
   if (!['walls', 'floors', 'doors', 'windows', 'trucks'].includes(it.cat)) {
     OBJECT_META[it.kind] = { name: it.name, radius: it.radius || 0.5, color: it.color };
@@ -3613,6 +3670,32 @@ function buildStairs(g, kind, main, darkWood, metal, white, dark) {
 }
 
 
+function buildWarehouse(g, kind, main, darkWood, metal, white, dark) {
+  const spec = OBJECT_BY_KIND[kind] || {};
+  const W = spec.baseW || 0.40, L = spec.baseL || 0.30, H = spec.baseH || 0.30;
+  if (kind.includes('pallet')) {
+    const board = Math.min(0.024, H * 0.16);
+    const blockH = Math.max(0.02, H - board * 2);
+    const darkWoodM = mat('#a87a49', 0.86);
+    [-L / 2 + 0.06, 0, L / 2 - 0.06].forEach(z => addBox(g, W, board, 0.10, main, 0, board / 2, z));
+    [-W / 2 + 0.08, 0, W / 2 - 0.08].forEach(x => {
+      [-L / 2 + 0.087, 0, L / 2 - 0.087].forEach(z => addBox(g, 0.14, blockH, 0.11, darkWoodM, x, board + blockH / 2, z));
+    });
+    for (let i = 0; i < 5; i++) {
+      const z = -L / 2 + 0.07 + i * (L - 0.14) / 4;
+      addBox(g, W, board, 0.135, main, 0, H - board / 2, z);
+    }
+    [-1, 1].forEach(s => addBox(g, W * 0.96, 0.008, 0.022, mat('#6f5638', 0.85), 0, H + 0.002, s * (L / 2 - 0.10)));
+  } else {
+    const tape = mat('#d8c39a', 0.72);
+    const ink = mat('#7a5a36', 0.82);
+    const label = mat('#f4f0e6', 0.9);
+    addBox(g, W, H, L, main, 0, H / 2, 0);
+    addBox(g, W * 0.99, 0.004, Math.min(0.06, L * 0.22), tape, 0, H + 0.002, 0);
+    addBox(g, 0.004, Math.min(0.16, H * 0.16), Math.min(0.25, L * 0.32), label, W / 2 + 0.003, H * 0.62, 0);
+    addBox(g, W * 0.20, 0.004, Math.min(0.09, L * 0.16), ink, W * 0.18, H + 0.004, 0);
+  }
+}
 function buildStructure(g, kind, main, darkWood, metal, white, dark) {
   const spec = OBJECT_BY_KIND[kind] || {};
   const H = spec.baseH || WALL_H;
@@ -3702,7 +3785,8 @@ function buildObject(kindRaw, color) {
   const dark = mat('#1f1f23', 0.55);
   const EXTRA_KINDS = new Set(['table_conf_oval', 'table_conf_long', 'table_coffee_glass', 'chair_conf', 'reception_desk', 'tribune', 'screen_office', 'proj_office', 'speaker_conf', 'water_cooler', 'coffee_machine', 'kettle', 'microwave', 'fridge_mini', 'laptop', 'scanner', 'phone_office', 'speaker_bt', 'trash_bin', 'fire_extinguisher', 'safe', 'coat_rack', 'umbrella_stand', 'file_cabinet4', 'doc_cabinet', 'archive_shelf', 'doc_trays', 'folders', 'archive_box', 'kitchen_set', 'dining_table', 'fridge', 'sink_basin', 'toilet']);
   const NEW_KINDS = new Set(['bath_tub', 'bath_shower', 'bath_shower_walk', 'bath_bidet', 'bath_washer', 'bath_cabinet', 'bath_sink_cabinet', 'kitchen_island', 'kitchen_stove', 'kitchen_pantry', 'kitchen_bar_counter', 'home_fireplace', 'home_console', 'home_shoe_cabinet', 'home_armchair_wing', 'home_tv_console', 'office_pedestal_3', 'office_pedestal_2', 'office_pedestal_door', 'printer_stand', 'office_locker_low', 'office_nightstand', 'office_file_low', 'brand_mug', 'brand_notebook', 'brand_folder', 'brand_desk_flag', 'brand_calendar', 'brand_pen', 'brand_banner', 'brand_sign_floor', 'brand_doormat', 'brand_box', 'brand_umbrella']);
-  if (kind.startsWith('column_') || kind.startsWith('beam_')) buildStructure(g, kind, main, darkWood, metal, white, dark);
+  if (kind.startsWith('wh_')) buildWarehouse(g, kind, main, darkWood, metal, white, dark);
+  else if (kind.startsWith('column_') || kind.startsWith('beam_')) buildStructure(g, kind, main, darkWood, metal, white, dark);
   else if (kind.startsWith('stair_')) buildStairs(g, kind, main, darkWood, metal, white, dark);
   else if (EXTRA_KINDS.has(kind)) buildExtra(g, kind, main, darkWood, metal, white, dark);
   else if (NEW_KINDS.has(kind)) buildNewItems(g, kind, main, darkWood, metal, white, dark);
@@ -4608,6 +4692,12 @@ function updateSelectionVisual() {
 /* ---------- catalog ---------- */
 function iconSvg(item) {
   const c = item.color;
+  if (item.cat === 'warehouse') {
+    if (item.kind.includes('pallet')) {
+      return `<svg viewBox="0 0 64 64"><g fill="${c}" stroke="rgba(60,35,10,.35)"><rect x="8" y="16" width="48" height="7" rx="1"/><rect x="8" y="27" width="48" height="7" rx="1"/><rect x="18" y="16" width="7" height="25"/><rect x="39" y="16" width="7" height="25"/><rect x="8" y="41" width="48" height="7" rx="1"/><rect x="8" y="48" width="12" height="6"/><rect x="26" y="48" width="12" height="6"/><rect x="44" y="48" width="12" height="6"/></g><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
+    }
+    return `<svg viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="34" rx="1" fill="${c}" stroke="rgba(60,35,10,.35)" stroke-width="1.5"/><rect x="12" y="18" width="40" height="34" fill="none" stroke="rgba(255,255,255,.22)"/><rect x="30" y="18" width="4" height="34" fill="rgba(240,225,190,.75)"/><rect x="15" y="22" width="10" height="8" fill="rgba(255,252,245,.8)"/><path d="M16 35 H24 M16 39 H22" stroke="rgba(70,45,20,.5)" stroke-width="1.6"/><path d="M12 24 L52 46 M52 24 L12 46" stroke="rgba(60,35,10,.14)" stroke-width="1.5"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
+  }
   if (item.cat === 'trucks') {
     return `<svg viewBox="0 0 64 64"><rect x="4" y="26" width="36" height="22" rx="2" fill="${c}" stroke="rgba(0,0,0,.22)"/><path d="M9 31 H35 M9 36 H35" stroke="rgba(0,0,0,.12)" stroke-width="1.6"/><path d="M40 30 H50 L57 40 V48 H40 Z" fill="#5b6a78"/><rect x="45" y="32" width="9" height="8" rx="1.5" fill="rgba(170,215,232,.7)"/><circle cx="17" cy="49" r="5.5" fill="#22262b"/><circle cx="48" cy="49" r="5.5" fill="#22262b"/><circle cx="17" cy="49" r="2" fill="#b9bdc2"/><circle cx="48" cy="49" r="2" fill="#b9bdc2"/></svg>`;
   }
@@ -4813,6 +4903,7 @@ const CATALOG_SECTIONS = [
   { cat: 'chairs',    label: 'Стулья и кресла', icon: '♟', desc: '16: офисные кресла, переговорные, стулья, пуфы' },
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
   { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины, архив, ресепшн' },
+  { cat: 'warehouse', label: 'Склад', icon: '▩', desc: 'Европаллет, американский паллет и 15 коробок — размеры редактируются' },
   { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '5 готовых кузовов + универсальный с регулировкой Д×Ш×В' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
   { cat: 'equipment', label: 'Техника и быт', icon: '▣', desc: 'Оргтехника, переговорная техника, бытовая техника, безопасность' },
@@ -4832,6 +4923,7 @@ const CATALOG_HINTS = {
   chairs: 'Офисные кресла руководителя, сотрудника, эргономичное, оператора, посетителя, а также стулья, кресла и пуфы.',
   soft: 'Диваны, кресла-кровати и кровати: односпальные, двуспальные, king-size, с ящиками, балдахином и круглые.',
   storage: 'Шкафы, комоды, стеллажи, витрины, картотеки и офисные тумбы: подкатные, под принтер, приставные и для документов.',
+  warehouse: 'Паллеты и коробки для загрузки кузова. Ширина, глубина и высота каждого предмета меняются в инспекторе; коробки можно ставить друг на друга стрелками ↑/↓.',
   trucks: 'Выберите кузов — он загрузится как готовая комната: кабина декоративная, внутрь кузова ставьте грузы из каталога. У универсального кузова длина, ширина и высота регулируются прямо в верхней панели. Кнопка «Размеры» показывает точные Д×Ш×В.',
   transport: 'Мотоциклы, квадроциклы, снегоходы и багги. Ширину и длину можно задать в метрах и сантиметрах.',
   equipment: 'Оргтехника, переговорная техника, бытовая техника, гаджеты, безопасность и уборка. Настольные предметы сами встают на стол; настенные — кликом по стене.',
@@ -5604,11 +5696,11 @@ function updateInspector() {
       fillMC('insStorHM', 'insStorHCm', obj.h || itemMeta.baseH * sm);
     }
     const isStruct = itemMeta.cat === 'structure';
-    $('insStorWLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Длина (пролёт)' : 'Ширина') : 'Ширина (вдоль стены)';
-    $('insStorDLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Ширина сечения' : 'Глубина') : 'Толщина (глубина)';
-    $('insStorHLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Высота балки' : 'Высота до потолка') : 'Длина (высота)';
+    $('insStorWLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Длина (пролёт)' : 'Ширина') : 'Ширина';
+    $('insStorDLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Ширина сечения' : 'Глубина') : 'Глубина';
+    $('insStorHLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Высота балки' : 'Высота до потолка') : 'Высота';
     $('insDelete').textContent = 'Удалить объект';
-    $('insNote').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Балка крепится под потолком: длина — пролёт, ширина и высота — сечение. Перетаскивайте мышью, колесо или R — поворот.' : 'Колонна стоит от пола до потолка. Ширина, глубина и высота настраиваются отдельно; колесо или R — поворот.') : (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? 'Шкаф/стеллаж: ширина — вдоль стены, толщина — глубина, длина — высота. Размеры меняются отдельно, предмет прижимается к стене.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот. ↑ / ↓ — поднять или опустить предмет.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°. ↑ / ↓ — поднять или опустить предмет по высоте.')));
+    $('insNote').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Балка крепится под потолком: длина — пролёт, ширина и высота — сечение. Перетаскивайте мышью, колесо или R — поворот.' : 'Колонна стоит от пола до потолка. Ширина, глубина и высота настраиваются отдельно; колесо или R — поворот.') : (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? (itemMeta.cat === 'warehouse' ? 'Склад: ширина, глубина и высота меняются отдельно. Коробки можно ставить друг на друга стрелками ↑/↓.' : 'Мебель: ширина, глубина и высота меняются отдельно; предмет прижимается к стенам и не ломается.') : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот. ↑ / ↓ — поднять или опустить предмет.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°. ↑ / ↓ — поднять или опустить предмет по высоте.')));
   } else if (wall) {
     const wItem = wall.finish ? CATALOG.find(x => x.cat === 'walls' && (x.id === wall.finish || x.finish === wall.finish)) : CATALOG.find(x => x.cat === 'walls' && x.color === wall.color && !x.finish);
     const { len, angle } = wallLengthAngle(wall);
@@ -5789,7 +5881,7 @@ function applyStorageSize() {
   obj.w = nw; obj.l = nd; obj.h = nh;
   const cp = clampToRoom(obj.x, obj.z, obj); obj.x = cp.x; obj.z = cp.z;
   updateInspectorObject(o => {}, true); updateInspector();
-  showToast('Размеры: ширина ' + nw.toFixed(2).replace('.', ',') + ' × толщина ' + nd.toFixed(2).replace('.', ',') + ' × длина ' + nh.toFixed(2).replace('.', ',') + ' м');
+  showToast('Размеры: ширина ' + nw.toFixed(2).replace('.', ',') + ' × глубина ' + nd.toFixed(2).replace('.', ',') + ' × высота ' + nh.toFixed(2).replace('.', ',') + ' м');
 }
 [['insStorWM','insStorWCm'],['insStorDM','insStorDCm'],['insStorHM','insStorHCm']].forEach(([mId, cId]) => {
   $(mId).addEventListener('change', () => { if (!inspectorSync) $(cId).value = 0; applyStorageSize(); });
