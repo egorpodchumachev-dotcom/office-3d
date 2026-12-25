@@ -4250,7 +4250,6 @@ function buildTruckVisual(spec) {
     addBox(g, L + 0.04, 0.055, 0.05, rib, 0, H - 0.02, s * (W / 2 + 0.07));
     addBox(g, L, 0.30, 0.07, darkMat, 0, 0.20, s * (W / 2 + 0.045));
   });
-  addBox(g, 0.06, 0.10, W - 0.06, rib, L / 2 + 0.02, 0.32, 0);
   // Sprinter wheel arches inside cargo
   if (spec.arches) {
     const archM = mat('#3a3e42', 0.85);
@@ -4375,6 +4374,7 @@ function rebuildDimensions() {
   if (!showDimensions) return;
   const fmt = (v) => v.toFixed(2).replace('.', ',');
   for (const w of state.walls) {
+    if (w.hide) continue;
     if (!displayAllLevels && levelOf(w) !== activeLevel) continue;
     const len = Math.hypot(w.x2 - w.x1, w.z2 - w.z1); if (len < 0.25) continue;
     const sp = makeLabelSprite(`${fmt(len)} м`, { scaleX: Math.min(1.55, 0.74 + len * 0.065), scaleY: 0.4 });
@@ -4389,6 +4389,31 @@ function rebuildDimensions() {
     const sp = makeLabelSprite(`${fmt(fw)} × ${fmt(fd)} м`, { scaleX: 1.9, scaleY: 0.46, font: 34, bg: 'rgba(255,251,244,0.95)' });
     sp.position.set((x1 + x2) / 2, levelBaseY(f.level) + 0.16, (z1 + z2) / 2);
     dimsGroup.add(sp);
+  }
+  if (state.truck && activeLevel === 0 && !displayAllLevels) {
+    const spec = truckModelFor(state.truck.id) || state.truck;
+    const base = levelBaseY(0);
+    // floor-to-roof height dimension from truck specs
+    const hx = -spec.L / 2 - 0.12, hz = -spec.W / 2 - 0.12;
+    const hMat = new THREE.LineBasicMaterial({ color: 0x2f6fa5, depthTest: false });
+    const hLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(hx, base + 0.02, hz), new THREE.Vector3(hx, base + spec.H, hz)
+    ]), hMat);
+    hLine.renderOrder = 41; dimsGroup.add(hLine);
+    const tick = (y) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(hx - 0.10, base + y, hz), new THREE.Vector3(hx + 0.10, base + y, hz)
+      ]), hMat);
+      l.renderOrder = 41; dimsGroup.add(l);
+    };
+    tick(0.02); tick(spec.H);
+    const hSp = makeLabelSprite(`Высота ${fmt(spec.H)} м`, { scaleX: 1.75, scaleY: 0.42, font: 32, bg: 'rgba(255,251,244,0.95)' });
+    hSp.position.set(hx, base + spec.H / 2, hz); hSp.renderOrder = 42; dimsGroup.add(hSp);
+    // interior length and width labels (do not use wall centerlines with wall thickness)
+    const lSp = makeLabelSprite(`${fmt(spec.L)} м`, { scaleX: Math.min(1.55, 0.74 + spec.L * 0.065), scaleY: 0.4 });
+    lSp.position.set(0, base + spec.H + 0.16, spec.W / 2 + 0.28); dimsGroup.add(lSp);
+    const wSp = makeLabelSprite(`${fmt(spec.W)} м`, { scaleX: Math.min(1.55, 0.74 + spec.W * 0.065), scaleY: 0.4 });
+    wSp.position.set(spec.L / 2 + 0.28, base + spec.H + 0.16, 0); dimsGroup.add(wSp);
   }
 }
 function duplicateSelected() {
