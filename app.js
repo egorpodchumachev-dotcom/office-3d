@@ -5415,9 +5415,8 @@ function placeObjectAt(x, z) {
   if (item && item.elev) obj.y = findTableTopAt(x, z) ?? 0;
   state.objects.push(obj);
   rebuildObjects(); record(); updateStats();
-  selectObject(obj.id);
-  if (tool === 'place') setTool('select');
-  showToast((overlap ? 'Объекты пересекаются. ' : '') + (OBJECT_META[obj.kind]?.name || 'Объект') + ' установлен — можно сразу перетаскивать', overlap ? 'warn' : 'ok');
+  // Continuous placement: keep the same item and placement tool active until Esc / another tool.
+  showToast((overlap ? 'Объекты пересекаются. ' : '') + (OBJECT_META[obj.kind]?.name || 'Объект') + ' установлен — ставьте ещё или Esc, чтобы завершить', overlap ? 'warn' : 'ok');
   return true;
 }
 
@@ -5455,7 +5454,7 @@ function syncToolButtons() {
     wall: wallStart ? 'Стена · задайте длину или кликните конец' : 'Стена · кликните начало стены',
     floor: 'Пол · ' + (currentFloor ? currentFloor.name : 'выберите покрытие') + ' · протяните мышь по площади пола',
     floorHole: 'Проём в полу · протяните мышь по диагонали',
-    place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · коснитесь клетки' : 'Объект · выберите в каталоге'),
+    place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · кликните для установки (можно несколько; Esc — завершить)' : 'Объект · выберите в каталоге'),
     eyedropper: 'Пипетка · кликните объект, чтобы скопировать тип и цвет',
     hammer: 'Кувалда · кликните объект, стену или пол, чтобы удалить',
     opening: (currentOpening ? currentOpening.name + ' · кликните по стене' : 'Дверь или окно · выберите в каталоге'),
