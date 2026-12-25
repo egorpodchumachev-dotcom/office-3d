@@ -8350,6 +8350,32 @@ function updateWallTransparency() {
 /* ---------- tape measure ---------- */
 let tapeStart = null, tapeEnd = null, tapeGroup = null;
 function snapTapePoint(x, z) { return { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 }; }
+function tapeVertexSnap(x, z, maxDist = 0.4) {
+  let best = null, bd = maxDist;
+  for (const w of activeWalls()) {
+    if (w.hide) continue;
+    for (const [vx, vz] of [[w.x1, w.z1], [w.x2, w.z2]]) {
+      const d = Math.hypot(x - vx, z - vz);
+      if (d < bd) { bd = d; best = { x: vx, z: vz }; }
+    }
+  }
+  return best;
+}
+function tapeHit(e) {
+  updateNdc(e);
+  // сначала измеряем по стене: точка попадания на плоскости стены, а не проекция на пол за стеной
+  const wh = raycaster.intersectObjects(wallsGroup.children, true);
+  if (wh.length) {
+    const pt = wh[0].point;
+    const sn = tapeVertexSnap(pt.x, pt.z, 0.45);
+    const p = sn || { x: pt.x, z: pt.z };
+    return { x: p.x, z: p.z, inside: true, onWall: true };
+  }
+  const g = groundHit(e);
+  if (!g || !g.inside) return null;
+  const sn = tapeVertexSnap(g.x, g.z, 0.35);
+  return sn ? { x: sn.x, z: sn.z, inside: true } : g;
+}
 function clearTapeVisual() { if (tapeGroup) { scene.remove(tapeGroup); disposeGroup(tapeGroup); tapeGroup = null; } }
 function clearTapeMeasure() { clearTapeVisual(); tapeStart = null; tapeEnd = null; }
 function drawTapeMeasure(a, b, preview = false, distOverride = null) {
@@ -8372,7 +8398,7 @@ function drawTapeMeasure(a, b, preview = false, distOverride = null) {
   tapeGroup = grp; scene.add(grp);
 }
 function handleTapeClick(e) {
-  const g = groundHit(e);
+  const g = tapeHit(e);
   if (!g || !g.inside) { showToast('Кликните внутри участка', 'warn'); return; }
   const p = snapTapePoint(g.x, g.z);
   if (!tapeStart || tapeEnd) {
@@ -8489,7 +8515,7 @@ function onPointerMove(e) {
     if (Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 7) pointerDown.moved = true;
   }
   if (tool === 'tape' && tapeStart && !tapeEnd && !pointerDown) {
-    const g = groundHit(e);
+    const g = tapeHit(e);
     if (g && g.inside) drawTapeMeasure(tapeStart, snapTapePoint(g.x, g.z), true);
   }
   if (floorDraw) {
