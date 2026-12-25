@@ -516,8 +516,8 @@ const CATALOG = [
   { id: 'truck_iso', cat: 'trucks', kind: 'truck_template', truckId: 'truck_iso', group: 'Типы кузовов', name: 'Изотермический · 25 м³ · 3,5 т', color: '#e2e8eb', radius: 2.5 },
   { id: 'truck_open', cat: 'trucks', kind: 'truck_template', truckId: 'truck_open', group: 'Типы кузовов', name: 'Открытый борт · 40 м³ · 5 т', color: '#dfe4e7', radius: 2.5 },
   { id: 'truck_flatbed', cat: 'trucks', kind: 'truck_template', truckId: 'truck_flatbed', group: 'Типы кузовов', name: 'Трал · 12 т', color: '#cfd5d9', radius: 2.5 },
-  { id: 'truck_container', cat: 'trucks', kind: 'truck_template', truckId: 'truck_container', group: 'Типы кузовов', name: 'Контейнер 20 футов · 33 м³ · 20 т', color: '#8fa1ad', radius: 2.5 },
-  { id: 'truck_container40', cat: 'trucks', kind: 'truck_template', truckId: 'truck_container40', group: 'Типы кузовов', name: 'Контейнер 40 футов · 67 м³ · 26 т', color: '#6f8ca0', radius: 2.5 },
+  { id: 'truck_container', cat: 'trucks', kind: 'truck_template', truckId: 'truck_container', group: 'Типы кузовов', name: 'Контейнер 20 футов · 33,2 м³ · 20 т', color: '#8fa1ad', radius: 2.5 },
+  { id: 'truck_container40', cat: 'trucks', kind: 'truck_template', truckId: 'truck_container40', group: 'Типы кузовов', name: 'Контейнер 40′ High Cube · 76,3 м³ · 2,70 м · 26 т', color: '#6f8ca0', radius: 2.5 },
 
   /* ----- склад: паллеты и коробки ----- */
   { id: 'wh_pallet_euro', cat: 'warehouse', kind: 'wh_pallet_euro', group: 'Паллеты', name: 'Европаллет 1200×800', color: '#b98a55', radius: 0.6, baseW: 1.2, baseL: 0.8, baseH: 0.144 },
@@ -574,8 +574,8 @@ const TRUCK_MODELS = [
   { id: 'truck_iso', name: 'Изотермический 3,5 т', L: 5.20, W: 2.20, H: 2.20, vol: 25, payload: 3.5, pallets: 11, cabLen: 1.90, wheelR: 0.41, van: false, bodyType: 'iso', bodyColor: '#e2e8eb', color: '#f1f3f4' },
   { id: 'truck_open', name: 'Открытый борт 5 т', L: 6.50, W: 2.45, H: 2.50, vol: 40, payload: 5, pallets: 16, cabLen: 1.95, wheelR: 0.43, van: false, bodyType: 'open', bodyColor: '#dfe4e7', color: '#eef0f2' },
   { id: 'truck_flatbed', name: 'Трал 12 т', L: 9.00, W: 2.50, H: 1.20, vol: 27, payload: 12, pallets: 20, cabLen: 2.00, wheelR: 0.44, van: false, bodyType: 'flatbed', bodyColor: '#cfd5d9', color: '#d7dde1' },
-  { id: 'truck_container', name: 'Контейнер 20 футов', L: 5.90, W: 2.35, H: 2.39, vol: 33, payload: 20, pallets: 11, cabLen: 2.00, wheelR: 0.43, van: false, bodyType: 'container', bodyColor: '#8fa1ad', color: '#f0f2f4' },
-  { id: 'truck_container40', name: 'Контейнер 40 футов', L: 12.03, W: 2.35, H: 2.39, vol: 67, payload: 26, pallets: 24, cabLen: 2.00, wheelR: 0.43, van: false, bodyType: 'container', bodyColor: '#6f8ca0', color: '#f0f2f4' }
+  { id: 'truck_container', name: 'Контейнер 20 футов', L: 5.90, W: 2.35, H: 2.39, vol: 33.2, payload: 20, pallets: 11, cabLen: 2.00, wheelR: 0.43, van: false, bodyType: 'container', bodyColor: '#8fa1ad', color: '#f0f2f4' },
+  { id: 'truck_container40', name: 'Контейнер 40 футов High Cube', L: 12.03, W: 2.35, H: 2.70, vol: 76.3, payload: 26, pallets: 24, cabLen: 2.00, wheelR: 0.43, van: false, bodyType: 'container', bodyColor: '#6f8ca0', color: '#f0f2f4' }
 ];
 const EDITABLE_FURNITURE_CATS = new Set(['tables', 'chairs', 'soft', 'storage', 'home', 'equipment', 'warehouse', 'roofs']);
 function defaultBaseHeight(it) {
@@ -5104,7 +5104,7 @@ const CATALOG_SECTIONS = [
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
   { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины, архив, ресепшн' },
   { cat: 'warehouse', label: 'Склад', icon: '▩', desc: 'Европаллет, американский паллет и 10 квадратных коробок от 10×10×10 до 100×100×100 см — размеры редактируются' },
-  { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '13 кузовов: фургоны, тент, рефрижератор, изотермический, открытый борт, трал, контейнеры 20 и 40 футов' },
+  { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '13 кузовов: фургоны, тент, рефрижератор, изотермический, открытый борт, трал, контейнеры 20′ и 40′ High Cube' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
   { cat: 'equipment', label: 'Техника и быт', icon: '▣', desc: 'Оргтехника, переговорная техника, бытовая техника, безопасность' },
   { cat: 'home',      label: 'Кухня и санузел', icon: '⌂', desc: 'Гарнитур с мойкой, обеденный стол, холодильник, санузел' },
