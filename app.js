@@ -1380,7 +1380,7 @@ function buildBed(g, kind, main, darkWood, metal, white, dark) {
 }
 function buildStorage(g, kind, main, darkWood, metal, white, dark) {
   main = woodify(main); darkWood = woodify(darkWood); metal = metalify(metal); white = woodify(white);
-  const doorMat = () => woodify(doorMat());
+  const doorMat = () => woodify(mat(main.color.getStyle(), 0.82));
   const revealM = mat('#2a231c', 0.96);
   if (kind === 'wardrobe' || kind === 'wardrobe_wide') {
     const w = kind === 'wardrobe_wide' ? 1.75 : 1.02, h = 2.08, d = 0.54, doors = kind === 'wardrobe_wide' ? 3 : 2;
