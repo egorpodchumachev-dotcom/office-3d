@@ -844,19 +844,19 @@ function getBlobShadowTexture() {
 function addBlobShadow(g, radius) {
   const r = Math.max(0.18, Math.min(radius || 0.3, 1.6));
   const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.7, r * 2.7), new THREE.MeshBasicMaterial({ map: getBlobShadowTexture(), transparent: true, depthWrite: false, opacity: 0.78 }));
-  m.rotation.x = -Math.PI / 2; m.position.y = 0.014; m.renderOrder = 1; m.userData.isBlob = true;
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.046; m.renderOrder = 1; m.userData.isBlob = true;
   m.raycast = () => {};
   g.add(m);
 }
 /* ---------- процедурные текстуры поверхностей (дерево / картон / ткань / металл / штукатурка / ковёр) ---------- */
 const SURF_TEX = new Map();
 const SURF_CFG = {
-  wood:      { repeat: 1.0, bump: 0.0035, roughMul: 0.92 },
-  cardboard: { repeat: 1.6, bump: 0.0042, roughMul: 1.0 },
-  fabric:    { repeat: 3.5, bump: 0.0038, roughMul: 1.04 },
-  metal:     { repeat: 2.0, bump: 0.0008, roughMul: 0.9 },
-  plaster:   { repeat: 1.4, bump: 0.0012, roughMul: 1.0 },
-  rug:       { repeat: 1.0, bump: 0.0045, roughMul: 1.04 },
+  wood:      { repeat: 1.35, bump: 0.07, roughMul: 0.92 },
+  cardboard: { repeat: 1.6, bump: 0.08, roughMul: 1.0 },
+  fabric:    { repeat: 1.3, bump: 0.07, roughMul: 1.04 },
+  metal:     { repeat: 2.0, bump: 0.02, roughMul: 0.9 },
+  plaster:   { repeat: 1.4, bump: 0.025, roughMul: 1.0 },
+  rug:       { repeat: 1.0, bump: 0.16, roughMul: 1.04 },
 };
 function _srand(seed) { let s = (seed >>> 0) || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 function _surfaceCanvas(kind) {
@@ -866,10 +866,10 @@ function _surfaceCanvas(kind) {
   x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, S, S);
   const rnd = _srand(kind.length * 9771 + 17);
   if (kind === 'wood') {
-    // широкие полосы годичных колец
+    // полосы годичных колец
     for (let y = 0; y < S;) {
-      const band = 5 + rnd() * 26, alpha = 0.05 + rnd() * 0.17;
-      const amp = 2 + rnd() * 7, ph = rnd() * 6.28, fr = 0.006 + rnd() * 0.011;
+      const band = 2 + rnd() * 9, alpha = 0.04 + rnd() * 0.13;
+      const amp = 0.8 + rnd() * 2.6, ph = rnd() * 6.28, fr = 0.004 + rnd() * 0.008;
       x.beginPath();
       for (let px = 0; px <= S; px += 8) { const v = y + Math.sin(px * fr + ph) * amp; if (px === 0) x.moveTo(px, v); else x.lineTo(px, v); }
       for (let px = S; px >= 0; px -= 8) { const v = y + band + Math.sin(px * fr + ph) * amp; x.lineTo(px, v); }
@@ -880,7 +880,7 @@ function _surfaceCanvas(kind) {
     }
     // тонкие волокна
     for (let i = 0; i < 520; i++) {
-      const yy = rnd() * S, amp = 0.8 + rnd() * 4, ph = rnd() * 6.28, fr = 0.008 + rnd() * 0.02;
+      const yy = rnd() * S, amp = 0.5 + rnd() * 1.8, ph = rnd() * 6.28, fr = 0.006 + rnd() * 0.014;
       x.strokeStyle = 'rgba(74,50,28,' + (0.04 + rnd() * 0.12).toFixed(3) + ')';
       x.lineWidth = 0.5 + rnd() * 1.4;
       x.beginPath();
@@ -888,7 +888,7 @@ function _surfaceCanvas(kind) {
       x.stroke();
     }
     // сучки
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < 1; k++) {
       const kx = rnd() * S, ky = rnd() * S;
       for (let r = 26; r > 3; r -= 3.5) {
         x.strokeStyle = 'rgba(70,46,24,' + (0.05 + (26 - r) / 26 * 0.15).toFixed(3) + ')';
@@ -932,17 +932,27 @@ function _surfaceCanvas(kind) {
       x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
     }
   } else if (kind === 'fabric') {
-    for (let i = 0; i < S; i += 4) {
-      x.fillStyle = 'rgba(255,255,255,' + (0.10 + rnd() * 0.12).toFixed(3) + ')'; x.fillRect(i, 0, 1.6, S);
-      x.fillStyle = 'rgba(70,70,70,' + (0.06 + rnd() * 0.08).toFixed(3) + ')'; x.fillRect(i + 2, 0, 1.1, S);
+    // мягкая тканевая фактура: без регулярной сетки (иначе даёт муар) — мелкое зерно + мягкие пятна тона
+    try { x.filter = 'blur(1.6px)'; } catch (e) {}
+    for (let i = 0; i < S; i += 6) {
+      x.fillStyle = 'rgba(255,255,255,' + (0.05 + rnd() * 0.06).toFixed(3) + ')'; x.fillRect(i + rnd() * 3, 0, 2.2, S);
+      x.fillStyle = 'rgba(60,60,60,' + (0.04 + rnd() * 0.05).toFixed(3) + ')'; x.fillRect(i + 2 + rnd() * 3, 0, 1.6, S);
     }
-    for (let j = 0; j < S; j += 4) {
-      x.fillStyle = 'rgba(60,60,60,' + (0.05 + rnd() * 0.07).toFixed(3) + ')'; x.fillRect(0, j, S, 1.3);
-      x.fillStyle = 'rgba(250,250,250,' + (0.05 + rnd() * 0.08).toFixed(3) + ')'; x.fillRect(0, j + 2, S, 1.0);
+    for (let j = 0; j < S; j += 7) {
+      x.fillStyle = 'rgba(50,50,50,' + (0.035 + rnd() * 0.05).toFixed(3) + ')'; x.fillRect(0, j + rnd() * 3, S, 2.0);
     }
-    for (let i = 0; i < 5000; i++) {
-      x.fillStyle = (rnd() > 0.5 ? 'rgba(255,255,255,' : 'rgba(40,40,40,') + (0.03 + rnd() * 0.07).toFixed(3) + ')';
-      x.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2, 1);
+    try { x.filter = 'none'; } catch (e) {}
+    for (let i = 0; i < 40; i++) {
+      const px = rnd() * S, py = rnd() * S, r = 18 + rnd() * 80;
+      const g = x.createRadialGradient(px, py, 0, px, py, r);
+      const dark = rnd() > 0.45;
+      g.addColorStop(0, (dark ? 'rgba(60,60,60,' : 'rgba(255,255,255,') + (0.05 + rnd() * 0.08).toFixed(3) + ')');
+      g.addColorStop(1, dark ? 'rgba(60,60,60,0)' : 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+    }
+    for (let i = 0; i < 9000; i++) {
+      x.fillStyle = (rnd() > 0.5 ? 'rgba(255,255,255,' : 'rgba(40,40,40,') + (0.04 + rnd() * 0.08).toFixed(3) + ')';
+      x.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2, 1 + rnd() * 2);
     }
   } else if (kind === 'metal') {
     for (let i = 0; i < 1400; i++) {
@@ -1018,9 +1028,22 @@ function applySurface(m, kind) {
   m.needsUpdate = true;
   return m;
 }
+function _srgbHsl(styleHex) {
+  const c = styleHex.replace('#', '');
+  const r = parseInt(c.slice(0, 2), 16) / 255, g = parseInt(c.slice(2, 4), 16) / 255, b = parseInt(c.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  let h = 0, sat = 0;
+  if (d > 0.0001) {
+    sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = (((g - b) / d) + (g < b ? 6 : 0)) / 6;
+    else if (max === g) h = (((b - r) / d) + 2) / 6;
+    else h = (((r - g) / d) + 4) / 6;
+  }
+  return { h, s: sat, l };
+}
 function woodify(m) {
-  const hsl = {}; m.color.getHSL(hsl);
-  if (hsl.s > 0.10 && hsl.s < 0.62 && hsl.h > 0.035 && hsl.h < 0.16 && hsl.l > 0.10 && hsl.l < 0.80) { applySurface(m, 'wood'); m.envMapIntensity = 0.55; return m; }
+  const hsl = _srgbHsl('#' + m.color.getHexString());
+  if (hsl.s > 0.10 && hsl.s < 0.72 && hsl.h > 0.035 && hsl.h < 0.16 && hsl.l > 0.08 && hsl.l < 0.82) { applySurface(m, 'wood'); m.envMapIntensity = 0.55; return m; }
   return applySurface(m, 'plaster');
 }
 function fabricify(m) { return applySurface(m, 'fabric'); }
@@ -1577,130 +1600,370 @@ function buildTabletopFlower(g, kind, main) {
   }
 }
 function buildDecor(g, kind, main, darkWood, metal, white, dark) {
+  const leafD = mat('#356b42', 0.74), leafM = mat('#437a4b', 0.72), leafL = mat('#5b8e57', 0.76), leafO = mat('#738d5c', 0.78);
+  const soil = mat('#3a2c20', 0.96), bark = applySurface(mat('#6b5138', 0.9), 'wood');
+  const torus = (R, r, material, x, y, z, rx = Math.PI / 2, seg = 28) => {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(R, r, 8, seg), material);
+    m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+  };
   if (kind === 'rug_rect') {
-    const rugMat = applySurface(mat(main.color.getStyle(), 0.96), 'rug');
-    addBox(g, 1.3, 0.022, 1.3, rugMat, 0, 0.014, 0);
+    const RUG_Y = 0.043;
+    const c0 = new THREE.Color(main.color.getStyle());
+    const pile = applySurface(mat(c0.getStyle(), 0.97), 'rug');
+    const border = applySurface(mat(c0.clone().offsetHSL(0, -0.04, -0.11).getStyle(), 0.97), 'rug');
+    const accent = applySurface(mat(c0.clone().offsetHSL(0, 0.02, 0.18).getStyle(), 0.96), 'rug');
+    addBoxSharp(g, 1.28, 0.016, 1.28, border, 0, RUG_Y + 0.008, 0);
+    addBoxSharp(g, 1.16, 0.024, 1.16, pile, 0, RUG_Y + 0.014, 0);
+    // тканая рамка и внутренние полосы поверх ворса
+    const fy = RUG_Y + 0.03;
+    [[0, 0.49, 0, 1.02, 0.035], [0, -0.49, 0, 1.02, 0.035], [-0.49, 0, 0.49, 0.035, 1.02], [0.49, 0, -0.49, 0.035, 1.02]].forEach(([sx, sz, px, pw, pd]) => {
+      addBoxSharp(g, pw, 0.008, pd, accent, px, fy, sz * 0.95);
+    });
+    [[0, 0.39, 0, 0.86, 0.018], [0, -0.39, 0, 0.86, 0.018], [-0.39, 0, 0.39, 0.018, 0.86], [0.39, 0, -0.39, 0.018, 0.86]].forEach(([sx, sz, px, pw, pd]) => {
+      addBoxSharp(g, pw, 0.007, pd, border, px, fy + 0.002, sz * 0.95);
+    });
     // бахрома по двум коротким сторонам
-    const fringe = fabricify(mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, -0.05, 0.12).getStyle(), 0.95));
-    [-1, 1].forEach(sx => { for (let i = 0; i < 9; i++) addBoxSharp(g, 0.055, 0.006, 0.012, fringe, sx * (0.65 + 0.028), 0.006, -0.54 + i * 0.135); });
+    const fringe = fabricify(mat(c0.clone().offsetHSL(0, -0.06, 0.15).getStyle(), 0.96));
+    [-1, 1].forEach(sx => {
+      for (let i = 0; i < 15; i++) {
+        const zz = -0.57 + i * (1.14 / 14), len = 0.055 + (i % 3) * 0.012;
+        addBoxSharp(g, len, 0.007, 0.009, fringe, sx * (0.64 + len / 2), RUG_Y + 0.004, zz);
+      }
+    });
   } else if (kind === 'rug_round') {
-    const rugMatR = applySurface(mat(main.color.getStyle(), 0.96), 'rug');
-    addCyl(g, 0.68, 0.68, 0.022, rugMatR, 0, 0.014, 0, 36);
+    const c0 = new THREE.Color(main.color.getStyle());
+    const pileR = applySurface(mat(c0.getStyle(), 0.97), 'rug');
+    const borderR = applySurface(mat(c0.clone().offsetHSL(0, -0.04, -0.11).getStyle(), 0.97), 'rug');
+    const accentR = applySurface(mat(c0.clone().offsetHSL(0, 0.02, 0.18).getStyle(), 0.96), 'rug');
+    addCyl(g, 0.685, 0.685, 0.018, borderR, 0, 0.05, 0, 40);
+    addCyl(g, 0.62, 0.62, 0.024, pileR, 0, 0.058, 0, 40);
+    torus(0.53, 0.011, accentR, 0, 0.073, 0, Math.PI / 2, 44);
+    torus(0.43, 0.008, borderR, 0, 0.073, 0, Math.PI / 2, 40);
+    addCyl(g, 0.16, 0.16, 0.012, accentR, 0, 0.073, 0, 28);
+    addCyl(g, 0.09, 0.09, 0.014, borderR, 0, 0.074, 0, 24);
   } else if (kind === 'plant_fig') {
-    addCyl(g, 0.22, 0.17, 0.38, mat('#3b3632', 0.8), 0, 0.19, 0, 26);
-    addCyl(g, 0.235, 0.235, 0.045, mat('#4a433c', 0.78), 0, 0.385, 0, 26);
-    addCyl(g, 0.035, 0.045, 1.25, mat('#5b4330', 0.9), 0, 0.95, 0, 12);
-    for (let i = 0; i < 10; i++) {
-      const a = i * 0.72, r = 0.18 + (i % 3) * 0.07;
-      const leaf = addSphere(g, 0.19 + (i % 2) * 0.02, i % 3 === 0 ? mat(main.color.getStyle(), 0.7) : main, Math.sin(a) * r, 1.02 + (i % 4) * 0.16, Math.cos(a) * r, 0.58, 1.4, 0.26);
-      leaf.rotation.y = a; leaf.rotation.z = Math.sin(a) * 0.55;
+    addCyl(g, 0.24, 0.255, 0.024, mat('#4a433c', 0.8), 0, 0.012, 0, 28);
+    const potM = applySurface(mat('#3b3632', 0.7), 'plaster');
+    addLathe(g, [[0.001, 0.018], [0.16, 0.018], [0.19, 0.06], [0.22, 0.36], [0.225, 0.385], [0.2, 0.385], [0.001, 0.36]], potM, 30);
+    torus(0.212, 0.014, mat('#4a433c', 0.74), 0, 0.385, 0, Math.PI / 2, 30);
+    addCyl(g, 0.195, 0.195, 0.016, soil, 0, 0.375, 0, 26);
+    addTube(g, 0, 0.37, 0, 0.02, 0.86, 0.01, 0.034, bark);
+    addTube(g, 0.02, 0.82, 0.01, -0.2, 1.22, 0.05, 0.022, bark);
+    addTube(g, 0.02, 0.9, 0.01, 0.23, 1.3, -0.06, 0.02, bark);
+    addTube(g, 0.02, 0.98, 0.01, 0.05, 1.45, 0.06, 0.017, bark);
+    const mats = [leafD, leafM, leafL, leafM];
+    for (let i = 0; i < 20; i++) {
+      const tier = i % 5, a = i * 2.35, rr = 0.16 + tier * 0.035;
+      const y = 0.92 + tier * 0.145 + (i % 3) * 0.02;
+      const lf = addSphere(g, 0.165 + (i % 3) * 0.015, mats[i % 4], Math.sin(a) * rr, y, Math.cos(a) * rr, 0.68, 1.05 + (i % 2) * 0.15, 0.14);
+      lf.rotation.y = a; lf.rotation.z = Math.sin(a) * 0.62; lf.rotation.x = -0.18 + Math.cos(a) * 0.25;
+    }
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.26 + 0.4, rr = 0.08;
+      const lf = addSphere(g, 0.1, leafL, Math.sin(a) * rr, 1.67 + (i % 2) * 0.05, Math.cos(a) * rr, 0.55, 1.25, 0.16);
+      lf.rotation.y = a; lf.rotation.z = Math.sin(a) * 0.45;
     }
   } else if (kind === 'plant_slim') {
-    addCyl(g, 0.16, 0.13, 0.42, mat('#d7d1c6', 0.8), 0, 0.21, 0, 20);
-    addCyl(g, 0.025, 0.035, 1.55, mat('#5b4330', 0.9), 0, 1.05, 0, 8);
-    for (let i = 0; i < 8; i++) {
-      const a = i * 2.2, y = 0.9 + i * 0.11;
-      const leaf = addSphere(g, 0.12, main, Math.sin(a) * 0.16, y, Math.cos(a) * 0.16, 0.45, 1.2, 0.22);
-      leaf.rotation.z = a;
+    addCyl(g, 0.185, 0.2, 0.022, mat('#c6bcab', 0.82), 0, 0.011, 0, 26);
+    addLathe(g, [[0.001, 0.015], [0.13, 0.015], [0.15, 0.04], [0.17, 0.42], [0.175, 0.45], [0.155, 0.45], [0.001, 0.42]], applySurface(mat('#d7d1c6', 0.62), 'plaster'), 28);
+    torus(0.165, 0.012, mat('#c9c1b5', 0.7), 0, 0.45, 0, Math.PI / 2, 26);
+    addCyl(g, 0.15, 0.15, 0.016, soil, 0, 0.435, 0, 22);
+    const sword = [leafD, leafM, leafL, leafO];
+    for (let i = 0; i < 14; i++) {
+      const a = i * 2.399, r = 0.045 + (i % 4) * 0.018, h = 0.82 + (i % 5) * 0.15;
+      const lf = addSphere(g, 0.15, sword[i % 4], Math.sin(a) * r, 0.44 + h * 0.5, Math.cos(a) * r, 0.2, h / 0.3, 0.065);
+      lf.rotation.y = a; lf.rotation.z = Math.sin(a) * 0.2; lf.rotation.x = Math.cos(a) * 0.2;
     }
   } else if (kind === 'tree') {
-    addCyl(g, 0.09, 0.13, 1.25, mat('#5b4330', 0.9), 0, 0.625, 0, 12);
-    addSphere(g, 0.48, main, 0, 1.5, 0, 1.05, 0.9, 1.05);
-    addSphere(g, 0.36, main, -0.25, 1.25, 0.1);
-    addSphere(g, 0.32, mat(main.color.getStyle(), 0.8), 0.26, 1.32, -0.06);
+    addCyl(g, 0.11, 0.17, 0.09, bark, 0, 0.045, 0, 16);
+    addCyl(g, 0.07, 0.12, 1.3, bark, 0, 0.7, 0, 14);
+    for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; addTube(g, 0, 0.12, 0, Math.sin(a) * 0.22, 0.025, Math.cos(a) * 0.22, 0.035, bark); }
+    addTube(g, 0, 1.05, 0, -0.34, 1.42, 0.12, 0.035, bark);
+    addTube(g, 0, 1.1, 0, 0.35, 1.36, -0.08, 0.032, bark);
+    addTube(g, 0, 1.2, 0, 0.04, 1.62, 0.05, 0.028, bark);
+    addTube(g, 0, 0.95, 0, 0.05, 1.32, -0.3, 0.03, bark);
+    const canopy = [[0, 1.62, 0, 0.46, leafM], [-0.32, 1.44, 0.12, 0.34, leafD], [0.34, 1.4, 0.06, 0.35, leafL], [0.04, 1.36, -0.32, 0.33, leafD], [0.02, 1.78, 0.04, 0.3, leafL], [-0.2, 1.62, -0.2, 0.27, leafO], [0.24, 1.65, 0.22, 0.26, leafD]];
+    canopy.forEach(([x, y, z, r, m]) => { addSphere(g, r, m, x, y, z, 1.05, 0.86, 1.05); });
+    for (let i = 0; i < 8; i++) { const a = i * 0.8; addSphere(g, 0.2, i % 2 ? leafL : leafO, Math.sin(a) * 0.38, 1.3 + (i % 3) * 0.15, Math.cos(a) * 0.34, 1.1, 0.8, 1.1); }
   } else if (kind === 'bush') {
-    addSphere(g, 0.3, main, 0, 0.3, 0); addSphere(g, 0.23, main, -0.22, 0.24, 0.06);
-    addSphere(g, 0.22, main, 0.2, 0.22, -0.05); addSphere(g, 0.18, mat(main.color.getStyle(), 0.82), 0.05, 0.42, 0.05);
+    const cm = new THREE.Color(main.color.getStyle());
+    const ms = [main, mat(cm.clone().offsetHSL(0, 0.02, -0.07).getStyle(), 0.74), mat(cm.clone().offsetHSL(0, -0.02, 0.09).getStyle(), 0.74), leafD, leafL];
+    const clumps = [[0, 0.33, 0, 0.33], [-0.24, 0.25, 0.05, 0.24], [0.23, 0.24, -0.04, 0.25], [0.05, 0.22, 0.24, 0.24], [-0.06, 0.52, 0.02, 0.22], [0.18, 0.42, 0.14, 0.2], [-0.2, 0.4, -0.14, 0.2], [0.02, 0.25, -0.24, 0.22]];
+    clumps.forEach(([x, y, z, r], i) => addSphere(g, r, ms[i % ms.length], x, y, z, 1.05, 0.88, 1.05));
+    for (let i = 0; i < 7; i++) { const a = i * 1.4, rr = 0.19 + (i % 2) * 0.08; addSphere(g, 0.026, mat(i % 2 ? '#f1e4c2' : '#e8c07a', 0.84), Math.sin(a) * rr, 0.4 + (i % 3) * 0.07, Math.cos(a) * rr); }
+  } else if (kind === 'plant_cactus') {
+    addCyl(g, 0.225, 0.24, 0.022, mat('#c6bcab', 0.82), 0, 0.011, 0, 28);
+    addLathe(g, [[0.001, 0.016], [0.15, 0.016], [0.17, 0.045], [0.195, 0.34], [0.2, 0.365], [0.178, 0.365], [0.001, 0.34]], applySurface(mat('#c88463', 0.68), 'plaster'), 28);
+    torus(0.19, 0.012, mat('#b57353', 0.72), 0, 0.365, 0, Math.PI / 2, 26);
+    addCyl(g, 0.175, 0.175, 0.018, soil, 0, 0.345, 0, 24);
+    for (let i = 0; i < 9; i++) { const a = i * 0.7; addSphere(g, 0.022, mat(i % 2 ? '#d6cfc0' : '#a9a093', 0.9), Math.sin(a) * 0.13, 0.365, Math.cos(a) * 0.13, 1, 0.6, 1); }
+    const cactusMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(main.color.getStyle()), roughness: 0.72 });
+    const cactusDark = mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, -0.07).getStyle(), 0.76);
+    const body = addCyl(g, 0.125, 0.145, 0.56, cactusMat, 0, 0.64, 0, 20); body.scale.z = 0.9;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; addCyl(g, 0.022, 0.024, 0.5, cactusDark, Math.sin(a) * 0.115, 0.64, Math.cos(a) * 0.105, 8); }
+    addSphere(g, 0.125, cactusMat, 0, 0.92, 0, 1, 0.76, 0.9);
+    const arm1 = addCyl(g, 0.06, 0.072, 0.28, cactusMat, 0.2, 0.68, 0, 14); arm1.rotation.z = -0.38;
+    addSphere(g, 0.072, cactusMat, 0.255, 0.82, 0, 1, 1, 1);
+    addCyl(g, 0.055, 0.065, 0.2, cactusMat, 0.255, 0.92, 0, 14);
+    const arm2 = addCyl(g, 0.055, 0.068, 0.23, cactusMat, -0.19, 0.59, 0.02, 14); arm2.rotation.z = 0.42;
+    addSphere(g, 0.068, cactusMat, -0.235, 0.71, 0.02);
+    addCyl(g, 0.05, 0.06, 0.17, cactusMat, -0.235, 0.79, 0.02, 14);
+    for (let i = 0; i < 18; i++) { const a = i * 1.13, yy = 0.42 + (i % 7) * 0.085; addSphere(g, 0.008, mat('#e9e2cf', 0.9), Math.sin(a) * 0.135, yy, Math.cos(a) * 0.12); }
+    const flower = mat('#e89aa6', 0.8);
+    for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3; addSphere(g, 0.032, flower, Math.sin(a) * 0.03, 1.04, Math.cos(a) * 0.03, 1.2, 0.5, 0.85).rotation.y = -a; }
+    addSphere(g, 0.022, mat('#f1cd6a', 0.8), 0, 1.048, 0);
+  } else if (kind === 'plant_orchid') {
+    addCyl(g, 0.175, 0.19, 0.022, mat('#d8d3c9', 0.8), 0, 0.011, 0, 28);
+    addLathe(g, [[0.001, 0.015], [0.12, 0.015], [0.145, 0.04], [0.175, 0.26], [0.18, 0.29], [0.16, 0.29], [0.001, 0.27]], applySurface(mat('#ece7df', 0.55), 'plaster'), 30);
+    torus(0.172, 0.012, mat('#ded8cd', 0.6), 0, 0.29, 0, Math.PI / 2, 28);
+    addCyl(g, 0.153, 0.153, 0.018, mat('#4c4532', 0.96), 0, 0.275, 0, 22);
+    const orchidLeaf = mat('#3a7448', 0.66), orchidLeaf2 = mat('#4d8856', 0.7);
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.15 + 0.2, rr = 0.11 + (i % 2) * 0.03;
+      const lf = addSphere(g, 0.17, i % 2 ? orchidLeaf : orchidLeaf2, Math.sin(a) * rr, 0.34 + (i % 2) * 0.025, Math.cos(a) * rr, 0.56, 0.24, 1.35);
+      lf.rotation.y = a; lf.rotation.z = Math.sin(a) * 0.25; lf.rotation.x = 0.28;
+    }
+    addTube(g, 0.02, 0.27, 0, 0.05, 1.15, 0.02, 0.008, mat('#7a6a52', 0.8));
+    const stemM = mat('#5a7c42', 0.8), petalA = mat(main.color.getStyle(), 0.8), petalB = mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, -0.05, 0.12).getStyle(), 0.8);
+    const bloomAt = (x, y, z, s, idx) => {
+      for (let p = 0; p < 5; p++) {
+        const a = -Math.PI / 2 + (p - 2) * 0.58;
+        const pm = addSphere(g, 0.045 * s, p % 2 ? petalA : petalB, x + Math.sin(a) * 0.035 * s, y + Math.cos(a) * 0.02 * s, z, 1.15, 0.42, 0.85);
+        pm.rotation.z = -a * 0.75;
+      }
+      addSphere(g, 0.018 * s, mat('#e0b44c', 0.78), x, y + 0.004, z + 0.018 * s);
+      addSphere(g, 0.014 * s, mat('#b85a72', 0.75), x, y - 0.004, z + 0.012 * s);
+    };
+    const stems = [[0.06, 0.42, 0.02, 0.2, 1.02, 0.06, 0.34, 1.12, 0.1], [-0.05, 0.38, -0.02, -0.16, 0.95, -0.05, -0.27, 1.02, -0.12]];
+    stems.forEach((pts, si) => {
+      const [x0, y0, z0, x1, y1, z1, x2, y2, z2] = pts;
+      addTube(g, x0, 0.27, z0, x1, y1, z1, 0.007, stemM);
+      addTube(g, x1, y1, z1, x2, y2, z2, 0.006, stemM);
+      for (let k = 0; k < 5; k++) {
+        const t = 0.28 + k * 0.16;
+        const x = x0 * (1 - t) * (1 - t) + 2 * x1 * (1 - t) * t + x2 * t * t;
+        const y = y0 * (1 - t) * (1 - t) + 2 * y1 * (1 - t) * t + y2 * t * t;
+        const z = z0 * (1 - t) * (1 - t) + 2 * z1 * (1 - t) * t + z2 * t * t;
+        bloomAt(x, y, z, 0.95 - k * 0.07, si * 5 + k);
+      }
+    });
   } else if (kind === 'vase' || kind === 'vase_floor') {
-    const glazed = applySurface(new THREE.MeshStandardMaterial({ color: new THREE.Color(main.color.getStyle()), roughness: 0.28, metalness: 0.05, envMapIntensity: 1.1 }), 'plaster');
+    const c0 = new THREE.Color(main.color.getStyle());
+    const glazed = applySurface(new THREE.MeshStandardMaterial({ color: c0, roughness: 0.28, metalness: 0.05, envMapIntensity: 1.1 }), 'plaster');
+    const trim = applySurface(mat(c0.clone().offsetHSL(0, -0.03, -0.12).getStyle(), 0.34, 0.08), 'plaster');
+    const flCols = ['#d9a0a4', '#e8d8bd', '#c9857d', '#dfc9a4'];
     if (kind === 'vase') {
-      addLathe(g, [[0.001, 0], [0.085, 0], [0.11, 0.05], [0.125, 0.19], [0.11, 0.33], [0.075, 0.43], [0.055, 0.5], [0.063, 0.56], [0.075, 0.58], [0.06, 0.585], [0.048, 0.52], [0.001, 0.5]], glazed, 32);
-      addCyl(g, 0.06, 0.055, 0.01, mat('#3b3228', 0.95), 0, 0.535, 0, 20);
-      addTube(g, 0.015, 0.55, 0, 0.11, 0.86, 0.03, 0.008, mat('#52633d', 0.9));
-      addTube(g, -0.01, 0.55, 0.02, -0.09, 0.82, -0.05, 0.007, mat('#52633d', 0.9));
-      for (let i = 0; i < 5; i++) { const a = i * 1.3; addSphere(g, 0.035, mat(i % 2 ? '#c85d56' : '#e5c06a', 0.78), Math.sin(a) * 0.09, 0.86 + (i % 2) * 0.05, Math.cos(a) * 0.06, 1.1, 0.8, 1.1); }
+      addCyl(g, 0.115, 0.125, 0.018, mat(c0.clone().offsetHSL(0, -0.03, -0.12).getStyle(), 0.4, 0.05), 0, 0.009, 0, 24);
+      addLathe(g, [[0.001, 0.012], [0.085, 0.012], [0.105, 0.055], [0.125, 0.19], [0.112, 0.33], [0.078, 0.43], [0.058, 0.5], [0.064, 0.56], [0.078, 0.585], [0.062, 0.59], [0.05, 0.525], [0.001, 0.5]], glazed, 32);
+      torus(0.074, 0.008, trim, 0, 0.588, 0, Math.PI / 2, 28);
+      torus(0.115, 0.006, trim, 0, 0.32, 0, Math.PI / 2, 30);
+      addCyl(g, 0.062, 0.06, 0.012, soil, 0, 0.56, 0, 20);
+      const stems = [[0.02, 0.58, 0, 0.15, 1.02, 0.05], [-0.02, 0.58, 0.02, -0.12, 0.96, -0.06], [0.01, 0.58, 0, 0.03, 0.9, 0.1]];
+      stems.forEach(([x1, y1, z1, x2, y2, z2], si) => {
+        addTube(g, x1, y1, z1, x2, y2, z2, 0.007, mat('#52633d', 0.9));
+        for (let l = 0; l < 3; l++) { const t = 0.45 + l * 0.2; const lx = x1 + (x2 - x1) * t, ly = y1 + (y2 - y1) * t, lz = z1 + (z2 - z1) * t; const lf = addSphere(g, 0.085, leafM, lx + (l % 2 ? 0.045 : -0.04), ly, lz, 0.55, 1.1, 0.2); lf.rotation.z = (l % 2 ? 0.5 : -0.45); lf.rotation.y = si * 1.1; }
+        for (let b = 0; b < 3; b++) { const t = 0.72 + b * 0.14; addSphere(g, 0.034, mat(flCols[(si + b) % 4], 0.78), x1 + (x2 - x1) * t + Math.sin(b * 2.1) * 0.045, y1 + (y2 - y1) * t + Math.cos(b * 1.7) * 0.025, z1 + (z2 - z1) * t, 1.2, 0.8, 1.1); }
+      });
     } else {
-      addLathe(g, [[0.001, 0], [0.14, 0], [0.18, 0.04], [0.21, 0.22], [0.2, 0.5], [0.15, 0.72], [0.095, 0.86], [0.1, 0.96], [0.125, 1.03], [0.105, 1.045], [0.085, 0.96], [0.001, 0.94]], glazed, 34);
-      addCyl(g, 0.11, 0.09, 0.02, mat('#3b3228', 0.95), 0, 0.95, 0, 22);
-      for (let i = 0; i < 4; i++) addTube(g, (i - 1.5) * 0.02, 0.96, (i % 2) * 0.02, (i - 1.5) * 0.16, 1.38 + (i % 2) * 0.1, (i % 2 ? 0.1 : -0.06), 0.008, mat('#6b5a3d', 0.9));
-      for (let i = 0; i < 5; i++) { const a = i * 1.25; addSphere(g, 0.05, mat('#e8d6b0', 0.86), Math.sin(a) * 0.15, 1.34 + (i % 2) * 0.06, Math.cos(a) * 0.09, 1.4, 0.65, 1.0); addSphere(g, 0.028, mat('#b77a4a', 0.8), Math.sin(a) * 0.15, 1.35 + (i % 2) * 0.06, Math.cos(a) * 0.09); }
+      addCyl(g, 0.18, 0.2, 0.025, mat(c0.clone().offsetHSL(0, -0.03, -0.12).getStyle(), 0.4, 0.05), 0, 0.012, 0, 28);
+      addLathe(g, [[0.001, 0.018], [0.14, 0.018], [0.18, 0.05], [0.21, 0.22], [0.2, 0.5], [0.155, 0.72], [0.098, 0.86], [0.102, 0.96], [0.128, 1.03], [0.108, 1.045], [0.088, 0.96], [0.001, 0.94]], glazed, 34);
+      torus(0.118, 0.012, trim, 0, 1.038, 0, Math.PI / 2, 30);
+      torus(0.205, 0.008, trim, 0, 0.46, 0, Math.PI / 2, 32);
+      addCyl(g, 0.098, 0.094, 0.015, soil, 0, 0.96, 0, 22);
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.26, r1 = 0.04 + (i % 2) * 0.03, r2 = 0.16 + (i % 3) * 0.05;
+        const x2 = Math.sin(a) * r2, z2 = Math.cos(a) * r2, y2 = 1.42 + (i % 2) * 0.12;
+        addTube(g, Math.sin(a) * 0.03, 0.97, Math.cos(a) * 0.03, x2, y2, z2, 0.011, bark);
+        for (let l = 0; l < 3; l++) { const t = 0.55 + l * 0.18; const lx = x2 * t, ly = 0.97 + (y2 - 0.97) * t, lz = z2 * t; const lf = addSphere(g, 0.1, l % 2 ? leafM : leafD, lx + 0.04 * Math.sin(a + l), ly, lz + 0.04 * Math.cos(a + l), 0.55, 1.1, 0.22); lf.rotation.z = Math.sin(a) * 0.5; lf.rotation.y = a; }
+        for (let b = 0; b < 2; b++) addSphere(g, 0.055, mat(flCols[(i + b) % 4], 0.82), x2 * (0.9 + b * 0.1), y2 + b * 0.05, z2 * (0.9 + b * 0.1), 1.15, 0.8, 1.0);
+      }
     }
   } else if (kind === 'mirror') {
-    addBox(g, 0.72, 1.9, 0.07, darkWood, 0, 0.98, 0);
-    const glass = new THREE.MeshStandardMaterial({ color: 0xd9e4e8, roughness: 0.08, metalness: 0.92 });
-    addBox(g, 0.56, 1.68, 0.02, glass, 0, 0.99, 0.05);
-    addBox(g, 0.9, 0.07, 0.42, darkWood, 0, 0.035, 0);
+    const frameM = woodify(mat(darkWood.color.getStyle(), 0.66));
+    const frameLight = woodify(mat(new THREE.Color(darkWood.color.getStyle()).offsetHSL(0, 0, 0.08).getStyle(), 0.62));
+    const glass = new THREE.MeshStandardMaterial({ color: 0xdde8ec, roughness: 0.06, metalness: 0.92, envMapIntensity: 1.25 });
+    addBoxSharp(g, 0.96, 0.055, 0.42, frameM, 0, 0.028, 0);
+    addBoxSharp(g, 0.84, 0.045, 0.34, frameLight, 0, 0.075, 0);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => addBoxSharp(g, 0.09, 0.035, 0.09, frameM, sx * 0.4, 0.017, sz * 0.17));
+    addBoxSharp(g, 0.76, 1.9, 0.07, frameM, 0, 1.02, 0);
+    addBoxSharp(g, 0.62, 1.76, 0.02, glass, 0, 1.04, 0.062);
+    addBoxSharp(g, 0.1, 1.84, 0.085, frameLight, -0.33, 1.03, 0.045);
+    addBoxSharp(g, 0.1, 1.84, 0.085, frameLight, 0.33, 1.03, 0.045);
+    addBoxSharp(g, 0.76, 0.1, 0.085, frameLight, 0, 1.9, 0.045);
+    addBoxSharp(g, 0.76, 0.1, 0.085, frameLight, 0, 0.16, 0.045);
+    addBoxSharp(g, 0.045, 1.68, 0.06, mat('#b2925e', 0.32, 0.72), -0.27, 1.03, 0.07);
+    addBoxSharp(g, 0.045, 1.68, 0.06, mat('#b2925e', 0.32, 0.72), 0.27, 1.03, 0.07);
+    addBoxSharp(g, 0.58, 0.045, 0.06, mat('#b2925e', 0.32, 0.72), 0, 1.86, 0.07);
+    addBoxSharp(g, 0.58, 0.045, 0.06, mat('#b2925e', 0.32, 0.72), 0, 0.2, 0.07);
+    addBoxSharp(g, 0.3, 0.055, 0.1, frameLight, 0, 1.975, 0.02);
+    addSphere(g, 0.055, frameLight, 0, 2.015, 0.02);
   } else if (kind === 'sculpture') {
-    addBox(g, 0.55, 0.7, 0.55, mat('#e4dfd5', 0.9), 0, 0.35, 0);
-    const ring = new THREE.Mesh(new THREE.TorusKnotGeometry(0.24, 0.07, 64, 10), main);
-    ring.position.set(0, 1.02, 0); ring.rotation.x = 0.4; ring.castShadow = true; g.add(ring);
+    const stone = mat('#e7e2d8', 0.84), baseM = mat('#d4ccbe', 0.88), brass = mat('#b58a49', 0.34, 0.72);
+    addBoxSharp(g, 0.58, 0.07, 0.58, baseM, 0, 0.035, 0);
+    addBoxSharp(g, 0.5, 0.045, 0.5, baseM, 0, 0.093, 0);
+    addBoxSharp(g, 0.36, 0.64, 0.36, stone, 0, 0.435, 0);
+    addBoxSharp(g, 0.46, 0.055, 0.46, baseM, 0, 0.78, 0);
+    addBoxSharp(g, 0.18, 0.065, 0.012, brass, 0, 0.5, 0.187);
+    const ring = new THREE.Mesh(new THREE.TorusKnotGeometry(0.23, 0.068, 72, 12), main);
+    ring.position.set(0, 1.12, 0); ring.rotation.x = 0.38; ring.castShadow = true; ring.receiveShadow = true; g.add(ring);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.022, 10, 48, Math.PI * 1.15), metal);
+    arc.position.set(0, 1.12, -0.02); arc.rotation.x = 1.2; arc.rotation.z = 0.25; arc.castShadow = true; g.add(arc);
+    addSphere(g, 0.075, stone, 0.03, 1.13, 0.03);
   } else if (kind === 'basket') {
-    addLathe(g, [[0.001, 0], [0.22, 0], [0.26, 0.06], [0.3, 0.26], [0.31, 0.42], [0.28, 0.42], [0.27, 0.26], [0.23, 0.08], [0.001, 0.06]], main, 30);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.028, 10, 30), mat(main.color.getStyle(), 0.9)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.42; rim.castShadow = true; g.add(rim);
-    for (let i = 0; i < 3; i++) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.018, 8, 20, Math.PI), mat(main.color.getStyle(), 0.85)); h.position.y = 0.4 - i * 0.01; h.rotation.y = i * 0.9; h.castShadow = true; g.add(h); }
-    addSphere(g, 0.22, mat('#e8dfd0', 0.95), 0, 0.5, 0);
-    addSphere(g, 0.11, mat(main.color.getStyle(), 0.96), 0.09, 0.58, 0.05);
-    addCyl(g, 0.008, 0.008, 0.3, mat(main.color.getStyle(), 0.92), -0.12, 0.5, 0.11, 8);
-  } else if (kind === 'plant_cactus') {
-    addCyl(g, 0.2, 0.16, 0.32, mat('#d7cfc2', 0.8), 0, 0.16, 0, 26);
-    addCyl(g, 0.205, 0.205, 0.035, mat('#c6bcab', 0.8), 0, 0.33, 0, 26);
-    addCyl(g, 0.18, 0.18, 0.02, mat('#4b3b2a', 0.95), 0, 0.335, 0, 24);
-    const cactusMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(main.color.getStyle()), roughness: 0.72 });
-    const body = addCyl(g, 0.13, 0.15, 0.55, cactusMat, 0, 0.6, 0, 20); body.scale.z = 0.9;
-    addSphere(g, 0.13, cactusMat, 0, 0.875, 0, 1, 0.75, 0.9);
-    const arm1 = addCyl(g, 0.065, 0.075, 0.28, cactusMat, 0.19, 0.64, 0, 14); arm1.rotation.z = -0.35;
-    const arm2 = addCyl(g, 0.06, 0.07, 0.24, cactusMat, -0.18, 0.56, 0.02, 14); arm2.rotation.z = 0.4;
-    addSphere(g, 0.04, mat('#e7a1a8', 0.8), 0, 0.98, 0);
-    for (let i = 0; i < 12; i++) { const a = i * 0.55, yy = 0.42 + (i % 5) * 0.09; addSphere(g, 0.009, mat('#e9e2cf', 0.9), Math.sin(a) * 0.145, yy, Math.cos(a) * 0.13); }
-  } else if (kind === 'plant_orchid') {
-    addCyl(g, 0.15, 0.12, 0.26, mat('#e8e3da', 0.5, 0.1), 0, 0.13, 0, 26);
-    addCyl(g, 0.14, 0.14, 0.02, mat('#4b3b2a', 0.95), 0, 0.26, 0, 22);
-    for (let i = 0; i < 5; i++) { const a = i * 2.1; const leaf = addSphere(g, 0.16, mat('#3f7a4b', 0.68), Math.sin(a) * 0.14, 0.32 + (i % 2) * 0.04, Math.cos(a) * 0.14, 0.5, 0.22, 1.35); leaf.rotation.y = a; leaf.rotation.z = 0.25 * Math.sin(a); }
-    addTube(g, 0, 0.28, 0, 0.08, 0.62, 0.02, 0.009, mat('#5a7c42', 0.8));
-    addTube(g, 0.08, 0.62, 0.02, 0.16, 0.92, 0.04, 0.008, mat('#5a7c42', 0.8));
-    addTube(g, 0.08, 0.62, 0.02, 0.03, 0.98, -0.02, 0.007, mat('#5a7c42', 0.8));
-    [[0.16, 0.93, 0.04], [0.09, 0.8, 0.02], [0.02, 0.97, -0.03], [-0.02, 0.83, 0.05], [0.14, 0.68, -0.02]].forEach(([x, y, z], i) => {
-      for (let p = 0; p < 5; p++) { const a = p * Math.PI * 2 / 5; addSphere(g, 0.036, mat(i % 2 ? '#f2e6ef' : main.color.getStyle(), 0.82), x + Math.cos(a) * 0.036, y + Math.sin(a) * 0.036, z, 1.15, 0.7, 0.9); }
-      addSphere(g, 0.022, mat('#d4a64a', 0.75), x, y, z + 0.01);
+    const wm = main, wd = mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, -0.03, -0.09).getStyle(), 0.9);
+    const wl = mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0.02, 0.1).getStyle(), 0.9);
+    addLathe(g, [[0.001, 0], [0.21, 0], [0.255, 0.06], [0.295, 0.26], [0.305, 0.42], [0.275, 0.42], [0.265, 0.26], [0.225, 0.08], [0.001, 0.06]], wm, 30);
+    torus(0.3, 0.027, wl, 0, 0.42, 0, Math.PI / 2, 30);
+    torus(0.255, 0.013, wd, 0, 0.12, 0, Math.PI / 2, 28);
+    torus(0.283, 0.012, wd, 0, 0.24, 0, Math.PI / 2, 28);
+    torus(0.298, 0.012, wl, 0, 0.35, 0, Math.PI / 2, 30);
+    for (let i = 0; i < 16; i++) {
+      const a = i * Math.PI / 8;
+      addTube(g, Math.sin(a) * 0.222, 0.07, Math.cos(a) * 0.222, Math.sin(a) * 0.302, 0.41, Math.cos(a) * 0.302, 0.012, i % 2 ? wd : wl, 6);
+    }
+    [-1, 1].forEach(sx => { const h = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.018, 8, 22, Math.PI), wd); h.position.set(sx * 0.3, 0.42, 0); h.rotation.y = Math.PI / 2; h.rotation.z = sx * 0.15; h.castShadow = true; g.add(h); });
+    const cloth = fabricify(mat('#e8dfd0', 0.95));
+    const roll = addCyl(g, 0.11, 0.11, 0.42, cloth, 0, 0.52, -0.02, 20); roll.rotation.z = Math.PI / 2;
+    const roll2 = addCyl(g, 0.075, 0.075, 0.36, fabricify(mat('#9aa9a3', 0.95)), 0, 0.69, -0.02, 18); roll2.rotation.z = Math.PI / 2;
+    addSphere(g, 0.1, fabricify(mat('#c98574', 0.94)), 0.06, 0.47, 0.14);
+    addSphere(g, 0.075, fabricify(mat('#7c8b96', 0.94)), -0.13, 0.45, 0.17);
+    addTube(g, 0.05, 0.57, 0.16, 0.24, 0.82, 0.1, 0.006, mat('#c8b28a', 0.55), 6);
+    addTube(g, -0.06, 0.56, 0.18, 0.1, 0.8, 0.2, 0.006, mat('#c8b28a', 0.55), 6);
+  } else if (kind === 'floor_clock') {
+    const wood = woodify(mat(main.color.getStyle(), 0.66));
+    const woodD = woodify(mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, -0.02, -0.1).getStyle(), 0.72));
+    const brass = mat('#b18a4c', 0.36, 0.72), faceM = mat('#f1ead8', 0.82), tick = mat('#2c261f', 0.6);
+    const glassM = new THREE.MeshStandardMaterial({ color: 0xdde7ea, roughness: 0.1, metalness: 0.25, transparent: true, opacity: 0.28 });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => addBoxSharp(g, 0.075, 0.035, 0.075, woodD, sx * 0.21, 0.017, sz * 0.12));
+    addBoxSharp(g, 0.54, 0.085, 0.33, wood, 0, 0.055, 0);
+    addBoxSharp(g, 0.5, 0.045, 0.3, woodD, 0, 0.12, 0);
+    addBoxSharp(g, 0.44, 0.58, 0.26, wood, 0, 0.43, 0);
+    addBoxSharp(g, 0.36, 0.045, 0.2, woodD, 0, 0.735, 0);
+    addBoxSharp(g, 0.34, 0.76, 0.22, wood, 0, 1.1, 0);
+    addBoxSharp(g, 0.38, 0.04, 0.25, woodD, 0, 1.49, 0);
+    addBoxSharp(g, 0.5, 0.35, 0.3, wood, 0, 1.66, 0);
+    addBoxSharp(g, 0.56, 0.05, 0.34, woodD, 0, 1.855, 0);
+    addBoxSharp(g, 0.46, 0.045, 0.28, wood, 0, 1.9, 0);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      addCyl(g, 0.025, 0.028, 0.3, woodD, sx * 0.2, 1.66, sz * 0.145, 12);
+      addSphere(g, 0.032, brass, sx * 0.2, 1.825, sz * 0.145);
+      addSphere(g, 0.028, brass, sx * 0.2, 1.5, sz * 0.145);
     });
+    // дверца маятника
+    addBoxSharp(g, 0.22, 0.46, 0.016, mat('#2c241d', 0.8), 0, 1.08, 0.112);
+    addBoxSharp(g, 0.18, 0.41, 0.008, glassM, 0, 1.08, 0.122);
+    for (let i = 0; i < 2; i++) addBoxSharp(g, 0.018, 0.44, 0.018, woodD, i ? 0.105 : -0.105, 1.08, 0.12);
+    addTube(g, 0, 1.34, 0.13, 0, 0.9, 0.13, 0.008, brass, 6);
+    const bob = addCyl(g, 0.055, 0.055, 0.016, brass, 0, 0.88, 0.13, 24); bob.rotation.x = Math.PI / 2;
+    addCyl(g, 0.014, 0.014, 0.16, brass, -0.06, 1.04, 0.13, 10);
+    addCyl(g, 0.014, 0.014, 0.16, brass, 0.06, 1.04, 0.13, 10);
+    // циферблат
+    const dial = addCyl(g, 0.165, 0.165, 0.024, faceM, 0, 1.66, 0.162, 36); dial.rotation.x = Math.PI / 2;
+    torus(0.17, 0.016, brass, 0, 1.66, 0.178, 0, 36);
+    torus(0.142, 0.005, tick, 0, 1.66, 0.18, 0, 36);
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6, rr = 0.125;
+      const t = addBoxSharp(g, i % 3 === 0 ? 0.016 : 0.009, i % 3 === 0 ? 0.038 : 0.024, 0.006, tick, Math.sin(a) * rr, 1.66 + Math.cos(a) * rr, 0.186);
+      t.rotation.z = -a;
+    }
+    const hour = addBoxSharp(g, 0.016, 0.085, 0.008, tick, -0.045, 1.72, 0.192); hour.rotation.z = 0.75;
+    const min = addBoxSharp(g, 0.011, 0.125, 0.008, tick, -0.06, 1.62, 0.194); min.rotation.z = -0.55;
+    addSphere(g, 0.016, brass, 0, 1.66, 0.195);
+    addBoxSharp(g, 0.2, 0.045, 0.015, woodD, 0, 0.53, 0.136);
+    addBoxSharp(g, 0.12, 0.04, 0.015, brass, 0, 0.53, 0.146);
   } else if (kind === 'decor_books') {
-    const cols = ['#7a3d35', '#2f4a5c', '#c9a45b', '#4b5a43', '#e2d8c6'];
+    const cols = ['#7a3d35', '#2f4a5c', '#b88c4f', '#4b5a43', '#d9cdb8'];
+    const pageM = mat('#efe6d2', 0.95), pageD = mat('#d8ccb4', 0.95);
+    let y = 0;
     for (let i = 0; i < 5; i++) {
-      const bw = 0.36 - (i % 2) * 0.04, bd = 0.28 - (i % 3) * 0.02, bh = 0.045 + (i % 2) * 0.015;
-      const b = addBox(g, bw, bh, bd, mat(cols[i], 0.86), (i % 2 ? 0.025 : -0.015), 0.025 + i * 0.055, (i % 2 ? -0.015 : 0.02)); b.rotation.y = (i - 2) * 0.09;
-      addBox(g, bw - 0.012, bh, 0.012, mat('#eadfc9', 0.9), (i % 2 ? 0.025 : -0.015), 0.025 + i * 0.055, (i % 2 ? -0.015 : 0.02) + bd / 2 * Math.cos((i - 2) * 0.09));
+      const bw = 0.34 - (i % 2) * 0.045, bd = 0.26 - (i % 3) * 0.018, bh = 0.042 + (i % 2) * 0.012 + (i === 4 ? 0.008 : 0);
+      const cx = (i % 2 ? 0.024 : -0.016), cz = (i % 2 ? -0.018 : 0.016), rot = (i - 2) * 0.1;
+      const cover = applySurface(mat(cols[i], 0.78), 'fabric');
+      const spineC = mat(new THREE.Color(cols[i]).offsetHSL(0, 0, -0.08).getStyle(), 0.78);
+      const by = y + bh / 2;
+      const book = new THREE.Group(); book.position.set(cx, by, cz); book.rotation.y = rot; g.add(book);
+      addBoxSharp(book, bw, 0.007, bd, cover, 0, bh / 2 - 0.0035, 0);
+      addBoxSharp(book, bw, 0.007, bd, cover, 0, -bh / 2 + 0.0035, 0);
+      addBoxSharp(book, bw - 0.012, bh - 0.012, bd - 0.014, pageM, 0.004, 0, 0);
+      addBoxSharp(book, 0.012, bh - 0.012, bd - 0.014, pageD, 0.004 + (bw - 0.024) / 2, 0, 0);
+      addBoxSharp(book, bw, bh, 0.016, spineC, 0, 0, -bd / 2 + 0.008);
+      addBoxSharp(book, 0.035, bh * 0.45, 0.004, mat('#e6d4a8', 0.7), -bw * 0.2, 0.002, bd / 2 + 0.002);
+      if (i === 2) addBoxSharp(book, 0.012, bh * 2.1, 0.018, fabricify(mat('#a83e43', 0.9)), bw * 0.28, -0.015, bd / 2 - 0.01);
+      y += bh + 0.002;
     }
   } else if (kind.startsWith('flower_')) {
     if (kind.startsWith('flower_tbl_')) { buildTabletopFlower(g, kind, main); return; }
     const leaf = mat('#3f7a4b', 0.72), leaf2 = mat('#5a8f56', 0.76), stem = mat('#4c7a44', 0.86);
-    const ceramic = kind === 'flower_lavender' ? mat('#d8d2c7', 0.55, 0.1) : mat('#c8b8a5', 0.7);
-    addLathe(g, [[0.001, 0], [0.14, 0], [0.18, 0.03], [0.19, 0.16], [0.17, 0.24], [0.175, 0.27], [0.15, 0.27], [0.001, 0.24]], ceramic, 28);
-    addCyl(g, 0.16, 0.16, 0.02, mat('#4b3b2a', 0.95), 0, 0.255, 0, 22);
-    const bloom = (x, y, z, colr, r = 0.075, petals = 6) => {
-      for (let p = 0; p < petals; p++) { const a = p * Math.PI * 2 / petals; const pm = addSphere(g, r, mat(colr, 0.78), x + Math.cos(a) * r * 0.75, y + Math.sin(a) * 0.3 * r, z + Math.sin(a) * r * 0.75, 1.25, 0.45, 0.9); pm.rotation.y = a; pm.rotation.z = Math.cos(a) * 0.2; }
-      addSphere(g, r * 0.42, mat('#e6b84a', 0.75), x, y + 0.012, z, 1, 0.8, 1);
+    const potCol = kind === 'flower_lavender' ? '#d8d2c7' : '#c8b8a5';
+    addCyl(g, 0.205, 0.22, 0.022, mat(new THREE.Color(potCol).offsetHSL(0, 0, -0.08).getStyle(), 0.68), 0, 0.011, 0, 30);
+    const ceramic = applySurface(mat(potCol, 0.62), 'plaster');
+    addLathe(g, [[0.001, 0.013], [0.13, 0.013], [0.16, 0.035], [0.185, 0.17], [0.19, 0.255], [0.17, 0.27], [0.15, 0.255], [0.001, 0.24]], ceramic, 30);
+    torus(0.18, 0.012, mat(new THREE.Color(potCol).offsetHSL(0, 0, -0.05).getStyle(), 0.66), 0, 0.268, 0, Math.PI / 2, 30);
+    addCyl(g, 0.158, 0.158, 0.018, soil, 0, 0.252, 0, 22);
+    const bloom = (x, y, z, colr, r = 0.075, petals = 6, flat = 0.42) => {
+      for (let p = 0; p < petals; p++) {
+        const a = p * Math.PI * 2 / petals;
+        const pm = addSphere(g, r, mat(colr, 0.78), x + Math.cos(a) * r * 0.72, y + Math.sin(a) * 0.22 * r, z + Math.sin(a) * r * 0.72, 1.25, flat, 0.9);
+        pm.rotation.y = -a; pm.rotation.z = Math.cos(a) * 0.2;
+      }
     };
     if (kind === 'flower_roses') {
-      for (let i = 0; i < 7; i++) { const a = i * 1.9, rr = 0.12 + (i % 3) * 0.05; addTube(g, a * 0.02, 0.26, 0, Math.sin(a) * rr, 0.52 + (i % 3) * 0.07, Math.cos(a) * rr, 0.01, stem); }
-      for (let i = 0; i < 10; i++) { const a = i * 1.3, rr = 0.14 + (i % 3) * 0.07; const lf = addSphere(g, 0.13, i % 2 ? leaf : leaf2, Math.sin(a) * rr, 0.45 + (i % 3) * 0.06, Math.cos(a) * rr, 0.62, 1.15, 0.3); lf.rotation.y = a; lf.rotation.z = 0.35 * Math.sin(a); }
-      [[0, 0.68, 0, 0.12], [-0.16, 0.58, 0.06, 0.1], [0.15, 0.6, -0.07, 0.1], [0.02, 0.57, 0.16, 0.09], [-0.06, 0.56, -0.15, 0.09], [0.18, 0.52, 0.1, 0.085]].forEach(([x, y, z, r]) => {
-        for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3; addSphere(g, r * 0.58, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, p % 2 ? 0.04 : -0.03).getStyle(), 0.72), x + Math.cos(a) * r * 0.45, y, z + Math.sin(a) * r * 0.45, 1.1, 0.65, 0.9); }
-        addSphere(g, r * 0.4, mat('#b33a44', 0.72), x, y + 0.025, z);
+      const roseCols = [main.color.getStyle(), new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.09).getStyle(), new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, -0.06).getStyle()];
+      const roseHead = (x, y, z, r) => {
+        for (let layer = 0; layer < 3; layer++) {
+          const n = [7, 6, 4][layer], rr = r * [1, 0.7, 0.4][layer], yy = y + layer * 0.022;
+          for (let p = 0; p < n; p++) {
+            const a = p * Math.PI * 2 / n + layer * 0.45;
+            const pm = addSphere(g, r * 0.55 * (1 - layer * 0.16), mat(roseCols[(p + layer) % 3], 0.72), x + Math.cos(a) * rr * 0.62, yy, z + Math.sin(a) * rr * 0.62, 1.15, 0.65, 0.92);
+            pm.rotation.y = -a; pm.rotation.z = 0.25 * Math.sin(a);
+          }
+        }
+        addSphere(g, r * 0.3, mat('#a93842', 0.74), x, y + 0.07, z);
+      };
+      const heads = [[0, 0.72, 0, 0.125], [-0.17, 0.62, 0.06, 0.105], [0.16, 0.64, -0.06, 0.105], [0.03, 0.59, 0.17, 0.095], [-0.06, 0.58, -0.16, 0.095], [0.2, 0.55, 0.11, 0.09]];
+      heads.forEach(([x, y, z, r]) => { addTube(g, x * 0.1, 0.25, z * 0.1, x, y - r * 0.5, z, 0.011, stem); for (let l = 0; l < 2; l++) { const t = 0.45 + l * 0.25; const lf = addSphere(g, 0.12, l ? leaf : leaf2, x * t + (l ? 0.05 : -0.04), 0.42 + (y - 0.42) * t, z * t, 0.62, 1.15, 0.3); lf.rotation.y = Math.atan2(x, z) + l; lf.rotation.z = l ? 0.4 : -0.35; } roseHead(x, y, z, r); });
+      [[-0.22, 0.64, 0.12], [0.24, 0.6, 0.14], [0.1, 0.52, -0.22]].forEach(([x, y, z]) => {
+        addTube(g, 0, 0.26, 0, x, y, z, 0.007, stem);
+        const bud = addSphere(g, 0.045, mat(roseCols[0], 0.74), x, y + 0.04, z, 0.82, 1.35, 0.82);
+        addSphere(g, 0.03, mat('#4f7d49', 0.82), x, y + 0.005, z, 1, 0.7, 1);
       });
     } else if (kind === 'flower_daisies') {
-      for (let i = 0; i < 9; i++) { const a = i * 1.75, rr = 0.08 + (i % 3) * 0.055, topY = 0.48 + (i % 4) * 0.075; addTube(g, Math.sin(a) * 0.03, 0.26, Math.cos(a) * 0.03, Math.sin(a) * rr, topY, Math.cos(a) * rr, 0.008, stem); bloom(Math.sin(a) * rr, topY + 0.03, Math.cos(a) * rr, main.color.getStyle(), 0.062, 9); }
-      for (let i = 0; i < 8; i++) { const a = i * 1.6, rr = 0.13 + (i % 2) * 0.06; const lf = addSphere(g, 0.1, i % 2 ? leaf : leaf2, Math.sin(a) * rr, 0.37 + (i % 3) * 0.04, Math.cos(a) * rr, 0.55, 1.1, 0.32); lf.rotation.y = a; }
+      for (let i = 0; i < 10; i++) {
+        const a = i * 1.75, rr = 0.08 + (i % 3) * 0.055, topY = 0.48 + (i % 4) * 0.07;
+        addTube(g, Math.sin(a) * 0.03, 0.25, Math.cos(a) * 0.03, Math.sin(a) * rr, topY, Math.cos(a) * rr, 0.008, stem);
+        for (let p = 0; p < 10; p++) { const aa = p * Math.PI / 5; const pm = addSphere(g, 0.058, mat(main.color.getStyle(), 0.8), Math.sin(a) * rr + Math.cos(aa) * 0.045, topY + 0.03, Math.cos(a) * rr + Math.sin(aa) * 0.045, 1.35, 0.32, 0.72); pm.rotation.y = -aa; }
+        addSphere(g, 0.038, mat('#e8b84a', 0.78), Math.sin(a) * rr, topY + 0.04, Math.cos(a) * rr, 1, 0.55, 1);
+        addSphere(g, 0.028, mat('#c99232', 0.82), Math.sin(a) * rr, topY + 0.052, Math.cos(a) * rr, 1, 0.45, 1);
+      }
+      for (let i = 0; i < 10; i++) { const a = i * 1.6, rr = 0.12 + (i % 2) * 0.06; const lf = addSphere(g, 0.11, i % 2 ? leaf : leaf2, Math.sin(a) * rr, 0.36 + (i % 3) * 0.035, Math.cos(a) * rr, 0.5, 1.15, 0.3); lf.rotation.y = a; lf.rotation.z = Math.sin(a) * 0.3; }
     } else if (kind === 'flower_sunflowers') {
-      [0, 1, 2].forEach(i => { const x = (i - 1) * 0.13, z = (i % 2 ? -0.07 : 0.08); const h = 0.95 + (i === 1 ? 0.2 : 0); addTube(g, x * 0.2, 0.26, z * 0.2, x, h, z, 0.014, stem); for (let l = 0; l < 4; l++) { const lf = addSphere(g, 0.14, l % 2 ? leaf : leaf2, x + (l % 2 ? 0.1 : -0.1), 0.42 + l * 0.12, z, 0.5, 1.15, 0.3); lf.rotation.z = (l % 2 ? 1 : -1) * 0.55; lf.rotation.y = l * 0.7; } const fy = h + 0.03; for (let p = 0; p < 12; p++) { const a = p * Math.PI / 6; const petal = addSphere(g, 0.075, mat(main.color.getStyle(), 0.76), x + Math.cos(a) * 0.11, fy, z + Math.sin(a) * 0.11, 1.35, 0.35, 0.65); petal.rotation.y = -a; } addSphere(g, 0.105, mat('#5a3d24', 0.86), x, fy + 0.02, z, 1, 0.5, 1); });
+      [0, 1, 2].forEach(i => {
+        const x = (i - 1) * 0.14, z = (i % 2 ? -0.07 : 0.08), h = 0.94 + (i === 1 ? 0.2 : 0);
+        addTube(g, x * 0.2, 0.25, z * 0.2, x, h, z, 0.014, stem);
+        for (let l = 0; l < 4; l++) { const lf = addSphere(g, 0.15, l % 2 ? leaf : leaf2, x + (l % 2 ? 0.1 : -0.1), 0.4 + l * 0.13, z, 0.5, 1.18, 0.3); lf.rotation.z = (l % 2 ? 1 : -1) * 0.55; lf.rotation.y = l * 0.7; }
+        const fy = h + 0.04;
+        for (let p = 0; p < 15; p++) { const a = p * Math.PI * 2 / 15; const petal = addSphere(g, 0.08, mat(main.color.getStyle(), 0.78), x + Math.cos(a) * 0.115, fy, z + Math.sin(a) * 0.115, 1.35, 0.34, 0.62); petal.rotation.y = -a; }
+        addSphere(g, 0.108, mat('#5a3d24', 0.88), x, fy + 0.022, z, 1, 0.5, 1);
+        for (let s = 0; s < 8; s++) { const a = s * 0.8; addSphere(g, 0.012, mat('#8f6a3e', 0.8), x + Math.sin(a) * 0.06, fy + 0.052, z + Math.cos(a) * 0.06, 1, 0.5, 1); }
+        addSphere(g, 0.024, mat('#3f2a18', 0.9), x, fy + 0.058, z, 1, 0.5, 1);
+      });
     } else {
-      for (let i = 0; i < 11; i++) { const a = i * 1.4, rr = 0.1 + (i % 3) * 0.05, topY = 0.5 + (i % 4) * 0.07; addTube(g, Math.sin(a) * 0.02, 0.26, Math.cos(a) * 0.02, Math.sin(a) * rr, topY, Math.cos(a) * rr, 0.007, stem); for (let s = 0; s < 4; s++) addSphere(g, 0.032, mat(main.color.getStyle(), 0.8), Math.sin(a) * rr, topY + 0.02 + s * 0.045, Math.cos(a) * rr, 1.1, 1.3, 1.1); }
-      for (let i = 0; i < 8; i++) { const a = i * 1.8, lf = addSphere(g, 0.1, i % 2 ? leaf : leaf2, Math.sin(a) * 0.1, 0.38 + (i % 3) * 0.04, Math.cos(a) * 0.1, 0.36, 1.6, 0.28); lf.rotation.y = a; lf.rotation.z = 0.3 * Math.sin(a); }
+      // лаванда: много тонких стеблей с колосками
+      const lavCols = [main.color.getStyle(), new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.09).getStyle(), new THREE.Color(main.color.getStyle()).offsetHSL(0, -0.03, -0.07).getStyle()];
+      for (let i = 0; i < 18; i++) {
+        const a = i * 2.399, rr = 0.06 + (i % 4) * 0.03, topY = 0.55 + (i % 5) * 0.06;
+        addTube(g, Math.sin(a) * 0.025, 0.25, Math.cos(a) * 0.025, Math.sin(a) * rr, topY, Math.cos(a) * rr, 0.006, stem, 6);
+        for (let s = 0; s < 6; s++) {
+          const yy = topY - 0.06 + s * 0.026, ss = 1 - s * 0.07;
+          addSphere(g, 0.026 * ss, mat(lavCols[(i + s) % 3], 0.82), Math.sin(a) * rr + (s % 2 ? 0.008 : -0.008), yy, Math.cos(a) * rr, 0.95, 1.25, 0.95);
+        }
+      }
+      for (let i = 0; i < 12; i++) {
+        const a = i * 1.72, rr = 0.09 + (i % 2) * 0.035, h = 0.34 + (i % 3) * 0.04;
+        const lf = addSphere(g, 0.11, i % 2 ? leaf : leaf2, Math.sin(a) * rr, 0.27 + h * 0.35, Math.cos(a) * rr, 0.25, 1.5, 0.55);
+        lf.rotation.y = a; lf.rotation.z = Math.sin(a) * 0.5;
+      }
     }
-  } else if (kind === 'floor_clock') {
-    addBox(g, 0.52, 1.85, 0.3, main, 0, 0.93, 0);
-    addCyl(g, 0.2, 0.2, 0.04, white, 0, 1.65, 0.17, 28).rotation.x = Math.PI / 2;
-    addBox(g, 0.02, 0.13, 0.03, dark, 0, 1.69, 0.2); addBox(g, 0.1, 0.02, 0.03, dark, 0.04, 1.65, 0.2);
-    addBox(g, 0.5, 0.45, 0.04, mat(main.color.getStyle(), 0.6), 0, 0.65, 0.16);
   }
 }
 function buildLamp(g, kind, main, darkWood, metal, white, dark) {
@@ -8303,6 +8566,7 @@ window.__build = {
   get objectsGroup() { return objectsGroup; },
   openCatalogSection, showCatalogMenu, placeOpeningFromEvent,
   get CATALOG() { return CATALOG; },
+  get camera() { return camera; }, get controls() { return controls; }, get renderer() { return renderer; }, get scene() { return scene; },
   rebuildAll, record, initHistory, resetCamera, topView, computeRoomMetrics, makePlanPDF, exportPDF, openCalc, closeCalc, calculateMaterials, exportJSON, snapFloorPoint, snapExistingFloorsToWalls,
   buildShareLink, encodeSharePayload, decodeSharePayload, openShareModal, closeShareModal, get readOnly() { return readOnly; },
   get currentFloor() { return currentFloor; },
