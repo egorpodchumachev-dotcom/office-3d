@@ -848,9 +848,189 @@ function addBlobShadow(g, radius) {
   m.raycast = () => {};
   g.add(m);
 }
-function mat(color, roughness = 0.68, metalness = 0) {
+/* ---------- процедурные текстуры поверхностей (дерево / картон / ткань / металл / штукатурка / ковёр) ---------- */
+const SURF_TEX = new Map();
+const SURF_CFG = {
+  wood:      { repeat: 1.0, bump: 0.0035, roughMul: 0.92 },
+  cardboard: { repeat: 1.6, bump: 0.0042, roughMul: 1.0 },
+  fabric:    { repeat: 3.5, bump: 0.0038, roughMul: 1.04 },
+  metal:     { repeat: 2.0, bump: 0.0008, roughMul: 0.9 },
+  plaster:   { repeat: 1.4, bump: 0.0012, roughMul: 1.0 },
+  rug:       { repeat: 1.0, bump: 0.0045, roughMul: 1.04 },
+};
+function _srand(seed) { let s = (seed >>> 0) || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function _surfaceCanvas(kind) {
+  const S = 512;
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d');
+  x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, S, S);
+  const rnd = _srand(kind.length * 9771 + 17);
+  if (kind === 'wood') {
+    // широкие полосы годичных колец
+    for (let y = 0; y < S;) {
+      const band = 5 + rnd() * 26, alpha = 0.05 + rnd() * 0.17;
+      const amp = 2 + rnd() * 7, ph = rnd() * 6.28, fr = 0.006 + rnd() * 0.011;
+      x.beginPath();
+      for (let px = 0; px <= S; px += 8) { const v = y + Math.sin(px * fr + ph) * amp; if (px === 0) x.moveTo(px, v); else x.lineTo(px, v); }
+      for (let px = S; px >= 0; px -= 8) { const v = y + band + Math.sin(px * fr + ph) * amp; x.lineTo(px, v); }
+      x.closePath();
+      x.fillStyle = (rnd() > 0.5 ? 'rgba(122,88,52,' : 'rgba(58,40,24,') + alpha.toFixed(3) + ')';
+      x.fill();
+      y += band + 0.6;
+    }
+    // тонкие волокна
+    for (let i = 0; i < 520; i++) {
+      const yy = rnd() * S, amp = 0.8 + rnd() * 4, ph = rnd() * 6.28, fr = 0.008 + rnd() * 0.02;
+      x.strokeStyle = 'rgba(74,50,28,' + (0.04 + rnd() * 0.12).toFixed(3) + ')';
+      x.lineWidth = 0.5 + rnd() * 1.4;
+      x.beginPath();
+      for (let px = 0; px <= S; px += 10) { const v = yy + Math.sin(px * fr + ph) * amp; if (px === 0) x.moveTo(px, v); else x.lineTo(px, v); }
+      x.stroke();
+    }
+    // сучки
+    for (let k = 0; k < 2; k++) {
+      const kx = rnd() * S, ky = rnd() * S;
+      for (let r = 26; r > 3; r -= 3.5) {
+        x.strokeStyle = 'rgba(70,46,24,' + (0.05 + (26 - r) / 26 * 0.15).toFixed(3) + ')';
+        x.lineWidth = 1.2;
+        x.beginPath(); x.ellipse(kx, ky, r * 1.7, r * 0.62, 0, 0, 6.283); x.stroke();
+      }
+      x.fillStyle = 'rgba(60,38,20,0.32)'; x.beginPath(); x.ellipse(kx, ky, 6, 2.4, 0, 0, 6.283); x.fill();
+    }
+    // поры
+    for (let i = 0; i < 1800; i++) { x.fillStyle = 'rgba(58,38,20,' + (0.03 + rnd() * 0.07).toFixed(3) + ')'; x.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 3, 1); }
+  } else if (kind === 'cardboard') {
+    // гофра (вертикальные линии)
+    for (let i = 0; i < 128; i++) {
+      const px = i * (S / 128) + rnd() * 1.5;
+      x.strokeStyle = 'rgba(140,140,140,' + (0.05 + rnd() * 0.08).toFixed(3) + ')';
+      x.lineWidth = 1 + rnd() * 1.4;
+      x.beginPath(); x.moveTo(px, 0);
+      x.bezierCurveTo(px + (rnd() - 0.5) * 5, S * 0.33, px + (rnd() - 0.5) * 5, S * 0.66, px, S);
+      x.stroke();
+    }
+    // волокна
+    for (let i = 0; i < 2600; i++) {
+      const px = rnd() * S, py = rnd() * S, len = 4 + rnd() * 22, a = rnd() * Math.PI * 2;
+      x.strokeStyle = (rnd() > 0.5 ? 'rgba(96,84,64,' : 'rgba(255,252,244,') + (0.06 + rnd() * 0.12).toFixed(3) + ')';
+      x.lineWidth = 0.5 + rnd() * 0.9;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * len, py + Math.sin(a) * len); x.stroke();
+    }
+    // потёртости и загрязнения
+    for (let i = 0; i < 46; i++) {
+      const px = rnd() * S, py = rnd() * S, r = 12 + rnd() * 70;
+      const g = x.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, 'rgba(120,104,80,' + (0.04 + rnd() * 0.07).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(120,104,80,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+    }
+    for (let i = 0; i < 18; i++) {
+      const px = rnd() * S, py = rnd() * S, r = 8 + rnd() * 30;
+      const g = x.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, 'rgba(255,250,238,' + (0.05 + rnd() * 0.08).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,250,238,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+    }
+  } else if (kind === 'fabric') {
+    for (let i = 0; i < S; i += 4) {
+      x.fillStyle = 'rgba(255,255,255,' + (0.10 + rnd() * 0.12).toFixed(3) + ')'; x.fillRect(i, 0, 1.6, S);
+      x.fillStyle = 'rgba(70,70,70,' + (0.06 + rnd() * 0.08).toFixed(3) + ')'; x.fillRect(i + 2, 0, 1.1, S);
+    }
+    for (let j = 0; j < S; j += 4) {
+      x.fillStyle = 'rgba(60,60,60,' + (0.05 + rnd() * 0.07).toFixed(3) + ')'; x.fillRect(0, j, S, 1.3);
+      x.fillStyle = 'rgba(250,250,250,' + (0.05 + rnd() * 0.08).toFixed(3) + ')'; x.fillRect(0, j + 2, S, 1.0);
+    }
+    for (let i = 0; i < 5000; i++) {
+      x.fillStyle = (rnd() > 0.5 ? 'rgba(255,255,255,' : 'rgba(40,40,40,') + (0.03 + rnd() * 0.07).toFixed(3) + ')';
+      x.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2, 1);
+    }
+  } else if (kind === 'metal') {
+    for (let i = 0; i < 1400; i++) {
+      const yy = rnd() * S;
+      x.strokeStyle = (rnd() > 0.5 ? 'rgba(255,255,255,' : 'rgba(90,90,90,') + (0.04 + rnd() * 0.09).toFixed(3) + ')';
+      x.lineWidth = 0.5 + rnd() * 1.2;
+      x.beginPath(); x.moveTo(0, yy); x.lineTo(S, yy + (rnd() - 0.5) * 3); x.stroke();
+    }
+  } else if (kind === 'rug') {
+    x.fillStyle = '#eeeeee'; x.fillRect(0, 0, S, S);
+    // тканое поле
+    for (let i = 0; i < S; i += 3) {
+      x.fillStyle = 'rgba(255,255,255,' + (0.07 + rnd() * 0.09).toFixed(3) + ')'; x.fillRect(i, 0, 1.4, S);
+      x.fillStyle = 'rgba(70,70,70,' + (0.05 + rnd() * 0.07).toFixed(3) + ')'; x.fillRect(i + 1.5, 0, 0.9, S);
+    }
+    for (let j = 0; j < S; j += 3) {
+      x.fillStyle = 'rgba(60,60,60,' + (0.05 + rnd() * 0.06).toFixed(3) + ')'; x.fillRect(0, j, S, 1.0);
+    }
+    // орнамент: рамка и ромбы
+    x.strokeStyle = 'rgba(70,70,70,0.55)'; x.lineWidth = 26; x.strokeRect(26, 26, S - 52, S - 52);
+    x.strokeStyle = 'rgba(245,245,245,0.75)'; x.lineWidth = 6; x.strokeRect(46, 46, S - 92, S - 92);
+    x.strokeStyle = 'rgba(70,70,70,0.45)'; x.lineWidth = 4; x.strokeRect(72, 72, S - 144, S - 144);
+    for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) {
+      if (gx === 1 && gy === 1) continue;
+      const cx = 128 + gx * 128, cy = 128 + gy * 128;
+      x.strokeStyle = 'rgba(80,80,80,0.5)'; x.lineWidth = 5;
+      x.beginPath(); x.moveTo(cx, cy - 38); x.lineTo(cx + 38, cy); x.lineTo(cx, cy + 38); x.lineTo(cx - 38, cy); x.closePath(); x.stroke();
+      x.fillStyle = 'rgba(90,90,90,0.35)'; x.beginPath(); x.moveTo(cx, cy - 18); x.lineTo(cx + 18, cy); x.lineTo(cx, cy + 18); x.lineTo(cx - 18, cy); x.closePath(); x.fill();
+    }
+    // медальон в центре
+    [128, 96, 62, 34].forEach((r, i) => {
+      x.strokeStyle = i % 2 ? 'rgba(245,245,245,0.8)' : 'rgba(70,70,70,0.55)'; x.lineWidth = i % 2 ? 5 : 8;
+      x.beginPath(); x.ellipse(256, 256, r * 1.25, r, 0, 0, 6.283); x.stroke();
+    });
+    x.fillStyle = 'rgba(80,80,80,0.4)'; x.beginPath(); x.ellipse(256, 256, 24, 20, 0, 0, 6.283); x.fill();
+    // ворс
+    for (let i = 0; i < 9000; i++) {
+      x.fillStyle = (rnd() > 0.5 ? 'rgba(255,255,255,' : 'rgba(30,30,30,') + (0.04 + rnd() * 0.07).toFixed(3) + ')';
+      x.fillRect(rnd() * S, rnd() * S, 1, 1.5);
+    }
+  } else {
+    // plaster / краска / пластик — мелкая зернистость
+    for (let i = 0; i < 9000; i++) {
+      x.fillStyle = (rnd() > 0.5 ? 'rgba(255,255,255,' : 'rgba(90,90,90,') + (0.03 + rnd() * 0.05).toFixed(3) + ')';
+      x.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2, 1 + rnd() * 2);
+    }
+    for (let i = 0; i < 26; i++) {
+      const px = rnd() * S, py = rnd() * S, r = 20 + rnd() * 60;
+      const g = x.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, 'rgba(110,110,110,' + (0.02 + rnd() * 0.04).toFixed(3) + ')'); g.addColorStop(1, 'rgba(110,110,110,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+    }
+  }
+  return c;
+}
+function _surface(kind) {
+  let e = SURF_TEX.get(kind);
+  if (e) return e;
+  const c = _surfaceCanvas(kind);
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+  const data = new THREE.CanvasTexture(c); data.colorSpace = THREE.NoColorSpace;
+  const cfg = SURF_CFG[kind] || SURF_CFG.plaster;
+  for (const t of [map, data]) {
+    t.wrapS = t.wrapT = kind === 'rug' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+    t.repeat.set(cfg.repeat, cfg.repeat); t.anisotropy = 8;
+  }
+  e = { map, data, cfg }; SURF_TEX.set(kind, e); return e;
+}
+function applySurface(m, kind) {
+  const s = _surface(kind);
+  m.map = s.map; m.bumpMap = s.data; m.bumpScale = s.cfg.bump;
+  if (typeof m.roughness === 'number') m.roughness = clamp(m.roughness * s.cfg.roughMul, 0.04, 1);
+  m.needsUpdate = true;
+  return m;
+}
+function woodify(m) {
+  const hsl = {}; m.color.getHSL(hsl);
+  if (hsl.s > 0.10 && hsl.s < 0.62 && hsl.h > 0.035 && hsl.h < 0.16 && hsl.l > 0.10 && hsl.l < 0.80) { applySurface(m, 'wood'); m.envMapIntensity = 0.55; return m; }
+  return applySurface(m, 'plaster');
+}
+function fabricify(m) { return applySurface(m, 'fabric'); }
+function metalify(m) { return (m.metalness || 0) > 0.4 ? applySurface(m, 'metal') : m; }
+function cardboxify(m) { return applySurface(m, 'cardboard'); }
+function mat(color, roughness = 0.68, metalness = 0, tex = null) {
   const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness, metalness });
-  m.envMapIntensity = 0.65; return m;
+  m.envMapIntensity = 0.65;
+  if (tex) applySurface(m, tex);
+  return m;
 }
 function addBox(g, w, h, d, material, x, y, z) {
   const r = Math.min(w, h, d) * 0.3;
@@ -877,6 +1057,7 @@ function tableLegs(g, w, d, h, material, inset = 0.12) {
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => addBox(g, 0.055, h, 0.055, material, sx * (w / 2 - inset), h / 2, sz * (d / 2 - inset)));
 }
 function buildTable(g, kind, main, darkWood, metal, white, dark) {
+  main = woodify(main); darkWood = woodify(darkWood); metal = metalify(metal);
   if (kind === 'table_rect') {
     addBox(g, 1.3, 0.07, 0.75, main, 0, 0.76, 0); tableLegs(g, 1.3, 0.75, 0.72, darkWood);
     addBox(g, 1.14, 0.05, 0.05, darkWood, 0, 0.68, -0.26); addBox(g, 1.14, 0.05, 0.05, darkWood, 0, 0.68, 0.26);
@@ -944,22 +1125,39 @@ function buildTable(g, kind, main, darkWood, metal, white, dark) {
     const trim = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.018, 8, 40, Math.PI), metal); trim.rotation.x = -Math.PI / 2; trim.rotation.z = Math.PI; trim.position.set(0, 0.78, -0.425); g.add(trim);
   }
 }
+function addPiping(g, len, r, material, x, y, z, axis = 'x') {
+  const m = addCyl(g, r, r, len, material, x, y, z, 10);
+  if (axis === 'x') m.rotation.z = Math.PI / 2;
+  else if (axis === 'z') m.rotation.x = Math.PI / 2;
+  return m;
+}
 function makeSofa(g, width, seats, main, darkWood, white) {
+  const fab = fabricify(mat(main.color.getStyle(), 0.88));
+  const fabDark = fabricify(mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, -0.055).getStyle(), 0.84));
   addBox(g, width, 0.3, 0.8, main, 0, 0.27, 0);
   addBox(g, width, 0.5, 0.18, main, 0, 0.65, -0.33);
   [-1, 1].forEach(s => addBox(g, 0.16, 0.46, 0.8, main, s * (width / 2 - 0.05), 0.5, 0));
   const cw = (width - 0.36) / seats;
-  for (let i = 0; i < seats; i++) addBox(g, cw - 0.035, 0.12, 0.58, mat(main.color.getStyle(), 0.84), -width / 2 + 0.18 + cw * (i + 0.5), 0.48, 0.03);
+  for (let i = 0; i < seats; i++) {
+    const cx = -width / 2 + 0.18 + cw * (i + 0.5);
+    addBox(g, cw - 0.035, 0.12, 0.58, fab, cx, 0.48, 0.03);
+    addPiping(g, cw - 0.05, 0.015, fabDark, cx, 0.541, 0.315, 'x');
+    addPiping(g, cw - 0.05, 0.013, fabDark, cx, 0.541, -0.255, 'x');
+    if (i < seats - 1) addBox(g, 0.022, 0.112, 0.57, fabDark, cx + cw / 2, 0.481, 0.03);
+  }
+  // канты по спинке и подлокотникам
+  addPiping(g, width - 0.06, 0.015, fabDark, 0, 0.898, -0.33, 'x');
+  [-1, 1].forEach(s => addPiping(g, 0.78, 0.014, fabDark, s * (width / 2 - 0.05), 0.728, 0, 'z'));
   [[-width / 2 + 0.12, -0.3], [width / 2 - 0.12, -0.3], [-width / 2 + 0.12, 0.3], [width / 2 - 0.12, 0.3]].forEach(([x, z]) => addBox(g, 0.05, 0.18, 0.05, darkWood, x, 0.09, z));
-  const pil1 = addBox(g, 0.34, 0.32, 0.13, mat('#e9dfd0', 0.92), -width / 2 + 0.34, 0.6, -0.13); pil1.rotation.y = 0.35; pil1.rotation.z = -0.1;
-  const pil2 = addBox(g, 0.32, 0.3, 0.13, mat('#b46457', 0.9), width / 2 - 0.34, 0.59, -0.13); pil2.rotation.y = -0.3; pil2.rotation.z = 0.08;
+  const pil1 = addBox(g, 0.34, 0.32, 0.13, fabricify(mat('#e9dfd0', 0.92)), -width / 2 + 0.34, 0.6, -0.13); pil1.rotation.y = 0.35; pil1.rotation.z = -0.1;
+  const pil2 = addBox(g, 0.32, 0.3, 0.13, fabricify(mat('#b46457', 0.9)), width / 2 - 0.34, 0.59, -0.13); pil2.rotation.y = -0.3; pil2.rotation.z = 0.08;
   for (let i = 0; i < seats; i++) { const bx = -width / 2 + 0.18 + (width - 0.36) / seats * (i + 0.5); [-0.14, 0.14].forEach(z => { const btn = addSphere(g, 0.028, mat(main.color.getStyle(), 0.85), bx + (z > 0 ? 0.14 : -0.14), 0.585, z + 0.06, 1, 0.45, 1); btn.castShadow = false; }); }
 }
 function buildOfficeChair(g, kind, main, darkWood, metal, white, dark) {
-  const chrome = mat('#b8bcc1', 0.26, 0.88);
-  const darkMetal = mat('#25262a', 0.48, 0.55);
-  const fabric = mat(main.color.getStyle(), 0.86);
-  const fabric2 = mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.07).getStyle(), 0.88);
+  const chrome = metalify(mat('#b8bcc1', 0.26, 0.88));
+  const darkMetal = metalify(mat('#25262a', 0.48, 0.55));
+  const fabric = fabricify(mat(main.color.getStyle(), 0.86));
+  const fabric2 = fabricify(mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.07).getStyle(), 0.88));
   const isVisitor = kind === 'chair_visitor';
   const isDirector = kind === 'chair_director';
   const isErgo = kind === 'chair_ergo';
@@ -1013,12 +1211,16 @@ function buildOfficeChair(g, kind, main, darkWood, metal, white, dark) {
   }
 }
 function buildSeat(g, kind, main, darkWood, metal, white, dark) {
+  const SOFT_SEATS = ['chair_soft', 'chair_arm', 'armchair', 'lounge', 'pouf', 'sofa2', 'sofa3', 'sofa_bed', 'sofa_l'];
+  if (SOFT_SEATS.includes(kind)) main = fabricify(main); else main = woodify(main);
+  darkWood = woodify(darkWood); metal = metalify(metal);
+  const softCopy = (rough = 0.86, light = 0) => fabricify(mat(light ? new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, light).getStyle() : main.color.getStyle(), rough));
   if (['chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor'].includes(kind)) { buildOfficeChair(g, kind, main, darkWood, metal, white, dark); return; }
   if (kind === 'chair' || kind === 'chair_soft') {
     [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]].forEach(([x, z]) => addBox(g, 0.04, 0.45, 0.04, darkWood, x, 0.225, z));
     if (kind === 'chair_soft') {
-      addBox(g, 0.46, 0.11, 0.43, mat(main.color.getStyle(), 0.88), 0, 0.49, 0);
-      const back = addBox(g, 0.44, 0.44, 0.11, mat(main.color.getStyle(), 0.88), 0, 0.8, -0.19); back.rotation.x = -0.09;
+      addBox(g, 0.46, 0.11, 0.43, softCopy(0.88), 0, 0.49, 0);
+      const back = addBox(g, 0.44, 0.44, 0.11, softCopy(0.88), 0, 0.8, -0.19); back.rotation.x = -0.09;
       addBox(g, 0.42, 0.035, 0.035, darkWood, 0, 0.6, -0.19);
     } else {
       addBox(g, 0.46, 0.065, 0.43, main, 0, 0.47, 0);
@@ -1040,7 +1242,7 @@ function buildSeat(g, kind, main, darkWood, metal, white, dark) {
     const low = kind === 'lounge';
     const w = kind === 'chair_arm' ? 0.66 : low ? 0.9 : 0.86, d = low ? 0.82 : 0.78;
     addBox(g, w, 0.26, d, main, 0, low ? 0.22 : 0.27, 0);
-    addBox(g, w - 0.16, 0.13, d - 0.18, mat(main.color.getStyle(), 0.86), 0, low ? 0.43 : 0.46, 0.02);
+    addBox(g, w - 0.16, 0.13, d - 0.18, softCopy(0.86), 0, low ? 0.43 : 0.46, 0.02);
     const back = addBox(g, w, low ? 0.52 : 0.58, 0.16, main, 0, low ? 0.55 : 0.72, -d / 2 + 0.1); back.rotation.x = low ? -0.18 : -0.08;
     [-1, 1].forEach(s => addBox(g, 0.15, low ? 0.32 : 0.4, d, main, s * (w / 2 - 0.03), low ? 0.38 : 0.48, 0));
     [[-w / 2 + 0.1, -d / 2 + 0.1], [w / 2 - 0.1, -d / 2 + 0.1], [-w / 2 + 0.1, d / 2 - 0.1], [w / 2 - 0.1, d / 2 - 0.1]].forEach(([x, z]) => addBox(g, 0.045, 0.16, 0.045, darkWood, x, 0.08, z));
@@ -1051,7 +1253,7 @@ function buildSeat(g, kind, main, darkWood, metal, white, dark) {
     addBox(g, 1.26, 0.04, 0.04, darkWood, 0, 0.16, 0);
   } else if (kind === 'pouf') {
     addCyl(g, 0.32, 0.34, 0.4, main, 0, 0.2, 0, 28);
-    addCyl(g, 0.31, 0.31, 0.06, mat(main.color.getStyle(), 0.86), 0, 0.43, 0, 28);
+    addCyl(g, 0.31, 0.31, 0.06, softCopy(0.86), 0, 0.43, 0, 28);
   } else if (kind === 'sofa2') {
     makeSofa(g, 1.45, 2, main, darkWood, white);
   } else if (kind === 'sofa3') {
@@ -1064,12 +1266,13 @@ function buildSeat(g, kind, main, darkWood, metal, white, dark) {
     addBox(g, 0.82, 0.3, 1.65, main, -0.47, 0.27, 0.42);
     addBox(g, 1.75, 0.5, 0.18, main, 0, 0.65, -0.68);
     addBox(g, 0.18, 0.5, 1.65, main, -0.9, 0.65, 0.42);
-    [-0.15, 0.38].forEach(x => addBox(g, 0.68, 0.12, 0.56, mat(main.color.getStyle(), 0.84), x, 0.48, -0.3));
-    addBox(g, 0.6, 0.12, 0.7, mat(main.color.getStyle(), 0.84), -0.47, 0.48, 0.4);
+    [-0.15, 0.38].forEach(x => addBox(g, 0.68, 0.12, 0.56, softCopy(0.84), x, 0.48, -0.3));
+    addBox(g, 0.6, 0.12, 0.7, softCopy(0.84), -0.47, 0.48, 0.4);
     [[-0.85, -0.7], [0.85, -0.7], [0.85, 0.05], [-0.85, 1.2], [0.0, 1.2]].forEach(([x, z]) => addBox(g, 0.05, 0.18, 0.05, darkWood, x, 0.09, z));
   }
 }
 function buildBed(g, kind, main, darkWood, metal, white, dark) {
+  main = woodify(main); darkWood = woodify(darkWood); white = fabricify(white); metal = metalify(metal);
   const make = (w, l, head = true) => {
     addBox(g, w, 0.24, l, darkWood, 0, 0.18, 0);
     addBox(g, w - 0.08, 0.2, l - 0.08, white, 0, 0.39, 0);
@@ -1176,18 +1379,23 @@ function buildBed(g, kind, main, darkWood, metal, white, dark) {
   }
 }
 function buildStorage(g, kind, main, darkWood, metal, white, dark) {
+  main = woodify(main); darkWood = woodify(darkWood); metal = metalify(metal); white = woodify(white);
+  const doorMat = () => woodify(doorMat());
+  const revealM = mat('#2a231c', 0.96);
   if (kind === 'wardrobe' || kind === 'wardrobe_wide') {
     const w = kind === 'wardrobe_wide' ? 1.75 : 1.02, h = 2.08, d = 0.54, doors = kind === 'wardrobe_wide' ? 3 : 2;
     addBox(g, w, h, d, main, 0, h / 2, 0);
     const dw = (w - 0.08) / doors;
     for (let i = 0; i < doors; i++) {
-      addBox(g, dw - 0.015, h - 0.16, 0.035, mat(main.color.getStyle(), 0.82), -w / 2 + 0.04 + dw * (i + 0.5), h / 2 + 0.02, d / 2 + 0.015);
+      addBox(g, dw - 0.015, h - 0.16, 0.035, doorMat(), -w / 2 + 0.04 + dw * (i + 0.5), h / 2 + 0.02, d / 2 + 0.015);
       addBox(g, 0.025, 0.22, 0.03, metal, -w / 2 + 0.04 + dw * i + (i < doors / 2 ? dw - 0.12 : 0.12), h / 2, d / 2 + 0.04);
+      if (i > 0) addBoxSharp(g, 0.014, h - 0.16, 0.014, revealM, -w / 2 + 0.04 + dw * i, h / 2 + 0.02, d / 2 + 0.012);
     }
     addBox(g, w - 0.08, 0.08, d - 0.06, darkWood, 0, 0.04, 0);
   } else if (kind === 'dresser') {
     addBox(g, 1.2, 0.85, 0.5, main, 0, 0.44, 0);
-    for (let r = 0; r < 3; r++) { addBox(g, 1.06, 0.21, 0.035, mat(main.color.getStyle(), 0.82), 0, 0.2 + r * 0.24, 0.265); addBox(g, 0.16, 0.02, 0.03, metal, 0, 0.2 + r * 0.24, 0.29); }
+    [0.32, 0.56, 0.8].forEach(y => addBoxSharp(g, 1.06, 0.008, 0.012, revealM, 0, y, 0.266));
+    for (let r = 0; r < 3; r++) { addBox(g, 1.06, 0.21, 0.035, doorMat(), 0, 0.2 + r * 0.24, 0.265); addBox(g, 0.16, 0.02, 0.03, metal, 0, 0.2 + r * 0.24, 0.29); }
     addBox(g, 1.12, 0.06, 0.44, darkWood, 0, 0.03, 0);
   } else if (kind === 'shelf' || kind === 'bookshelf') {
     const w = kind === 'bookshelf' ? 1.45 : 1.0, h = 1.84, d = 0.34;
@@ -1207,13 +1415,15 @@ function buildStorage(g, kind, main, darkWood, metal, white, dark) {
     }
   } else if (kind === 'cabinet') {
     addBox(g, 1.1, 0.95, 0.45, main, 0, 0.5, 0);
-    addBox(g, 0.51, 0.78, 0.035, mat(main.color.getStyle(), 0.82), -0.265, 0.5, 0.24);
-    addBox(g, 0.51, 0.78, 0.035, mat(main.color.getStyle(), 0.82), 0.265, 0.5, 0.24);
+    addBox(g, 0.51, 0.78, 0.035, doorMat(), -0.265, 0.5, 0.24);
+    addBox(g, 0.51, 0.78, 0.035, doorMat(), 0.265, 0.5, 0.24);
+    addBoxSharp(g, 0.012, 0.78, 0.012, revealM, 0, 0.5, 0.262);
     [-0.04, 0.04].forEach(x => addBox(g, 0.022, 0.16, 0.03, metal, x, 0.5, 0.27));
     [[-0.45, -0.16], [0.45, -0.16], [-0.45, 0.16], [0.45, 0.16]].forEach(([x, z]) => addBox(g, 0.04, 0.1, 0.04, darkWood, x, 0.05, z));
   } else if (kind === 'sideboard') {
     addBox(g, 1.6, 0.72, 0.45, main, 0, 0.48, 0);
-    for (let i = 0; i < 3; i++) addBox(g, 0.48, 0.6, 0.035, mat(main.color.getStyle(), 0.82), -0.5 + i * 0.5, 0.48, 0.24);
+    for (let i = 0; i < 3; i++) addBox(g, 0.48, 0.6, 0.035, doorMat(), -0.5 + i * 0.5, 0.48, 0.24);
+    [-0.25, 0.25].forEach(x => addBoxSharp(g, 0.012, 0.6, 0.012, revealM, x, 0.48, 0.262));
     for (let i = 0; i < 3; i++) addBox(g, 0.12, 0.025, 0.03, metal, -0.5 + i * 0.5, 0.5, 0.27);
     [[-0.7, -0.15], [0.7, -0.15], [-0.7, 0.15], [0.7, 0.15]].forEach(([x, z]) => addBox(g, 0.045, 0.14, 0.045, darkWood, x, 0.07, z));
   } else if (kind === 'tv_stand') {
@@ -1227,7 +1437,7 @@ function buildStorage(g, kind, main, darkWood, metal, white, dark) {
     [1.62, 1.44, 1.25].forEach((y, i) => { [-1, 1].forEach(s => { const hook = addBox(g, 0.18, 0.035, 0.035, metal, s * 0.12, y, 0); hook.rotation.z = s * -0.3; }); });
   } else if (kind === 'chest') {
     addBox(g, 1.0, 0.42, 0.5, main, 0, 0.23, 0);
-    const lid = addBox(g, 1.04, 0.12, 0.54, mat(main.color.getStyle(), 0.82), 0, 0.52, 0, 0);
+    const lid = addBox(g, 1.04, 0.12, 0.54, doorMat(), 0, 0.52, 0, 0);
     addBox(g, 0.12, 0.14, 0.03, metal, -0.32, 0.39, 0.26);
     addBox(g, 0.12, 0.14, 0.03, metal, 0.32, 0.39, 0.26);
     [[-0.4, -0.19], [0.4, -0.19], [-0.4, 0.19], [0.4, 0.19]].forEach(([x, z]) => addBox(g, 0.05, 0.05, 0.05, darkWood, x, 0.025, z));
@@ -1368,11 +1578,14 @@ function buildTabletopFlower(g, kind, main) {
 }
 function buildDecor(g, kind, main, darkWood, metal, white, dark) {
   if (kind === 'rug_rect') {
-    addBox(g, 1.3, 0.025, 1.3, main, 0, 0.015, 0);
-    addBox(g, 1.08, 0.027, 1.08, mat(main.color.getStyle(), 0.95), 0, 0.018, 0);
+    const rugMat = applySurface(mat(main.color.getStyle(), 0.96), 'rug');
+    addBox(g, 1.3, 0.022, 1.3, rugMat, 0, 0.014, 0);
+    // бахрома по двум коротким сторонам
+    const fringe = fabricify(mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, -0.05, 0.12).getStyle(), 0.95));
+    [-1, 1].forEach(sx => { for (let i = 0; i < 9; i++) addBoxSharp(g, 0.055, 0.006, 0.012, fringe, sx * (0.65 + 0.028), 0.006, -0.54 + i * 0.135); });
   } else if (kind === 'rug_round') {
-    addCyl(g, 0.68, 0.68, 0.025, main, 0, 0.015, 0, 36);
-    addCyl(g, 0.54, 0.54, 0.027, mat(main.color.getStyle(), 0.95), 0, 0.019, 0, 36);
+    const rugMatR = applySurface(mat(main.color.getStyle(), 0.96), 'rug');
+    addCyl(g, 0.68, 0.68, 0.022, rugMatR, 0, 0.014, 0, 36);
   } else if (kind === 'plant_fig') {
     addCyl(g, 0.22, 0.17, 0.38, mat('#3b3632', 0.8), 0, 0.19, 0, 26);
     addCyl(g, 0.235, 0.235, 0.045, mat('#4a433c', 0.78), 0, 0.385, 0, 26);
@@ -1399,7 +1612,7 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
     addSphere(g, 0.3, main, 0, 0.3, 0); addSphere(g, 0.23, main, -0.22, 0.24, 0.06);
     addSphere(g, 0.22, main, 0.2, 0.22, -0.05); addSphere(g, 0.18, mat(main.color.getStyle(), 0.82), 0.05, 0.42, 0.05);
   } else if (kind === 'vase' || kind === 'vase_floor') {
-    const glazed = new THREE.MeshStandardMaterial({ color: new THREE.Color(main.color.getStyle()), roughness: 0.28, metalness: 0.05, envMapIntensity: 1.1 });
+    const glazed = applySurface(new THREE.MeshStandardMaterial({ color: new THREE.Color(main.color.getStyle()), roughness: 0.28, metalness: 0.05, envMapIntensity: 1.1 }), 'plaster');
     if (kind === 'vase') {
       addLathe(g, [[0.001, 0], [0.085, 0], [0.11, 0.05], [0.125, 0.19], [0.11, 0.33], [0.075, 0.43], [0.055, 0.5], [0.063, 0.56], [0.075, 0.58], [0.06, 0.585], [0.048, 0.52], [0.001, 0.5]], glazed, 32);
       addCyl(g, 0.06, 0.055, 0.01, mat('#3b3228', 0.95), 0, 0.535, 0, 20);
@@ -2067,6 +2280,7 @@ function buildOpening(o, ghost = false) {
 
 /* ---------- витрины и стеллажи ---------- */
 function buildShowcase(g, kind, main, darkWood, metal, white, dark) {
+  main = woodify(main); darkWood = woodify(darkWood); metal = metalify(metal);
   const glass = glassMaterial(0.24, '#c3e0e8');
   const glassSide = glassMaterial(0.18, '#c3e0e8');
   const bottles = ['#a33a32', '#2f5d7c', '#c9a45b', '#3e6b4a', '#e3ded2', '#8d5570'];
@@ -2934,6 +3148,7 @@ function makeSignTexture(kind) {
 
 /* ---------- новые предметы: переговорная, быт, архив, кухня, санузел ---------- */
 function buildExtra(g, kind, main, darkWood, metal, white, dark) {
+  main = woodify(main); darkWood = woodify(darkWood); metal = metalify(metal);
   const chrome = mat('#c3c7cb', 0.26, 0.85);
   const steel = mat('#aeb3b8', 0.38, 0.72);
   const blackM = mat('#17191c', 0.45, 0.25);
@@ -3107,9 +3322,10 @@ function buildExtra(g, kind, main, darkWood, metal, white, dark) {
       bx(0.015, 0.3, 0.24, mat('#e8e5de', 0.85), x + 0.032, 0.15, 0);
     }
   } else if (kind === 'archive_box') {
+    const cardM = cardboxify(mat(main.color.getStyle(), 0.92));
     for (let i = 0; i < 2; i++) {
       const y = 0.155 + i * 0.32;
-      bx(0.46, 0.3, 0.34, main, 0, y, 0);
+      bx(0.46, 0.3, 0.34, cardM, 0, y, 0);
       bx(0.475, 0.035, 0.355, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.05).getStyle(), 0.86), 0, y + 0.15, 0);
       bx(0.07, 0.3, 0.345, mat('#d9c9a9', 0.88), 0, y, 0);
       bx(0.16, 0.09, 0.008, paper, 0.05, y + 0.02, 0.173);
@@ -3357,6 +3573,7 @@ function buildExtra(g, kind, main, darkWood, metal, white, dark) {
 
 /* ---------- домашние интерьеры, ванная, офисные тумбы и бренд ЮМ ---------- */
 function buildNewItems(g, kind, main, darkWood, metal, white, dark) {
+  main = woodify(main); darkWood = woodify(darkWood); metal = metalify(metal);
   const meta = OBJECT_BY_KIND[kind] || {};
   const W = meta.baseW || 0.6, L = meta.baseL || 0.6, H = meta.baseH || 0.8;
   const chrome = mat('#c3c7cb', 0.26, 0.85);
@@ -3800,38 +4017,117 @@ function buildRoof(g, kind, main, darkWood, metal, white, dark, opts = {}) {
   }
 }
 
+const BOX_LABEL_CACHE = new Map();
+function boxLabelTexture(sizeText) {
+  const key = 'lbl_' + sizeText;
+  if (BOX_LABEL_CACHE.has(key)) return BOX_LABEL_CACHE.get(key);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 160;
+  const x = c.getContext('2d');
+  x.fillStyle = '#f6f3ea'; x.fillRect(0, 0, 256, 160);
+  const rnd = _srand(sizeText.length * 31 + 7);
+  for (let i = 0; i < 12; i++) {
+    const px = rnd() * 256, py = rnd() * 160, r = 10 + rnd() * 40;
+    const g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, 'rgba(190,175,145,0.10)'); g.addColorStop(1, 'rgba(190,175,145,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+  }
+  x.strokeStyle = '#cfc7b4'; x.lineWidth = 2; x.strokeRect(3, 3, 250, 154);
+  x.fillStyle = '#1f2226'; x.font = 'bold 16px Arial, sans-serif'; x.fillText('ОТГРУЗКА · CARGO', 12, 24);
+  x.fillStyle = '#252a31'; x.font = 'bold 19px Arial, sans-serif'; x.fillText(sizeText + ' см', 12, 48);
+  x.fillStyle = '#6a6f76';
+  for (let i = 0; i < 3; i++) x.fillRect(12, 58 + i * 9, 60 + ((i * 37) % 70), 3);
+  x.fillStyle = '#15171a'; let bx = 12; const rnd2 = _srand(sizeText.length * 97 + sizeText.charCodeAt(0) * 13 + 5);
+  while (bx < 244) { const bw = 1 + Math.floor(rnd2() * 4); if (rnd2() > 0.42) x.fillRect(bx, 90, bw, 46); bx += bw + 1; }
+  x.fillStyle = '#2a2f36'; x.font = 'bold 11px Arial, sans-serif'; x.fillText('UM · UNIVERSAL MOTORS', 12, 151);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  BOX_LABEL_CACHE.set(key, t);
+  return t;
+}
+let _boxMarkTex = null;
+function boxMarkTexture() {
+  if (_boxMarkTex) return _boxMarkTex;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, 256, 256);
+  const ink = 'rgba(56,42,26,0.80)';
+  x.strokeStyle = ink; x.fillStyle = ink; x.lineWidth = 9; x.lineJoin = 'round'; x.lineCap = 'round';
+  // две стрелки вверх
+  [-40, 40].forEach(dx => {
+    x.beginPath(); x.moveTo(70 + dx, 118); x.lineTo(70 + dx, 176); x.stroke();
+    x.beginPath(); x.moveTo(46 + dx, 122); x.lineTo(70 + dx, 78); x.lineTo(94 + dx, 122); x.closePath(); x.fill();
+  });
+  // бокал (хрупкое)
+  x.lineWidth = 8;
+  x.beginPath(); x.moveTo(166, 44); x.lineTo(236, 44); x.bezierCurveTo(234, 92, 214, 108, 201, 110); x.bezierCurveTo(188, 108, 168, 92, 166, 44); x.stroke();
+  x.beginPath(); x.moveTo(201, 110); x.lineTo(201, 164); x.stroke();
+  x.beginPath(); x.moveTo(178, 170); x.lineTo(224, 170); x.stroke();
+  // зонтик (беречь от влаги)
+  x.beginPath(); x.arc(128, 214, 40, Math.PI, 0); x.closePath(); x.stroke();
+  x.beginPath(); x.moveTo(128, 214); x.lineTo(128, 246); x.arc(140, 246, 12, Math.PI, 0, true); x.stroke();
+  // надпись
+  x.fillStyle = ink; x.font = 'bold 26px Arial, sans-serif'; x.textAlign = 'center';
+  x.fillText('ВЕРХ · FRAGILE', 128, 34);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  _boxMarkTex = t; return t;
+}
 function buildWarehouse(g, kind, main, darkWood, metal, white, dark) {
   const spec = OBJECT_BY_KIND[kind] || {};
   const W = spec.baseW || 0.40, L = spec.baseL || 0.30, H = spec.baseH || 0.30;
   if (kind.includes('pallet')) {
     const board = Math.min(0.024, H * 0.16);
     const blockH = Math.max(0.02, H - board * 2);
-    const darkWoodM = mat('#a87a49', 0.86);
-    [-L / 2 + 0.05, 0, L / 2 - 0.05].forEach(z => addBoxSharp(g, W, board, 0.10, main, 0, board / 2, z));
+    const baseCol = main.color.getStyle();
+    const woodA = woodify(mat(baseCol, 0.9));
+    const woodB = woodify(mat(new THREE.Color(baseCol).offsetHSL(0, -0.02, 0.05).getStyle(), 0.9));
+    const woodC = woodify(mat(new THREE.Color(baseCol).offsetHSL(0, 0, -0.05).getStyle(), 0.9));
+    const darkWoodM = woodify(mat('#a87a49', 0.88));
+    const boardMats = [woodA, woodB, woodC];
+    // нижние доски
+    [-L / 2 + 0.05, 0, L / 2 - 0.05].forEach((z, i) => addBoxSharp(g, W, board, 0.10, boardMats[i % 3], 0, board / 2, z));
+    // шашки
     [-W / 2 + 0.08, 0, W / 2 - 0.08].forEach(x => {
       [-L / 2 + 0.087, 0, L / 2 - 0.087].forEach(z => addBoxSharp(g, 0.14, blockH, 0.11, darkWoodM, x, board + blockH / 2, z));
     });
+    // верхние доски
+    const topZ = [];
     for (let i = 0; i < 5; i++) {
-      const z = -L / 2 + 0.07 + i * (L - 0.14) / 4;
-      addBoxSharp(g, W, board, 0.135, main, 0, H - board / 2, z);
+      const z = -L / 2 + 0.07 + i * (L - 0.14) / 4; topZ.push(z);
+      addBoxSharp(g, W, board, 0.135, boardMats[(i + 1) % 3], 0, H - board / 2, z);
     }
-    [-1, 1].forEach(s => addBoxSharp(g, W * 0.96, 0.008, 0.022, mat('#6f5638', 0.85), 0, H + 0.002, s * (L / 2 - 0.10)));
+    // шляпки гвоздей
+    const nailM = mat('#8d9196', 0.42, 0.78);
+    topZ.forEach(z => [-W / 2 + 0.08, 0, W / 2 - 0.08].forEach(x => addCyl(g, 0.0055, 0.0055, 0.0024, nailM, x, H - board + 0.0012, z, 10)));
   } else {
-    const tape = mat('#e4d6b8', 0.72);
-    const ink = mat('#7a5a36', 0.82);
-    const label = mat('#f4f0e6', 0.9);
-    // perfectly straight sharp-edged cardboard box
-    addBoxSharp(g, W, H, L, main, 0, H / 2, 0);
-    // top tape along length + cross strip
-    addBoxSharp(g, Math.min(0.06, W * 0.22), 0.003, L * 0.999, tape, 0, H + 0.0015, 0);
-    addBoxSharp(g, W * 0.999, 0.003, Math.min(0.06, L * 0.22), tape, 0, H + 0.003, 0);
-    // shipping label on front (+X) and ink mark on top
-    addBoxSharp(g, 0.003, Math.min(0.16, H * 0.16), Math.min(0.25, L * 0.32), label, W / 2 + 0.0015, H * 0.62, 0);
-    addBoxSharp(g, W * 0.20, 0.003, Math.min(0.09, L * 0.16), ink, W * 0.18, H + 0.0045, L * 0.25);
-    // dark subtle cardboard edges (front vertical corners)
-    [-1, 1].forEach(sx => {
-      [-1, 1].forEach(sz => addBoxSharp(g, 0.006, H, 0.006, mat('#8a6b47', 0.9), sx * (W / 2 - 0.002), H / 2, sz * (L / 2 - 0.002)));
-    });
+    // картонная коробка: текстура гофрокартона, шов клапанов, скотч с подгибами, этикетка и маркировка
+    const boxColor = main.color.getStyle();
+    const body = new THREE.MeshStandardMaterial({ color: new THREE.Color(boxColor), roughness: 0.93, metalness: 0 });
+    cardboxify(body); body.envMapIntensity = 0.35;
+    addBoxSharp(g, W, H, L, body, 0, H / 2, 0);
+    // шов между клапанами
+    addBoxSharp(g, 0.0045, 0.0012, L - 0.001, mat('#5d452a', 0.96), 0, H + 0.0006, 0);
+    // упаковочный скотч: по верху вдоль Z + подгибы на торцы
+    const tapeW = clamp(Math.min(W, L) * 0.16, 0.02, 0.06);
+    const tapeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#c9ac74'), roughness: 0.18, metalness: 0.02, transparent: true, opacity: 0.86 });
+    tapeMat.envMapIntensity = 1.1;
+    addBoxSharp(g, tapeW, 0.0022, L + 0.0006, tapeMat, 0, H + 0.0014, 0);
+    const tabH = Math.min(H * 0.16, 0.05);
+    [-1, 1].forEach(s => addBoxSharp(g, tapeW, tabH, 0.0022, tapeMat, 0, H - tabH / 2, s * (L / 2 + 0.0011)));
+    // скобы степлера по краям скотча
+    const stapleM = mat('#9aa0a6', 0.38, 0.8);
+    [-1, 1].forEach(s => addBoxSharp(g, tapeW * 0.72, 0.0016, 0.005, stapleM, 0, H + 0.0028, s * (L / 2 - 0.024)));
+    // транспортная этикетка со штрихкодом
+    const lw = Math.min(W * 0.5, 0.24), lh = Math.min(H * 0.34, 0.15);
+    const labelTex = boxLabelTexture(`${Math.round(W * 100)}×${Math.round(L * 100)}×${Math.round(H * 100)}`);
+    const lmat = new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.88, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), lmat);
+    lab.position.set(W / 2 + 0.0012, H * 0.56, -L * 0.12); lab.rotation.y = Math.PI / 2; g.add(lab);
+    // маркировка «верх / хрупкое» на двух гранях
+    const mmat = new THREE.MeshStandardMaterial({ map: boxMarkTexture(), transparent: true, roughness: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    const ms = Math.min(H * 0.44, 0.19);
+    const mk1 = new THREE.Mesh(new THREE.PlaneGeometry(ms, ms), mmat);
+    mk1.position.set(-W * 0.2, H * 0.5, L / 2 + 0.0012); g.add(mk1);
+    const mk2 = mk1.clone();
+    mk2.position.set(-W / 2 - 0.0012, H * 0.5, -L * 0.16); mk2.rotation.y = -Math.PI / 2; g.add(mk2);
   }
 }
 function buildStructure(g, kind, main, darkWood, metal, white, dark) {
