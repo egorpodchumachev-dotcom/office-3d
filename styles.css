@@ -470,3 +470,28 @@ body.walk-active .topbar { display: none !important; }
 body.view-only #btnPreview { display: inline-flex !important; }
 body.view-only #btnPreview[hidden] { display: none !important; }
 #btnPreview.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* truck cargo HUD */
+.truck-hud {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+  z-index: 6; width: min(560px, calc(100% - 860px)); min-width: 420px;
+  background: rgba(255,253,248,.96); border: 1px solid rgba(60,50,35,.18);
+  border-radius: 14px; box-shadow: 0 10px 28px rgba(35,28,20,.16);
+  padding: 10px 14px 9px; pointer-events: none; font-size: 12px; color: #26231f;
+  backdrop-filter: blur(6px);
+}
+.truck-hud[hidden] { display: none !important; }
+.truck-hud .th-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.truck-hud .th-name { font-weight: 800; font-size: 14px; letter-spacing: .1px; }
+.truck-hud .th-dim { color: #7a7268; font-size: 11px; }
+.truck-hud .th-row { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 8px; align-items: center; margin: 4px 0; }
+.truck-hud .th-lab { color: #6d655c; font-weight: 700; font-size: 11px; }
+.truck-hud .th-bar { height: 9px; background: #e8e1d6; border-radius: 9px; overflow: hidden; }
+.truck-hud .th-bar i { display: block; height: 100%; border-radius: 9px; min-width: 2px; }
+.truck-hud .th-row b { font-weight: 700; white-space: nowrap; }
+.truck-hud .th-free { color: #2f6f45; font-weight: 700; white-space: nowrap; }
+.truck-hud .th-foot { margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(60,50,35,.16); color: #5f584f; font-size: 11px; }
+.truck-hud .th-warn { color: #b42318; font-weight: 700; }
+body.view-only .truck-hud, body.walk-active .truck-hud { display: none !important; }
+@media (max-width: 1180px) { .truck-hud { width: min(520px, calc(100% - 380px)); min-width: 360px; } }
+@media (max-width: 900px) { .truck-hud { left: 10px; right: 10px; top: 8px; transform: none; width: auto; min-width: 0; padding: 8px 10px; } .truck-hud .th-free { display: none; } }

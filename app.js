@@ -504,6 +504,13 @@ const CATALOG = [
   { id: 'hole_comm', cat: 'holes', kind: 'floorhole', group: 'Проёмы в перекрытии', name: 'Проём под коммуникации', color: '#3a3d42', radius: 0.5 },
   { id: 'hole_dumbwaiter', cat: 'holes', kind: 'floorhole', group: 'Проёмы в перекрытии', name: 'Проём под подъёмник', color: '#3a3d42', radius: 0.5 },
 
+  /* ----- готовые макеты: кузова грузовиков ----- */
+  { id: 'truck_atego', cat: 'trucks', kind: 'truck_template', truckId: 'truck_atego', group: 'Готовые кузова', name: 'Atego 818 · 42 м³', color: '#f1f2f3', radius: 2.5 },
+  { id: 'truck_isuzu', cat: 'trucks', kind: 'truck_template', truckId: 'truck_isuzu', group: 'Готовые кузова', name: 'ISUZU · 36 м³', color: '#eceef0', radius: 2.5 },
+  { id: 'truck_man', cat: 'trucks', kind: 'truck_template', truckId: 'truck_man', group: 'Готовые кузова', name: 'MAN TGL 12.250 · 45 м³', color: '#c7d2dc', radius: 2.5 },
+  { id: 'truck_sprinter_311', cat: 'trucks', kind: 'truck_template', truckId: 'truck_sprinter_311', group: 'Готовые кузова', name: 'Sprinter 311 · 14 м³', color: '#f3f4f5', radius: 2.5 },
+  { id: 'truck_sprinter_316', cat: 'trucks', kind: 'truck_template', truckId: 'truck_sprinter_316', group: 'Готовые кузова', name: 'Sprinter 316 LONG · 15 м³', color: '#dfe6ec', radius: 2.5 },
+
   /* ----- столбы и балки (несущие конструкции под потолок) ----- */
   { id: 'column_square_white', cat: 'structure', kind: 'column_square_white', group: 'Колонны', name: 'Колонна квадратная белая', color: '#ece8e0', radius: 0.17, baseW: 0.34, baseL: 0.34, baseH: 2.5 },
   { id: 'column_square_concrete', cat: 'structure', kind: 'column_square_concrete', group: 'Колонны', name: 'Колонна квадратная бетонная', color: '#9b9a94', radius: 0.21, baseW: 0.42, baseL: 0.42, baseH: 2.5 },
@@ -527,17 +534,24 @@ const CATALOG = [
   { id: 'beam_led', cat: 'structure', kind: 'beam_led', group: 'Балки', name: 'Балка-короб с подсветкой', color: '#d8d2c6', radius: 1.5, baseW: 3.0, baseL: 0.28, baseH: 0.24, ceil: true },
 ];
 
+const TRUCK_MODELS = [
+  { id: 'truck_atego', name: 'Atego 818', L: 7.01, W: 2.48, H: 2.50, vol: 42, payload: 4, pallets: 16, cabLen: 1.95, wheelR: 0.42, van: false, color: '#f1f2f3' },
+  { id: 'truck_isuzu', name: 'ISUZU', L: 6.18, W: 2.48, H: 2.40, vol: 36, payload: 4, pallets: 15, cabLen: 1.90, wheelR: 0.40, van: false, color: '#eceef0' },
+  { id: 'truck_man', name: 'MAN TGL 12.250', L: 7.45, W: 2.43, H: 2.50, vol: 45, payload: 6, pallets: 18, cabLen: 2.00, wheelR: 0.44, van: false, color: '#c7d2dc' },
+  { id: 'truck_sprinter_311', name: 'Sprinter 311', L: 4.30, W: 1.75, H: 1.90, vol: 14, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, color: '#f3f4f5' },
+  { id: 'truck_sprinter_316', name: 'Sprinter 316 LONG', L: 4.60, W: 1.75, H: 1.90, vol: 15, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, color: '#dfe6ec' }
+];
 for (const it of CATALOG) {
-  if (!['walls', 'floors', 'doors', 'windows'].includes(it.cat)) {
+  if (!['walls', 'floors', 'doors', 'windows', 'trucks'].includes(it.cat)) {
     OBJECT_META[it.kind] = { name: it.name, radius: it.radius || 0.5, color: it.color };
   }
 }
 const KIND_ALIAS = { table: 'table_rect', sofa: 'sofa2', rug: 'rug_rect' };
 const FLOOR_BY_ID = Object.fromEntries(CATALOG.filter(x => x.cat === 'floors').map(x => [x.id, x]));
-const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => !['walls', 'floors', 'doors', 'windows'].includes(x.cat)).map(x => [x.kind, x]));
+const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => !['walls', 'floors', 'doors', 'windows', 'trucks'].includes(x.cat)).map(x => [x.kind, x]));
 
 /* ---------- state ---------- */
-let state = { walls: [], floors: [], openings: [], objects: [], holes: [], nextId: 1 };
+let state = { walls: [], floors: [], openings: [], objects: [], holes: [], truck: null, nextId: 1 };
 let activeLevel = 0;
 let displayAllLevels = false;
 let viewFloorFilter = 'all';
@@ -700,6 +714,7 @@ const wallsGroup = new THREE.Group(); scene.add(wallsGroup);
 const openingsGroup = new THREE.Group(); scene.add(openingsGroup);
 let wallFadeItems = [], wallsCenter = { x: 0, z: 0 };
 const objectsGroup = new THREE.Group(); scene.add(objectsGroup);
+const truckGroup = new THREE.Group(); scene.add(truckGroup);
 
 let ghostGroup = null, openingGhost = null, wallGhost = null, wallStartMarker = null, wallHoverMarker = null, floorHover = null, selectionBox = null;
 const wallMatCache = new Map(), floorMatCache = new Map();
@@ -3723,7 +3738,7 @@ function rebuildWalls() {
   wallFadeItems = [];
   let cx = 0, cz = 0, cN = 0;
   for (const w of state.walls) {
-    if (!itemShown(w)) continue;
+    if (!itemShown(w) || w.hide) continue;
     const x1 = w.x1, z1 = w.z1, x2 = w.x2, z2 = w.z2;
     const dx = x2 - x1, dz = z2 - z1;
     const len = Math.hypot(dx, dz);
@@ -4190,6 +4205,152 @@ function rebuildObjects() {
   }
   updateSelectionVisual();
 }
+
+function truckModelFor(id) { return TRUCK_MODELS.find(x => x.id === id) || null; }
+function buildTruckVisual(spec) {
+  const g = new THREE.Group();
+  const L = spec.L, W = spec.W, H = spec.H, cabLen = spec.cabLen || 1.9;
+  const bodyMat = mat('#e6e9ec', 0.58, 0.18);
+  const cabMat = mat(spec.color || '#f1f2f3', 0.52, 0.15);
+  const darkMat = mat('#25282c', 0.78, 0.15);
+  const tire = mat('#1d1f22', 0.92, 0.02);
+  const hub = mat('#aeb4b9', 0.38, 0.6);
+  const glass = new THREE.MeshStandardMaterial({ color: 0x26343d, roughness: 0.16, metalness: 0.35, transparent: true, opacity: 0.9 });
+  const rib = mat('#cfd5da', 0.55, 0.25);
+  // chassis
+  addBox(g, L + cabLen - 0.25, 0.24, W * 0.7, darkMat, -cabLen / 2, 0.42, 0);
+  // wheels
+  const wr = spec.wheelR || 0.42, ww = spec.van ? 0.24 : 0.30;
+  const axleFront = -L / 2 - cabLen * 0.55;
+  const axleRear = spec.van ? L / 2 - 1.05 : L / 2 - 1.30;
+  const addWheel = (x, z) => {
+    const w = addCyl(g, wr, wr, ww, tire, x, wr, z, 24); w.rotation.x = Math.PI / 2;
+    const h = addCyl(g, wr * 0.48, wr * 0.48, ww + 0.015, hub, x, wr, z, 18); h.rotation.x = Math.PI / 2;
+  };
+  [-1, 1].forEach(s => { addWheel(axleFront, s * (W / 2 - 0.02)); addWheel(axleRear, s * (W / 2 - 0.02)); });
+  // cargo body panels (no roof, so cargo stays visible from above)
+  addBox(g, L, H, 0.07, bodyMat, 0, H / 2, -W / 2 - 0.035);
+  addBox(g, L, H, 0.07, bodyMat, 0, H / 2, W / 2 + 0.035);
+  addBox(g, 0.07, H, W + 0.14, bodyMat, -L / 2 - 0.035, H / 2, 0);
+  addBox(g, 0.09, H, 0.09, bodyMat, L / 2 + 0.03, H / 2, -W / 2 + 0.01);
+  addBox(g, 0.09, H, 0.09, bodyMat, L / 2 + 0.03, H / 2, W / 2 - 0.01);
+  addBox(g, 0.09, 0.1, W + 0.16, bodyMat, L / 2 + 0.03, H - 0.05, 0);
+  // side ribs + top rails + lower skirt
+  for (let x = -L / 2 + 0.45; x < L / 2 - 0.2; x += 0.72) {
+    [-1, 1].forEach(s => addBox(g, 0.045, H - 0.14, 0.025, rib, x, H / 2, s * (W / 2 + 0.075)));
+  }
+  [-1, 1].forEach(s => {
+    addBox(g, L + 0.04, 0.055, 0.05, rib, 0, H - 0.02, s * (W / 2 + 0.07));
+    addBox(g, L, 0.30, 0.07, darkMat, 0, 0.20, s * (W / 2 + 0.03));
+  });
+  addBox(g, 0.06, 0.10, W - 0.06, rib, L / 2 + 0.02, 0.32, 0);
+  // Sprinter wheel arches inside cargo
+  if (spec.arches) {
+    const archM = mat('#3a3e42', 0.85);
+    [-1, 1].forEach(s => {
+      addBox(g, 0.88, 0.28, 0.16, archM, axleRear, 0.14, s * (W / 2 - 0.08));
+      addBox(g, 0.88, 0.10, 0.24, archM, axleRear, 0.25, s * (W / 2 - 0.12));
+    });
+  }
+  // cab
+  const cabW = Math.min(W + 0.02, 2.46);
+  const cabTop = spec.van ? 2.18 : Math.max(H + 0.04, 2.36);
+  const cabBase = 0.55, cabH = cabTop - cabBase, cabX = -L / 2 - cabLen / 2;
+  addBox(g, cabLen, cabH, cabW, cabMat, cabX, cabBase + cabH / 2, 0);
+  addBox(g, cabLen * 0.86, 0.22, cabW * 0.94, cabMat, cabX - cabLen * 0.08, cabTop + 0.08, 0);
+  // windshield and side windows
+  addBox(g, 0.025, 0.66, cabW * 0.78, glass, -L / 2 - cabLen - 0.013, cabBase + cabH * 0.69, 0);
+  [-1, 1].forEach(s => addBox(g, cabLen * 0.40, 0.60, 0.025, glass, cabX - cabLen * 0.06, cabBase + cabH * 0.72, s * (cabW / 2 + 0.013)));
+  // grille, bumper, headlights, mirrors
+  addBox(g, 0.03, 0.30, cabW * 0.56, darkMat, -L / 2 - cabLen - 0.015, cabBase + 0.43, 0);
+  addBox(g, 0.12, 0.22, cabW + 0.04, darkMat, -L / 2 - cabLen + 0.02, cabBase + 0.12, 0);
+  [-1, 1].forEach(s => {
+    addBox(g, 0.035, 0.17, 0.25, mat('#f5efd6', 0.35), -L / 2 - cabLen - 0.02, cabBase + 0.40, s * (cabW / 2 - 0.26));
+    addBox(g, 0.06, 0.26, 0.11, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.16));
+    addBox(g, 0.05, 0.05, 0.22, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.07));
+  });
+  // fuel tank / frame boxes between axles
+  [-1, 1].forEach(s => addBox(g, 0.9, 0.42, 0.34, mat('#8d9499', 0.5, 0.45), -L / 2 + 0.9, 0.46, s * (W / 2 - 0.22)));
+  return g;
+}
+function rebuildTruck() {
+  disposeGroup(truckGroup);
+  if (!state.truck) return;
+  const spec = truckModelFor(state.truck.id); if (!spec) return;
+  truckGroup.visible = activeLevel === 0 || displayAllLevels;
+  const g = buildTruckVisual(spec);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  truckGroup.add(g);
+}
+function applyTruckTemplate(item) {
+  if (readOnly) return;
+  const spec = truckModelFor(item.truckId); if (!spec) return;
+  if (walkMode) exitWalk();
+  if (selectedId || selectedWallId || selectedFloorKey || selectedOpeningId) clearSelection();
+  activeLevel = 0; displayAllLevels = false; viewFloorFilter = 0;
+  currentWall = null; currentFloor = null; currentHole = null; currentOpening = null; currentObject = null;
+  state.walls = []; state.openings = []; state.objects = []; state.holes = []; state.floors = [];
+  let id = 1;
+  const bx = spec.L / 2 + WALL_T / 2, bz = spec.W / 2 + WALL_T / 2;
+  const hw = (x1, z1, x2, z2) => state.walls.push({ id: id++, x1, z1, x2, z2, color: '#dfe2e5', level: 0, hide: true });
+  hw(-bx, -bz, bx, -bz); hw(bx, -bz, bx, bz); hw(bx, bz, -bx, bz); hw(-bx, bz, -bx, -bz);
+  state.floors.push({ id: id++, x1: -spec.L / 2, z1: -spec.W / 2, x2: spec.L / 2, z2: spec.W / 2, mat: 'floor_concrete', level: 0 });
+  state.truck = { id: spec.id, name: spec.name, L: spec.L, W: spec.W, H: spec.H, vol: spec.vol, payload: spec.payload, pallets: spec.pallets };
+  state.nextId = id;
+  setTool('select');
+  rebuildAll(); record(); updateLevelButtons(); updateInspector();
+  const base = levelBaseY(0);
+  camera.position.set(8.6, 7.3, 8.4); controls.target.set(-0.3, 0.9, 0); controls.update();
+  showToast(`Кузов ${spec.name}: ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ставьте грузы из каталога`, 'ok');
+}
+function objectApproxHeight(o) {
+  const meta = OBJECT_BY_KIND[o.kind] || {};
+  const sc = o.scale ?? 1;
+  if (o.h != null) return safePosNum(o.h, 1);
+  if (meta.baseH) return meta.baseH * sc;
+  if (meta.cat === 'tables' || o.kind === 'dining_table') return 0.78 * sc;
+  if (['chair', 'chair_soft', 'chair_arm', 'chair_director', 'chair_office', 'chair_ergo', 'chair_operator', 'chair_visitor', 'chair_conf', 'armchair', 'lounge', 'pouf', 'bench'].includes(o.kind)) return 0.92 * sc;
+  if (o.kind.startsWith('sofa') || o.kind.startsWith('bed') || o.kind === 'daybed') return 0.88 * sc;
+  if (o.kind.startsWith('lamp')) return 1.65 * sc;
+  if (['archive_box', 'folders', 'doc_trays', 'doc_cabinet'].includes(o.kind)) return 0.35 * sc;
+  if (o.kind.startsWith('plant_') || o.kind === 'tree' || o.kind === 'bush') return 1.3 * sc;
+  return 0.9 * sc;
+}
+function computeTruckLoad(spec) {
+  const objs = state.objects.filter(o => levelOf(o) === 0 && o.kind !== 'floorhole');
+  const area = spec.L * spec.W, vol = spec.vol || area * spec.H;
+  let usedArea = 0, usedVol = 0, outside = 0, overHeight = 0;
+  for (const o of objs) {
+    const ex = objectExtents(o);
+    const inside = (o.x - ex.ex >= -spec.L / 2 - 0.08) && (o.x + ex.ex <= spec.L / 2 + 0.08) && (o.z - ex.ez >= -spec.W / 2 - 0.08) && (o.z + ex.ez <= spec.W / 2 + 0.08);
+    if (!inside) { outside++; continue; }
+    const h = objectApproxHeight(o);
+    const w = Math.min(spec.L, ex.ex * 2), d = Math.min(spec.W, ex.ez * 2);
+    const a = Math.min(area, w * d);
+    usedArea += a; usedVol += a * Math.min(h, spec.H);
+    if (h > spec.H + 0.03) overHeight++;
+  }
+  usedArea = Math.min(usedArea, area); usedVol = Math.min(usedVol, vol);
+  const palletsUsed = Math.min(spec.pallets, Math.ceil(usedArea / 0.96 - 1e-6));
+  return {
+    area, vol, usedArea, freeArea: Math.max(0, area - usedArea), usedVol, freeVol: Math.max(0, vol - usedVol),
+    palletsUsed, freePallets: Math.max(0, spec.pallets - palletsUsed), outside, overHeight, count: objs.length
+  };
+}
+function updateTruckHud() {
+  const el = $('truckHud'); if (!el) return;
+  if (!state.truck || activeLevel !== 0 || displayAllLevels) { el.hidden = true; return; }
+  const spec = truckModelFor(state.truck.id) || state.truck;
+  const m = computeTruckLoad(spec);
+  const pctA = m.area ? Math.min(100, Math.round(m.usedArea / m.area * 100)) : 0;
+  const pctV = m.vol ? Math.min(100, Math.round(m.usedVol / m.vol * 100)) : 0;
+  el.hidden = false;
+  el.innerHTML = `<div class="th-head"><span class="th-name">⛟ ${spec.name}</span><span class="th-dim">Кузов ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ${fmtRu(m.vol, 0)} м³ · ${String(spec.payload).replace('.', ',')} т · ${spec.pallets} паллет</span></div>
+    <div class="th-row"><span class="th-lab">Пол</span><div class="th-bar"><i style="width:${pctA}%;background:#E9001C"></i></div><b>${fmtRu(m.usedArea, 1)} / ${fmtRu(m.area, 1)} м²</b><span class="th-free">свободно ${fmtRu(m.freeArea, 1)} м²</span></div>
+    <div class="th-row"><span class="th-lab">Объём</span><div class="th-bar"><i style="width:${pctV}%;background:#2f6fa5"></i></div><b>${fmtRu(m.usedVol, 1)} / ${fmtRu(m.vol, 1)} м³</b><span class="th-free">свободно ${fmtRu(m.freeVol, 1)} м³</span></div>
+    <div class="th-foot">Паллетомест: <b>≈ ${m.palletsUsed} из ${spec.pallets}</b> · осталось <b>${m.freePallets}</b>${m.outside ? ` · <span class="th-warn">вне кузова: ${m.outside}</span>` : ''}${m.overHeight ? ` · <span class="th-warn">выше кузова: ${m.overHeight}</span>` : ''}</div>`;
+}
+
 function makeLabelSprite(text, opts = {}) {
   const c = document.createElement('canvas'); c.width = 320; c.height = 84;
   const x = c.getContext('2d');
@@ -4285,7 +4446,7 @@ function rebuildUnderlay() {
   }
 }
 function rebuildAll() {
-  rebuildWalls(); rebuildFloors(); rebuildOpenings(); rebuildObjects(); rebuildUnderlay(); rebuildDimensions();
+  rebuildWalls(); rebuildFloors(); rebuildOpenings(); rebuildObjects(); rebuildTruck(); rebuildUnderlay(); rebuildDimensions();
   updateInspector(); updateStats(); updateUndoUI();
 }
 
@@ -4325,6 +4486,9 @@ function updateSelectionVisual() {
 /* ---------- catalog ---------- */
 function iconSvg(item) {
   const c = item.color;
+  if (item.cat === 'trucks') {
+    return `<svg viewBox="0 0 64 64"><rect x="4" y="26" width="36" height="22" rx="2" fill="${c}" stroke="rgba(0,0,0,.22)"/><path d="M9 31 H35 M9 36 H35" stroke="rgba(0,0,0,.12)" stroke-width="1.6"/><path d="M40 30 H50 L57 40 V48 H40 Z" fill="#5b6a78"/><rect x="45" y="32" width="9" height="8" rx="1.5" fill="rgba(170,215,232,.7)"/><circle cx="17" cy="49" r="5.5" fill="#22262b"/><circle cx="48" cy="49" r="5.5" fill="#22262b"/><circle cx="17" cy="49" r="2" fill="#b9bdc2"/><circle cx="48" cy="49" r="2" fill="#b9bdc2"/></svg>`;
+  }
   if (item.cat === 'holes') {
     return `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" fill="#ddd6cb" stroke="rgba(0,0,0,.15)"/><rect x="20" y="23" width="24" height="18" fill="#3a3d42" stroke="#E9001C" stroke-width="2.5" stroke-dasharray="5 3"/><path d="M20 23 L44 41 M44 23 L20 41" stroke="rgba(255,255,255,.45)" stroke-width="2"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
   }
@@ -4527,6 +4691,7 @@ const CATALOG_SECTIONS = [
   { cat: 'chairs',    label: 'Стулья и кресла', icon: '♟', desc: '16: офисные кресла, переговорные, стулья, пуфы' },
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
   { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины, архив, ресепшн' },
+  { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '5 готовых кузовов: Atego, ISUZU, MAN, Sprinter 311 и 316' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
   { cat: 'equipment', label: 'Техника и быт', icon: '▣', desc: 'Оргтехника, переговорная техника, бытовая техника, безопасность' },
   { cat: 'home',      label: 'Кухня и санузел', icon: '⌂', desc: 'Гарнитур с мойкой, обеденный стол, холодильник, санузел' },
@@ -4545,6 +4710,7 @@ const CATALOG_HINTS = {
   chairs: 'Офисные кресла руководителя, сотрудника, эргономичное, оператора, посетителя, а также стулья, кресла и пуфы.',
   soft: 'Диваны, кресла-кровати и кровати: односпальные, двуспальные, king-size, с ящиками, балдахином и круглые.',
   storage: 'Шкафы, комоды, стеллажи, витрины, картотеки и офисные тумбы: подкатные, под принтер, приставные и для документов.',
+  trucks: 'Выберите кузов — он загрузится как готовая комната: кабина декоративная, внутрь кузова ставьте грузы из каталога. Сверху видно, сколько площади, объёма и паллетомест занято и сколько осталось.',
   transport: 'Мотоциклы, квадроциклы, снегоходы и багги. Ширину и длину можно задать в метрах и сантиметрах.',
   equipment: 'Оргтехника, переговорная техника, бытовая техника, гаджеты, безопасность и уборка. Настольные предметы сами встают на стол; настенные — кликом по стене.',
   home: 'Кухня, ванная и гостиная: гарнитур, остров, плита, холодильник, ванна, душевая, раковина, унитаз, камин и консоль. Настенные — кликом по стене.',
@@ -4601,6 +4767,7 @@ function renderCatalog() {
     const active = (item.cat === 'walls' && tool === 'wall' && currentWall && currentWall.id === item.id)
       || (item.cat === 'floors' && tool === 'floor' && currentFloor && currentFloor.id === item.id)
       || (item.cat === 'holes' && tool === 'floorHole' && currentHole && currentHole.id === item.id)
+      || (item.cat === 'trucks' && state.truck && state.truck.id === item.truckId && activeLevel === 0)
       || (isOpening && tool === 'opening' && currentOpening && currentOpening.id === item.id)
       || (!isOpening && item.cat !== 'walls' && item.cat !== 'floors' && tool === 'place' && currentObject && currentObject.catalogId === item.id);
     const sub = item.group || (item.cat === 'walls' ? 'Стены' : item.cat === 'floors' ? 'Полы' : 'Предмет');
@@ -4622,6 +4789,7 @@ function chooseCatalog(id) {
     const f = state.floors.find(x => x.id === selectedFloorKey);
     if (f) { f.mat = item.id; currentFloor = item; rebuildFloors(); updateSelectionVisual(); updateInspector(); record(); renderCatalog(); showToast('Пол: ' + item.name); return; }
   }
+  if (item.cat === 'trucks') { applyTruckTemplate(item); renderCatalog(); closeMobilePanels(); return; }
   if (selectedId || selectedWallId || selectedFloorKey || selectedOpeningId) clearSelection();
   if (item.cat === 'walls') {
     currentWall = item; setTool('wall'); showToast('Стена: ' + item.name + '. Кликните начало и конец стены.');
@@ -5071,7 +5239,7 @@ function syncToolButtons() {
   const labels = {
     select: 'Выбор · кликните объект или пустое место',
     wall: wallStart ? 'Стена · задайте длину или кликните конец' : 'Стена · кликните начало стены',
-    floor: 'Пол · ' + currentFloor.name + ' · протяните мышь по площади пола',
+    floor: 'Пол · ' + (currentFloor ? currentFloor.name : 'выберите покрытие') + ' · протяните мышь по площади пола',
     floorHole: 'Проём в полу · протяните мышь по диагонали',
     place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · коснитесь клетки' : 'Объект · выберите в каталоге'),
     eyedropper: 'Пипетка · кликните объект, чтобы скопировать тип и цвет',
@@ -5556,13 +5724,14 @@ function syncInspectorButtons() {
 
 /* ---------- history ---------- */
 function snapshot() {
-  return JSON.stringify({ walls: state.walls, floors: state.floors, openings: state.openings, objects: state.objects, holes: state.holes || [], activeLevel, nextId: state.nextId });
+  return JSON.stringify({ walls: state.walls, floors: state.floors, openings: state.openings, objects: state.objects, holes: state.holes || [], truck: state.truck || null, activeLevel, nextId: state.nextId });
 }
 function setStateFromData(data) {
   state.walls = Array.isArray(data.walls) ? data.walls : [];
   state.floors = Array.isArray(data.floors) ? data.floors : [];
   state.openings = Array.isArray(data.openings) ? data.openings : [];
   state.holes = Array.isArray(data.holes) ? data.holes : [];
+  state.truck = data.truck && typeof data.truck === 'object' ? data.truck : null;
   state.objects = (Array.isArray(data.objects) ? data.objects : []).map(o => {
     const x = Number.isFinite(Number(o.x)) ? Number(o.x) : cellCenter(o.cx ?? 25);
     const z = Number.isFinite(Number(o.z)) ? Number(o.z) : cellCenter(o.cz ?? 25);
@@ -5700,6 +5869,7 @@ function clearPlot() {
   state.floors = state.floors.filter(f => levelOf(f) !== lvl);
   state.objects = state.objects.filter(o => levelOf(o) !== lvl);
   state.holes = (state.holes || []).filter(h => levelOf(h) !== lvl);
+  if (lvl === 0) state.truck = null;
   selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; wallStart = null; clearWallHelpers();
   rebuildAll(); record(); updateInspector();
   showToast(`Этаж ${lvl + 1} очищен`);
@@ -5763,6 +5933,7 @@ function computeRoomMetrics(level = activeLevel) {
 }
 function fmtRu(n, digits = 1) { return Number(n || 0).toFixed(digits).replace('.', ','); }
 function updateStats() {
+  updateTruckHud();
   const onLvl = (x) => displayAllLevels || levelOf(x) === activeLevel;
   const floors = state.floors.filter(onLvl);
   let floorArea = floors.reduce((s, f) => s + Math.max(0, Math.abs((f.x2 - f.x1) * (f.z2 - f.z1))), 0);
@@ -5776,6 +5947,13 @@ function updateStats() {
   if (displayAllLevels) { const a = computeRoomMetrics(0), b = computeRoomMetrics(1); rm = { area: a.area + b.area, perimeter: a.perimeter + b.perimeter }; }
   else rm = computeRoomMetrics(activeLevel);
   const el = $('roomMetrics');
+  if (state.truck && activeLevel === 0 && !displayAllLevels) {
+    const spec = truckModelFor(state.truck.id) || state.truck;
+    const tm = computeTruckLoad(spec);
+    $('inspectorStats').textContent = `${lvlLabel} · Кузов ${spec.name} · ${fmtRu(spec.L, 2)}×${fmtRu(spec.W, 2)}×${fmtRu(spec.H, 2)} м · свободно ${fmtRu(tm.freeArea, 1)} м²`;
+    if (el) el.innerHTML = `Кузов ${spec.name} · Площадь: <b>${fmtRu(tm.area, 1)} м²</b> · Свободно: <b>${fmtRu(tm.freeArea, 1)} м²</b> · Объём: <b>${fmtRu(tm.freeVol, 1)} / ${fmtRu(tm.vol, 1)} м³</b>`;
+    return;
+  }
   if (el) el.innerHTML = `${lvlLabel} · Площадь: <b>${fmtRu(rm.area, 1)} м²</b> · Периметр: <b>${fmtRu(rm.perimeter, 1)} м</b>`;
 }
 function showToast(msg, type = '') {
@@ -6195,6 +6373,7 @@ function newBlankProject() {
   const d = demoState();
   d.objects = []; d.openings = [];
   d.nextId = Math.max(1, ...d.walls.map(w => w.id), ...d.floors.map(f => f.id)) + 1;
+  d.truck = null;
   d.floors = d.floors.map(f => ({ ...f, level: 0 }));
   d.walls = d.walls.map(w => ({ ...w, level: 0 }));
   displayAllLevels = false;
