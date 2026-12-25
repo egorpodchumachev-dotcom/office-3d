@@ -521,21 +521,36 @@ const CATALOG = [
   /* ----- склад: паллеты и коробки ----- */
   { id: 'wh_pallet_euro', cat: 'warehouse', kind: 'wh_pallet_euro', group: 'Паллеты', name: 'Европаллет 1200×800', color: '#b98a55', radius: 0.6, baseW: 1.2, baseL: 0.8, baseH: 0.144 },
   { id: 'wh_pallet_us', cat: 'warehouse', kind: 'wh_pallet_us', group: 'Паллеты', name: 'Американский паллет 48×40"', color: '#c19a67', radius: 0.61, baseW: 1.219, baseL: 1.016, baseH: 0.14 },
-  { id: 'wh_box_small', cat: 'warehouse', kind: 'wh_box_small', group: 'Коробки', name: 'Коробка 30×30×30', color: '#c89a63', radius: 0.15, baseW: 0.3, baseL: 0.3, baseH: 0.3 },
-  { id: 'wh_box_tall', cat: 'warehouse', kind: 'wh_box_tall', group: 'Коробки', name: 'Коробка 20×20×20', color: '#c3915c', radius: 0.1, baseW: 0.2, baseL: 0.2, baseH: 0.2 },
-  { id: 'wh_box_med', cat: 'warehouse', kind: 'wh_box_med', group: 'Коробки', name: 'Коробка 40×40×40', color: '#c89a63', radius: 0.2, baseW: 0.4, baseL: 0.4, baseH: 0.4 },
-  { id: 'wh_box_flat', cat: 'warehouse', kind: 'wh_box_flat', group: 'Коробки', name: 'Коробка 50×50×50', color: '#c9a06c', radius: 0.25, baseW: 0.5, baseL: 0.5, baseH: 0.5 },
-  { id: 'wh_box_med_tall', cat: 'warehouse', kind: 'wh_box_med_tall', group: 'Коробки', name: 'Коробка 35×35×35', color: '#bd8b55', radius: 0.17, baseW: 0.35, baseL: 0.35, baseH: 0.35 },
-  { id: 'wh_box_big', cat: 'warehouse', kind: 'wh_box_big', group: 'Коробки', name: 'Коробка 60×60×60', color: '#c89a63', radius: 0.3, baseW: 0.6, baseL: 0.6, baseH: 0.6 },
-  { id: 'wh_box_big_flat', cat: 'warehouse', kind: 'wh_box_big_flat', group: 'Коробки', name: 'Коробка 70×70×70', color: '#c79b66', radius: 0.35, baseW: 0.7, baseL: 0.7, baseH: 0.7 },
-  { id: 'wh_box_big_tall', cat: 'warehouse', kind: 'wh_box_big_tall', group: 'Коробки', name: 'Коробка 80×80×80', color: '#b98550', radius: 0.4, baseW: 0.8, baseL: 0.8, baseH: 0.8 },
-  { id: 'wh_box_square', cat: 'warehouse', kind: 'wh_box_square', group: 'Коробки', name: 'Коробка 45×45×45', color: '#c69862', radius: 0.23, baseW: 0.45, baseL: 0.45, baseH: 0.45 },
-  { id: 'wh_box_narrow', cat: 'warehouse', kind: 'wh_box_narrow', group: 'Коробки', name: 'Коробка 25×25×25', color: '#cb9e68', radius: 0.12, baseW: 0.25, baseL: 0.25, baseH: 0.25 },
-  { id: 'wh_box_long', cat: 'warehouse', kind: 'wh_box_long', group: 'Коробки', name: 'Коробка 100×100×100', color: '#c3915c', radius: 0.5, baseW: 1.0, baseL: 1.0, baseH: 1.0 },
-  { id: 'wh_box_wide', cat: 'warehouse', kind: 'wh_box_wide', group: 'Коробки', name: 'Коробка 90×90×90', color: '#c89a63', radius: 0.45, baseW: 0.9, baseL: 0.9, baseH: 0.9 },
-  { id: 'wh_box_xl', cat: 'warehouse', kind: 'wh_box_xl', group: 'Коробки', name: 'Коробка 110×110×110', color: '#bd8b55', radius: 0.55, baseW: 1.1, baseL: 1.1, baseH: 1.1 },
-  { id: 'wh_box_archive', cat: 'warehouse', kind: 'wh_box_archive', group: 'Коробки', name: 'Коробка 55×55×55', color: '#d0b58c', radius: 0.28, baseW: 0.55, baseL: 0.55, baseH: 0.55 },
-  { id: 'wh_box_postal', cat: 'warehouse', kind: 'wh_box_postal', group: 'Коробки', name: 'Коробка 10×10×10', color: '#d8c19d', radius: 0.05, baseW: 0.1, baseL: 0.1, baseH: 0.1 },
+  { id: 'wh_box_small', cat: 'warehouse', kind: 'wh_box_small', group: 'Квадратные коробки', name: 'Коробка 30×30×30', color: '#c89a63', radius: 0.15, baseW: 0.3, baseL: 0.3, baseH: 0.3 },
+  { id: 'wh_box_tall', cat: 'warehouse', kind: 'wh_box_tall', group: 'Квадратные коробки', name: 'Коробка 20×20×20', color: '#c3915c', radius: 0.1, baseW: 0.2, baseL: 0.2, baseH: 0.2 },
+  { id: 'wh_box_med', cat: 'warehouse', kind: 'wh_box_med', group: 'Квадратные коробки', name: 'Коробка 40×40×40', color: '#c89a63', radius: 0.2, baseW: 0.4, baseL: 0.4, baseH: 0.4 },
+  { id: 'wh_box_flat', cat: 'warehouse', kind: 'wh_box_flat', group: 'Квадратные коробки', name: 'Коробка 50×50×50', color: '#c9a06c', radius: 0.25, baseW: 0.5, baseL: 0.5, baseH: 0.5 },
+  { id: 'wh_box_med_tall', cat: 'warehouse', kind: 'wh_box_med_tall', group: 'Квадратные коробки', name: 'Коробка 35×35×35', color: '#bd8b55', radius: 0.17, baseW: 0.35, baseL: 0.35, baseH: 0.35 },
+  { id: 'wh_box_big', cat: 'warehouse', kind: 'wh_box_big', group: 'Квадратные коробки', name: 'Коробка 60×60×60', color: '#c89a63', radius: 0.3, baseW: 0.6, baseL: 0.6, baseH: 0.6 },
+  { id: 'wh_box_big_flat', cat: 'warehouse', kind: 'wh_box_big_flat', group: 'Квадратные коробки', name: 'Коробка 70×70×70', color: '#c79b66', radius: 0.35, baseW: 0.7, baseL: 0.7, baseH: 0.7 },
+  { id: 'wh_box_big_tall', cat: 'warehouse', kind: 'wh_box_big_tall', group: 'Квадратные коробки', name: 'Коробка 80×80×80', color: '#b98550', radius: 0.4, baseW: 0.8, baseL: 0.8, baseH: 0.8 },
+  { id: 'wh_box_square', cat: 'warehouse', kind: 'wh_box_square', group: 'Квадратные коробки', name: 'Коробка 45×45×45', color: '#c69862', radius: 0.23, baseW: 0.45, baseL: 0.45, baseH: 0.45 },
+  { id: 'wh_box_narrow', cat: 'warehouse', kind: 'wh_box_narrow', group: 'Квадратные коробки', name: 'Коробка 25×25×25', color: '#cb9e68', radius: 0.12, baseW: 0.25, baseL: 0.25, baseH: 0.25 },
+  { id: 'wh_box_long', cat: 'warehouse', kind: 'wh_box_long', group: 'Квадратные коробки', name: 'Коробка 100×100×100', color: '#c3915c', radius: 0.5, baseW: 1.0, baseL: 1.0, baseH: 1.0 },
+  { id: 'wh_box_wide', cat: 'warehouse', kind: 'wh_box_wide', group: 'Квадратные коробки', name: 'Коробка 90×90×90', color: '#c89a63', radius: 0.45, baseW: 0.9, baseL: 0.9, baseH: 0.9 },
+  { id: 'wh_box_xl', cat: 'warehouse', kind: 'wh_box_xl', group: 'Квадратные коробки', name: 'Коробка 110×110×110', color: '#bd8b55', radius: 0.55, baseW: 1.1, baseL: 1.1, baseH: 1.1 },
+  { id: 'wh_box_archive', cat: 'warehouse', kind: 'wh_box_archive', group: 'Квадратные коробки', name: 'Коробка 55×55×55', color: '#d0b58c', radius: 0.28, baseW: 0.55, baseL: 0.55, baseH: 0.55 },
+  { id: 'wh_box_postal', cat: 'warehouse', kind: 'wh_box_postal', group: 'Квадратные коробки', name: 'Коробка 10×10×10', color: '#d8c19d', radius: 0.05, baseW: 0.1, baseL: 0.1, baseH: 0.1 },
+  { id: 'wh_rbox_01', cat: 'warehouse', kind: 'wh_rbox_01', group: 'Прямоугольные коробки', name: 'Коробка 20×15×10', color: '#c89a63', radius: 0.1, baseW: 0.2, baseL: 0.15, baseH: 0.1 },
+  { id: 'wh_rbox_02', cat: 'warehouse', kind: 'wh_rbox_02', group: 'Прямоугольные коробки', name: 'Коробка 25×20×15', color: '#c3915c', radius: 0.12, baseW: 0.25, baseL: 0.2, baseH: 0.15 },
+  { id: 'wh_rbox_03', cat: 'warehouse', kind: 'wh_rbox_03', group: 'Прямоугольные коробки', name: 'Коробка 30×20×20', color: '#c9a06c', radius: 0.15, baseW: 0.3, baseL: 0.2, baseH: 0.2 },
+  { id: 'wh_rbox_04', cat: 'warehouse', kind: 'wh_rbox_04', group: 'Прямоугольные коробки', name: 'Коробка 30×25×25', color: '#bd8b55', radius: 0.15, baseW: 0.3, baseL: 0.25, baseH: 0.25 },
+  { id: 'wh_rbox_05', cat: 'warehouse', kind: 'wh_rbox_05', group: 'Прямоугольные коробки', name: 'Коробка 35×25×20', color: '#c89a63', radius: 0.17, baseW: 0.35, baseL: 0.25, baseH: 0.2 },
+  { id: 'wh_rbox_06', cat: 'warehouse', kind: 'wh_rbox_06', group: 'Прямоугольные коробки', name: 'Коробка 40×30×25', color: '#c79b66', radius: 0.2, baseW: 0.4, baseL: 0.3, baseH: 0.25 },
+  { id: 'wh_rbox_07', cat: 'warehouse', kind: 'wh_rbox_07', group: 'Прямоугольные коробки', name: 'Коробка 40×30×40', color: '#b98550', radius: 0.2, baseW: 0.4, baseL: 0.3, baseH: 0.4 },
+  { id: 'wh_rbox_08', cat: 'warehouse', kind: 'wh_rbox_08', group: 'Прямоугольные коробки', name: 'Коробка 50×30×30', color: '#c69862', radius: 0.25, baseW: 0.5, baseL: 0.3, baseH: 0.3 },
+  { id: 'wh_rbox_09', cat: 'warehouse', kind: 'wh_rbox_09', group: 'Прямоугольные коробки', name: 'Коробка 50×40×30', color: '#cb9e68', radius: 0.25, baseW: 0.5, baseL: 0.4, baseH: 0.3 },
+  { id: 'wh_rbox_10', cat: 'warehouse', kind: 'wh_rbox_10', group: 'Прямоугольные коробки', name: 'Коробка 50×40×40', color: '#c3915c', radius: 0.25, baseW: 0.5, baseL: 0.4, baseH: 0.4 },
+  { id: 'wh_rbox_11', cat: 'warehouse', kind: 'wh_rbox_11', group: 'Прямоугольные коробки', name: 'Коробка 60×40×30', color: '#c89a63', radius: 0.3, baseW: 0.6, baseL: 0.4, baseH: 0.3 },
+  { id: 'wh_rbox_12', cat: 'warehouse', kind: 'wh_rbox_12', group: 'Прямоугольные коробки', name: 'Коробка 60×40×40', color: '#bd8b55', radius: 0.3, baseW: 0.6, baseL: 0.4, baseH: 0.4 },
+  { id: 'wh_rbox_13', cat: 'warehouse', kind: 'wh_rbox_13', group: 'Прямоугольные коробки', name: 'Коробка 70×50×40', color: '#c79b66', radius: 0.35, baseW: 0.7, baseL: 0.5, baseH: 0.4 },
+  { id: 'wh_rbox_14', cat: 'warehouse', kind: 'wh_rbox_14', group: 'Прямоугольные коробки', name: 'Коробка 80×50×40', color: '#b98550', radius: 0.4, baseW: 0.8, baseL: 0.5, baseH: 0.4 },
+  { id: 'wh_rbox_15', cat: 'warehouse', kind: 'wh_rbox_15', group: 'Прямоугольные коробки', name: 'Коробка 100×60×50', color: '#c69862', radius: 0.5, baseW: 1.0, baseL: 0.6, baseH: 0.5 },
 
   /* ----- столбы и балки (несущие конструкции под потолок) ----- */
   { id: 'column_square_white', cat: 'structure', kind: 'column_square_white', group: 'Колонны', name: 'Колонна квадратная белая', color: '#ece8e0', radius: 0.17, baseW: 0.34, baseL: 0.34, baseH: 2.5 },
@@ -852,6 +867,10 @@ function addBox(g, w, h, d, material, x, y, z) {
   const r = Math.min(w, h, d) * 0.3;
   const geo = r > 0.006 ? new RoundedBoxGeometry(w, h, d, 3, Math.min(r, Math.min(w, h, d) * 0.46)) : new THREE.BoxGeometry(w, h, d);
   const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+}
+function addBoxSharp(g, w, h, d, material, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
 }
 function addCyl(g, rt, rb, h, material, x, y, z, seg = 28) {
@@ -3711,23 +3730,31 @@ function buildWarehouse(g, kind, main, darkWood, metal, white, dark) {
     const board = Math.min(0.024, H * 0.16);
     const blockH = Math.max(0.02, H - board * 2);
     const darkWoodM = mat('#a87a49', 0.86);
-    [-L / 2 + 0.06, 0, L / 2 - 0.06].forEach(z => addBox(g, W, board, 0.10, main, 0, board / 2, z));
+    [-L / 2 + 0.05, 0, L / 2 - 0.05].forEach(z => addBoxSharp(g, W, board, 0.10, main, 0, board / 2, z));
     [-W / 2 + 0.08, 0, W / 2 - 0.08].forEach(x => {
-      [-L / 2 + 0.087, 0, L / 2 - 0.087].forEach(z => addBox(g, 0.14, blockH, 0.11, darkWoodM, x, board + blockH / 2, z));
+      [-L / 2 + 0.087, 0, L / 2 - 0.087].forEach(z => addBoxSharp(g, 0.14, blockH, 0.11, darkWoodM, x, board + blockH / 2, z));
     });
     for (let i = 0; i < 5; i++) {
       const z = -L / 2 + 0.07 + i * (L - 0.14) / 4;
-      addBox(g, W, board, 0.135, main, 0, H - board / 2, z);
+      addBoxSharp(g, W, board, 0.135, main, 0, H - board / 2, z);
     }
-    [-1, 1].forEach(s => addBox(g, W * 0.96, 0.008, 0.022, mat('#6f5638', 0.85), 0, H + 0.002, s * (L / 2 - 0.10)));
+    [-1, 1].forEach(s => addBoxSharp(g, W * 0.96, 0.008, 0.022, mat('#6f5638', 0.85), 0, H + 0.002, s * (L / 2 - 0.10)));
   } else {
-    const tape = mat('#d8c39a', 0.72);
+    const tape = mat('#e4d6b8', 0.72);
     const ink = mat('#7a5a36', 0.82);
     const label = mat('#f4f0e6', 0.9);
-    addBox(g, W, H, L, main, 0, H / 2, 0);
-    addBox(g, W * 0.99, 0.004, Math.min(0.06, L * 0.22), tape, 0, H + 0.002, 0);
-    addBox(g, 0.004, Math.min(0.16, H * 0.16), Math.min(0.25, L * 0.32), label, W / 2 + 0.003, H * 0.62, 0);
-    addBox(g, W * 0.20, 0.004, Math.min(0.09, L * 0.16), ink, W * 0.18, H + 0.004, 0);
+    // perfectly straight sharp-edged cardboard box
+    addBoxSharp(g, W, H, L, main, 0, H / 2, 0);
+    // top tape along length + cross strip
+    addBoxSharp(g, Math.min(0.06, W * 0.22), 0.003, L * 0.999, tape, 0, H + 0.0015, 0);
+    addBoxSharp(g, W * 0.999, 0.003, Math.min(0.06, L * 0.22), tape, 0, H + 0.003, 0);
+    // shipping label on front (+X) and ink mark on top
+    addBoxSharp(g, 0.003, Math.min(0.16, H * 0.16), Math.min(0.25, L * 0.32), label, W / 2 + 0.0015, H * 0.62, 0);
+    addBoxSharp(g, W * 0.20, 0.003, Math.min(0.09, L * 0.16), ink, W * 0.18, H + 0.0045, L * 0.25);
+    // dark subtle cardboard edges (front vertical corners)
+    [-1, 1].forEach(sx => {
+      [-1, 1].forEach(sz => addBoxSharp(g, 0.006, H, 0.006, mat('#8a6b47', 0.9), sx * (W / 2 - 0.002), H / 2, sz * (L / 2 - 0.002)));
+    });
   }
 }
 function buildStructure(g, kind, main, darkWood, metal, white, dark) {
@@ -4984,7 +5011,7 @@ const CATALOG_SECTIONS = [
   { cat: 'chairs',    label: 'Стулья и кресла', icon: '♟', desc: '16: офисные кресла, переговорные, стулья, пуфы' },
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
   { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины, архив, ресепшн' },
-  { cat: 'warehouse', label: 'Склад', icon: '▩', desc: 'Европаллет, американский паллет и 15 квадратных коробок — размеры редактируются' },
+  { cat: 'warehouse', label: 'Склад', icon: '▩', desc: 'Европаллет, американский паллет, 15 квадратных и 15 прямоугольных коробок с ровными гранями — размеры редактируются' },
   { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '12 кузовов: фургоны, тент, рефрижератор, изотермический, открытый борт, трал, контейнер' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
   { cat: 'equipment', label: 'Техника и быт', icon: '▣', desc: 'Оргтехника, переговорная техника, бытовая техника, безопасность' },
