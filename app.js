@@ -4101,8 +4101,8 @@ function isElevKind(kind) { const m = OBJECT_BY_KIND[kind]; return !!(m && m.ele
 function objectBaseY(o) {
   const base = levelBaseY(o.level);
   if (isCeilingKind(o.kind)) return base + WALL_H;
-  if (isElevKind(o.kind)) return base + clamp(o.y || 0, 0, WALL_H - 0.08);
-  return base;
+  if (isElevKind(o.kind)) return base + clamp(Number(o.y) || 0, 0, WALL_H - 0.08);
+  return base + clamp(Number(o.y) || 0, 0, WALL_H);
 }
 function findTableTopAt(x, z, ignoreId = null) {
   let best = null;
@@ -4225,7 +4225,8 @@ function currentTruckSpec() {
   return { ...base, L, W, H, vol: t.vol || Math.round(L * W * H * 100) / 100, pallets: t.pallets || base.pallets, payload: t.payload != null ? t.payload : base.payload };
 }
 function buildTruckVisual(spec) {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.userData.truckPart = 'body';
+  const cabG = new THREE.Group(); cabG.userData.truckPart = 'cab'; g.add(cabG);
   const L = spec.L, W = spec.W, H = spec.H, cabLen = spec.cabLen || 1.9;
   const bodyMat = mat('#e6e9ec', 0.58, 0.18);
   const cabMat = mat(spec.color || '#f1f2f3', 0.52, 0.15);
@@ -4235,16 +4236,16 @@ function buildTruckVisual(spec) {
   const glass = new THREE.MeshStandardMaterial({ color: 0x26343d, roughness: 0.16, metalness: 0.35, transparent: true, opacity: 0.9 });
   const rib = mat('#cfd5da', 0.55, 0.25);
   // chassis only under the cab — keep the cargo floor clean
-  addBox(g, cabLen + 0.10, 0.24, Math.min(W * 0.72, 1.9), darkMat, -L / 2 - cabLen / 2 - 0.08, 0.42, 0);
+  addBox(cabG, cabLen + 0.10, 0.24, Math.min(W * 0.72, 1.9), darkMat, -L / 2 - cabLen / 2 - 0.08, 0.42, 0);
   // wheels
   const wr = spec.wheelR || 0.42, ww = spec.van ? 0.24 : 0.30;
   const axleFront = -L / 2 - cabLen * 0.55;
   const axleRear = spec.van ? L / 2 - 1.05 : L / 2 - 1.30;
-  const addWheel = (x, z) => {
-    const w = addCyl(g, wr, wr, ww, tire, x, wr, z, 24); w.rotation.x = Math.PI / 2;
-    const h = addCyl(g, wr * 0.48, wr * 0.48, ww + 0.015, hub, x, wr, z, 18); h.rotation.x = Math.PI / 2;
+  const addWheel = (parent, x, z) => {
+    const w = addCyl(parent, wr, wr, ww, tire, x, wr, z, 24); w.rotation.x = Math.PI / 2;
+    const h = addCyl(parent, wr * 0.48, wr * 0.48, ww + 0.015, hub, x, wr, z, 18); h.rotation.x = Math.PI / 2;
   };
-  [-1, 1].forEach(s => { addWheel(axleFront, s * (W / 2 + ww / 2 + 0.01)); addWheel(axleRear, s * (W / 2 + ww / 2 + 0.01)); });
+  [-1, 1].forEach(s => { addWheel(cabG, axleFront, s * (W / 2 + ww / 2 + 0.01)); addWheel(g, axleRear, s * (W / 2 + ww / 2 + 0.01)); });
   // cargo body panels (no roof, so cargo stays visible from above)
   addBox(g, L, H, 0.07, bodyMat, 0, H / 2, -W / 2 - 0.035);
   addBox(g, L, H, 0.07, bodyMat, 0, H / 2, W / 2 + 0.035);
@@ -4272,18 +4273,18 @@ function buildTruckVisual(spec) {
   const cabW = Math.min(W + 0.02, 2.46);
   const cabTop = spec.van ? 2.18 : Math.min(2.65, Math.max(H + 0.04, 2.2));
   const cabBase = 0.55, cabH = cabTop - cabBase, cabX = -L / 2 - cabLen / 2;
-  addBox(g, cabLen, cabH, cabW, cabMat, cabX, cabBase + cabH / 2, 0);
-  addBox(g, cabLen * 0.86, 0.22, cabW * 0.94, cabMat, cabX - cabLen * 0.08, cabTop + 0.08, 0);
+  addBox(cabG, cabLen, cabH, cabW, cabMat, cabX, cabBase + cabH / 2, 0);
+  addBox(cabG, cabLen * 0.86, 0.22, cabW * 0.94, cabMat, cabX - cabLen * 0.08, cabTop + 0.08, 0);
   // windshield and side windows
-  addBox(g, 0.025, 0.66, cabW * 0.78, glass, -L / 2 - cabLen - 0.013, cabBase + cabH * 0.69, 0);
-  [-1, 1].forEach(s => addBox(g, cabLen * 0.40, 0.60, 0.025, glass, cabX - cabLen * 0.06, cabBase + cabH * 0.72, s * (cabW / 2 + 0.013)));
+  addBox(cabG, 0.025, 0.66, cabW * 0.78, glass, -L / 2 - cabLen - 0.013, cabBase + cabH * 0.69, 0);
+  [-1, 1].forEach(s => addBox(cabG, cabLen * 0.40, 0.60, 0.025, glass, cabX - cabLen * 0.06, cabBase + cabH * 0.72, s * (cabW / 2 + 0.013)));
   // grille, bumper, headlights, mirrors
-  addBox(g, 0.03, 0.30, cabW * 0.56, darkMat, -L / 2 - cabLen - 0.015, cabBase + 0.43, 0);
-  addBox(g, 0.12, 0.22, cabW + 0.04, darkMat, -L / 2 - cabLen + 0.02, cabBase + 0.12, 0);
+  addBox(cabG, 0.03, 0.30, cabW * 0.56, darkMat, -L / 2 - cabLen - 0.015, cabBase + 0.43, 0);
+  addBox(cabG, 0.12, 0.22, cabW + 0.04, darkMat, -L / 2 - cabLen + 0.02, cabBase + 0.12, 0);
   [-1, 1].forEach(s => {
-    addBox(g, 0.035, 0.17, 0.25, mat('#f5efd6', 0.35), -L / 2 - cabLen - 0.02, cabBase + 0.40, s * (cabW / 2 - 0.26));
-    addBox(g, 0.06, 0.26, 0.11, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.16));
-    addBox(g, 0.05, 0.05, 0.22, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.07));
+    addBox(cabG, 0.035, 0.17, 0.25, mat('#f5efd6', 0.35), -L / 2 - cabLen - 0.02, cabBase + 0.40, s * (cabW / 2 - 0.26));
+    addBox(cabG, 0.06, 0.26, 0.11, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.16));
+    addBox(cabG, 0.05, 0.05, 0.22, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.07));
   });
   return g;
 }
@@ -4368,10 +4369,12 @@ function computeTruckLoad(spec) {
     const inside = (o.x - ex.ex >= -spec.L / 2 - 0.08) && (o.x + ex.ex <= spec.L / 2 + 0.08) && (o.z - ex.ez >= -spec.W / 2 - 0.08) && (o.z + ex.ez <= spec.W / 2 + 0.08);
     if (!inside) { outside++; continue; }
     const h = objectApproxHeight(o);
+    const baseY = clamp(Number(o.y) || 0, 0, spec.H);
     const w = Math.min(spec.L, ex.ex * 2), d = Math.min(spec.W, ex.ez * 2);
     const a = Math.min(area, w * d);
-    usedArea += a; usedVol += a * Math.min(h, spec.H);
-    if (h > spec.H + 0.03) overHeight++;
+    if (baseY < 0.08) usedArea += a;
+    usedVol += a * Math.min(h, spec.H);
+    if (baseY + h > spec.H + 0.03) overHeight++;
   }
   usedArea = Math.min(usedArea, area); usedVol = Math.min(usedVol, vol);
   const palletsUsed = Math.min(spec.pallets, Math.ceil(usedArea / 0.96 - 1e-6));
@@ -4474,6 +4477,29 @@ function rebuildDimensions() {
     const wSp = makeLabelSprite(`${fmt(spec.W)} м`, { scaleX: Math.min(1.55, 0.74 + spec.W * 0.065), scaleY: 0.4 });
     wSp.position.set(spec.L / 2 + 0.28, base + spec.H + 0.16, 0); dimsGroup.add(wSp);
   }
+}
+function objectRoomTop() {
+  if (state.truck && activeLevel === 0 && !displayAllLevels) {
+    const s = currentTruckSpec(); if (s) return s.H;
+  }
+  return WALL_H;
+}
+function raiseSelectedObject(dir, step = 0.1) {
+  const obj = objectById(selectedId);
+  if (!obj) { showToast('Выберите предмет, затем ↑ / ↓ — поднять или опустить', 'warn'); return; }
+  if (isCeilingKind(obj.kind)) { showToast('Потолочный светильник не двигается по высоте', 'warn'); return; }
+  const top = objectRoomTop();
+  const h = objectApproxHeight(obj);
+  const maxY = Math.max(0, top - h - 0.02);
+  const cur = clamp(Number(obj.y) || 0, 0, maxY);
+  const ny = clamp(cur + dir * step, 0, maxY);
+  if (Math.abs(ny - cur) < 1e-4) {
+    showToast(dir > 0 ? 'Выше нельзя: не хватает высоты до потолка/крыши' : 'Предмет уже на полу', 'warn');
+    return;
+  }
+  obj.y = Math.round(ny * 1000) / 1000;
+  updateInspectorObject(o => {}, true); updateInspector();
+  showToast(`Высота: ${fmtRu(ny, 2)} м` + (state.truck && activeLevel === 0 ? ` · крыша кузова ${fmtRu(top, 2)} м` : ''));
 }
 function duplicateSelected() {
   const obj = objectById(selectedId); if (!obj) { showToast('Выберите объект для дублирования', 'warn'); return; }
@@ -5575,7 +5601,7 @@ function updateInspector() {
     $('insStorDLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Ширина сечения' : 'Глубина') : 'Толщина (глубина)';
     $('insStorHLabel').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Высота балки' : 'Высота до потолка') : 'Длина (высота)';
     $('insDelete').textContent = 'Удалить объект';
-    $('insNote').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Балка крепится под потолком: длина — пролёт, ширина и высота — сечение. Перетаскивайте мышью, колесо или R — поворот.' : 'Колонна стоит от пола до потолка. Ширина, глубина и высота настраиваются отдельно; колесо или R — поворот.') : (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? 'Шкаф/стеллаж: ширина — вдоль стены, толщина — глубина, длина — высота. Размеры меняются отдельно, предмет прижимается к стене.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°.')));
+    $('insNote').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Балка крепится под потолком: длина — пролёт, ширина и высота — сечение. Перетаскивайте мышью, колесо или R — поворот.' : 'Колонна стоит от пола до потолка. Ширина, глубина и высота настраиваются отдельно; колесо или R — поворот.') : (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? 'Шкаф/стеллаж: ширина — вдоль стены, толщина — глубина, длина — высота. Размеры меняются отдельно, предмет прижимается к стене.' : (hasSize ? 'Ширина и длина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот. ↑ / ↓ — поднять или опустить предмет.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°. ↑ / ↓ — поднять или опустить предмет по высоте.')));
   } else if (wall) {
     const wItem = wall.finish ? CATALOG.find(x => x.cat === 'walls' && (x.id === wall.finish || x.finish === wall.finish)) : CATALOG.find(x => x.cat === 'walls' && x.color === wall.color && !x.finish);
     const { len, angle } = wallLengthAngle(wall);
@@ -5828,6 +5854,7 @@ function setStateFromData(data) {
     if (o.w != null) out.w = safePosNum(o.w, 1);
     if (o.l != null) out.l = safePosNum(o.l, 1);
     if (o.h != null) out.h = clamp(safePosNum(o.h, 1), 0.05, WALL_H);
+    if (out.y != null) out.y = clamp(Number(out.y) || 0, 0, WALL_H);
     if (out.color == null) out.color = (OBJECT_BY_KIND[out.kind] || OBJECT_META[out.kind] || {}).color || '#8b6a45';
     return out;
   });
@@ -6905,7 +6932,10 @@ function pickTruck(e) {
   if (!state.truck || activeLevel !== 0 || !truckGroup.visible) return null;
   updateNdc(e);
   const hits = raycaster.intersectObjects(truckGroup.children, true);
-  return hits.length ? hits[0] : null;
+  if (!hits.length) return null;
+  let o = hits[0].object, part = 'body';
+  while (o) { if (o.userData && o.userData.truckPart) { part = o.userData.truckPart; break; } o = o.parent; }
+  return { hit: hits[0], part };
 }
 function deleteTruckTemplate() {
   if (!state.truck) return false;
@@ -6922,9 +6952,20 @@ function deleteTruckTemplate() {
 }
 function deleteAtClient(e, allowStructure = true) {
   const hit = pickAny(e);
-  if (state.truck && activeLevel === 0 && ((hit && hit.type === 'floor') || (!hit && pickTruck(e)))) {
-    hammerDeleted++; hammerChanged = true;
-    return deleteTruckTemplate();
+  if (state.truck && activeLevel === 0) {
+    const th = pickTruck(e);
+    if (th && th.part === 'cab' && (!hit || hit.type !== 'object')) {
+      hammerDeleted++; hammerChanged = true;
+      return deleteTruckTemplate();
+    }
+    if (hit && hit.type === 'object') { /* delete cargo item individually below */ }
+    else if (hit && hit.type === 'floor') {
+      if (allowStructure) showToast('Грузовик удаляется кувалдой по кабине', 'warn');
+      return false;
+    } else if (th) {
+      if (allowStructure) showToast('Грузовик удаляется кувалдой по кабине', 'warn');
+      return false;
+    }
   }
   if (!hit) {
     if (!allowStructure) return false;
@@ -7381,6 +7422,11 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   const k = e.key.toLowerCase();
+  if (k === 'arrowup' || k === 'arrowdown') {
+    e.preventDefault();
+    raiseSelectedObject(k === 'arrowup' ? 1 : -1, e.shiftKey ? 0.5 : 0.1);
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); duplicateSelected(); return; }
