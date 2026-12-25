@@ -5618,6 +5618,8 @@ function placeObjectAt(x, z) {
   const item = OBJECT_BY_KIND[currentObject.kind];
   const obj = { id: state.nextId++, level: activeLevel, kind: currentObject.kind, x, z, rot: ghostRot, scale, color: currentObject.color };
   if (item && item.baseW && item.baseL) { obj.w = currentObject.w || item.baseW; obj.l = currentObject.l || item.baseL; if (item.baseH) obj.h = currentObject.h || item.baseH; }
+  if (currentObject.weight != null) obj.weight = currentObject.weight;
+  if (currentObject.pitch != null) obj.pitch = currentObject.pitch;
   if (item && item.elev) obj.y = findTableTopAt(x, z) ?? 0;
   state.objects.push(obj);
   rebuildObjects(); record(); updateStats();
@@ -7709,10 +7711,22 @@ function handleTap(e) {
     const copyObject = (hitObj) => {
       const obj = objectById(hitObj.id); if (!obj) return false;
       const meta = OBJECT_BY_KIND[obj.kind] || (OBJECT_META[obj.kind] ? { id: null, baseW: null, baseL: null } : null);
-      currentObject = { catalogId: meta ? meta.id : null, kind: obj.kind, color: obj.color, w: obj.w, l: obj.l, baseW: meta ? meta.baseW : null, baseL: meta ? meta.baseL : null };
-      ghostRot = obj.rot || 0; ghostScale = obj.scale ?? 1;
+      const sc = obj.scale ?? 1;
+      const hasBase = !!(meta && meta.baseW && meta.baseL);
+      const ew = obj.w != null ? obj.w : (hasBase ? meta.baseW * sc : null);
+      const el = obj.l != null ? obj.l : (hasBase ? meta.baseL * sc : null);
+      const eh = obj.h != null ? obj.h : (hasBase && meta.baseH ? meta.baseH * sc : null);
+      currentObject = {
+        catalogId: meta ? meta.id : null, kind: obj.kind, color: obj.color,
+        w: ew, l: el, h: eh,
+        baseW: meta ? meta.baseW : null, baseL: meta ? meta.baseL : null, baseH: meta ? meta.baseH : null,
+        weight: obj.weight != null ? obj.weight : (meta && meta.weight != null ? meta.weight : null),
+        pitch: obj.pitch != null ? obj.pitch : null,
+        scale: hasBase ? 1 : sc
+      };
+      ghostRot = obj.rot || 0; ghostScale = hasBase ? 1 : sc;
       clearSelection(); setTool('place');
-      showToast('Скопирован предмет: ' + (OBJECT_META[obj.kind]?.name || 'объект') + ' · цвет и размер');
+      showToast('Скопирован предмет: ' + (OBJECT_META[obj.kind]?.name || 'объект') + ' · цвет, габариты и вес — ставьте сколько нужно, Esc — завершить');
       return true;
     };
     const directHit = pickObject(e);
