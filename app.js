@@ -4836,9 +4836,22 @@ function mirrorGradientTexture() {
   x.fillStyle = 'rgba(120,150,160,0.18)'; x.beginPath(); x.moveTo(0, 390); x.lineTo(256, 300); x.lineTo(256, 512); x.lineTo(0, 512); x.closePath(); x.fill();
   _mirrorGradTex = new THREE.CanvasTexture(c); _mirrorGradTex.colorSpace = THREE.SRGBColorSpace; return _mirrorGradTex;
 }
+let _ledGlowTex = null;
+function ledGlowTexture() {
+  if (_ledGlowTex) return _ledGlowTex;
+  const c = document.createElement('canvas'); c.width = 32; c.height = 128;
+  const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.22, 'rgba(255,255,255,0.72)');
+  gr.addColorStop(0.55, 'rgba(255,255,255,0.28)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 32, 128);
+  _ledGlowTex = new THREE.CanvasTexture(c); return _ledGlowTex;
+}
 function buildLedStrip(g, kind, main, darkWood, metal, white, dark) {
   const col = main.color.getStyle();
-  const em = new THREE.MeshStandardMaterial({ color: new THREE.Color(col), emissive: new THREE.Color(col), emissiveIntensity: 2.4, roughness: 0.35, metalness: 0.05 });
+  const em = new THREE.MeshStandardMaterial({ color: new THREE.Color(col), emissive: new THREE.Color(col), emissiveIntensity: 3.2, roughness: 0.35, metalness: 0.05 });
   const core = new THREE.MeshBasicMaterial({ color: 0xfff6dc });
   const y = 2.42;
   if (kind === 'led_loop') {
@@ -4855,8 +4868,29 @@ function buildLedStrip(g, kind, main, darkWood, metal, white, dark) {
     addBoxSharp(g, 1, 0.026, 0.045, em, 0, y, 0);
     addBoxSharp(g, 0.99, 0.008, 0.014, core, 0, y + 0.019, 0);
   }
-  const pl = new THREE.PointLight(new THREE.Color(col), kind === 'led_loop' ? 1.3 : 0.65, kind === 'led_loop' ? 4.6 : 2.8, 2);
-  pl.position.set(0, y - 0.14, 0); g.add(pl);
+  // мягкая цветная подсветка на стенах/плоскостях (аддитивное свечение)
+  const gcol = new THREE.Color(col);
+  const addGlow = (gw, gh, gx, gy, gz, rotY = 0, op = 0.8) => {
+    const gm = new THREE.MeshBasicMaterial({ map: ledGlowTexture(), color: gcol, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), gm);
+    m.position.set(gx, gy, gz); m.rotation.y = rotY; m.renderOrder = 6; m.castShadow = false; m.receiveShadow = false;
+    g.add(m); return m;
+  };
+  if (kind === 'led_loop') {
+    addGlow(1.96, 1.35, 0, y - 0.69, 0.93, 0, 0.55);
+    addGlow(1.96, 1.35, 0, y - 0.69, -0.93, Math.PI, 0.55);
+    addGlow(1.96, 1.35, -0.93, y - 0.69, 0, Math.PI / 2, 0.55);
+    addGlow(1.96, 1.35, 0.93, y - 0.69, 0, -Math.PI / 2, 0.55);
+    [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]].forEach(([lx, lz]) => {
+      const pl = new THREE.PointLight(new THREE.Color(col), 18.0, 2.8, 1.2);
+      pl.position.set(lx, y - 0.16, lz); g.add(pl);
+    });
+  } else {
+    addGlow(1.0, 1.2, 0, y - 0.61, 0.04, 0, 0.62);
+    addGlow(1.0, 1.2, 0, y - 0.61, -0.04, Math.PI, 0.62);
+    const pl = new THREE.PointLight(new THREE.Color(col), 15.0, 3.0, 1.2);
+    pl.position.set(0, y - 0.16, 0); g.add(pl);
+  }
 }
 
 function buildInterior50(g, kind, main, darkWood, metal, white, dark) {
@@ -5996,13 +6030,14 @@ function rebuildObjects() {
       if (m.isLight) {
         const fDist = 0.55 + lightDim * 0.75, fInt = 0.5 + lightDim * 0.38;
         m.distance = clamp((m.distance || 4.6) * fDist, 2.0, 14);
-        m.intensity = clamp((m.intensity || 3) * fInt, 0.6, 12);
+        m.intensity = clamp((m.intensity || 3) * fInt, 0.6, 60);
       }
     });
     g.userData.itemId = o.id;
     objectsGroup.add(g);
   }
   updateSelectionVisual();
+  rebuildRoomLighting();
 }
 
 function truckModelFor(id) { return TRUCK_MODELS.find(x => x.id === id) || null; }
@@ -6440,19 +6475,22 @@ function rebuildRoomLighting() {
   const lights2D = [];
   for (const o of state.objects) {
     if (levelOf(o) !== activeLevel) continue;
-    if (/^lamp/.test(o.kind) || /^ceil_/.test(o.kind) || o.kind === 'led_loop' || o.kind === 'led_seg') lights2D.push({ x: o.x, z: o.z });
+    if (o.kind === 'led_loop' || o.kind === 'led_seg') lights2D.push({ x: o.x, z: o.z, led: true });
+    else if (/^lamp/.test(o.kind) || /^ceil_/.test(o.kind)) lights2D.push({ x: o.x, z: o.z, led: false });
   }
   for (const o of state.openings) {
     if (levelOf(o) !== activeLevel) continue;
     if (o.cat === 'light' || String(o.style || '').startsWith('sc_')) {
       const w = state.walls.find(w => w.id === o.wallId);
-      if (w) { const t = o.t ?? 0.5; lights2D.push({ x: w.x1 + (w.x2 - w.x1) * t, z: w.z1 + (w.z2 - w.z1) * t }); }
+      if (w) { const t = o.t ?? 0.5; lights2D.push({ x: w.x1 + (w.x2 - w.x1) * t, z: w.z1 + (w.z2 - w.z1) * t, led: false }); }
     }
   }
   const base = levelBaseY(activeLevel);
   rooms.forEach(r => {
-    const hasLight = lights2D.some(p => p.x >= r.x1 - 0.35 && p.x <= r.x2 + 0.35 && p.z >= r.z1 - 0.35 && p.z <= r.z2 + 0.35);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x03060b, transparent: true, opacity: hasLight ? 0.34 : 0.80, depthWrite: false, side: THREE.DoubleSide });
+    const inRoom = lights2D.filter(p => p.x >= r.x1 - 0.35 && p.x <= r.x2 + 0.35 && p.z >= r.z1 - 0.35 && p.z <= r.z2 + 0.35);
+    const hasLamp = inRoom.some(p => !p.led), hasLed = inRoom.some(p => p.led);
+    const op = hasLamp ? (hasLed ? 0.36 : 0.26) : (hasLed ? 0.58 : 0.80);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x03060b, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide });
     const w = Math.max(0.2, r.x2 - r.x1 - 0.14), d = Math.max(0.2, r.z2 - r.z1 - 0.14), h = Math.max(0.2, r.h - 0.1);
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set((r.x1 + r.x2) / 2, base + h / 2 + 0.03, (r.z1 + r.z2) / 2);
@@ -9572,6 +9610,7 @@ function onPointerUp(e) {
     if (d.moved) {
       record();
       const obj = objectById(d.id);
+      rebuildRoomLighting();
       if (obj) {
         if (overlapsAny(obj.x, obj.z, obj.kind, obj.scale ?? 1, obj.id)) showToast('Объекты пересекаются', 'warn');
         else showToast((OBJECT_META[obj.kind]?.name || 'Объект') + ' перемещён');
