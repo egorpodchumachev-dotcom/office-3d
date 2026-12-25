@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261225-decor1">
+<link rel="stylesheet" href="styles.css?v=20261225-rooms1">
 </head>
 <body>
 <div id="app">
@@ -102,6 +102,17 @@
       </div>
       <div id="inspectorBody" class="inspector-body" hidden>
         <div class="field-row"><span>Тип</span><strong id="insKind">—</strong></div>
+        <div class="wall-dims" id="insRoomBlock" hidden>
+          <div class="field-block">Длина комнаты
+            <div class="dim-row"><input type="number" id="insRoomWM" min="1.2" max="45" step="0.05"><span>м</span><input type="number" id="insRoomWCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block">Ширина комнаты
+            <div class="dim-row"><input type="number" id="insRoomDM" min="1.2" max="45" step="0.05"><span>м</span><input type="number" id="insRoomDCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block">Высота стен
+            <div class="dim-row"><input type="number" id="insRoomHM" min="1.8" max="5" step="0.05"><span>м</span><input type="number" id="insRoomHCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+        </div>
         <div class="wall-dims" id="insWallBlock" hidden>
           <div class="field-block">Длина стены
             <div class="dim-row"><input type="number" id="insWallM" min="0" max="60" step="1"><span>м</span><input type="number" id="insWallCm" min="0" max="99" step="1"><span>см</span></div>
@@ -351,6 +362,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261225-decor1"></script>
+<script type="module" src="app.js?v=20261225-rooms1"></script>
 </body>
 </html>

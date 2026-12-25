@@ -12,6 +12,18 @@ const STORAGE_KEY = 'um_build_mode_v6';
 
 const OBJECT_META = {};
 const CATALOG = [
+  /* ----- готовые комнаты ----- */
+  { id: 'room_office',    cat: 'rooms', kind: 'room_office',    roomKey: 'room_office',    group: 'Готовые комнаты', name: 'Кабинет руководителя · 4,8×4,0 м', color: '#6d4d33', radius: 2.5 },
+  { id: 'room_bedroom',   cat: 'rooms', kind: 'room_bedroom',   roomKey: 'room_bedroom',   group: 'Готовые комнаты', name: 'Спальня · 4,2×4,6 м', color: '#7b8794', radius: 2.5 },
+  { id: 'room_living',    cat: 'rooms', kind: 'room_living',    roomKey: 'room_living',    group: 'Готовые комнаты', name: 'Гостиная · 5,2×4,4 м', color: '#7d6f5f', radius: 2.5 },
+  { id: 'room_kitchen',   cat: 'rooms', kind: 'room_kitchen',   roomKey: 'room_kitchen',   group: 'Готовые комнаты', name: 'Кухня · 4,0×3,4 м', color: '#8b6a45', radius: 2.5 },
+  { id: 'room_bath',      cat: 'rooms', kind: 'room_bath',      roomKey: 'room_bath',      group: 'Готовые комнаты', name: 'Ванная · 2,8×2,6 м', color: '#a9bfc5', radius: 2.0 },
+  { id: 'room_kids',      cat: 'rooms', kind: 'room_kids',      roomKey: 'room_kids',      group: 'Готовые комнаты', name: 'Детская · 3,8×4,2 м', color: '#8fae9a', radius: 2.5 },
+  { id: 'room_meeting',   cat: 'rooms', kind: 'room_meeting',   roomKey: 'room_meeting',   group: 'Готовые комнаты', name: 'Переговорная · 5,6×4,2 м', color: '#7b5b3f', radius: 2.5 },
+  { id: 'room_reception', cat: 'rooms', kind: 'room_reception', roomKey: 'room_reception', group: 'Готовые комнаты', name: 'Приёмная · 4,6×4,0 м', color: '#4d6178', radius: 2.5 },
+  { id: 'room_warehouse', cat: 'rooms', kind: 'room_warehouse', roomKey: 'room_warehouse', group: 'Готовые комнаты', name: 'Склад · 5,0×4,2 м', color: '#8a8c8e', radius: 2.5 },
+  { id: 'room_wardrobe',  cat: 'rooms', kind: 'room_wardrobe',  roomKey: 'room_wardrobe',  group: 'Готовые комнаты', name: 'Гардеробная · 3,4×3,8 м', color: '#a38663', radius: 2.5 },
+
   /* ----- стены ----- */
   { id: 'wall_light',    cat: 'walls', kind: 'wall', group: 'Стены', name: 'Светлая стена',    color: '#eee9df' },
   { id: 'wall_white',    cat: 'walls', kind: 'wall', group: 'Стены', name: 'Белая стена',      color: '#ffffff' },
@@ -642,10 +654,185 @@ for (const it of CATALOG) {
     OBJECT_META[it.kind] = { name: it.name, radius: it.radius || 0.5, color: it.color };
   }
 }
+const ROOM_TEMPLATES = {
+  room_office: {
+    name: 'Кабинет руководителя', W: 4.8, D: 4.0, H: 2.75, floor: 'floor_herring_oak', wall: '#e6dccb',
+    door: { side: 's', t: 0.28, id: 'door_solid_oak' },
+    windows: [{ side: 'n', t: 0.5, id: 'window_office', width: 1.6, height: 1.4, sill: 0.9 }],
+    objects: [
+      ['rug_rect', 2.5, 2.25, 0, '#8b4038'],
+      ['table_director_long', 2.6, 1.55, 0, '#8b6a45'],
+      ['chair_director', 2.6, 0.78, 0, '#3b4650'],
+      ['chair_office', 2.15, 2.35, 180, '#3b4650'],
+      ['chair_office', 3.05, 2.35, 180, '#3b4650'],
+      ['cabinet', 0.55, 1.05, 0, '#7a5c40'],
+      ['bookshelf', 0.45, 2.95, 0, '#6f5339'],
+      ['sofa2', 4.25, 2.45, 270, '#6b7568'],
+      ['plant_fig', 3.95, 3.62, 0, '#3f7a4b'],
+      ['floor_clock', 0.55, 3.55, 0, '#6d4d33'],
+      ['decor_books', 0.95, 0.55, 0, '#7a3d35']
+    ]
+  },
+  room_bedroom: {
+    name: 'Спальня', W: 4.2, D: 4.6, H: 2.7, floor: 'floor_lam_light', wall: '#d9cfc0',
+    door: { side: 's', t: 0.18, id: 'door_solid_white' },
+    windows: [{ side: 'n', t: 0.62, id: 'window_office', width: 1.5, height: 1.4, sill: 0.9 }],
+    objects: [
+      ['rug_round', 2.15, 3.2, 0, '#8a6d55'],
+      ['bed_double', 2.1, 1.25, 0, '#7b8794'],
+      ['office_nightstand', 1.15, 0.38, 0, '#8b6a45'],
+      ['office_nightstand', 3.05, 0.38, 0, '#8b6a45'],
+      ['wardrobe_wide', 3.15, 4.18, 180, '#a38663'],
+      ['dresser', 0.62, 2.25, 0, '#8b6a45'],
+      ['mirror', 0.5, 3.35, 90, '#b9a17f'],
+      ['plant_slim', 3.85, 3.55, 0, '#4f8557'],
+      ['decor_books', 3.75, 2.3, 0, '#7a3d35']
+    ]
+  },
+  room_living: {
+    name: 'Гостиная', W: 5.2, D: 4.4, H: 2.75, floor: 'floor_oak', wall: '#d7cbbb',
+    door: { side: 's', t: 0.82, id: 'door_solid_oak' },
+    windows: [{ side: 'n', t: 0.5, id: 'window_panoramic_wide', width: 2.2, height: 1.5, sill: 0.85 }, { side: 'e', t: 0.45, id: 'window_office', width: 1.4, height: 1.4, sill: 0.9 }],
+    objects: [
+      ['rug_rect', 2.3, 2.45, 0, '#7d6f5f'],
+      ['sofa3', 2.25, 0.85, 0, '#6b7a72'],
+      ['armchair', 0.95, 2.45, 90, '#7a5f4e'],
+      ['armchair', 4.15, 2.45, 270, '#7a5f4e'],
+      ['table_coffee', 2.55, 2.45, 0, '#7a5a3f'],
+      ['tv_stand', 2.55, 4.05, 180, '#5c4532'],
+      ['plant_fig', 4.7, 3.85, 0, '#3f7a4b'],
+      ['plant_slim', 0.55, 3.7, 0, '#4f8557'],
+      ['floor_clock', 4.7, 0.45, 0, '#6d4d33'],
+      ['decor_books', 0.65, 0.6, 0, '#7a3d35']
+    ]
+  },
+  room_kitchen: {
+    name: 'Кухня', W: 4.0, D: 3.4, H: 2.7, floor: 'floor_tile_beige', wall: '#f0ede6', wallFinish: 'tile_kitchen_white',
+    door: { side: 's', t: 0.2, id: 'door_solid_white' },
+    windows: [{ side: 'n', t: 0.45, id: 'window_office', width: 1.4, height: 1.3, sill: 1.0 }],
+    objects: [
+      ['kitchen_set', 1.2, 0.52, 0, '#e7e3dc'],
+      ['fridge', 3.55, 0.55, 0, '#dfe3e6'],
+      ['dining_table', 2.55, 2.2, 0, '#8b6a45'],
+      ['chair_soft', 2.15, 2.95, 180, '#6d7a86'],
+      ['chair_soft', 2.95, 2.95, 180, '#6d7a86'],
+      ['chair_soft', 2.15, 1.45, 0, '#6d7a86'],
+      ['chair_soft', 2.95, 1.45, 0, '#6d7a86'],
+      ['decor_books', 0.55, 2.95, 0, '#7a3d35'],
+      ['basket', 3.62, 2.85, 0, '#b68c5e']
+    ]
+  },
+  room_bath: {
+    name: 'Ванная', W: 2.8, D: 2.6, H: 2.55, floor: 'floor_tile_white', wall: '#eef0ed', wallFinish: 'tile_subway',
+    door: { side: 's', t: 0.78, id: 'door_solid_white', width: 0.8 },
+    windows: [{ side: 'n', t: 0.36, id: 'window_office', width: 0.8, height: 0.9, sill: 1.2 }],
+    objects: [
+      ['bath_tub', 0.95, 0.55, 0, '#f4f2ed'],
+      ['toilet', 2.35, 0.55, 0, '#f2efe9'],
+      ['bath_sink_cabinet', 0.68, 1.92, 180, '#efece6'],
+      ['mirror', 2.42, 1.82, 270, '#b9a17f'],
+      ['basket', 1.62, 2.08, 0, '#b68c5e'],
+      ['plant_cactus', 2.42, 1.18, 0, '#4f8f58']
+    ]
+  },
+  room_kids: {
+    name: 'Детская', W: 3.8, D: 4.2, H: 2.65, floor: 'floor_lam_white', wall: '#b5c1a6', wallFinish: 'wp_floral_green',
+    door: { side: 's', t: 0.22, id: 'door_solid_white' },
+    windows: [{ side: 'n', t: 0.58, id: 'window_office', width: 1.4, height: 1.3, sill: 1.0 }],
+    objects: [
+      ['rug_round', 1.9, 3.0, 0, '#8fae9a'],
+      ['bed_single', 1.05, 1.15, 0, '#5f8fa3'],
+      ['bed_single', 2.75, 1.15, 0, '#a56c7a'],
+      ['table_rect', 1.9, 3.05, 0, '#c9a47b'],
+      ['chair_soft', 1.9, 3.55, 180, '#5f8fa3'],
+      ['wardrobe', 3.28, 2.5, 0, '#e3d8c6'],
+      ['bookshelf', 0.45, 3.35, 0, '#b28b62'],
+      ['decor_books', 2.95, 3.68, 0, '#7a3d35'],
+      ['basket', 1.0, 3.78, 0, '#b68c5e']
+    ]
+  },
+  room_meeting: {
+    name: 'Переговорная', W: 5.6, D: 4.2, H: 2.8, floor: 'floor_lam_gray', wall: '#e4e0d8',
+    door: { side: 's', t: 0.12, id: 'door_double', width: 1.4 },
+    windows: [{ side: 'n', t: 0.54, id: 'window_panoramic', width: 2.4, height: 1.5, sill: 0.85 }],
+    objects: [
+      ['rug_rect', 2.9, 2.1, 0, '#55606a'],
+      ['table_conference', 2.9, 2.15, 0, '#7b5b3f'],
+      ['chair_conf', 1.95, 1.05, 0, '#3c4855'],
+      ['chair_conf', 2.9, 1.05, 0, '#3c4855'],
+      ['chair_conf', 3.85, 1.05, 0, '#3c4855'],
+      ['chair_conf', 1.95, 3.25, 180, '#3c4855'],
+      ['chair_conf', 2.9, 3.25, 180, '#3c4855'],
+      ['chair_conf', 3.85, 3.25, 180, '#3c4855'],
+      ['chair_conf', 1.05, 2.15, 90, '#3c4855'],
+      ['chair_conf', 4.75, 2.15, 270, '#3c4855'],
+      ['water_cooler', 5.15, 0.62, 0, '#d6dadd'],
+      ['plant_fig', 0.6, 3.65, 0, '#3f7a4b'],
+      ['plant_slim', 5.05, 3.65, 0, '#4f8557'],
+      ['decor_books', 0.6, 0.6, 0, '#7a3d35']
+    ]
+  },
+  room_reception: {
+    name: 'Приёмная', W: 4.6, D: 4.0, H: 2.7, floor: 'floor_marble_beige', wall: '#e9e5dd',
+    door: { side: 's', t: 0.48, id: 'door_office', width: 1.1 },
+    windows: [{ side: 'n', t: 0.55, id: 'window_office_wide', width: 1.8, height: 1.4, sill: 0.9 }],
+    objects: [
+      ['rug_rect', 2.3, 2.55, 0, '#5b6470'],
+      ['reception_desk', 2.2, 1.15, 0, '#e9e4da'],
+      ['chair_office', 2.2, 0.5, 0, '#3f4b57'],
+      ['chair_visitor', 1.65, 2.25, 180, '#4a5560'],
+      ['chair_visitor', 2.75, 2.25, 180, '#4a5560'],
+      ['sofa2', 3.88, 3.12, 270, '#4d6178'],
+      ['table_coffee', 3.25, 3.12, 0, '#7a5a3f'],
+      ['water_cooler', 0.55, 1.2, 0, '#d6dadd'],
+      ['floor_clock', 0.55, 0.45, 0, '#6d4d33'],
+      ['plant_fig', 0.55, 3.45, 0, '#3f7a4b'],
+      ['decor_books', 0.55, 2.2, 0, '#7a3d35']
+    ]
+  },
+  room_warehouse: {
+    name: 'Склад', W: 5.0, D: 4.2, H: 3.0, floor: 'floor_concrete', wall: '#d7d2c8',
+    door: { side: 's', t: 0.82, id: 'door_metal', width: 1.4, height: 2.2 },
+    windows: [{ side: 'n', t: 0.22, id: 'window_narrow', width: 1.0, height: 0.7, sill: 1.6 }],
+    objects: [
+      ['wh_pallet_euro', 1.15, 1.15, 0, '#b98a55'],
+      ['wh_pallet_euro', 2.4, 1.15, 0, '#b98a55'],
+      ['wh_pallet_euro', 3.65, 1.15, 0, '#b98a55'],
+      ['wh_pallet_euro', 1.15, 2.35, 0, '#b98a55'],
+      ['wh_pallet_euro', 2.4, 2.35, 0, '#b98a55'],
+      ['wh_pallet_euro', 3.65, 2.35, 0, '#b98a55'],
+      ['wh_box_med', 0.7, 3.35, 0, '#c89a63'],
+      ['wh_box_big', 1.45, 3.45, 0, '#c89a63'],
+      ['wh_box_small', 2.15, 3.45, 0, '#c89a63'],
+      ['wh_box_tall', 2.65, 3.25, 0, '#c3915c'],
+      ['wh_pallet_us', 3.55, 3.35, 0, '#c19a67'],
+      ['shelf_tall', 0.45, 0.55, 0, '#8b7a66'],
+      ['archive_shelf', 4.55, 3.15, 270, '#8b7a66']
+    ]
+  },
+  room_wardrobe: {
+    name: 'Гардеробная', W: 3.4, D: 3.8, H: 2.6, floor: 'floor_lam_wenge', wall: '#cfc2ad',
+    door: { side: 's', t: 0.5, id: 'door_solid_oak' },
+    windows: [{ side: 'n', t: 0.5, id: 'window_narrow', width: 0.8, height: 1.0, sill: 1.3 }],
+    objects: [
+      ['rug_round', 1.65, 2.0, 0, '#8a6d55'],
+      ['wardrobe', 0.75, 0.55, 0, '#c9b79d'],
+      ['wardrobe', 1.65, 0.55, 0, '#b8a58b'],
+      ['wardrobe', 2.55, 0.55, 0, '#c9b79d'],
+      ['dresser', 2.78, 2.05, 0, '#a38663'],
+      ['pouf', 1.45, 1.55, 0, '#8c7a6b'],
+      ['bench', 1.65, 2.45, 0, '#7a5a3f'],
+      ['mirror', 0.45, 2.85, 90, '#b9a17f'],
+      ['basket', 2.85, 3.35, 0, '#b68c5e'],
+      ['plant_slim', 0.45, 3.4, 0, '#4f8557'],
+      ['decor_books', 2.85, 1.3, 0, '#7a3d35']
+    ]
+  }
+};
 const KIND_ALIAS = { table: 'table_rect', sofa: 'sofa2', rug: 'rug_rect' };
 const FLOOR_BY_ID = Object.fromEntries(CATALOG.filter(x => x.cat === 'floors').map(x => [x.id, x]));
 FLOOR_BY_ID.floor_truck = { id: 'floor_truck', cat: 'floors', name: 'Пол кузова', color: '#8c9093', pattern: 'plain', roughness: 0.78 };
-const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => !['walls', 'floors', 'doors', 'windows', 'trucks'].includes(x.cat)).map(x => [x.kind, x]));
+const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => !['walls', 'floors', 'doors', 'windows', 'trucks', 'rooms'].includes(x.cat)).map(x => [x.kind, x]));
 
 /* ---------- state ---------- */
 let state = { walls: [], floors: [], openings: [], objects: [], holes: [], truck: null, nextId: 1 };
@@ -4566,8 +4753,9 @@ function rebuildWalls() {
     const dx = x2 - x1, dz = z2 - z1;
     const len = Math.hypot(dx, dz);
     if (len < 0.01) continue;
+    const H = wallHeightOf(w);
     const rotY = Math.atan2(-dz, dx);
-    const material = wallMaterialFor(w, len);
+    const material = wallMaterialFor(w, len, H);
     const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8f5ef, roughness: 0.82, transparent: true, opacity: 1 });
     const group = new THREE.Group();
     group.position.set((x1 + x2) / 2, levelBaseY(w.level), (z1 + z2) / 2);
@@ -4584,8 +4772,8 @@ function rebuildWalls() {
       const halfT = (wid / 2 + 0.02) / len;
       const tt = halfT >= 0.5 ? 0.5 : clamp(o.t ?? 0.5, halfT, 1 - halfT);
       const s1 = clamp(tt * len - wid / 2, 0, len), s2 = clamp(tt * len + wid / 2, 0, len);
-      const y1 = clamp(o.sill || 0, 0, WALL_H - 0.1);
-      const y2 = clamp(y1 + (o.height || 2.1), y1 + 0.15, WALL_H);
+      const y1 = clamp(o.sill || 0, 0, Math.max(0.1, H - 0.1));
+      const y2 = clamp(y1 + (o.height || 2.1), y1 + 0.15, H);
       if (s2 - s1 > 0.03 && y2 - y1 > 0.03) {
         holes.push({ s1, s2, y1, y2 });
         if (o.style === 'round') roundMasks.push({ s: tt * len, wid: s2 - s1, y1, hh: y2 - y1 });
@@ -4610,7 +4798,7 @@ function rebuildWalls() {
       const xa = xs[i], xb = xs[i + 1]; if (xb - xa < 0.006) continue;
       const mid = (xa + xb) / 2;
       const cover = holes.filter(h => h.s1 <= xa + 0.004 && h.s2 >= xb - 0.004);
-      const ys = subtractYIntervals([0, WALL_H], cover.map(h => [h.y1, h.y2]));
+      const ys = subtractYIntervals([0, H], cover.map(h => [h.y1, h.y2]));
       for (const [ya, yb] of ys) addPiece(xa, xb, ya, yb, material, WALL_T, true);
       // плинтус: не ставить в проёме двери (проём от пола)
       const doorGap = cover.some(h => h.y1 <= 0.08);
@@ -4728,7 +4916,7 @@ function makeWallFinishTexture(finish, baseColor) {
   wallFinishTexCache.set(key, tex);
   return tex;
 }
-function wallMaterialFor(w, len) {
+function wallMaterialFor(w, len, H = WALL_H) {
   const item = w.finish ? CATALOG.find(x => x.id === w.finish || x.finish === w.finish) : null;
   const finish = w.finish || (item && item.finish) || null;
   if (finish) {
@@ -4736,7 +4924,7 @@ function wallMaterialFor(w, len) {
     const tex = makeWallFinishTexture(finish, base).clone();
     tex.needsUpdate = true;
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(Math.max(1, len / (finish.startsWith('tile') ? 1.0 : 1.2)), Math.max(1, WALL_H / (finish.startsWith('tile') ? 1.0 : 1.2)));
+    tex.repeat.set(Math.max(1, len / (finish.startsWith('tile') ? 1.0 : 1.2)), Math.max(1, H / (finish.startsWith('tile') ? 1.0 : 1.2)));
     return new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: finish.startsWith('tile') ? 0.35 : 0.86, metalness: finish.startsWith('tile') ? 0.04 : 0, transparent: true, opacity: 1 });
   }
   return new THREE.MeshStandardMaterial({ color: new THREE.Color(w.color || '#e8e3d9'), roughness: 0.88, transparent: true, opacity: 1 });
@@ -5322,7 +5510,7 @@ function rebuildDimensions() {
     if (!displayAllLevels && levelOf(w) !== activeLevel) continue;
     const len = Math.hypot(w.x2 - w.x1, w.z2 - w.z1); if (len < 0.25) continue;
     const sp = makeLabelSprite(`${fmt(len)} м`, { scaleX: Math.min(1.55, 0.74 + len * 0.065), scaleY: 0.4 });
-    sp.position.set((w.x1 + w.x2) / 2, levelBaseY(w.level) + WALL_H + 0.18, (w.z1 + w.z2) / 2);
+    sp.position.set((w.x1 + w.x2) / 2, levelBaseY(w.level) + wallHeightOf(w) + 0.18, (w.z1 + w.z2) / 2);
     dimsGroup.add(sp);
   }
   for (const f of state.floors) {
@@ -5486,6 +5674,9 @@ function updateSelectionVisual() {
 /* ---------- catalog ---------- */
 function iconSvg(item) {
   const c = item.color;
+  if (item.cat === 'rooms') {
+    return `<svg viewBox="0 0 64 64"><rect x="7" y="10" width="50" height="44" fill="rgba(255,255,255,.65)" stroke="${c}" stroke-width="3"/><path d="M22 10 V54 M7 31 H57" stroke="${c}" stroke-width="2.2"/><rect x="10" y="37" width="9" height="12" fill="${c}" opacity=".55"/><rect x="26" y="15" width="14" height="10" fill="${c}" opacity=".45"/><circle cx="48" cy="42" r="5" fill="${c}" opacity=".35"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
+  }
   if (item.cat === 'warehouse') {
     if (item.kind.includes('pallet')) {
       return `<svg viewBox="0 0 64 64"><g fill="${c}" stroke="rgba(60,35,10,.35)"><rect x="8" y="16" width="48" height="7" rx="1"/><rect x="8" y="27" width="48" height="7" rx="1"/><rect x="18" y="16" width="7" height="25"/><rect x="39" y="16" width="7" height="25"/><rect x="8" y="41" width="48" height="7" rx="1"/><rect x="8" y="48" width="12" height="6"/><rect x="26" y="48" width="12" height="6"/><rect x="44" y="48" width="12" height="6"/></g><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
@@ -5692,6 +5883,7 @@ function catalogMatches(item, q) {
   return item.name.toLowerCase().includes(q.toLowerCase());
 }
 const CATALOG_SECTIONS = [
+  { cat: 'rooms',     label: 'Комнаты',      icon: '⌂', desc: '10 готовых комнат: стены, пол, двери, окна и расстановка — редактируются по стене' },
   { cat: 'walls',     label: 'Стены',        icon: '▥', desc: 'Материалы и цвета стен' },
   { cat: 'floors',    label: 'Полы',         icon: '▦', desc: 'Паркет, плитка, ковролин' },
   { cat: 'doors',     label: 'Двери',        icon: '▯', desc: 'Офисные, цельные, стеклянные' },
@@ -5713,6 +5905,7 @@ const CATALOG_SECTIONS = [
   { cat: 'light',     label: 'Освещение',    icon: '✦', desc: '15: торшеры, настольные и офисные потолочные' }
 ];
 const CATALOG_HINTS = {
+  rooms: 'Готовые комнаты с мебелью, дверью, окнами и полом. Нажмите на комнату — она добавится на план. Выберите любую её стену: длина, ширина и высота комнаты меняются целиком, а смежные стены, углы, пол, проёмы и расстановка подстраиваются автоматически.',
   walls: 'Выберите цвет, обои или плитку и кликните начало и конец стены — или введите точную длину. Чтобы применить отделку к готовой стене, сначала выберите её на плане и кликните материал.',
   floors: 'Паркет, ламинат, плитка, мрамор, ковролин и др. Протяните мышь по диагонали — края пола притягиваются к стенам. Для смены покрытия выберите пол и кликните материал.',
   doors: 'Выберите дверь, затем кликните по стене — дверь встанет в это место. Ширину и высоту можно менять в инспекторе.',
@@ -5792,8 +5985,76 @@ function renderCatalog() {
   }).join('');
   gridEl.querySelectorAll('.cat-card').forEach(btn => btn.addEventListener('click', () => chooseCatalog(btn.dataset.id)));
 }
+function placeRoomTemplate(item) {
+  const tpl = ROOM_TEMPLATES[item.roomKey]; if (!tpl || readOnly) return;
+  const W = tpl.W, D = tpl.D, HV = clamp(tpl.H || WALL_H, 1.8, 5);
+  const candidates = [[0, 0], [W / 2 + 2, 0], [-W / 2 - 2, 0], [0, D / 2 + 2], [0, -D / 2 - 2], [W / 2 + 2, D / 2 + 2], [-W / 2 - 2, D / 2 + 2], [W / 2 + 2, -D / 2 - 2], [-W / 2 - 2, -D / 2 - 2], [8, 0], [-8, 0], [0, 8], [0, -8]];
+  let cx = 0, cz = 0, found = false;
+  for (const [tx, tz] of candidates) {
+    const ax0 = tx - W / 2, ax1 = tx + W / 2, az0 = tz - D / 2, az1 = tz + D / 2;
+    if (ax0 < -HALF + 0.5 || ax1 > HALF - 0.5 || az0 < -HALF + 0.5 || az1 > HALF - 0.5) continue;
+    let hit = false;
+    for (const w of state.walls) {
+      if (levelOf(w) !== activeLevel) continue;
+      const wx1 = Math.min(w.x1, w.x2), wx2 = Math.max(w.x1, w.x2), wz1 = Math.min(w.z1, w.z2), wz2 = Math.max(w.z1, w.z2);
+      if (!(ax1 + 0.45 < wx1 || ax0 - 0.45 > wx2 || az1 + 0.45 < wz1 || az0 - 0.45 > wz2)) { hit = true; break; }
+    }
+    if (!hit) { cx = tx; cz = tz; found = true; break; }
+  }
+  if (!found) { cx = 0; cz = 0; }
+  cx = clamp(cx, -HALF + W / 2 + 0.2, HALF - W / 2 - 0.2);
+  cz = clamp(cz, -HALF + D / 2 + 0.2, HALF - D / 2 - 0.2);
+  const x0 = cx - W / 2, x1 = cx + W / 2, z0 = cz - D / 2, z1 = cz + D / 2;
+  const roomId = state.nextId++;
+  const wallBySide = {};
+  const mkWall = (side, ax1, az1, ax2, az2) => {
+    const w = { id: state.nextId++, level: activeLevel, x1: ax1, z1: az1, x2: ax2, z2: az2, color: tpl.wall || '#eee9df', finish: tpl.wallFinish || null, h: HV, roomId, roomSide: side, roomName: tpl.name };
+    state.walls.push(w); wallBySide[side] = w;
+  };
+  mkWall('n', x0, z0, x1, z0);
+  mkWall('s', x0, z1, x1, z1);
+  mkWall('w', x0, z0, x0, z1);
+  mkWall('e', x1, z0, x1, z1);
+  state.floors.push({ id: state.nextId++, level: activeLevel, x1: x0, z1: z0, x2: x1, z2: z1, mat: tpl.floor || 'floor_oak', roomId, roomName: tpl.name });
+  const addOpening = (op, type) => {
+    if (!op) return;
+    const w = wallBySide[op.side]; if (!w) return;
+    const cat = type === 'door' ? 'doors' : 'windows';
+    const def = CATALOG.find(x => x.cat === cat && (op.id ? x.id === op.id : (op.style && x.style === op.style))) || {};
+    const baseH = op.height || def.height || (type === 'door' ? 2.1 : 1.4);
+    const hh = Math.min(baseH, Math.max(0.6, HV - (op.sill || 0) - 0.06));
+    let sill = op.sill ?? def.sill ?? 0;
+    if (type === 'window') sill = Math.min(sill, Math.max(0.04, HV - hh - 0.04));
+    const o = { id: state.nextId++, level: activeLevel, cat, type, style: op.style || def.style || (type === 'door' ? 'solid' : 'office'), name: op.name || def.name || (type === 'door' ? 'Дверь' : 'Окно'), color: op.color || def.color || '#2b2d31', width: op.width || def.width || (type === 'door' ? 0.9 : 1.4), height: hh, sill, wallId: w.id, t: op.t ?? 0.5, roomId };
+    state.openings.push(o);
+  };
+  addOpening(tpl.door, 'door');
+  (tpl.windows || []).forEach(w => addOpening(w, 'window'));
+  const defByKind = {};
+  CATALOG.forEach(x => { if (x.cat !== 'rooms' && x.cat !== 'walls' && x.cat !== 'floors' && x.cat !== 'doors' && x.cat !== 'windows' && x.cat !== 'trucks' && !defByKind[x.kind]) defByKind[x.kind] = x; });
+  (tpl.objects || []).forEach(([kind, ox, oz, rot = 0, color]) => {
+    const def = defByKind[kind] || {};
+    const meta = OBJECT_BY_KIND[kind] || {};
+    const obj = { id: state.nextId++, level: activeLevel, kind, x: x0 + ox, z: z0 + oz, rot: ((Number(rot) || 0) % 360 + 360) % 360, scale: 1, color: color || def.color || '#8b6a45', roomId };
+    if (meta.baseW && meta.baseL) {
+      obj.w = meta.baseW; obj.l = meta.baseL;
+      if (meta.baseH) obj.h = meta.baseH;
+    }
+    if (def.weight != null) obj.weight = def.weight;
+    if (def.pitch != null) obj.pitch = def.pitch;
+    if (meta.elev) obj.y = 0;
+    state.objects.push(obj);
+  });
+  clearSelection();
+  setTool('select');
+  rebuildWalls(); rebuildOpenings(); rebuildFloors(); rebuildObjects();
+  selectWall(wallBySide.n.id);
+  updateStats(); record();
+  showToast(`Комната «${tpl.name}» добавлена — выберите любую стену и меняйте длину, ширину и высоту`, 'ok');
+}
 function chooseCatalog(id) {
   const item = CATALOG.find(x => x.id === id); if (!item) return;
+  if (item.cat === 'rooms') { placeRoomTemplate(item); renderCatalog(); closeMobilePanels(); return; }
   if (item.cat === 'walls' && selectedWallId) {
     const w = state.walls.find(x => x.id === selectedWallId);
     if (w) { w.color = item.color; w.finish = item.finish || null; currentWall = item; rebuildWalls(); updateSelectionVisual(); updateInspector(); record(); renderCatalog(); showToast('Стена: ' + item.name); return; }
@@ -5988,7 +6249,7 @@ function wallPointAtClient(e) {
     if (tt0 <= 0.01) continue;
     const px = ray.origin.x + ray.direction.x * tt0, py = ray.origin.y + ray.direction.y * tt0, pz = ray.origin.z + ray.direction.z * tt0;
     const wb = levelBaseY(w.level);
-    if (py < wb || py > wb + WALL_H) continue;
+    if (py < wb || py > wb + wallHeightOf(w)) continue;
     const tt = ((px - w.x1) * dx + (pz - w.z1) * dz) / (len * len);
     if (tt < 0 || tt > 1) continue;
     if (!best || tt0 < best.dist) best = { wall: w, point: new THREE.Vector3(px, py, pz), tt, dist: tt0 };
@@ -6075,6 +6336,18 @@ function addWallSegment(start, end) {
   if (wallExists(start.x, start.z, end.x, end.z)) { showToast('Такая стена уже есть', 'warn'); return false; }
   state.walls.push({ id: state.nextId++, level: activeLevel, x1: start.x, z1: start.z, x2: end.x, z2: end.z, color: currentWall.color, finish: currentWall.finish || null });
   return true;
+}
+function wallHeightOf(w) {
+  const h = Number(w && w.h);
+  return Number.isFinite(h) && h > 0 ? clamp(h, 1.2, 8) : WALL_H;
+}
+function roomInfoForWall(wall) {
+  if (!wall || !wall.roomId) return null;
+  const walls = state.walls.filter(w => w.roomId === wall.roomId && levelOf(w) === levelOf(wall) && !w.hide);
+  if (walls.length < 3) return null;
+  let x1 = Infinity, x2 = -Infinity, z1 = Infinity, z2 = -Infinity;
+  walls.forEach(w => { x1 = Math.min(x1, w.x1, w.x2); x2 = Math.max(x2, w.x1, w.x2); z1 = Math.min(z1, w.z1, w.z2); z2 = Math.max(z2, w.z1, w.z2); });
+  return { walls, x1, x2, z1, z2, W: Math.max(0.1, x2 - x1), D: Math.max(0.1, z2 - z1), H: wallHeightOf(wall) };
 }
 function wallLengthAngle(w) {
   const len = Math.hypot(w.x2 - w.x1, w.z2 - w.z1);
@@ -6379,7 +6652,7 @@ function placeOpeningFromEvent(e) {
   const pl = openingPlacement(currentOpening, hit.wall, hit.point); if (!pl) return false;
   const item = currentOpening;
   const side = item.mount === 'wall' ? (wallSideForPoint(hit.wall, hit.point.x, hit.point.z) || wallSideFromCamera(hit.wall)) : 1;
-  const o = { id: state.nextId++, level: levelOf(pl.wall), cat: item.cat, type: item.kind, style: item.style, name: item.name, color: item.color, width: pl.width, height: Math.min(item.height || 2.1, WALL_H - (item.sill || 0)), sill: item.sill || 0, wallId: pl.wall.id, t: pl.t };
+  const o = { id: state.nextId++, level: levelOf(pl.wall), cat: item.cat, type: item.kind, style: item.style, name: item.name, color: item.color, width: pl.width, height: Math.min(item.height || 2.1, wallHeightOf(pl.wall) - (item.sill || 0)), sill: item.sill || 0, wallId: pl.wall.id, t: pl.t };
   if (item.mount === 'wall') o.side = side;
   state.openings.push(o);
   rebuildWalls(); rebuildOpenings(); clearOpeningGhost(); record(); updateStats(); selectOpening(o.id); setTool('select');
@@ -6410,7 +6683,7 @@ function updateOpeningMoveGhost(e) {
   if (openingGhost) openingGhost.visible = true;
   const pl = openingPlacement({ width: o.width || 0.9, height: o.height, sill: o.sill }, hit.wall, hit.point); if (!pl) return;
   let ns = o.sill || 0;
-  if (o.cat !== 'doors') { const hh = Math.min(o.height || 2.1, WALL_H - 0.06); ns = clamp(hit.point.y - hh / 2, 0.04, Math.max(0.04, WALL_H - hh - 0.03)); }
+  if (o.cat !== 'doors') { const wh = wallHeightOf(hit.wall); const hh = Math.min(o.height || 2.1, wh - 0.06); ns = clamp(hit.point.y - hh / 2, 0.04, Math.max(0.04, wh - hh - 0.03)); }
   const side = o.type === 'walldecor' ? wallSideFromCamera(hit.wall) : 1;
   movingOpening.pending = { wallId: hit.wall.id, t: pl.t, sill: ns, side };
   if (openingGhost) {
@@ -6468,6 +6741,7 @@ function updateInspector() {
   const opening = selectedOpeningId ? state.openings.find(o => o.id === selectedOpeningId) : null;
   inspectorSync = true;
   const show = (id, v) => { const el = $(id); if (el) el.hidden = !v; };
+  show('insRoomBlock', false);
   if (!obj && !wall && !floor && !opening) {
     $('inspectorEmpty').hidden = false; $('inspectorBody').hidden = true;
     $('inspectorTitle').textContent = 'Объект';
@@ -6515,16 +6789,29 @@ function updateInspector() {
     if (isRoof) $('insNote').textContent = 'Крыша стоит сверху стен выбранного этажа. Ширина, глубина и высота конька меняются в инспекторе; наклон в градусах пересчитывает высоту конька.';
   } else if (wall) {
     const wItem = wall.finish ? CATALOG.find(x => x.cat === 'walls' && (x.id === wall.finish || x.finish === wall.finish)) : CATALOG.find(x => x.cat === 'walls' && x.color === wall.color && !x.finish);
-    const { len, angle } = wallLengthAngle(wall);
-    $('inspectorTitle').textContent = 'Стена';
-    $('insKind').textContent = 'Стена' + (wItem ? ' · ' + wItem.name : '');
+    const ri = roomInfoForWall(wall);
     $('insColor').value = wall.color || '#eee9df'; $('insColorText').textContent = String(wall.color || '#eee9df').toUpperCase();
-    $('insWallM').value = Math.floor(len + 1e-6);
-    $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
-    $('insWallAngle').value = Math.round(angle);
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
-    $('insDelete').textContent = 'Удалить стену';
-    $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
+    if (ri) {
+      $('inspectorTitle').textContent = 'Комната';
+      $('insKind').textContent = (wall.roomName || 'Готовая комната') + ' · ' + ri.W.toFixed(2).replace('.', ',') + ' × ' + ri.D.toFixed(2).replace('.', ',') + ' × ' + ri.H.toFixed(2).replace('.', ',') + ' м';
+      const fillR = (mid, cid, val) => { $(mid).value = Math.floor(val + 1e-6); $(cid).value = Math.min(99, Math.max(0, Math.round((val - Math.floor(val + 1e-6)) * 100))); };
+      fillR('insRoomWM', 'insRoomWCm', ri.W);
+      fillR('insRoomDM', 'insRoomDCm', ri.D);
+      fillR('insRoomHM', 'insRoomHCm', ri.H);
+      show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insRoomBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
+      $('insDelete').textContent = 'Удалить стену';
+      $('insNote').textContent = 'Длина, ширина и высота меняют всю комнату целиком: смежные стены, углы, пол, проёмы и расстановка подстраиваются автоматически, соединения не разрываются.';
+    } else {
+      const { len, angle } = wallLengthAngle(wall);
+      $('inspectorTitle').textContent = 'Стена';
+      $('insKind').textContent = 'Стена' + (wItem ? ' · ' + wItem.name : '');
+      $('insWallM').value = Math.floor(len + 1e-6);
+      $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
+      $('insWallAngle').value = Math.round(angle);
+      show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insRoomBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
+      $('insDelete').textContent = 'Удалить стену';
+      $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
+    }
   } else if (opening) {
     const isDoor = opening.type === 'door';
     const isWallDec = opening.type === 'walldecor';
@@ -6623,6 +6910,59 @@ function applyInspectorWallDims() {
   showToast('Размер стены изменён');
 }
 $('insWallM').addEventListener('change', () => { if (!inspectorSync) $('insWallCm').value = 0; applyInspectorWallDims(); });
+function applyInspectorRoomDims() {
+  if (inspectorSync) return;
+  const wall = state.walls.find(w => w.id === selectedWallId); if (!wall || !wall.roomId) return;
+  const ri = roomInfoForWall(wall); if (!ri) return;
+  const read = (mid, cid) => (Number(String($(mid).value).replace(',', '.')) || 0) + (Number(String($(cid).value).replace(',', '.')) || 0) / 100;
+  const newW = clamp(read('insRoomWM', 'insRoomWCm'), 1.2, 45);
+  const newD = clamp(read('insRoomDM', 'insRoomDCm'), 1.2, 45);
+  const newH = clamp(read('insRoomHM', 'insRoomHCm'), 1.8, 5);
+  const oldW = ri.W, oldD = ri.D;
+  if (Math.abs(newW - oldW) < 0.002 && Math.abs(newD - oldD) < 0.002 && Math.abs(newH - ri.H) < 0.002) return;
+  let cx = (ri.x1 + ri.x2) / 2, cz = (ri.z1 + ri.z2) / 2;
+  cx = clamp(cx, -HALF + newW / 2 + 0.15, HALF - newW / 2 - 0.15);
+  cz = clamp(cz, -HALF + newD / 2 + 0.15, HALF - newD / 2 - 0.15);
+  const nx1 = cx - newW / 2, nx2 = cx + newW / 2, nz1 = cz - newD / 2, nz2 = cz + newD / 2;
+  const rid = wall.roomId;
+  ri.walls.forEach(w => {
+    const side = w.roomSide || (Math.abs(w.z1 - w.z2) < 1e-4 ? (w.z1 < cz ? 'n' : 's') : (w.x1 < cx ? 'w' : 'e'));
+    if (side === 'n') { w.x1 = nx1; w.z1 = nz1; w.x2 = nx2; w.z2 = nz1; }
+    else if (side === 's') { w.x1 = nx1; w.z1 = nz2; w.x2 = nx2; w.z2 = nz2; }
+    else if (side === 'w') { w.x1 = nx1; w.z1 = nz1; w.x2 = nx1; w.z2 = nz2; }
+    else { w.x1 = nx2; w.z1 = nz1; w.x2 = nx2; w.z2 = nz2; }
+    w.roomSide = side;
+    w.h = newH;
+  });
+  for (const f of state.floors) {
+    if (f.roomId !== rid) continue;
+    f.x1 = nx1; f.z1 = nz1; f.x2 = nx2; f.z2 = nz2;
+  }
+  for (const o of state.objects) {
+    if (o.roomId !== rid) continue;
+    const nx = nx1 + (o.x - ri.x1) / oldW * newW;
+    const nz = nz1 + (o.z - ri.z1) / oldD * newD;
+    o.x = clamp(nx, nx1 + 0.16, nx2 - 0.16);
+    o.z = clamp(nz, nz1 + 0.16, nz2 - 0.16);
+  }
+  const wallIds = new Set(ri.walls.map(w => w.id));
+  for (const o of state.openings) {
+    if (!wallIds.has(o.wallId)) continue;
+    if (o.height != null) o.height = Math.min(o.height, Math.max(0.4, newH - (o.sill || 0) - 0.06));
+    if (o.type === 'window' || (o.cat === 'windows' && o.type !== 'walldecor')) {
+      o.sill = clamp(Number(o.sill) || 0, 0.04, Math.max(0.04, newH - (o.height || 1.4) - 0.04));
+    }
+  }
+  rebuildWalls(); rebuildOpenings(); rebuildFloors(); rebuildObjects(); updateSelectionVisual(); updateStats(); updateInspector(); record();
+  showToast('Комната: ' + newW.toFixed(2).replace('.', ',') + ' × ' + newD.toFixed(2).replace('.', ',') + ' × ' + newH.toFixed(2).replace('.', ',') + ' м');
+}
+$('insRoomWM').addEventListener('change', () => { if (!inspectorSync) $('insRoomWCm').value = 0; applyInspectorRoomDims(); });
+$('insRoomWCm').addEventListener('change', applyInspectorRoomDims);
+$('insRoomDM').addEventListener('change', () => { if (!inspectorSync) $('insRoomDCm').value = 0; applyInspectorRoomDims(); });
+$('insRoomDCm').addEventListener('change', applyInspectorRoomDims);
+$('insRoomHM').addEventListener('change', () => { if (!inspectorSync) $('insRoomHCm').value = 0; applyInspectorRoomDims(); });
+$('insRoomHCm').addEventListener('change', applyInspectorRoomDims);
+
 $('insWallCm').addEventListener('change', applyInspectorWallDims);
 $('insWallAngle').addEventListener('change', applyInspectorWallDims);
 $('insColor').addEventListener('input', () => {
@@ -6649,7 +6989,7 @@ function applyOpeningDims() {
   const w = state.walls.find(x => x.id === o.wallId);
   const len = w ? Math.hypot(w.x2 - w.x1, w.z2 - w.z1) : 10;
   const nw = clamp(wm + wc / 100, 0.3, Math.max(0.3, len - 0.06));
-  const nh = clamp(hm + hc / 100, 0.4, WALL_H - (o.sill || 0));
+  const nh = clamp(hm + hc / 100, 0.4, Math.max(0.4, wallHeightOf(w) - (o.sill || 0)));
   o.width = nw; o.height = nh;
   rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); updateStats(); updateInspector(); record();
   showToast('Размер проёма изменён');
@@ -6755,8 +7095,15 @@ function deleteSelected() {
     rebuildObjects(); updateInspector();
   } else if (selectedWallId) {
     const delId = selectedWallId;
+    const delWall = state.walls.find(w => w.id === delId);
+    const delRoom = delWall && delWall.roomId;
     state.walls = state.walls.filter(w => w.id !== delId);
     state.openings = state.openings.filter(o => o.wallId !== delId);
+    if (delRoom) {
+      state.walls.forEach(w => { if (w.roomId === delRoom) { delete w.roomId; delete w.roomSide; delete w.roomName; } });
+      state.floors.forEach(f => { if (f.roomId === delRoom) { delete f.roomId; delete f.roomName; } });
+      state.objects.forEach(o => { if (o.roomId === delRoom) delete o.roomId; });
+    }
     selectedWallId = null;
     rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); updateInspector();
   } else if (selectedOpeningId) {
@@ -8163,8 +8510,8 @@ function onPointerMove(e) {
     const isDoor = o.type === 'door' || o.cat === 'doors';
     let ns = o.sill || 0;
     if (!isDoor && d.startY != null) {
-      const hh = Math.min(o.height || 2.1, WALL_H - 0.06);
-      ns = clamp(d.startSill + (point.y - d.startY), 0.04, Math.max(0.04, WALL_H - hh - 0.03));
+      const wh = wallHeightOf(wall); const hh = Math.min(o.height || 2.1, wh - 0.06);
+      ns = clamp(d.startSill + (point.y - d.startY), 0.04, Math.max(0.04, wh - hh - 0.03));
     }
     if (o.wallId === wall.id && Math.abs((o.t ?? 0.5) - nt) < 0.0004 && Math.abs((o.sill || 0) - ns) < 0.0004) return;
     if (o.type === 'walldecor') {
