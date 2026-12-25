@@ -1688,7 +1688,12 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
   } else if (kind === 'bush') {
     const cm = new THREE.Color(main.color.getStyle());
     const ms = [main, mat(cm.clone().offsetHSL(0, 0.02, -0.07).getStyle(), 0.74), mat(cm.clone().offsetHSL(0, -0.02, 0.09).getStyle(), 0.74), leafD, leafL];
-    const clumps = [[0, 0.33, 0, 0.33], [-0.24, 0.25, 0.05, 0.24], [0.23, 0.24, -0.04, 0.25], [0.05, 0.22, 0.24, 0.24], [-0.06, 0.52, 0.02, 0.22], [0.18, 0.42, 0.14, 0.2], [-0.2, 0.4, -0.14, 0.2], [0.02, 0.25, -0.24, 0.22]];
+    addCyl(g, 0.035, 0.065, 0.24, bark, 0, 0.12, 0, 10);
+    addTube(g, 0, 0.2, 0, -0.2, 0.36, 0.05, 0.022, bark);
+    addTube(g, 0, 0.22, 0, 0.2, 0.38, -0.04, 0.02, bark);
+    addTube(g, 0, 0.24, 0, 0.04, 0.48, 0.03, 0.018, bark);
+    addCyl(g, 0.1, 0.13, 0.025, mat('#4a3b2a', 0.96), 0, 0.012, 0, 20);
+    const clumps = [[0, 0.33, 0, 0.33], [-0.24, 0.25, 0.05, 0.24], [0.23, 0.24, -0.04, 0.25], [0.05, 0.22, 0.24, 0.24], [-0.06, 0.52, 0.02, 0.22], [0.18, 0.42, 0.14, 0.2], [-0.2, 0.4, -0.14, 0.2], [0.02, 0.25, -0.24, 0.22], [0.24, 0.36, 0.2, 0.17], [-0.16, 0.2, 0.24, 0.18]];
     clumps.forEach(([x, y, z, r], i) => addSphere(g, r, ms[i % ms.length], x, y, z, 1.05, 0.88, 1.05));
     for (let i = 0; i < 7; i++) { const a = i * 1.4, rr = 0.19 + (i % 2) * 0.08; addSphere(g, 0.026, mat(i % 2 ? '#f1e4c2' : '#e8c07a', 0.84), Math.sin(a) * rr, 0.4 + (i % 3) * 0.07, Math.cos(a) * rr); }
   } else if (kind === 'plant_cactus') {
@@ -1781,7 +1786,16 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
   } else if (kind === 'mirror') {
     const frameM = woodify(mat(darkWood.color.getStyle(), 0.66));
     const frameLight = woodify(mat(new THREE.Color(darkWood.color.getStyle()).offsetHSL(0, 0, 0.08).getStyle(), 0.62));
-    const glass = new THREE.MeshStandardMaterial({ color: 0xdde8ec, roughness: 0.06, metalness: 0.92, envMapIntensity: 1.25 });
+    const mc = document.createElement('canvas'); mc.width = 256; mc.height = 512;
+    const mx = mc.getContext('2d');
+    const mg = mx.createLinearGradient(0, 0, 256, 512);
+    mg.addColorStop(0, '#f4fafc'); mg.addColorStop(0.35, '#c7dbe2'); mg.addColorStop(0.62, '#e9f2f4'); mg.addColorStop(1, '#a9c0c9');
+    mx.fillStyle = mg; mx.fillRect(0, 0, 256, 512);
+    mx.strokeStyle = 'rgba(255,255,255,0.55)'; mx.lineWidth = 26; mx.beginPath(); mx.moveTo(30, 0); mx.lineTo(140, 512); mx.stroke();
+    mx.strokeStyle = 'rgba(255,255,255,0.28)'; mx.lineWidth = 10; mx.beginPath(); mx.moveTo(85, 0); mx.lineTo(195, 512); mx.stroke();
+    mx.fillStyle = 'rgba(120,150,160,0.18)'; mx.beginPath(); mx.moveTo(0, 390); mx.lineTo(256, 300); mx.lineTo(256, 512); mx.lineTo(0, 512); mx.closePath(); mx.fill();
+    const mtex = new THREE.CanvasTexture(mc); mtex.colorSpace = THREE.SRGBColorSpace;
+    const glass = new THREE.MeshStandardMaterial({ map: mtex, roughness: 0.12, metalness: 0.35, envMapIntensity: 1.0 });
     addBoxSharp(g, 0.96, 0.055, 0.42, frameM, 0, 0.028, 0);
     addBoxSharp(g, 0.84, 0.045, 0.34, frameLight, 0, 0.075, 0);
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => addBoxSharp(g, 0.09, 0.035, 0.09, frameM, sx * 0.4, 0.017, sz * 0.17));
@@ -1798,11 +1812,11 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
     addBoxSharp(g, 0.3, 0.055, 0.1, frameLight, 0, 1.975, 0.02);
     addSphere(g, 0.055, frameLight, 0, 2.015, 0.02);
   } else if (kind === 'sculpture') {
-    const stone = mat('#e7e2d8', 0.84), baseM = mat('#d4ccbe', 0.88), brass = mat('#b58a49', 0.34, 0.72);
+    const stone = mat('#5a544d', 0.76), baseM = mat('#494540', 0.78), baseL = mat('#6b645b', 0.74), brass = mat('#b58a49', 0.34, 0.72);
     addBoxSharp(g, 0.58, 0.07, 0.58, baseM, 0, 0.035, 0);
-    addBoxSharp(g, 0.5, 0.045, 0.5, baseM, 0, 0.093, 0);
+    addBoxSharp(g, 0.5, 0.045, 0.5, baseL, 0, 0.093, 0);
     addBoxSharp(g, 0.36, 0.64, 0.36, stone, 0, 0.435, 0);
-    addBoxSharp(g, 0.46, 0.055, 0.46, baseM, 0, 0.78, 0);
+    addBoxSharp(g, 0.46, 0.055, 0.46, baseL, 0, 0.78, 0);
     addBoxSharp(g, 0.18, 0.065, 0.012, brass, 0, 0.5, 0.187);
     const ring = new THREE.Mesh(new THREE.TorusKnotGeometry(0.23, 0.068, 72, 12), main);
     ring.position.set(0, 1.12, 0); ring.rotation.x = 0.38; ring.castShadow = true; ring.receiveShadow = true; g.add(ring);
@@ -1874,22 +1888,29 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
   } else if (kind === 'decor_books') {
     const cols = ['#7a3d35', '#2f4a5c', '#b88c4f', '#4b5a43', '#d9cdb8'];
     const pageM = mat('#efe6d2', 0.95), pageD = mat('#d8ccb4', 0.95);
+    const bhs = [0.064, 0.052, 0.07, 0.05, 0.06];
+    const bws = [0.35, 0.31, 0.34, 0.29, 0.33];
+    const bds = [0.25, 0.23, 0.26, 0.22, 0.24];
     let y = 0;
     for (let i = 0; i < 5; i++) {
-      const bw = 0.34 - (i % 2) * 0.045, bd = 0.26 - (i % 3) * 0.018, bh = 0.042 + (i % 2) * 0.012 + (i === 4 ? 0.008 : 0);
-      const cx = (i % 2 ? 0.024 : -0.016), cz = (i % 2 ? -0.018 : 0.016), rot = (i - 2) * 0.1;
-      const cover = applySurface(mat(cols[i], 0.78), 'fabric');
-      const spineC = mat(new THREE.Color(cols[i]).offsetHSL(0, 0, -0.08).getStyle(), 0.78);
+      const bw = bws[i], bd = bds[i], bh = bhs[i];
+      const cx = (i % 2 ? 0.022 : -0.014), cz = (i % 2 ? -0.016 : 0.014), rot = (i - 2) * 0.09;
+      const cover = applySurface(mat(cols[i], 0.76), 'fabric');
+      const spineC = mat(new THREE.Color(cols[i]).offsetHSL(0, 0, -0.09).getStyle(), 0.76);
+      const gold = mat('#c7a661', 0.42, 0.45);
       const by = y + bh / 2;
       const book = new THREE.Group(); book.position.set(cx, by, cz); book.rotation.y = rot; g.add(book);
-      addBoxSharp(book, bw, 0.007, bd, cover, 0, bh / 2 - 0.0035, 0);
-      addBoxSharp(book, bw, 0.007, bd, cover, 0, -bh / 2 + 0.0035, 0);
-      addBoxSharp(book, bw - 0.012, bh - 0.012, bd - 0.014, pageM, 0.004, 0, 0);
-      addBoxSharp(book, 0.012, bh - 0.012, bd - 0.014, pageD, 0.004 + (bw - 0.024) / 2, 0, 0);
-      addBoxSharp(book, bw, bh, 0.016, spineC, 0, 0, -bd / 2 + 0.008);
-      addBoxSharp(book, 0.035, bh * 0.45, 0.004, mat('#e6d4a8', 0.7), -bw * 0.2, 0.002, bd / 2 + 0.002);
-      if (i === 2) addBoxSharp(book, 0.012, bh * 2.1, 0.018, fabricify(mat('#a83e43', 0.9)), bw * 0.28, -0.015, bd / 2 - 0.01);
-      y += bh + 0.002;
+      addBoxSharp(book, bw, 0.009, bd, cover, 0, bh / 2 - 0.0045, 0);
+      addBoxSharp(book, bw, 0.009, bd, cover, 0, -bh / 2 + 0.0045, 0);
+      addBoxSharp(book, bw - 0.01, bh - 0.016, bd - 0.012, pageM, 0.003, 0, 0);
+      addBoxSharp(book, 0.006, bh - 0.02, bd - 0.016, pageD, bw / 2 - 0.007, 0, 0);
+      for (let p = 0; p < 3; p++) addBoxSharp(book, 0.004, 0.003, bd - 0.02, pageD, bw / 2 - 0.004, -bh / 2 + 0.014 + p * 0.012, 0);
+      addBoxSharp(book, bw, bh, 0.018, spineC, 0, 0, -bd / 2 + 0.009);
+      addBoxSharp(book, bw, 0.008, 0.004, gold, 0, bh / 2 - 0.014, -bd / 2 - 0.001);
+      addBoxSharp(book, bw, 0.006, 0.004, gold, 0, -bh / 2 + 0.014, -bd / 2 - 0.001);
+      addBoxSharp(book, 0.042, bh * 0.42, 0.004, mat('#e6d4a8', 0.72), -bw * 0.2, 0.003, bd / 2 + 0.002);
+      if (i === 2) addBoxSharp(book, 0.012, bh * 2.2, 0.018, fabricify(mat('#a83e43', 0.9)), bw * 0.26, -0.016, bd / 2 - 0.012);
+      y += bh + 0.003;
     }
   } else if (kind.startsWith('flower_')) {
     if (kind.startsWith('flower_tbl_')) { buildTabletopFlower(g, kind, main); return; }
@@ -1937,15 +1958,32 @@ function buildDecor(g, kind, main, darkWood, metal, white, dark) {
       }
       for (let i = 0; i < 10; i++) { const a = i * 1.6, rr = 0.12 + (i % 2) * 0.06; const lf = addSphere(g, 0.11, i % 2 ? leaf : leaf2, Math.sin(a) * rr, 0.36 + (i % 3) * 0.035, Math.cos(a) * rr, 0.5, 1.15, 0.3); lf.rotation.y = a; lf.rotation.z = Math.sin(a) * 0.3; }
     } else if (kind === 'flower_sunflowers') {
-      [0, 1, 2].forEach(i => {
-        const x = (i - 1) * 0.14, z = (i % 2 ? -0.07 : 0.08), h = 0.94 + (i === 1 ? 0.2 : 0);
-        addTube(g, x * 0.2, 0.25, z * 0.2, x, h, z, 0.014, stem);
-        for (let l = 0; l < 4; l++) { const lf = addSphere(g, 0.15, l % 2 ? leaf : leaf2, x + (l % 2 ? 0.1 : -0.1), 0.4 + l * 0.13, z, 0.5, 1.18, 0.3); lf.rotation.z = (l % 2 ? 1 : -1) * 0.55; lf.rotation.y = l * 0.7; }
-        const fy = h + 0.04;
-        for (let p = 0; p < 15; p++) { const a = p * Math.PI * 2 / 15; const petal = addSphere(g, 0.08, mat(main.color.getStyle(), 0.78), x + Math.cos(a) * 0.115, fy, z + Math.sin(a) * 0.115, 1.35, 0.34, 0.62); petal.rotation.y = -a; }
-        addSphere(g, 0.108, mat('#5a3d24', 0.88), x, fy + 0.022, z, 1, 0.5, 1);
-        for (let s = 0; s < 8; s++) { const a = s * 0.8; addSphere(g, 0.012, mat('#8f6a3e', 0.8), x + Math.sin(a) * 0.06, fy + 0.052, z + Math.cos(a) * 0.06, 1, 0.5, 1); }
-        addSphere(g, 0.024, mat('#3f2a18', 0.9), x, fy + 0.058, z, 1, 0.5, 1);
+      const sunHead = (cx, cy, cz, r, idx) => {
+        addSphere(g, r * 0.72, mat('#5d7d46', 0.86), cx, cy, cz - 0.035, 1, 1, 0.28);
+        for (let p = 0; p < 16; p++) {
+          const a = p * Math.PI * 2 / 16;
+          const pm = addSphere(g, r * 0.68, mat(main.color.getStyle(), 0.78), cx + Math.cos(a) * r * 0.88, cy + Math.sin(a) * r * 0.88, cz, 0.82, 0.34, 0.36);
+          pm.rotation.z = a;
+        }
+        for (let p = 0; p < 16; p++) {
+          const a = p * Math.PI * 2 / 16 + 0.2;
+          const pm = addSphere(g, r * 0.5, mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, 0.08).getStyle(), 0.78), cx + Math.cos(a) * r * 0.7, cy + Math.sin(a) * r * 0.7, cz + 0.012, 0.8, 0.3, 0.32);
+          pm.rotation.z = a;
+        }
+        const disk = addCyl(g, r * 0.62, r * 0.62, 0.035, mat('#5a3d24', 0.88), cx, cy, cz + 0.018, 22); disk.rotation.x = Math.PI / 2;
+        const disk2 = addCyl(g, r * 0.46, r * 0.46, 0.012, mat('#7b5630', 0.86), cx, cy, cz + 0.04, 20); disk2.rotation.x = Math.PI / 2;
+        for (let s = 0; s < 10; s++) { const a = s * 0.628; addSphere(g, r * 0.055, mat('#3d2917', 0.9), cx + Math.cos(a) * r * 0.34, cy + Math.sin(a) * r * 0.34, cz + 0.048, 1, 1, 0.4); }
+        addSphere(g, r * 0.14, mat('#2f1f12', 0.92), cx, cy, cz + 0.052, 1, 1, 0.45);
+      };
+      [[-0.14, 1.06, 0.04, 0.17], [0.02, 1.26, -0.02, 0.19], [0.17, 1.0, 0.05, 0.16]].forEach(([x, h, z, r], i) => {
+        addTube(g, x * 0.15, 0.25, z * 0.15, x * 0.72, h - 0.02, z, 0.015, stem);
+        for (let l = 0; l < 4; l++) {
+          const side = l % 2 ? 1 : -1, t = 0.34 + l * 0.15;
+          const lx = x * 0.15 + (x * 0.57) * t + side * 0.11, ly = 0.25 + (h - 0.27) * t, lz = z * 0.15 + z * 0.85 * t;
+          const lf = addSphere(g, 0.15, l % 2 ? leafM : leafD, lx, ly, lz, 0.55, 1.1, 0.28);
+          lf.rotation.z = side * 0.62; lf.rotation.y = i * 0.9 + l * 0.5;
+        }
+        sunHead(x, h, z + 0.08, r, i);
       });
     } else {
       // лаванда: много тонких стеблей с колосками
