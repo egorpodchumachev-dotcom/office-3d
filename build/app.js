@@ -539,8 +539,8 @@ const TRUCK_MODELS = [
   { id: 'truck_atego', name: 'Atego 818', L: 7.01, W: 2.48, H: 2.50, vol: 42, payload: 4, pallets: 16, cabLen: 1.95, wheelR: 0.42, van: false, color: '#f1f2f3' },
   { id: 'truck_isuzu', name: 'ISUZU', L: 6.18, W: 2.48, H: 2.40, vol: 36, payload: 4, pallets: 15, cabLen: 1.90, wheelR: 0.40, van: false, color: '#eceef0' },
   { id: 'truck_man', name: 'MAN TGL 12.250', L: 7.45, W: 2.43, H: 2.50, vol: 45, payload: 6, pallets: 18, cabLen: 2.00, wheelR: 0.44, van: false, color: '#c7d2dc' },
-  { id: 'truck_sprinter_311', name: 'Sprinter 311', L: 4.30, W: 1.75, H: 1.90, vol: 14, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, color: '#f3f4f5' },
-  { id: 'truck_sprinter_316', name: 'Sprinter 316 LONG', L: 4.60, W: 1.75, H: 1.90, vol: 15, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, color: '#dfe6ec' },
+  { id: 'truck_sprinter_311', name: 'Sprinter 311', L: 4.30, W: 1.75, H: 1.90, vol: 14, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, archFrom: 2.40, archWidth: 1.30, color: '#f3f4f5' },
+  { id: 'truck_sprinter_316', name: 'Sprinter 316 LONG', L: 4.60, W: 1.75, H: 1.90, vol: 15, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, archFrom: 2.40, archWidth: 1.30, color: '#dfe6ec' },
   { id: 'truck_universal', name: 'Универсальный кузов', L: 6.00, W: 2.45, H: 2.50, vol: 36.75, payload: 5, pallets: 15, cabLen: 1.95, wheelR: 0.43, van: false, adjustable: true, color: '#eef1f4' }
 ];
 for (const it of CATALOG) {
@@ -4261,12 +4261,17 @@ function buildTruckVisual(spec) {
     addBox(g, L + 0.04, 0.055, 0.05, rib, 0, H - 0.02, s * (W / 2 + 0.07));
     addBox(g, L, 0.30, 0.07, darkMat, 0, 0.20, s * (W / 2 + 0.045));
   });
-  // Sprinter wheel arches inside cargo
-  if (spec.arches) {
+  // Sprinter wheel arches inside cargo: full width up to archFrom, then narrowed to archWidth
+  if (spec.arches && spec.archFrom && spec.archWidth) {
     const archM = mat('#3a3e42', 0.85);
+    const archLen = Math.max(0.1, L - spec.archFrom);
+    const archDepth = Math.max(0.02, (W - spec.archWidth) / 2);
+    const archX = -L / 2 + spec.archFrom + archLen / 2;
+    const archZ = spec.archWidth / 2 + archDepth / 2;
     [-1, 1].forEach(s => {
-      addBox(g, 0.88, 0.28, 0.16, archM, axleRear, 0.14, s * (W / 2 - 0.08));
-      addBox(g, 0.88, 0.10, 0.24, archM, axleRear, 0.25, s * (W / 2 - 0.12));
+      addBox(g, archLen, 0.30, archDepth, archM, archX, 0.15, s * archZ);
+      addBox(g, archLen, 0.05, archDepth + 0.03, mat('#575d63', 0.7), archX, 0.315, s * archZ);
+      addBox(g, 0.05, 0.36, archDepth + 0.03, mat('#575d63', 0.7), archX - archLen / 2 + 0.025, 0.18, s * archZ);
     });
   }
   // cab
@@ -4305,13 +4310,10 @@ function applyTruckTemplate(item) {
   activeLevel = 0; displayAllLevels = false; viewFloorFilter = 0;
   currentWall = null; currentFloor = null; currentHole = null; currentOpening = null; currentObject = null;
   state.walls = []; state.openings = []; state.objects = []; state.holes = []; state.floors = [];
-  let id = 1;
-  const bx = spec.L / 2 + WALL_T / 2, bz = spec.W / 2 + WALL_T / 2;
-  const hw = (x1, z1, x2, z2) => state.walls.push({ id: id++, x1, z1, x2, z2, color: '#dfe2e5', level: 0, hide: true });
-  hw(-bx, -bz, bx, -bz); hw(bx, -bz, bx, bz); hw(bx, bz, -bx, bz); hw(-bx, bz, -bx, -bz);
-  state.floors.push({ id: id++, x1: -spec.L / 2, z1: -spec.W / 2, x2: spec.L / 2, z2: spec.W / 2, mat: 'floor_truck', level: 0 });
+  state.nextId = 1;
   state.truck = { id: spec.id, name: spec.name, L: spec.L, W: spec.W, H: spec.H, vol: spec.vol, payload: spec.payload, pallets: spec.pallets, adjustable: !!spec.adjustable };
-  state.nextId = id;
+  syncTruckRoomGeometry(spec);
+  let id = state.nextId;
   setTool('select');
   rebuildAll(); record(); updateLevelButtons(); updateInspector();
   const base = levelBaseY(0);
@@ -4319,12 +4321,16 @@ function applyTruckTemplate(item) {
   showToast(`Кузов ${spec.name}: ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ставьте грузы из каталога`, 'ok');
 }
 function syncTruckRoomGeometry(spec) {
+  // rebuild hidden collision walls of the cargo room (perimeter + wheel-arch narrowing for Sprinter)
+  state.walls = state.walls.filter(w => !(w.hide && levelOf(w) === 0));
   const bx = spec.L / 2 + WALL_T / 2, bz = spec.W / 2 + WALL_T / 2;
-  const coords = [[-bx, -bz, bx, -bz], [bx, -bz, bx, bz], [bx, bz, -bx, bz], [-bx, bz, -bx, -bz]];
-  const hidden = state.walls.filter(w => w.hide && levelOf(w) === 0);
-  for (let i = 0; i < 4; i++) {
-    if (hidden[i]) Object.assign(hidden[i], { x1: coords[i][0], z1: coords[i][1], x2: coords[i][2], z2: coords[i][3] });
-    else state.walls.push({ id: state.nextId++, x1: coords[i][0], z1: coords[i][1], x2: coords[i][2], z2: coords[i][3], color: '#dfe2e5', level: 0, hide: true });
+  const addHW = (x1, z1, x2, z2) => state.walls.push({ id: state.nextId++, x1, z1, x2, z2, color: '#dfe2e5', level: 0, hide: true });
+  addHW(-bx, -bz, bx, -bz); addHW(bx, -bz, bx, bz); addHW(bx, bz, -bx, bz); addHW(-bx, bz, -bx, -bz);
+  if (spec.arches && spec.archFrom && spec.archWidth) {
+    const ax = -spec.L / 2 + spec.archFrom;
+    const halfCorr = spec.archWidth / 2 + WALL_T / 2;
+    addHW(ax, -halfCorr, bx, -halfCorr);
+    addHW(ax, halfCorr, bx, halfCorr);
   }
   const fl = state.floors.find(f => levelOf(f) === 0 && f.mat === 'floor_truck') || state.floors.find(f => levelOf(f) === 0);
   if (fl) { fl.x1 = -spec.L / 2; fl.z1 = -spec.W / 2; fl.x2 = spec.L / 2; fl.z2 = spec.W / 2; }
@@ -4362,7 +4368,8 @@ function objectApproxHeight(o) {
 }
 function computeTruckLoad(spec) {
   const objs = state.objects.filter(o => levelOf(o) === 0 && o.kind !== 'floorhole');
-  const area = spec.L * spec.W, vol = spec.vol || area * spec.H;
+  const blockedArch = (spec.arches && spec.archFrom && spec.archWidth) ? Math.max(0, spec.L - spec.archFrom) * Math.max(0, spec.W - spec.archWidth) : 0;
+  const area = Math.max(0.1, spec.L * spec.W - blockedArch), vol = spec.vol || (spec.L * spec.W) * spec.H;
   let usedArea = 0, usedVol = 0, outside = 0, overHeight = 0;
   for (const o of objs) {
     const ex = objectExtents(o);
@@ -4397,7 +4404,7 @@ function updateTruckHud() {
       <label>Высота, м <input type="number" data-truck-dim="H" min="1.7" max="3" step="0.05" value="${spec.H.toFixed(2)}"></label>
       <span class="th-hint">размеры кузова</span>
     </div>` : '';
-  el.innerHTML = `<div class="th-head"><span class="th-name">⛟ ${spec.name}</span><span class="th-dim">Кузов ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ${fmtRu(m.vol, 1)} м³ · ${String(spec.payload).replace('.', ',')} т · ${spec.pallets} паллет</span></div>
+  el.innerHTML = `<div class="th-head"><span class="th-name">⛟ ${spec.name}</span><span class="th-dim">Кузов ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ${fmtRu(m.vol, 1)} м³ · ${String(spec.payload).replace('.', ',')} т · ${spec.pallets} паллет${spec.arches && spec.archFrom ? ` · до арок ${fmtRu(spec.archFrom, 2)} м, между арками ${fmtRu(spec.archWidth, 2)} м, после арок ${fmtRu(spec.L - spec.archFrom, 2)} м` : ''}</span></div>
     ${controls}
     <div class="th-row"><span class="th-lab">Пол</span><div class="th-bar"><i style="width:${pctA}%;background:#E9001C"></i></div><b>${fmtRu(m.usedArea, 1)} / ${fmtRu(m.area, 1)} м²</b><span class="th-free">свободно ${fmtRu(m.freeArea, 1)} м²</span></div>
     <div class="th-row"><span class="th-lab">Объём</span><div class="th-bar"><i style="width:${pctV}%;background:#2f6fa5"></i></div><b>${fmtRu(m.usedVol, 1)} / ${fmtRu(m.vol, 1)} м³</b><span class="th-free">свободно ${fmtRu(m.freeVol, 1)} м³</span></div>
