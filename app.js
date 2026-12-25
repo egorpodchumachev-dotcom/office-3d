@@ -511,6 +511,12 @@ const CATALOG = [
   { id: 'truck_sprinter_311', cat: 'trucks', kind: 'truck_template', truckId: 'truck_sprinter_311', group: 'Готовые кузова', name: 'Sprinter 311 · 14 м³', color: '#f3f4f5', radius: 2.5 },
   { id: 'truck_sprinter_316', cat: 'trucks', kind: 'truck_template', truckId: 'truck_sprinter_316', group: 'Готовые кузова', name: 'Sprinter 316 LONG · 15 м³', color: '#dfe6ec', radius: 2.5 },
   { id: 'truck_universal', cat: 'trucks', kind: 'truck_template', truckId: 'truck_universal', group: 'Готовые кузова', name: 'Универсальный кузов · размеры регулируются', color: '#eef1f4', radius: 2.5 },
+  { id: 'truck_tent', cat: 'trucks', kind: 'truck_template', truckId: 'truck_tent', group: 'Типы кузовов', name: 'Тент · 49 м³ · 10 т', color: '#b7c2ca', radius: 2.5 },
+  { id: 'truck_reefer', cat: 'trucks', kind: 'truck_template', truckId: 'truck_reefer', group: 'Типы кузовов', name: 'Рефрижератор · 35 м³ · 5 т', color: '#eef2f5', radius: 2.5 },
+  { id: 'truck_iso', cat: 'trucks', kind: 'truck_template', truckId: 'truck_iso', group: 'Типы кузовов', name: 'Изотермический · 25 м³ · 3,5 т', color: '#e2e8eb', radius: 2.5 },
+  { id: 'truck_open', cat: 'trucks', kind: 'truck_template', truckId: 'truck_open', group: 'Типы кузовов', name: 'Открытый борт · 40 м³ · 5 т', color: '#dfe4e7', radius: 2.5 },
+  { id: 'truck_flatbed', cat: 'trucks', kind: 'truck_template', truckId: 'truck_flatbed', group: 'Типы кузовов', name: 'Трал · 12 т', color: '#cfd5d9', radius: 2.5 },
+  { id: 'truck_container', cat: 'trucks', kind: 'truck_template', truckId: 'truck_container', group: 'Типы кузовов', name: 'Контейнер 20 футов · 33 м³ · 20 т', color: '#8fa1ad', radius: 2.5 },
 
   /* ----- склад: паллеты и коробки ----- */
   { id: 'wh_pallet_euro', cat: 'warehouse', kind: 'wh_pallet_euro', group: 'Паллеты', name: 'Европаллет 1200×800', color: '#b98a55', radius: 0.6, baseW: 1.2, baseL: 0.8, baseH: 0.144 },
@@ -558,9 +564,15 @@ const TRUCK_MODELS = [
   { id: 'truck_atego', name: 'Atego 818', L: 7.01, W: 2.48, H: 2.50, vol: 42, payload: 4, pallets: 16, cabLen: 1.95, wheelR: 0.42, van: false, color: '#f1f2f3' },
   { id: 'truck_isuzu', name: 'ISUZU', L: 6.18, W: 2.48, H: 2.40, vol: 36, payload: 4, pallets: 15, cabLen: 1.90, wheelR: 0.40, van: false, color: '#eceef0' },
   { id: 'truck_man', name: 'MAN TGL 12.250', L: 7.45, W: 2.43, H: 2.50, vol: 45, payload: 6, pallets: 18, cabLen: 2.00, wheelR: 0.44, van: false, color: '#c7d2dc' },
-  { id: 'truck_sprinter_311', name: 'Sprinter 311', L: 4.30, W: 1.75, H: 1.90, vol: 14, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, archFrom: 2.40, archWidth: 1.30, color: '#f3f4f5' },
-  { id: 'truck_sprinter_316', name: 'Sprinter 316 LONG', L: 4.60, W: 1.75, H: 1.90, vol: 15, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, archFrom: 2.40, archWidth: 1.30, color: '#dfe6ec' },
-  { id: 'truck_universal', name: 'Универсальный кузов', L: 6.00, W: 2.45, H: 2.50, vol: 36.75, payload: 5, pallets: 15, cabLen: 1.95, wheelR: 0.43, van: false, adjustable: true, color: '#eef1f4' }
+  { id: 'truck_sprinter_311', name: 'Sprinter 311', L: 4.30, W: 1.75, H: 1.90, vol: 14, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, archFrom: 2.40, archWidth: 1.30, archLen: 0.70, color: '#f3f4f5' },
+  { id: 'truck_sprinter_316', name: 'Sprinter 316 LONG', L: 4.60, W: 1.75, H: 1.90, vol: 15, payload: 1.5, pallets: 3, cabLen: 1.55, wheelR: 0.35, van: true, arches: true, archFrom: 2.40, archWidth: 1.30, archLen: 0.70, color: '#dfe6ec' },
+  { id: 'truck_universal', name: 'Универсальный кузов', L: 6.00, W: 2.45, H: 2.50, vol: 36.75, payload: 5, pallets: 15, cabLen: 1.95, wheelR: 0.43, van: false, adjustable: true, color: '#eef1f4' },
+  { id: 'truck_tent', name: 'Тент 10 т', L: 7.70, W: 2.45, H: 2.60, vol: 49, payload: 10, pallets: 20, cabLen: 1.95, wheelR: 0.44, van: false, bodyType: 'tent', bodyColor: '#b7c2ca', color: '#f1f2f3' },
+  { id: 'truck_reefer', name: 'Рефрижератор 5 т', L: 6.20, W: 2.40, H: 2.40, vol: 35, payload: 5, pallets: 15, cabLen: 1.95, wheelR: 0.42, van: false, bodyType: 'reefer', bodyColor: '#eef2f5', color: '#f4f5f6' },
+  { id: 'truck_iso', name: 'Изотермический 3,5 т', L: 5.20, W: 2.20, H: 2.20, vol: 25, payload: 3.5, pallets: 11, cabLen: 1.90, wheelR: 0.41, van: false, bodyType: 'iso', bodyColor: '#e2e8eb', color: '#f1f3f4' },
+  { id: 'truck_open', name: 'Открытый борт 5 т', L: 6.50, W: 2.45, H: 2.50, vol: 40, payload: 5, pallets: 16, cabLen: 1.95, wheelR: 0.43, van: false, bodyType: 'open', bodyColor: '#dfe4e7', color: '#eef0f2' },
+  { id: 'truck_flatbed', name: 'Трал 12 т', L: 9.00, W: 2.50, H: 1.20, vol: 27, payload: 12, pallets: 20, cabLen: 2.00, wheelR: 0.44, van: false, bodyType: 'flatbed', bodyColor: '#cfd5d9', color: '#d7dde1' },
+  { id: 'truck_container', name: 'Контейнер 20 футов', L: 5.90, W: 2.35, H: 2.39, vol: 33, payload: 20, pallets: 11, cabLen: 2.00, wheelR: 0.43, van: false, bodyType: 'container', bodyColor: '#8fa1ad', color: '#f0f2f4' }
 ];
 const EDITABLE_FURNITURE_CATS = new Set(['tables', 'chairs', 'soft', 'storage', 'home', 'equipment', 'warehouse']);
 function defaultBaseHeight(it) {
@@ -600,6 +612,27 @@ for (const it of CATALOG) {
   if (it.baseL == null) it.baseL = it.footL || Math.max(0.3, (it.radius || 0.35) * 2);
   if (it.baseH == null) it.baseH = defaultBaseHeight(it);
 }
+function defaultWeightForItem(it) {
+  if (it.weight != null) return it.weight;
+  const k = it.kind;
+  if (it.cat === 'warehouse') {
+    if (k.includes('pallet')) return k.includes('euro') ? 25 : 30;
+    return Math.max(1, Math.round((it.baseW || 0.4) * (it.baseL || 0.4) * (it.baseH || 0.4) * 110));
+  }
+  if (it.cat === 'tables') return 30;
+  if (it.cat === 'chairs') return 8;
+  if (it.cat === 'soft') return 55;
+  if (it.cat === 'storage') return 65;
+  if (it.cat === 'home') return 45;
+  if (it.cat === 'equipment') return 8;
+  if (it.cat === 'decor') return 3;
+  if (it.cat === 'light') return 3;
+  if (it.cat === 'transport') return 500;
+  if (it.cat === 'stairs') return 120;
+  if (it.cat === 'structure') return 150;
+  return 10;
+}
+for (const it of CATALOG) { if (it.weight == null) it.weight = defaultWeightForItem(it); }
 for (const it of CATALOG) {
   if (!['walls', 'floors', 'doors', 'windows', 'trucks'].includes(it.cat)) {
     OBJECT_META[it.kind] = { name: it.name, radius: it.radius || 0.5, color: it.color };
@@ -620,6 +653,7 @@ let holeDraw = null, holePreview = null;
 let showUnderlay = true;
 let showDimensions = false;
 let previewMode = false, previewSaved = null;
+let truckOverloadNotified = false;
 const WALK_STORAGE_NAME = 'um_build_projects_v1';
 let walkMode = false, walkYaw = 0, walkPitch = 0, walkPos = new THREE.Vector3(), walkKeys = {}, walkSaved = null, walkDragging = false, walkLastX = 0, walkLastY = 0, walkTime = 0;
 function levelOf(x) { return Math.max(0, Math.min(MAX_LEVEL, Number(x && x.level) || 0)); }
@@ -4312,7 +4346,9 @@ function buildTruckVisual(spec) {
   const g = new THREE.Group(); g.userData.truckPart = 'body';
   const cabG = new THREE.Group(); cabG.userData.truckPart = 'cab'; g.add(cabG);
   const L = spec.L, W = spec.W, H = spec.H, cabLen = spec.cabLen || 1.9;
-  const bodyMat = mat('#e6e9ec', 0.58, 0.18);
+  const bt = spec.bodyType || (spec.van ? 'van' : 'box');
+  const bodyColor = spec.bodyColor || '#e6e9ec';
+  const bodyMat = mat(bodyColor, bt === 'tent' ? 0.88 : 0.58, bt === 'container' ? 0.28 : 0.18);
   const cabMat = mat(spec.color || '#f1f2f3', 0.52, 0.15);
   const darkMat = mat('#25282c', 0.78, 0.15);
   const tire = mat('#1d1f22', 0.92, 0.02);
@@ -4324,31 +4360,47 @@ function buildTruckVisual(spec) {
   // wheels
   const wr = spec.wheelR || 0.42, ww = spec.van ? 0.24 : 0.30;
   const axleFront = -L / 2 - cabLen * 0.55;
-  const axleRear = spec.van ? L / 2 - 1.05 : L / 2 - 1.30;
+  const archLen = spec.archLen || 0.70;
+  const axleRear = spec.archFrom ? (-L / 2 + spec.archFrom + archLen / 2) : (spec.van ? L / 2 - 1.05 : L / 2 - 1.30);
   const addWheel = (parent, x, z) => {
     const w = addCyl(parent, wr, wr, ww, tire, x, wr, z, 24); w.rotation.x = Math.PI / 2;
     const h = addCyl(parent, wr * 0.48, wr * 0.48, ww + 0.015, hub, x, wr, z, 18); h.rotation.x = Math.PI / 2;
   };
   [-1, 1].forEach(s => { addWheel(cabG, axleFront, s * (W / 2 + ww / 2 + 0.01)); addWheel(g, axleRear, s * (W / 2 + ww / 2 + 0.01)); });
   // cargo body panels (no roof, so cargo stays visible from above)
-  addBox(g, L, H, 0.07, bodyMat, 0, H / 2, -W / 2 - 0.035);
-  addBox(g, L, H, 0.07, bodyMat, 0, H / 2, W / 2 + 0.035);
-  addBox(g, 0.07, H, W + 0.14, bodyMat, -L / 2 - 0.035, H / 2, 0);
-  addBox(g, 0.09, H, 0.09, bodyMat, L / 2 + 0.03, H / 2, -W / 2 + 0.01);
-  addBox(g, 0.09, H, 0.09, bodyMat, L / 2 + 0.03, H / 2, W / 2 - 0.01);
-  addBox(g, 0.09, 0.1, W + 0.16, bodyMat, L / 2 + 0.03, H - 0.05, 0);
-  // side ribs + top rails + lower skirt
-  for (let x = -L / 2 + 0.45; x < L / 2 - 0.2; x += 0.72) {
-    [-1, 1].forEach(s => addBox(g, 0.045, H - 0.14, 0.025, rib, x, H / 2, s * (W / 2 + 0.075)));
+  const lowBody = bt === 'open' || bt === 'flatbed';
+  const bodyH = bt === 'open' ? Math.min(H, 0.75) : (bt === 'flatbed' ? Math.min(H, 0.24) : H);
+  const sideMat = bt === 'tent' ? mat(bodyColor, 0.9) : bodyMat;
+  addBox(g, L, bodyH, 0.07, sideMat, 0, bodyH / 2, -W / 2 - 0.035);
+  addBox(g, L, bodyH, 0.07, sideMat, 0, bodyH / 2, W / 2 + 0.035);
+  addBox(g, 0.07, bodyH, W + 0.14, bodyMat, -L / 2 - 0.035, bodyH / 2, 0);
+  addBox(g, 0.09, bodyH, 0.09, bodyMat, L / 2 + 0.03, bodyH / 2, -W / 2 + 0.01);
+  addBox(g, 0.09, bodyH, 0.09, bodyMat, L / 2 + 0.03, bodyH / 2, W / 2 - 0.01);
+  addBox(g, 0.09, 0.1, W + 0.16, bodyMat, L / 2 + 0.03, bodyH - 0.05, 0);
+  // side ribs / top rails / lower skirt
+  if (!lowBody) {
+    const ribStep = bt === 'container' ? 0.42 : 0.72;
+    for (let x = -L / 2 + 0.45; x < L / 2 - 0.2; x += ribStep) {
+      [-1, 1].forEach(s => addBox(g, bt === 'container' ? 0.055 : 0.045, bodyH - 0.14, 0.03, rib, x, bodyH / 2, s * (W / 2 + 0.075)));
+    }
   }
   [-1, 1].forEach(s => {
-    addBox(g, L + 0.04, 0.055, 0.05, rib, 0, H - 0.02, s * (W / 2 + 0.07));
+    addBox(g, L + 0.04, 0.055, 0.05, rib, 0, bodyH - 0.02, s * (W / 2 + 0.07));
     addBox(g, L, 0.30, 0.07, darkMat, 0, 0.20, s * (W / 2 + 0.045));
   });
+  if (bt === 'flatbed') {
+    [-1, 1].forEach(s => addBox(g, L + 0.02, 0.12, 0.06, rib, 0, 0.28, s * (W / 2 + 0.06)));
+  }
+  if (bt === 'reefer') {
+    addBox(g, 0.55, 0.85, 1.35, mat('#e3e9ec', 0.5, 0.2), -L / 2 - 0.32, H - 0.58, 0);
+    addBox(g, 0.05, 0.5, 0.95, mat('#394148', 0.6), -L / 2 - 0.60, H - 0.62, 0);
+  }
+  if (bt === 'container') {
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => addBox(g, 0.14, 0.14, 0.14, mat('#5d6a73', 0.5, 0.4), sx * (L / 2 + 0.02), bodyH - 0.07, sz * (W / 2 + 0.02)));
+  }
   // Sprinter wheel arches inside cargo: full width up to archFrom, then narrowed to archWidth
   if (spec.arches && spec.archFrom && spec.archWidth) {
     const archM = mat('#3a3e42', 0.85);
-    const archLen = Math.max(0.1, L - spec.archFrom);
     const archDepth = Math.max(0.02, (W - spec.archWidth) / 2);
     const archX = -L / 2 + spec.archFrom + archLen / 2;
     const archZ = spec.archWidth / 2 + archDepth / 2;
@@ -4356,6 +4408,7 @@ function buildTruckVisual(spec) {
       addBox(g, archLen, 0.30, archDepth, archM, archX, 0.15, s * archZ);
       addBox(g, archLen, 0.05, archDepth + 0.03, mat('#575d63', 0.7), archX, 0.315, s * archZ);
       addBox(g, 0.05, 0.36, archDepth + 0.03, mat('#575d63', 0.7), archX - archLen / 2 + 0.025, 0.18, s * archZ);
+      addBox(g, 0.05, 0.36, archDepth + 0.03, mat('#575d63', 0.7), archX + archLen / 2 - 0.025, 0.18, s * archZ);
     });
   }
   // cab
@@ -4394,14 +4447,14 @@ function applyTruckTemplate(item) {
   activeLevel = 0; displayAllLevels = false; viewFloorFilter = 0;
   currentWall = null; currentFloor = null; currentHole = null; currentOpening = null; currentObject = null;
   state.walls = []; state.openings = []; state.objects = []; state.holes = []; state.floors = [];
-  state.nextId = 1;
+  state.nextId = 1; truckOverloadNotified = false;
   state.truck = { id: spec.id, name: spec.name, L: spec.L, W: spec.W, H: spec.H, vol: spec.vol, payload: spec.payload, pallets: spec.pallets, adjustable: !!spec.adjustable };
   syncTruckRoomGeometry(spec);
   let id = state.nextId;
   setTool('select');
   rebuildAll(); record(); updateLevelButtons(); updateInspector();
-  const base = levelBaseY(0);
-  camera.position.set(8.6, 7.3, 8.4); controls.target.set(-0.3, 0.9, 0); controls.update();
+  const camX = Math.max(8.6, spec.L * 0.82 + 3.2);
+  camera.position.set(camX, Math.max(7.3, spec.L * 0.5 + 3.2), 8.4); controls.target.set(-0.3, 0.9, 0); controls.update();
   showToast(`Кузов ${spec.name}: ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ставьте грузы из каталога`, 'ok');
 }
 function syncTruckRoomGeometry(spec) {
@@ -4411,14 +4464,23 @@ function syncTruckRoomGeometry(spec) {
   const addHW = (x1, z1, x2, z2) => state.walls.push({ id: state.nextId++, x1, z1, x2, z2, color: '#dfe2e5', level: 0, hide: true });
   addHW(-bx, -bz, bx, -bz); addHW(bx, -bz, bx, bz); addHW(bx, bz, -bx, bz); addHW(-bx, bz, -bx, -bz);
   if (spec.arches && spec.archFrom && spec.archWidth) {
+    const archLen = spec.archLen || 0.70;
     const ax = -spec.L / 2 + spec.archFrom;
+    const xEnd = Math.min(bx, ax + archLen);
     const halfCorr = spec.archWidth / 2 + WALL_T / 2;
-    addHW(ax, -halfCorr, bx, -halfCorr);
-    addHW(ax, halfCorr, bx, halfCorr);
+    addHW(ax, -halfCorr, xEnd, -halfCorr);
+    addHW(ax, halfCorr, xEnd, halfCorr);
   }
   const fl = state.floors.find(f => levelOf(f) === 0 && f.mat === 'floor_truck') || state.floors.find(f => levelOf(f) === 0);
   if (fl) { fl.x1 = -spec.L / 2; fl.z1 = -spec.W / 2; fl.x2 = spec.L / 2; fl.z2 = spec.W / 2; }
   else state.floors.push({ id: state.nextId++, x1: -spec.L / 2, z1: -spec.W / 2, x2: spec.L / 2, z2: spec.W / 2, mat: 'floor_truck', level: 0 });
+}
+function resizeTruckPayload(v) {
+  if (!state.truck || !state.truck.adjustable) return;
+  const p = clamp(Number(v) || 5, 0.5, 40);
+  state.truck.payload = Math.round(p * 10) / 10;
+  rebuildAll(); record(); updateInspector();
+  showToast(`Грузоподъёмность кузова: ${fmtRu(state.truck.payload, 1)} т`, 'ok');
 }
 function resizeTruckDimensions(L, W, H) {
   if (!state.truck || !state.truck.adjustable) return;
@@ -4450,11 +4512,20 @@ function objectApproxHeight(o) {
   if (o.kind.startsWith('plant_') || o.kind === 'tree' || o.kind === 'bush') return 1.3 * sc;
   return 0.9 * sc;
 }
+function objectWeight(o) {
+  const w = o.weight != null ? Number(o.weight) : Number((OBJECT_BY_KIND[o.kind] || {}).weight);
+  return (isFinite(w) && w > 0) ? w : 0;
+}
+function fmtKg(kg) {
+  const v = Math.max(0, Number(kg) || 0);
+  if (v >= 1000) return fmtRu(v / 1000, 2) + ' т';
+  return fmtRu(v, 0) + ' кг';
+}
 function computeTruckLoad(spec) {
   const objs = state.objects.filter(o => levelOf(o) === 0 && o.kind !== 'floorhole');
-  const blockedArch = (spec.arches && spec.archFrom && spec.archWidth) ? Math.max(0, spec.L - spec.archFrom) * Math.max(0, spec.W - spec.archWidth) : 0;
+  const blockedArch = (spec.arches && spec.archFrom && spec.archWidth) ? Math.max(0, spec.archLen || 0.70) * Math.max(0, spec.W - spec.archWidth) : 0;
   const area = Math.max(0.1, spec.L * spec.W - blockedArch), vol = spec.vol || (spec.L * spec.W) * spec.H;
-  let usedArea = 0, usedVol = 0, outside = 0, overHeight = 0;
+  let usedArea = 0, usedVol = 0, usedWeight = 0, outside = 0, overHeight = 0;
   for (const o of objs) {
     const ex = objectExtents(o);
     const inside = (o.x - ex.ex >= -spec.L / 2 - 0.08) && (o.x + ex.ex <= spec.L / 2 + 0.08) && (o.z - ex.ez >= -spec.W / 2 - 0.08) && (o.z + ex.ez <= spec.W / 2 + 0.08);
@@ -4465,13 +4536,16 @@ function computeTruckLoad(spec) {
     const a = Math.min(area, w * d);
     if (baseY < 0.08) usedArea += a;
     usedVol += a * Math.min(h, spec.H);
+    usedWeight += objectWeight(o);
     if (baseY + h > spec.H + 0.03) overHeight++;
   }
   usedArea = Math.min(usedArea, area); usedVol = Math.min(usedVol, vol);
   const palletsUsed = Math.min(spec.pallets, Math.ceil(usedArea / 0.96 - 1e-6));
+  const payloadKg = Math.max(0, (Number(spec.payload) || 0) * 1000);
   return {
     area, vol, usedArea, freeArea: Math.max(0, area - usedArea), usedVol, freeVol: Math.max(0, vol - usedVol),
-    palletsUsed, freePallets: Math.max(0, spec.pallets - palletsUsed), outside, overHeight, count: objs.length
+    palletsUsed, freePallets: Math.max(0, spec.pallets - palletsUsed), outside, overHeight, count: objs.length,
+    usedWeight, payloadKg, overweight: usedWeight > payloadKg + 0.5, freeWeight: Math.max(0, payloadKg - usedWeight)
   };
 }
 function updateTruckHud() {
@@ -4481,27 +4555,34 @@ function updateTruckHud() {
   const m = computeTruckLoad(spec);
   const pctA = m.area ? Math.min(100, Math.round(m.usedArea / m.area * 100)) : 0;
   const pctV = m.vol ? Math.min(100, Math.round(m.usedVol / m.vol * 100)) : 0;
+  const pctW = m.payloadKg ? Math.min(100, Math.round(m.usedWeight / m.payloadKg * 100)) : 0;
   el.hidden = false;
   const controls = spec.adjustable ? `<div class="th-controls">
       <label>Длина, м <input type="number" data-truck-dim="L" min="3" max="12" step="0.05" value="${spec.L.toFixed(2)}"></label>
       <label>Ширина, м <input type="number" data-truck-dim="W" min="1.6" max="2.6" step="0.05" value="${spec.W.toFixed(2)}"></label>
       <label>Высота, м <input type="number" data-truck-dim="H" min="1.7" max="3" step="0.05" value="${spec.H.toFixed(2)}"></label>
+      <label>Грузоподъёмность, т <input type="number" data-truck-dim="P" min="0.5" max="40" step="0.5" value="${spec.payload}"></label>
       <span class="th-hint">размеры кузова</span>
     </div>` : '';
-  el.innerHTML = `<div class="th-head"><span class="th-name">⛟ ${spec.name}</span><span class="th-dim">Кузов ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ${fmtRu(m.vol, 1)} м³ · ${String(spec.payload).replace('.', ',')} т · ${spec.pallets} паллет${spec.arches && spec.archFrom ? ` · до арок ${fmtRu(spec.archFrom, 2)} м, между арками ${fmtRu(spec.archWidth, 2)} м, после арок ${fmtRu(spec.L - spec.archFrom, 2)} м` : ''}</span></div>
+  el.innerHTML = `<div class="th-head"><span class="th-name">⛟ ${spec.name}</span><span class="th-dim">Кузов ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ${fmtRu(m.vol, 1)} м³ · ${String(spec.payload).replace('.', ',')} т · ${spec.pallets} паллет${spec.arches && spec.archFrom ? ` · до арок ${fmtRu(spec.archFrom, 2)} м, арки ~${fmtRu(spec.archLen || 0.70, 2)} м, между арками ${fmtRu(spec.archWidth, 2)} м, после арок ${fmtRu(Math.max(0, spec.L - spec.archFrom - (spec.archLen || 0.70)), 2)} м` : ''}</span></div>
     ${controls}
     <div class="th-row"><span class="th-lab">Пол</span><div class="th-bar"><i style="width:${pctA}%;background:#E9001C"></i></div><b>${fmtRu(m.usedArea, 1)} / ${fmtRu(m.area, 1)} м²</b><span class="th-free">свободно ${fmtRu(m.freeArea, 1)} м²</span></div>
     <div class="th-row"><span class="th-lab">Объём</span><div class="th-bar"><i style="width:${pctV}%;background:#2f6fa5"></i></div><b>${fmtRu(m.usedVol, 1)} / ${fmtRu(m.vol, 1)} м³</b><span class="th-free">свободно ${fmtRu(m.freeVol, 1)} м³</span></div>
+    <div class="th-row"><span class="th-lab">Вес</span><div class="th-bar"><i style="width:${pctW}%;background:${m.overweight ? '#b42318' : '#2f8f5b'}"></i></div><b>${fmtKg(m.usedWeight)} / ${fmtKg(m.payloadKg)}</b>${m.overweight ? `<span class="th-warn">перегруз +${fmtKg(m.usedWeight - m.payloadKg)}</span>` : `<span class="th-free">осталось ${fmtKg(m.freeWeight)}</span>`}</div>
     <div class="th-foot">Паллетомест: <b>≈ ${m.palletsUsed} из ${spec.pallets}</b> · осталось <b>${m.freePallets}</b>${m.outside ? ` · <span class="th-warn">вне кузова: ${m.outside}</span>` : ''}${m.overHeight ? ` · <span class="th-warn">выше кузова: ${m.overHeight}</span>` : ''}</div>`;
+  if (m.overweight) {
+    if (!truckOverloadNotified && !restoring) { truckOverloadNotified = true; showToast(`Перегруз: общий вес груза ${fmtKg(m.usedWeight)} превышает грузоподъёмность ${fmtKg(m.payloadKg)}`, 'error'); }
+  } else truckOverloadNotified = false;
 }
 
 if ($('truckHud')) $('truckHud').addEventListener('change', (e) => {
   const el = e.target.closest && e.target.closest('[data-truck-dim]');
   if (!el || !state.truck || !state.truck.adjustable) return;
   const spec = currentTruckSpec(); if (!spec) return;
-  const dims = { L: spec.L, W: spec.W, H: spec.H };
   const v = Number(String(el.value).replace(',', '.'));
   if (!isFinite(v)) return;
+  if (el.dataset.truckDim === 'P') { resizeTruckPayload(v); return; }
+  const dims = { L: spec.L, W: spec.W, H: spec.H };
   dims[el.dataset.truckDim] = v;
   resizeTruckDimensions(dims.L, dims.W, dims.H);
 });
@@ -4904,7 +4985,7 @@ const CATALOG_SECTIONS = [
   { cat: 'soft',      label: 'Мягкая мебель', icon: '▬', desc: 'Диваны, кровати, кушетки' },
   { cat: 'storage',   label: 'Хранение и витрины', icon: '▤', desc: 'Шкафы, комоды, стеллажи, витрины, архив, ресепшн' },
   { cat: 'warehouse', label: 'Склад', icon: '▩', desc: 'Европаллет, американский паллет и 15 квадратных коробок — размеры редактируются' },
-  { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '5 готовых кузовов + универсальный с регулировкой Д×Ш×В' },
+  { cat: 'trucks',    label: 'Грузовики · макеты', icon: '⛟', desc: '12 кузовов: фургоны, тент, рефрижератор, изотермический, открытый борт, трал, контейнер' },
   { cat: 'transport', label: 'Транспорт',    icon: '⛭', desc: 'Мотоциклы, квадроциклы, снегоходы, багги' },
   { cat: 'equipment', label: 'Техника и быт', icon: '▣', desc: 'Оргтехника, переговорная техника, бытовая техника, безопасность' },
   { cat: 'home',      label: 'Кухня и санузел', icon: '⌂', desc: 'Гарнитур с мойкой, обеденный стол, холодильник, санузел' },
@@ -5416,7 +5497,10 @@ function placeObjectAt(x, z) {
   state.objects.push(obj);
   rebuildObjects(); record(); updateStats();
   // Continuous placement: keep the same item and placement tool active until Esc / another tool.
-  showToast((overlap ? 'Объекты пересекаются. ' : '') + (OBJECT_META[obj.kind]?.name || 'Объект') + ' установлен — ставьте ещё или Esc, чтобы завершить', overlap ? 'warn' : 'ok');
+  const _spec = currentTruckSpec();
+  const _load = (state.truck && _spec) ? computeTruckLoad(_spec) : null;
+  if (_load && _load.overweight) showToast(`Установлено. Перегруз: вес груза ${fmtKg(_load.usedWeight)} при лимите ${fmtKg(_load.payloadKg)}`, 'error');
+  else showToast((overlap ? 'Объекты пересекаются. ' : '') + (OBJECT_META[obj.kind]?.name || 'Объект') + ' установлен — ставьте ещё или Esc, чтобы завершить', overlap ? 'warn' : 'ok');
   return true;
 }
 
@@ -5661,7 +5745,7 @@ function updateInspector() {
   if (!obj && !wall && !floor && !opening) {
     $('inspectorEmpty').hidden = false; $('inspectorBody').hidden = true;
     $('inspectorTitle').textContent = 'Объект';
-    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false);
+    $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false);
     inspectorSync = false; return;
   }
   $('inspectorEmpty').hidden = true; $('inspectorBody').hidden = false;
@@ -5675,10 +5759,11 @@ function updateInspector() {
     $('insScaleLabel').textContent = (obj.scale ?? 1).toFixed(1).replace('.', ',');
     $('insColor').value = obj.color; $('insColorText').textContent = String(obj.color).toUpperCase();
     const itemMeta = OBJECT_BY_KIND[obj.kind] || meta;
+    $('insWeightKg').value = Math.round(Number(obj.weight != null ? obj.weight : (itemMeta.weight || 0)));
     const hasStoreDims = !!(itemMeta.baseW && itemMeta.baseL && itemMeta.baseH);
     const hasSize = !!(itemMeta.baseW && itemMeta.baseL && !itemMeta.baseH);
     const hasElev = !!itemMeta.elev;
-    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', !hasSize && !hasStoreDims); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize); show('insStorageBlock', hasStoreDims); show('insElevBlock', hasElev);
+    show('insPosFields', true); show('insRotBlock', true); show('insScaleBlock', !hasSize && !hasStoreDims); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', hasSize); show('insStorageBlock', hasStoreDims); show('insElevBlock', hasElev); show('insWeightBlock', true);
     const fillMC = (mId, cId, v) => { $(mId).value = Math.floor(v + 1e-6); $(cId).value = Math.min(99, Math.max(0, Math.round((v - Math.floor(v + 1e-6)) * 100))); };
     if (hasElev) {
       const oy = obj.y || 0;
@@ -5709,7 +5794,7 @@ function updateInspector() {
     $('insWallM').value = Math.floor(len + 1e-6);
     $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
     $('insWallAngle').value = Math.round(angle);
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', true); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false);
     $('insDelete').textContent = 'Удалить стену';
     $('insNote').textContent = 'Длина и угол стены задаются точно в метрах и сантиметрах — можно проверить масштаб 1:1.';
   } else if (opening) {
@@ -5720,7 +5805,7 @@ function updateInspector() {
     $('insOpeningWM').value = Math.floor(opening.width + 1e-6); $('insOpeningWCm').value = Math.min(99, Math.max(0, Math.round((opening.width - Math.floor(opening.width + 1e-6)) * 100)));
     $('insOpeningHM').value = Math.floor(opening.height + 1e-6); $('insOpeningHCm').value = Math.min(99, Math.max(0, Math.round((opening.height - Math.floor(opening.height + 1e-6)) * 100)));
     $('insColor').value = opening.color || '#2b2d31'; $('insColorText').textContent = String(opening.color || '#2b2d31').toUpperCase();
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false);
     $('insOpeningFlip').hidden = !isWallDec;
     $('insDelete').textContent = isWallDec ? 'Удалить декор' : (isDoor ? 'Удалить дверь' : 'Удалить окно');
     $('insNote').textContent = isWallDec ? 'Настенный декор перетаскивается мышью свободно по всей плоскости стены: и вдоль, и вверх-вниз. Ширина, высота и цвет меняются здесь.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Окно можно двигать по стене и вдоль, и вверх-вниз; дверь — вдоль стены или на другую стену.';
@@ -5728,7 +5813,7 @@ function updateInspector() {
     const w = Math.abs(floor.x2 - floor.x1), d = Math.abs(floor.z2 - floor.z1);
     $('inspectorTitle').textContent = 'Пол';
     $('insKind').textContent = floorItem ? `Пол · ${floorItem.name} · ${w.toFixed(2).replace('.', ',')}×${d.toFixed(2).replace('.', ',')} м` : 'Пол';
-    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false);
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false);
     $('insDelete').textContent = 'Удалить пол';
     $('insNote').textContent = 'Пол — свободная прямоугольная зона без привязки к клеткам. Размер и материал указаны в типе.';
   }
@@ -5885,6 +5970,18 @@ function applyStorageSize() {
 [['insStorWM','insStorWCm'],['insStorDM','insStorDCm'],['insStorHM','insStorHCm']].forEach(([mId, cId]) => {
   $(mId).addEventListener('change', () => { if (!inspectorSync) $(cId).value = 0; applyStorageSize(); });
   $(cId).addEventListener('change', applyStorageSize);
+});
+$('insWeightKg').addEventListener('change', () => {
+  if (inspectorSync) return;
+  const obj = objectById(selectedId); if (!obj) return;
+  const v = Number(String($('insWeightKg').value).replace(',', '.'));
+  if (!isFinite(v)) return;
+  obj.weight = clamp(v, 0, 50000);
+  updateInspectorObject(() => {}, true); updateInspector();
+  const _spec = currentTruckSpec();
+  const _load = (state.truck && _spec) ? computeTruckLoad(_spec) : null;
+  if (_load && _load.overweight) showToast(`Перегруз: вес груза ${fmtKg(_load.usedWeight)} при лимите ${fmtKg(_load.payloadKg)}`, 'error');
+  else showToast('Вес: ' + (obj.weight >= 1000 ? (obj.weight / 1000).toFixed(2).replace('.', ',') + ' т' : Math.round(obj.weight) + ' кг'));
 });
 $('insDelete').addEventListener('click', deleteSelected);
 $('insDuplicate').addEventListener('click', duplicateSelected);
@@ -7037,7 +7134,7 @@ function pickTruck(e) {
 }
 function deleteTruckTemplate() {
   if (!state.truck) return false;
-  state.truck = null;
+  state.truck = null; truckOverloadNotified = false;
   state.walls = state.walls.filter(w => levelOf(w) !== 0);
   state.floors = state.floors.filter(f => levelOf(f) !== 0);
   state.objects = state.objects.filter(o => levelOf(o) !== 0);
