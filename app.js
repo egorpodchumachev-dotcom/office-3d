@@ -548,6 +548,7 @@ for (const it of CATALOG) {
 }
 const KIND_ALIAS = { table: 'table_rect', sofa: 'sofa2', rug: 'rug_rect' };
 const FLOOR_BY_ID = Object.fromEntries(CATALOG.filter(x => x.cat === 'floors').map(x => [x.id, x]));
+FLOOR_BY_ID.floor_truck = { id: 'floor_truck', cat: 'floors', name: 'Пол кузова', color: '#8c9093', pattern: 'plain', roughness: 0.78 };
 const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => !['walls', 'floors', 'doors', 'windows', 'trucks'].includes(x.cat)).map(x => [x.kind, x]));
 
 /* ---------- state ---------- */
@@ -3923,7 +3924,13 @@ function makeFloorTexture(item) {
   const x = c.getContext('2d');
   x.fillStyle = item.color; x.fillRect(0, 0, 256, 256);
   const pat = item.pattern || (/floor_(gray|slate|concrete|terracotta)/.test(item.id) ? 'tile' : 'planks');
-  if (pat === 'tile') {
+  if (pat === 'plain') {
+    x.fillStyle = 'rgba(255,255,255,0.05)'; x.fillRect(0, 0, 256, 256);
+    x.strokeStyle = 'rgba(0,0,0,0.07)'; x.lineWidth = 2;
+    for (let i = 0; i <= 256; i += 64) { x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
+    x.fillStyle = 'rgba(0,0,0,0.045)';
+    for (let yy = 0; yy < 256; yy += 16) for (let xx = (yy / 16 % 2) * 8; xx < 256; xx += 16) x.fillRect(xx, yy, 2, 2);
+  } else if (pat === 'tile') {
     x.strokeStyle = 'rgba(0,0,0,0.14)'; x.lineWidth = 2;
     for (let i = 0; i <= 256; i += 128) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
     for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},0.025)`; x.fillRect((i * 37) % 256, (i * 67) % 256, 10, 3); }
@@ -4217,8 +4224,8 @@ function buildTruckVisual(spec) {
   const hub = mat('#aeb4b9', 0.38, 0.6);
   const glass = new THREE.MeshStandardMaterial({ color: 0x26343d, roughness: 0.16, metalness: 0.35, transparent: true, opacity: 0.9 });
   const rib = mat('#cfd5da', 0.55, 0.25);
-  // chassis
-  addBox(g, L + cabLen - 0.25, 0.24, W * 0.7, darkMat, -cabLen / 2, 0.42, 0);
+  // chassis only under the cab — keep the cargo floor clean
+  addBox(g, cabLen + 0.10, 0.24, Math.min(W * 0.72, 1.9), darkMat, -L / 2 - cabLen / 2 - 0.08, 0.42, 0);
   // wheels
   const wr = spec.wheelR || 0.42, ww = spec.van ? 0.24 : 0.30;
   const axleFront = -L / 2 - cabLen * 0.55;
@@ -4227,7 +4234,7 @@ function buildTruckVisual(spec) {
     const w = addCyl(g, wr, wr, ww, tire, x, wr, z, 24); w.rotation.x = Math.PI / 2;
     const h = addCyl(g, wr * 0.48, wr * 0.48, ww + 0.015, hub, x, wr, z, 18); h.rotation.x = Math.PI / 2;
   };
-  [-1, 1].forEach(s => { addWheel(axleFront, s * (W / 2 - 0.02)); addWheel(axleRear, s * (W / 2 - 0.02)); });
+  [-1, 1].forEach(s => { addWheel(axleFront, s * (W / 2 + ww / 2 + 0.01)); addWheel(axleRear, s * (W / 2 + ww / 2 + 0.01)); });
   // cargo body panels (no roof, so cargo stays visible from above)
   addBox(g, L, H, 0.07, bodyMat, 0, H / 2, -W / 2 - 0.035);
   addBox(g, L, H, 0.07, bodyMat, 0, H / 2, W / 2 + 0.035);
@@ -4241,7 +4248,7 @@ function buildTruckVisual(spec) {
   }
   [-1, 1].forEach(s => {
     addBox(g, L + 0.04, 0.055, 0.05, rib, 0, H - 0.02, s * (W / 2 + 0.07));
-    addBox(g, L, 0.30, 0.07, darkMat, 0, 0.20, s * (W / 2 + 0.03));
+    addBox(g, L, 0.30, 0.07, darkMat, 0, 0.20, s * (W / 2 + 0.045));
   });
   addBox(g, 0.06, 0.10, W - 0.06, rib, L / 2 + 0.02, 0.32, 0);
   // Sprinter wheel arches inside cargo
@@ -4269,8 +4276,6 @@ function buildTruckVisual(spec) {
     addBox(g, 0.06, 0.26, 0.11, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.16));
     addBox(g, 0.05, 0.05, 0.22, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.07));
   });
-  // fuel tank / frame boxes between axles
-  [-1, 1].forEach(s => addBox(g, 0.9, 0.42, 0.34, mat('#8d9499', 0.5, 0.45), -L / 2 + 0.9, 0.46, s * (W / 2 - 0.22)));
   return g;
 }
 function rebuildTruck() {
@@ -4294,7 +4299,7 @@ function applyTruckTemplate(item) {
   const bx = spec.L / 2 + WALL_T / 2, bz = spec.W / 2 + WALL_T / 2;
   const hw = (x1, z1, x2, z2) => state.walls.push({ id: id++, x1, z1, x2, z2, color: '#dfe2e5', level: 0, hide: true });
   hw(-bx, -bz, bx, -bz); hw(bx, -bz, bx, bz); hw(bx, bz, -bx, bz); hw(-bx, bz, -bx, -bz);
-  state.floors.push({ id: id++, x1: -spec.L / 2, z1: -spec.W / 2, x2: spec.L / 2, z2: spec.W / 2, mat: 'floor_concrete', level: 0 });
+  state.floors.push({ id: id++, x1: -spec.L / 2, z1: -spec.W / 2, x2: spec.L / 2, z2: spec.W / 2, mat: 'floor_truck', level: 0 });
   state.truck = { id: spec.id, name: spec.name, L: spec.L, W: spec.W, H: spec.H, vol: spec.vol, payload: spec.payload, pallets: spec.pallets };
   state.nextId = id;
   setTool('select');
