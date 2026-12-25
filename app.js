@@ -1041,7 +1041,8 @@ controls.target.set(0.5, 0.55, 0.5);
 controls.update();
 
 // lights
-scene.add(new THREE.HemisphereLight(0xfff9f0, 0x8f8576, 0.58));
+const hemiLight = new THREE.HemisphereLight(0xfff9f0, 0x8f8576, 0.58);
+scene.add(hemiLight);
 const sun = new THREE.DirectionalLight(0xfff0d8, 3.8);
 sun.position.set(12, 18, 9);
 sun.castShadow = true;
@@ -1122,6 +1123,7 @@ const wallsGroup = new THREE.Group(); scene.add(wallsGroup);
 const openingsGroup = new THREE.Group(); scene.add(openingsGroup);
 let wallFadeItems = [], wallsCenter = { x: 0, z: 0 };
 const objectsGroup = new THREE.Group(); scene.add(objectsGroup);
+const roomShadowGroup = new THREE.Group(); scene.add(roomShadowGroup);
 const truckGroup = new THREE.Group(); scene.add(truckGroup);
 
 let ghostGroup = null, openingGhost = null, wallGhost = null, wallStartMarker = null, wallHoverMarker = null, floorHover = null, selectionBox = null;
@@ -4853,6 +4855,8 @@ function buildLedStrip(g, kind, main, darkWood, metal, white, dark) {
     addBoxSharp(g, 1, 0.026, 0.045, em, 0, y, 0);
     addBoxSharp(g, 0.99, 0.008, 0.014, core, 0, y + 0.019, 0);
   }
+  const pl = new THREE.PointLight(new THREE.Color(col), kind === 'led_loop' ? 1.3 : 0.65, kind === 'led_loop' ? 4.6 : 2.8, 2);
+  pl.position.set(0, y - 0.14, 0); g.add(pl);
 }
 
 function buildInterior50(g, kind, main, darkWood, metal, white, dark) {
@@ -5376,7 +5380,8 @@ function buildSconce(g, style, w, h, base, col, ghost) {
     else if (idx === 9) { addCyl(g, 0.045, 0.055, 0.22, glow, 0, cy + 0.02, wallFace + 0.15, 16); addCyl(g, 0.02, 0.02, 0.05, metalM, 0, cy - 0.12, wallFace + 0.15, 10); }
     else { addCyl(g, 0.1, 0.13, 0.18, glow, 0, cy, wallFace + 0.16, 20); }
   }
-  const pl = new THREE.PointLight(new THREE.Color(col || '#f2d9a6'), 0.85, 2.4, 2); pl.position.set(0, cy, wallFace + 0.34); g.add(pl);
+  const sd = clamp(Math.max(w, h) * 9 + 1.4, 2.4, 8);
+  const pl = new THREE.PointLight(new THREE.Color(col || '#f2d9a6'), 1.0 + Math.max(w, h) * 1.4, sd, 2); pl.position.set(0, cy, wallFace + 0.34); g.add(pl);
 }
 
 function buildObject(kindRaw, color, opt = null) {
@@ -5505,6 +5510,7 @@ function rebuildWalls() {
     cx += (x1 + x2) / 2; cz += (z1 + z2) / 2; cN++;
   }
   wallsCenter = cN ? { x: cx / cN, z: cz / cN } : { x: 0, z: 0 };
+  rebuildRoomLighting();
 }
 
 
@@ -5806,6 +5812,7 @@ function rebuildFloors() {
       floorsGroup.add(tile);
     }
   }
+  rebuildRoomLighting();
 }
 function updateOneFloorTile() { rebuildFloors(); }
 function rebuildOpenings() {
@@ -5825,6 +5832,7 @@ function rebuildOpenings() {
     g.userData.baseSill = o.sill || 0;
     openingsGroup.add(g);
   }
+  rebuildRoomLighting();
 }
 function refreshOpeningGroup(o) {
   const w = state.walls.find(x => x.id === o.wallId); if (!w) return null;
@@ -5977,7 +5985,20 @@ function rebuildObjects() {
     g.rotation.y = deg(o.rot || 0);
     const sc = isRoofKind(o.kind) ? { x: 1, y: 1, z: 1 } : objectScaleFor(o);
     g.scale.set(safePosNum(sc.x, 1), safePosNum(sc.y, 1), safePosNum(sc.z, 1));
-    g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    let lightDim = 0.8;
+    try {
+      g.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(g); const sz = bb.getSize(new THREE.Vector3());
+      lightDim = Math.max(sz.x || 0, sz.y || 0, sz.z || 0, 0.3);
+    } catch (e) { lightDim = 0.8; }
+    g.traverse(m => {
+      if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; }
+      if (m.isLight) {
+        const fDist = 0.55 + lightDim * 0.75, fInt = 0.5 + lightDim * 0.38;
+        m.distance = clamp((m.distance || 4.6) * fDist, 2.0, 14);
+        m.intensity = clamp((m.intensity || 3) * fInt, 0.6, 12);
+      }
+    });
     g.userData.itemId = o.id;
     objectsGroup.add(g);
   }
@@ -6384,8 +6405,63 @@ function rebuildUnderlay() {
     }
   }
 }
+function rebuildRoomLighting() {
+  disposeGroup(roomShadowGroup);
+  const isActive = (it) => levelOf(it) === activeLevel;
+  const rooms = [];
+  const byRoom = {};
+  for (const w of state.walls) {
+    if (w.hide || !isActive(w) || !w.roomId) continue;
+    (byRoom[w.roomId] = byRoom[w.roomId] || []).push(w);
+  }
+  for (const rid of Object.keys(byRoom)) {
+    const ws = byRoom[rid]; if (ws.length < 3) continue;
+    let x1 = Infinity, x2 = -Infinity, z1 = Infinity, z2 = -Infinity, h = WALL_H;
+    ws.forEach(w => { x1 = Math.min(x1, w.x1, w.x2); x2 = Math.max(x2, w.x1, w.x2); z1 = Math.min(z1, w.z1, w.z2); z2 = Math.max(z2, w.z1, w.z2); h = Math.max(h, wallHeightOf(w)); });
+    if (x2 - x1 > 0.4 && z2 - z1 > 0.4) rooms.push({ x1, x2, z1, z2, h });
+  }
+  const wsAll = state.walls.filter(w => !w.hide && isActive(w));
+  for (const f of state.floors) {
+    if (!isActive(f) || f.roomId) continue;
+    const x1 = Math.min(f.x1, f.x2), x2 = Math.max(f.x1, f.x2), z1 = Math.min(f.z1, f.z2), z2 = Math.max(f.z1, f.z2);
+    if (x2 - x1 < 0.5 || z2 - z1 < 0.5) continue;
+    const tol = 0.45;
+    const sideCover = (horiz, val) => wsAll.some(w => {
+      const az1 = Math.min(w.z1, w.z2), az2 = Math.max(w.z1, w.z2), ax1 = Math.min(w.x1, w.x2), ax2 = Math.max(w.x1, w.x2);
+      if (horiz) return Math.abs(az1 - val) < tol && Math.abs(az2 - val) < tol && ax1 <= x1 + 0.5 && ax2 >= x2 - 0.5;
+      return Math.abs(ax1 - val) < tol && Math.abs(ax2 - val) < tol && az1 <= z1 + 0.5 && az2 >= z2 - 0.5;
+    });
+    if (!(sideCover(true, z1) && sideCover(true, z2) && sideCover(false, x1) && sideCover(false, x2))) continue;
+    let h = WALL_H;
+    wsAll.forEach(w => { const near = Math.abs(w.z1 - z1) < tol || Math.abs(w.z2 - z1) < tol || Math.abs(w.z1 - z2) < tol || Math.abs(w.z2 - z2) < tol || Math.abs(w.x1 - x1) < tol || Math.abs(w.x2 - x1) < tol || Math.abs(w.x1 - x2) < tol || Math.abs(w.x2 - x2) < tol; if (near) h = Math.max(h, wallHeightOf(w)); });
+    rooms.push({ x1, x2, z1, z2, h });
+  }
+  // собираем источники света активного этажа: напольные/настольные лампы, потолочные, LED и настенные бра
+  const lights2D = [];
+  for (const o of state.objects) {
+    if (levelOf(o) !== activeLevel) continue;
+    if (/^lamp/.test(o.kind) || /^ceil_/.test(o.kind) || o.kind === 'led_loop' || o.kind === 'led_seg') lights2D.push({ x: o.x, z: o.z });
+  }
+  for (const o of state.openings) {
+    if (levelOf(o) !== activeLevel) continue;
+    if (o.cat === 'light' || String(o.style || '').startsWith('sc_')) {
+      const w = state.walls.find(w => w.id === o.wallId);
+      if (w) { const t = o.t ?? 0.5; lights2D.push({ x: w.x1 + (w.x2 - w.x1) * t, z: w.z1 + (w.z2 - w.z1) * t }); }
+    }
+  }
+  const base = levelBaseY(activeLevel);
+  rooms.forEach(r => {
+    const hasLight = lights2D.some(p => p.x >= r.x1 - 0.35 && p.x <= r.x2 + 0.35 && p.z >= r.z1 - 0.35 && p.z <= r.z2 + 0.35);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x03060b, transparent: true, opacity: hasLight ? 0.34 : 0.80, depthWrite: false, side: THREE.DoubleSide });
+    const w = Math.max(0.2, r.x2 - r.x1 - 0.14), d = Math.max(0.2, r.z2 - r.z1 - 0.14), h = Math.max(0.2, r.h - 0.1);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set((r.x1 + r.x2) / 2, base + h / 2 + 0.03, (r.z1 + r.z2) / 2);
+    m.castShadow = false; m.receiveShadow = false; m.renderOrder = 4;
+    roomShadowGroup.add(m);
+  });
+}
 function rebuildAll() {
-  rebuildWalls(); rebuildFloors(); rebuildOpenings(); rebuildObjects(); rebuildTruck(); rebuildUnderlay(); rebuildDimensions();
+  rebuildWalls(); rebuildFloors(); rebuildOpenings(); rebuildObjects(); rebuildTruck(); rebuildUnderlay(); rebuildDimensions(); rebuildRoomLighting();
   updateInspector(); updateStats(); updateUndoUI();
 }
 
