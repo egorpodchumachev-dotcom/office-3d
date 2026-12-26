@@ -5998,6 +5998,71 @@ function clampToRoom(x, z, spec, prev = null) {
   }
   return { x, z };
 }
+/* ---------- грузовой кузов: предметы не проходят друг сквозь друга и не вылетают за борт ---------- */
+function cargoModeActive() { return !!(state.truck && activeLevel === 0 && !displayAllLevels); }
+function cargoSolid(kind) {
+  if (isRoofKind(kind) || isCeilingKind(kind) || isElevKind(kind)) return false;
+  return !/^(rug_|led_)/.test(String(kind || ''));
+}
+function cargoOBB(o) {
+  const meta = OBJECT_BY_KIND[o.kind] || {};
+  const ew = o.w || meta.baseW || meta.footW, el = o.l || meta.baseL || meta.footL;
+  let hx, hz;
+  if (ew && el) { const k = (o.w && o.l) ? 1 : (o.scale ?? 1); hx = ew * k / 2; hz = el * k / 2; }
+  else { const r = (OBJECT_META[o.kind]?.radius || 0.4) * (o.scale ?? 1); hx = hz = r; }
+  return { cx: Number(o.x) || 0, cz: Number(o.z) || 0, hx, hz, ang: deg(o.rot || 0) };
+}
+function obbMTV(a, b) {
+  // 2D SAT: минимальный вектор выталкивания A из B (или null, если не пересекаются)
+  const ac = Math.cos(a.ang), as = Math.sin(a.ang), bc = Math.cos(b.ang), bs = Math.sin(b.ang);
+  const axes = [[ac, -as], [as, ac], [bc, -bs], [bs, bc]];
+  const dx = a.cx - b.cx, dz = a.cz - b.cz;
+  let best = null;
+  for (const [ux, uz] of axes) {
+    const ra = a.hx * Math.abs(ac * ux - as * uz) + a.hz * Math.abs(as * ux + ac * uz);
+    const rb = b.hx * Math.abs(bc * ux - bs * uz) + b.hz * Math.abs(bs * ux + bc * uz);
+    const dist = dx * ux + dz * uz;
+    const depth = ra + rb - Math.abs(dist);
+    if (depth <= 0) return null;
+    if (!best || depth < best.depth) best = { nx: ux * (dist >= 0 ? 1 : -1), nz: uz * (dist >= 0 ? 1 : -1), depth };
+  }
+  return best;
+}
+function resolveCargoPosition(obj, x, z) {
+  if (!cargoModeActive()) return null;
+  const spec = currentTruckSpec(); if (!spec) return null;
+  const probe = { id: obj.id ?? null, kind: obj.kind, rot: obj.rot || 0, scale: obj.scale, w: obj.w, l: obj.l };
+  const fit = (px, pz) => {
+    const ext = objectExtents({ ...probe, x: px, z: pz });
+    const limX = Math.max(0.02, spec.L / 2 - ext.ex), limZ = Math.max(0.02, spec.W / 2 - ext.ez);
+    const cp = clampToRoom(clamp(px, -limX, limX), clamp(pz, -limZ, limZ), probe);
+    return { x: clamp(cp.x, -limX, limX), z: clamp(cp.z, -limZ, limZ) };
+  };
+  let p = fit(x, z);
+  if (!cargoSolid(probe.kind)) return p;
+  for (let iter = 0; iter < 4; iter++) {
+    const a = cargoOBB({ ...probe, x: p.x, z: p.z });
+    let moved = false;
+    for (const o of state.objects) {
+      if (o.id === probe.id || levelOf(o) !== activeLevel || !cargoSolid(o.kind)) continue;
+      const mtv = obbMTV(a, cargoOBB(o));
+      if (!mtv) continue;
+      a.cx += mtv.nx * (mtv.depth + 0.0006);
+      a.cz += mtv.nz * (mtv.depth + 0.0006);
+      moved = true;
+    }
+    if (!moved) break;
+    p = fit(a.cx, a.cz);
+  }
+  return p;
+}
+function clampObjectToCargo(obj) {
+  const p = resolveCargoPosition(obj, obj.x, obj.z);
+  if (!p) return false;
+  const changed = Math.abs(p.x - obj.x) > 1e-6 || Math.abs(p.z - obj.z) > 1e-6;
+  obj.x = p.x; obj.z = p.z;
+  return changed;
+}
 function segsIntersect(x1, z1, x2, z2, x3, z3, x4, z4) {
   const d = (x2 - x1) * (z4 - z3) - (z2 - z1) * (x4 - x3);
   if (Math.abs(d) < 1e-9) return false;
@@ -7365,7 +7430,11 @@ function placeObjectAt(x, z) {
   x = boundObj(x); z = boundObj(z);
   const roomPos = clampToRoom(x, z, { kind: currentObject.kind, rot: ghostRot, scale, w: currentObject.w, l: currentObject.l });
   x = roomPos.x; z = roomPos.z;
-  const overlap = overlapsAny(x, z, currentObject.kind, scale);
+  if (cargoModeActive()) {
+    const cargoPos = resolveCargoPosition({ id: null, kind: currentObject.kind, rot: ghostRot, scale, w: currentObject.w, l: currentObject.l }, x, z);
+    if (cargoPos) { x = cargoPos.x; z = cargoPos.z; }
+  }
+  const overlap = cargoModeActive() ? false : overlapsAny(x, z, currentObject.kind, scale);
   const item = OBJECT_BY_KIND[currentObject.kind];
   const obj = { id: state.nextId++, level: activeLevel, kind: currentObject.kind, x, z, rot: ghostRot, scale, color: currentObject.color };
   if (item && item.baseW && item.baseL) { obj.w = currentObject.w || item.baseW; obj.l = currentObject.l || item.baseL; if (item.baseH) obj.h = currentObject.h || item.baseH; }
@@ -7401,7 +7470,11 @@ function updateGhostFromEvent(e) {
   const g = placementPoint(e); if (!g) return;
   if (!g.inside) { if (ghostGroup) ghostGroup.visible = false; updateOutsideHint(0, 0, true); return; }
   if (ghostGroup) ghostGroup.visible = true;
-  const cp = clampToRoom(g.x, g.z, { kind: currentObject.kind, rot: ghostRot, scale: ghostScale, w: currentObject.w, l: currentObject.l });
+  let cp = clampToRoom(g.x, g.z, { kind: currentObject.kind, rot: ghostRot, scale: ghostScale, w: currentObject.w, l: currentObject.l });
+  if (cargoModeActive()) {
+    const cargoCp = resolveCargoPosition({ id: null, kind: currentObject.kind, rot: ghostRot, scale: ghostScale, w: currentObject.w, l: currentObject.l }, cp.x, cp.z);
+    if (cargoCp) cp = cargoCp;
+  }
   ghostCell = { x: cp.x, z: cp.z };
   updateGhostPositionFromCell(cp.x, cp.z);
   updateOutsideHint(cp.x, cp.z);
@@ -7747,8 +7820,12 @@ function updateInspectorObject(mutator, rec = true) {
   if (obj.l != null) obj.l = clamp(safePosNum(obj.l, 0.3), 0.05, 30);
   const isRoofObj = isRoofKind(obj.kind);
   if (obj.h != null) obj.h = clamp(safePosNum(obj.h, 1), 0.03, isRoofObj ? 12 : WALL_H);
-  const cp = clampToRoom(obj.x, obj.z, obj, { x: prevX, z: prevZ });
-  if (cp.x !== obj.x || cp.z !== obj.z) { obj.x = cp.x; obj.z = cp.z; updateInspector(); }
+  if (cargoModeActive()) {
+    if (clampObjectToCargo(obj)) updateInspector();
+  } else {
+    const cp = clampToRoom(obj.x, obj.z, obj, { x: prevX, z: prevZ });
+    if (cp.x !== obj.x || cp.z !== obj.z) { obj.x = cp.x; obj.z = cp.z; updateInspector(); }
+  }
   if (isRoofObj) {
     rebuildObjects();
   } else {
@@ -7770,7 +7847,7 @@ $('insX').addEventListener('change', () => {
   let v = Number(String($('insX').value).replace(',', '.'));
   if (!isFinite(v)) { updateInspector(); return; }
   v = clamp(v, -HALF + 0.25, HALF - 0.25);
-  const cp = clampToRoom(v, obj.z, obj);
+  const cp = cargoModeActive() ? { x: v, z: obj.z } : clampToRoom(v, obj.z, obj);
   updateInspectorObject(o => { o.x = cp.x; }); updateInspector();
 });
 $('insZ').addEventListener('change', () => {
@@ -7779,7 +7856,7 @@ $('insZ').addEventListener('change', () => {
   let v = Number(String($('insZ').value).replace(',', '.'));
   if (!isFinite(v)) { updateInspector(); return; }
   v = clamp(v, -HALF + 0.25, HALF - 0.25);
-  const cp = clampToRoom(obj.x, v, obj);
+  const cp = cargoModeActive() ? { x: obj.x, z: v } : clampToRoom(obj.x, v, obj);
   updateInspectorObject(o => { o.z = cp.z; }); updateInspector();
 });
 $('insRot').addEventListener('change', () => { if (!inspectorSync) updateInspectorObject(o => { o.rot = ((Number(String($('insRot').value).replace(',', '.')) || 0) % 360 + 360) % 360; }); updateInspector(); });
@@ -9101,8 +9178,8 @@ function positionRotationWheel() {
   el.hidden = false;
 }
 function applyObjectRotation(obj) {
-  const cp = clampToRoom(obj.x, obj.z, obj);
-  obj.x = cp.x; obj.z = cp.z;
+  if (cargoModeActive()) clampObjectToCargo(obj);
+  else { const cp = clampToRoom(obj.x, obj.z, obj); obj.x = cp.x; obj.z = cp.z; }
   const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
   if (g) { g.position.set(obj.x, objectBaseY(obj), obj.z); g.rotation.y = deg(obj.rot || 0); }
   updateSelectionVisual(); updateInspector(); positionRotationWheel();
@@ -9535,7 +9612,21 @@ function onPointerMove(e) {
     dragging.moved = true;
     const g = groundHit(e); if (!g) return;
     const obj = objectById(dragging.id); if (!obj) return;
-    let c = clampToRoom(dragging.startX + (g.x - dragging.grabX), dragging.startZ + (g.z - dragging.grabZ), obj, { x: obj.x, z: obj.z });
+    const wantX = dragging.startX + (g.x - dragging.grabX), wantZ = dragging.startZ + (g.z - dragging.grabZ);
+    let c = null;
+    if (cargoModeActive() && dragging.cargo !== false) {
+      // в кузове: предмет остаётся внутри борта и упирается в соседние предметы (вплотную, без наложения)
+      const tr = currentTruckSpec();
+      if (dragging.cargo == null && tr) dragging.cargo = Math.abs(dragging.startX) <= tr.L / 2 && Math.abs(dragging.startZ) <= tr.W / 2;
+      if (dragging.cargo) {
+        const r = resolveCargoPosition(obj, wantX, wantZ);
+        if (r) {
+          const back = Math.hypot(r.x - obj.x, r.z - obj.z), want = Math.hypot(wantX - obj.x, wantZ - obj.z);
+          c = back > want + 0.02 ? { x: obj.x, z: obj.z } : r; // не «перепрыгиваем» сквозь соседний предмет
+        }
+      }
+    }
+    if (!c) c = clampToRoom(wantX, wantZ, obj, { x: obj.x, z: obj.z });
     let nx = c.x, nz = c.z;
     const elev = isElevKind(obj.kind);
     const nY = elev ? (findTableTopAt(nx, nz, obj.id) ?? 0) : objectBaseY(obj);
