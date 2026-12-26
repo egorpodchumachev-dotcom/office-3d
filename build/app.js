@@ -6235,13 +6235,80 @@ function buildTruckVisual(spec, lift = 0) {
       const nut = addCyl(parent, 0.026, 0.026, 0.028, nutMat, x + Math.cos(a) * wr * 0.30, wr + Math.sin(a) * wr * 0.30, zo, 8);
       nut.rotation.x = Math.PI / 2;
     }
-    // брызговик и крыло над колесом
-    bx(parent, wr * 2.30, 0.055, ww + 0.11, darkMat, x, wr * 2 + 0.035, z);
-    bx(parent, 0.02, wr * 0.95, ww + 0.05, darkMat, x - wr - 0.08, wr * 0.55, z);
   };
   // колёса живут в «наземной» системе координат: при подъёме кузова на lift они остаются на земле
   const wheelsG = new THREE.Group(); wheelsG.position.y = -lift; g.add(wheelsG);
   [-1, 1].forEach(s => { addWheelD(wheelsG, axleFront - CAB_GAP, s); addWheelD(wheelsG, axleRear, s); });
+  // ---------- ходовая часть (мосты, рама, подвеска, подножки, бак) — заполняет пространство между кузовом и колёсами ----------
+  if (lift > 0) {
+    const ch = wheelsG;
+    const chMat = mat('#26292d', 0.82, 0.22);
+    const chMat2 = mat('#383d42', 0.6, 0.4);
+    const axF = axleFront - CAB_GAP, axR = axleRear;
+    const wheelZabs = W / 2 + ww / 2 + 0.01;
+    // днище кузова (тёмная плита под полом)
+    bx(ch, L, 0.08, W, chMat, 0, lift - 0.055, 0);
+    // продольные балки рамы + поперечины
+    const fx0 = -L / 2 - cabLen + 0.30, fx1 = L / 2 - 0.30;
+    [-1, 1].forEach(s => bx(ch, fx1 - fx0, 0.22, 0.10, chMat, (fx0 + fx1) / 2, lift - 0.13, s * 0.42));
+    for (let i = 0; i <= 4; i++) {
+      const cxr = fx0 + (fx1 - fx0) * (i / 4);
+      bx(ch, 0.10, 0.15, 0.84, chMat, cxr, lift - 0.15, 0);
+    }
+    // передний и задний мосты + картер редуктора + карданный вал
+    const axBronze = mat('#33373c', 0.55, 0.45);
+    addCyl(ch, 0.065, 0.065, W + ww, axBronze, axF, wr, 0, 14).rotation.x = Math.PI / 2;
+    addCyl(ch, 0.075, 0.075, W + ww, axBronze, axR, wr, 0, 14).rotation.x = Math.PI / 2;
+    const diff = addSphere(ch, 0.16, chMat, axR, wr, 0); diff.scale.set(0.9, 0.9, 0.85);
+    const shaftLen = Math.max(0.4, axR - axF - 0.35);
+    const shaft = addCyl(ch, 0.035, 0.035, shaftLen, chMat2, axR - shaftLen / 2 - 0.05, wr + 0.03, 0, 8); shaft.rotation.z = Math.PI / 2;
+    // подвеска: стойки от рамы к мостам + пневмоподушки + рычаги
+    [-1, 1].forEach(s => {
+      [axF, axR].forEach(ax => {
+        const topY = lift - 0.24, botY = wr + 0.05;
+        if (topY > botY + 0.05) bx(ch, 0.10, topY - botY, 0.11, chMat, ax, (topY + botY) / 2, s * (W / 2 - 0.17));
+        addCyl(ch, 0.10, 0.12, 0.16, mat('#1d1f22', 0.85), ax, topY + 0.02, s * (W / 2 - 0.17), 10);
+        bx(ch, wr * 1.9, 0.06, 0.08, chMat2, ax, wr + 0.02, s * (W / 2 - 0.17));
+      });
+    });
+    // крылья над колёсами и брызговики (крепятся к раме, а не к колёсам)
+    [-1, 1].forEach(s => {
+      [axF, axR].forEach(ax => {
+        bx(ch, wr * 2.16, 0.055, ww + 0.30, chMat, ax, 2 * wr + 0.055, s * wheelZabs);
+        bx(ch, 0.02, 0.34, ww + 0.08, mat('#1b1d20', 0.85), ax - wr - 0.10, 2 * wr + 0.055 - 0.20, s * wheelZabs);
+      });
+    });
+    // боковая защита (продольные брусья между колёсами) + стойки
+    const guardX0 = axF + wr + 0.25, guardX1 = axR - wr - 0.20;
+    if (guardX1 - guardX0 > 0.8) {
+      [-1, 1].forEach(s => {
+        [0.56, 0.74].forEach(gy => bx(ch, guardX1 - guardX0, 0.11, 0.055, chMat2, (guardX0 + guardX1) / 2, gy, s * (W / 2 + 0.01)));
+        [guardX0 + 0.25, (guardX0 + guardX1) / 2, guardX1 - 0.25].forEach(gx => bx(ch, 0.07, 0.42, 0.06, chMat, gx, 0.76, s * (W / 2 + 0.005)));
+      });
+    }
+    // топливный бак, аккумуляторный ящик, глушитель и выхлопная труба
+    if (!spec.van) {
+      [-1, 1].forEach(s => {
+        const tkX = axF + wr + 0.60;
+        if (tkX + 0.45 < axR - wr) {
+          const tk = addCyl(ch, 0.19, 0.19, 0.78, chrome, tkX, 0.63, s * (W / 2 - 0.26), 18); tk.rotation.z = Math.PI / 2;
+          [-0.28, 0.28].forEach(o => bx(ch, 0.05, 0.40, 0.40, chMat, tkX + o, 0.63, s * (W / 2 - 0.26)));
+        }
+      });
+      bx(ch, 0.62, 0.34, 0.34, chMat, axR - wr - 0.55, 0.64, -(W / 2 - 0.27)); // АКБ
+    }
+    const exL = Math.max(0.8, (L - 1.8));
+    const ex = addCyl(ch, 0.045, 0.045, exL, chMat2, 0.2, 0.55, W / 2 - 0.24, 10); ex.rotation.z = Math.PI / 2;
+    const muf = addCyl(ch, 0.11, 0.11, 0.55, chMat2, -L / 2 + 1.4, 0.55, W / 2 - 0.24, 12); muf.rotation.z = Math.PI / 2;
+    // подножки кабины (спускаются от кабины вниз)
+    const cabHalfW = Math.min(W + 0.02, 2.46) / 2;
+    [-1, 1].forEach(s => {
+      const sx = -L / 2 - cabLen * 0.42;
+      [0.48, 0.80].forEach(sy => bx(ch, 0.46, 0.05, 0.15, chMat, sx, sy, s * (cabHalfW + 0.05)));
+      bx(ch, 0.05, 0.90, 0.05, chMat, sx - 0.2, 0.93, s * (cabHalfW + 0.05));
+      bx(ch, 0.05, 0.90, 0.05, chMat, sx + 0.2, 0.93, s * (cabHalfW + 0.05));
+    });
+  }
   // cargo body panels (no roof, so cargo stays visible from above)
   const lowBody = bt === 'open' || bt === 'flatbed';
   const bodyH = bt === 'open' ? Math.min(H, 0.75) : (bt === 'flatbed' ? Math.min(H, 0.24) : H);
@@ -6408,12 +6475,6 @@ function buildTruckVisual(spec, lift = 0) {
   // маркеры на крыше, антенна, топливный бак
   [-0.36, 0, 0.36].forEach(z => bx(cabG, 0.05, 0.035, 0.06, lampAmber, xf + cabLen * 0.12, cabTop + 0.20, z));
   addCyl(cabG, 0.007, 0.007, 0.5, darkMat, cabX - cabLen * 0.30, cabTop + 0.45, cabW / 2 - 0.12, 8);
-  if (!spec.van) [-1, 1].forEach(s => {
-    const tkZ = s * (cabW / 2 + 0.16), tkX = -L / 2 - 0.31;
-    const tank = addCyl(cabG, 0.19, 0.19, 0.60, chrome, tkX, 0.36, tkZ, 18); tank.rotation.z = Math.PI / 2;
-    bx(cabG, 0.045, 0.40, 0.40, darkMat, tkX - 0.17, 0.36, tkZ);
-    bx(cabG, 0.045, 0.40, 0.40, darkMat, tkX + 0.17, 0.36, tkZ);
-  });
   return g;
 }
 function rebuildTruck() {
