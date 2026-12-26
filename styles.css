@@ -632,3 +632,8 @@ body.view-only .truck-hud, body.walk-active .truck-hud { display: none !importan
   .wl-scene .w-cursor, .wl-scene .w-ripple { display: none; }
   .wl-scene .w-dimticks, .wl-scene .w-dimlabel { opacity: 1; }
 }
+
+/* ---------- сдвиг всей постройки целиком ---------- */
+#btnShiftAll.active { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: 0 4px 12px rgba(31, 30, 28, 0.25); }
+body.shift-all #viewport, body.shift-all #viewport canvas { cursor: grab; }
+body.shift-all.shift-drag #viewport, body.shift-all.shift-drag #viewport canvas { cursor: grabbing; }

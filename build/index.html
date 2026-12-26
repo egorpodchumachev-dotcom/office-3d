@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261226-stack1">
+<link rel="stylesheet" href="styles.css?v=20261226-pdfviews1">
 </head>
 <body>
 <div id="app">
@@ -44,6 +44,7 @@
         <button type="button" class="tool" data-tool="eyedropper" id="toolEyedropper" title="Пипетка (E)"><span class="ico">◉</span><span>Пипетка</span></button>
         <button type="button" class="tool hammer-tool" data-tool="hammer" id="toolHammer" title="Кувалда (K)"><span class="ico">✕</span><span>Кувалда</span></button>
         <button type="button" class="tool" data-action="rotate" id="btnRotate" title="Повернуть на 90° (R)"><span class="ico">↻</span><span>Поворот</span></button>
+        <button type="button" class="tool" data-action="shiftall" id="btnShiftAll" title="Сдвинуть всю постройку целиком: тяните мышью по плану (Esc — выход)"><span class="ico">✥</span><span>Сдвиг плана</span></button>
         <button type="button" class="tool" data-action="color" id="btnColor" title="Сменить цвет"><span class="ico">◐</span><span>Цвет</span></button>
         <span class="toolbar-sep"></span>
         <button type="button" class="tool" data-action="undo" id="btnUndo" title="Отменить"><span class="ico">↶</span><span>Отменить</span></button>
@@ -52,7 +53,7 @@
         <button type="button" class="tool" data-action="save" id="btnSave" title="Сохранить и получить ссылку"><span class="ico">▼</span><span>Сохранить</span></button>
         <button type="button" class="tool share-tool" data-action="share" id="btnShare" title="Получить ссылку для просмотра"><span class="ico">🔗</span><span>Ссылка</span></button>
         <button type="button" class="tool" data-action="load" id="btnLoad" title="Загрузить"><span class="ico">▲</span><span>Загрузить</span></button>
-        <button type="button" class="tool" data-action="export" id="btnExport" title="Экспорт проекта в PDF (вид сверху)"><span class="ico">⇩</span><span>Экспорт</span></button>
+        <button type="button" class="tool" data-action="export" id="btnExport" title="Экспорт проекта в PDF: план сверху + виды со всех 4 сторон"><span class="ico">⇩</span><span>Экспорт</span></button>
         <button type="button" class="tool" data-action="import" id="btnImport" title="Импорт JSON"><span class="ico">⇧</span><span>Импорт</span></button>
         <span class="toolbar-sep"></span>
         <button type="button" class="tool" data-action="camera" id="btnCamera" title="Сбросить камеру"><span class="ico">⌂</span><span>Камера</span></button>
@@ -471,6 +472,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261226-stack1"></script>
+<script type="module" src="app.js?v=20261226-pdfviews1"></script>
 </body>
 </html>

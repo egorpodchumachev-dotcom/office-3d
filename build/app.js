@@ -7578,7 +7578,59 @@ function syncToolButtons() {
   syncInspectorButtons();
 }
 function isDrawTool(t = tool) { return t === 'floor' || t === 'floorHole'; }
+/* ---------- сдвиг всей постройки целиком ---------- */
+let shiftAllMode = false, shiftAllDrag = null;
+function buildShiftSnapshot() {
+  const maps = { walls: new Map(), floors: new Map(), holes: new Map(), objects: new Map() };
+  const snap = {
+    walls: state.walls.map(w => { maps.walls.set(w.id, w); return { id: w.id, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2 }; }),
+    floors: state.floors.map(f => { maps.floors.set(f.id, f); return { id: f.id, x1: f.x1, z1: f.z1, x2: f.x2, z2: f.z2 }; }),
+    holes: (state.holes || []).map(h => { maps.holes.set(h.id, h); return { id: h.id, x1: h.x1, z1: h.z1, x2: h.x2, z2: h.z2 }; }),
+    objects: state.objects.map(o => { maps.objects.set(o.id, o); return { id: o.id, x: o.x, z: o.z }; }),
+    maps,
+  };
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  const add = (x, z) => { if (x < minX) minX = x; if (x > maxX) maxX = x; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; };
+  for (const w of snap.walls) { add(w.x1, w.z1); add(w.x2, w.z2); }
+  for (const f of snap.floors) { add(f.x1, f.z1); add(f.x2, f.z2); }
+  for (const h of snap.holes) { add(h.x1, h.z1); add(h.x2, h.z2); }
+  for (const o of snap.objects) add(o.x, o.z);
+  const m = 0.35;
+  snap.lim = isFinite(minX)
+    ? { minDx: (-HALF + m) - minX, maxDx: (HALF - m) - maxX, minDz: (-HALF + m) - minZ, maxDz: (HALF - m) - maxZ }
+    : { minDx: -HALF, maxDx: HALF, minDz: -HALF, maxDz: HALF };
+  return snap;
+}
+function applyShiftDelta(snap, dx, dz) {
+  for (const s of snap.walls) { const w = snap.maps.walls.get(s.id); if (w) { w.x1 = s.x1 + dx; w.z1 = s.z1 + dz; w.x2 = s.x2 + dx; w.z2 = s.z2 + dz; } }
+  for (const s of snap.floors) { const f = snap.maps.floors.get(s.id); if (f) { f.x1 = s.x1 + dx; f.z1 = s.z1 + dz; f.x2 = s.x2 + dx; f.z2 = s.z2 + dz; } }
+  for (const s of snap.holes) { const h = snap.maps.holes.get(s.id); if (h) { h.x1 = s.x1 + dx; h.z1 = s.z1 + dz; h.x2 = s.x2 + dx; h.z2 = s.z2 + dz; } }
+  for (const s of snap.objects) { const o = snap.maps.objects.get(s.id); if (o) { o.x = s.x + dx; o.z = s.z + dz; } }
+}
+function exitShiftAll(silent = true) {
+  if (!shiftAllMode) return;
+  shiftAllMode = false; shiftAllDrag = null;
+  document.body.classList.remove('shift-all'); document.body.classList.remove('shift-drag');
+  const b = $('btnShiftAll'); if (b) b.classList.remove('active');
+  controls.enabled = !isDrawTool();
+  const sp = $('statusPill'); if (sp) sp.textContent = 'Выбор';
+  if (!silent) showToast('Сдвиг плана выключен');
+}
+function toggleShiftAllMode() {
+  if (readOnly) return;
+  if (shiftAllMode) { exitShiftAll(false); return; }
+  if (state.truck && activeLevel === 0) { showToast('Сдвиг всей постройки недоступен, когда загружен кузов: кузов стоит на месте, а постройка уедет от него', 'warn'); return; }
+  if (tool !== 'select') setTool('select');
+  if (selectedId || selectedWallId || selectedFloorKey || selectedOpeningId) clearSelection();
+  shiftAllMode = true;
+  document.body.classList.add('shift-all');
+  const b = $('btnShiftAll'); if (b) b.classList.add('active');
+  const sp = $('statusPill'); if (sp) sp.textContent = 'Сдвиг всей постройки: тяните мышь по плану · Esc — выход';
+  showToast('Сдвиг всей постройки: зажмите ЛКМ и тяните по плану. Esc — выход');
+}
+
 function setTool(next) {
+  if (shiftAllMode) exitShiftAll(true);
   if (next === 'catalog') { openCatalog(); return; }
   if (!['select', 'wall', 'floor', 'floorHole', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening', 'tape', 'led'].includes(next)) return;
   if (readOnly && next !== 'select') return;
@@ -8555,30 +8607,53 @@ function getExportBounds() {
   if (isFinite(minX)) return { minX, maxX, minZ, maxZ };
   return { minX: -3, maxX: 3, minZ: -3, maxZ: 3 };
 }
-function buildPdfBytes(jpegBytes, imgW, imgH) {
+function buildPdfBytes(pagesIn, imgW, imgH) {
+  // pagesIn: массив { bytes, w, h } (JPEG на страницу) или один JPEG + размеры
+  const pages = Array.isArray(pagesIn) ? pagesIn : [{ bytes: pagesIn, w: imgW, h: imgH }];
   const enc = new TextEncoder(); const parts = []; let total = 0; const offsets = [];
   const push = (s) => { const b = typeof s === 'string' ? enc.encode(s) : s; parts.push(b); total += b.length; };
   const addObj = (n, body) => { offsets[n] = total; push(n + ' 0 obj\n' + body + '\nendobj\n'); };
   const pageW = 841.89, pageH = 595.28;
+  const n = Math.max(1, pages.length);
   push('%PDF-1.4\n');
+  const kids = []; for (let i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
   addObj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  addObj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  addObj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
-  offsets[4] = total;
-  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
-  push(jpegBytes);
-  push('\nendstream\nendobj\n');
-  const content = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q\n`;
-  offsets[5] = total;
-  push(`5 0 obj\n<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream\nendobj\n`);
+  addObj(2, `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${n} >>`);
+  for (let i = 0; i < n; i++) {
+    const p = pages[i];
+    const pageObj = 3 + i * 3, imgObj = 4 + i * 3, contObj = 5 + i * 3;
+    addObj(pageObj, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${contObj} 0 R >>`);
+    offsets[imgObj] = total;
+    push(`${imgObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);
+    push(p.bytes);
+    push('\nendstream\nendobj\n');
+    const content = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q\n`;
+    offsets[contObj] = total;
+    push(`${contObj} 0 obj\n<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream\nendobj\n`);
+  }
   const xref = total;
-  let x = 'xref\n0 6\n0000000000 65535 f \n';
-  for (let i = 1; i <= 5; i++) x += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  const size = 2 + n * 3;
+  let x = `xref\n0 ${size + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= size; i++) x += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
   push(x);
-  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  push(`trailer\n<< /Size ${size + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   const out = new Uint8Array(total); let pos = 0;
   for (const part of parts) { out.set(part, pos); pos += part.length; }
   return out;
+}
+function canvasToJpegBytes(cv, q = 0.93) {
+  const dataUrl = cv.toDataURL('image/jpeg', q);
+  const b64 = dataUrl.split(',')[1]; const binStr = atob(b64); const out = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) out[i] = binStr.charCodeAt(i);
+  return out;
+}
+function buildHeightExtent() {
+  // полная высота постройки: стены + предметы (с учётом этажей и кузова)
+  let top = WALL_H;
+  for (const w of state.walls) { if (itemShown(w)) top = Math.max(top, levelBaseY(levelOf(w)) + wallHeightOf(w)); }
+  for (const o of state.objects) { if (itemShown(o)) top = Math.max(top, objectBaseY(o) + objectApproxHeight(o)); }
+  if (state.truck && activeLevel === 0) { const s = currentTruckSpec(); if (s) top = Math.max(top, s.H); }
+  return Math.max(1.2, top);
 }
 function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -8598,6 +8673,7 @@ async function makePlanPDF() {
   const oldPos = camera.position.clone(), oldUp = camera.up.clone(), oldTarget = controls.target.clone();
   const oldPR = renderer.getPixelRatio();
   const oldShadow = renderer.shadowMap.enabled;
+  const oldFov = camera.fov;
   const hidden = [];
   const hideTmp = (o) => { if (o && o.visible) { hidden.push(o); o.visible = false; } };
   hideTmp(selectionBox); hideTmp(ghostGroup); hideTmp(openingGhost); hideTmp(wallGhost); hideTmp(wallStartMarker); hideTmp(wallHoverMarker); hideTmp(floorHover);
@@ -8689,12 +8765,61 @@ async function makePlanPDF() {
     ctx.textAlign = 'right'; ctx.fillStyle = '#6d6559'; ctx.font = '14px Arial, sans-serif';
     ctx.fillText('Юниверсал Моторс · Планировщик пространства · universalmotors.ru', PAGE_W - 40, footY);
     ctx.textAlign = 'left';
-    const dataUrl = cv.toDataURL('image/jpeg', 0.93);
-    const b64 = dataUrl.split(',')[1]; const binStr = atob(b64); const jpeg = new Uint8Array(binStr.length);
-    for (let i = 0; i < binStr.length; i++) jpeg[i] = binStr.charCodeAt(i);
-    const pdf = buildPdfBytes(jpeg, PAGE_W, PAGE_H);
+    const pages = [{ bytes: canvasToJpegBytes(cv), w: PAGE_W, h: PAGE_H }];
+    // ----- фасады: виды со всех четырёх сторон -----
+    const heightTop = buildHeightExtent();
+    const midY = Math.max(0.6, heightTop / 2);
+    const sideViews = [
+      { label: 'Вид спереди', sub: 'со стороны +Z', dir: [0, 1], span: spanX, depth: spanZ },
+      { label: 'Вид сзади',   sub: 'со стороны −Z', dir: [0, -1], span: spanX, depth: spanZ },
+      { label: 'Вид слева',   sub: 'со стороны −X', dir: [-1, 0], span: spanZ, depth: spanX },
+      { label: 'Вид справа',  sub: 'со стороны +X', dir: [1, 0], span: spanZ, depth: spanX },
+    ];
+    for (const sv of sideViews) {
+      const mm = 0.6;
+      const wExt = sv.span + mm * 2, hExt = heightTop + mm * 2;
+      const aspect = clamp(wExt / hExt, 0.5, 2.4);
+      let SW = 1500, SH = Math.round(SW / aspect);
+      if (SH > 760) { SH = 760; SW = Math.round(SH * aspect); }
+      renderer.setSize(SW, SH, false);
+      camera.aspect = SW / SH; camera.fov = 26; camera.updateProjectionMatrix();
+      const vf2 = camera.fov * Math.PI / 180;
+      const distFit = Math.max((hExt / 2) / Math.tan(vf2 / 2), (wExt / 2) / (Math.tan(vf2 / 2) * (SW / SH))) * 1.1;
+      const distSide = Math.max(distFit, sv.depth / 2 + 0.7);
+      camera.position.set(cx + sv.dir[0] * distSide, midY, cz + sv.dir[1] * distSide);
+      camera.up.set(0, 1, 0); camera.lookAt(cx, midY, cz);
+      renderer.render(scene, camera);
+      const cv2 = document.createElement('canvas'); cv2.width = PAGE_W; cv2.height = PAGE_H;
+      const c2 = cv2.getContext('2d');
+      c2.fillStyle = '#f6f3ec'; c2.fillRect(0, 0, PAGE_W, PAGE_H);
+      c2.fillStyle = '#E9001C'; c2.fillRect(0, 0, PAGE_W, 9);
+      if (logo) { c2.save(); c2.beginPath(); c2.arc(82, 65, 38, 0, Math.PI * 2); c2.clip(); c2.fillStyle = '#fff'; c2.fillRect(40, 22, 84, 84); c2.drawImage(logo, 42, 24, 80, 80); c2.restore(); }
+      c2.fillStyle = '#1f1e1c'; c2.font = '700 31px Arial, sans-serif'; c2.fillText('ЮНИВЕРСАЛ МОТОРС', 136, 60);
+      c2.fillStyle = '#6d6559'; c2.font = '16px Arial, sans-serif'; c2.fillText('Планировщик пространства · фасад · ' + sv.label.toLowerCase(), 136, 88);
+      c2.textAlign = 'right'; c2.fillStyle = '#6d6559'; c2.font = '14px Arial, sans-serif'; c2.fillText('Сформировано: ' + dateStr, PAGE_W - 40, 48); c2.textAlign = 'left';
+      c2.fillStyle = '#E9001C'; c2.font = '700 18px Arial, sans-serif';
+      c2.fillText(`${sv.label} (${sv.sub}) · габарит ${fmtRu(sv.span, 1)} × ${fmtRu(heightTop, 1)} м`, 136, 112);
+      c2.strokeStyle = '#ddd6cb'; c2.lineWidth = 2; c2.beginPath(); c2.moveTo(40, 124); c2.lineTo(PAGE_W - 40, 124); c2.stroke();
+      const availX = 40, availY = 142, availW = 1520, availH = 890;
+      const ia = SW / SH;
+      let imgW2 = availW, imgH2 = imgW2 / ia; if (imgH2 > availH) { imgH2 = availH; imgW2 = imgH2 * ia; }
+      const imgX2 = availX + Math.round((availW - imgW2) / 2), imgY2 = availY + Math.round((availH - imgH2) / 2);
+      c2.fillStyle = '#ece7df'; c2.fillRect(imgX2, imgY2, imgW2, imgH2);
+      c2.drawImage(renderer.domElement, imgX2, imgY2, imgW2, imgH2);
+      c2.strokeStyle = '#cfc6b8'; c2.lineWidth = 2; c2.strokeRect(imgX2 + 1, imgY2 + 1, imgW2 - 2, imgH2 - 2);
+      const footY2 = PAGE_H - 34;
+      c2.fillStyle = '#1f1e1c'; c2.font = '700 16px Arial, sans-serif';
+      c2.fillText(`Объектов: ${state.objects.length} · Проёмов: ${state.openings.length} · Стен: ${state.walls.length}`, 40, footY2);
+      c2.textAlign = 'right'; c2.fillStyle = '#6d6559'; c2.font = '14px Arial, sans-serif';
+      c2.fillText('Юниверсал Моторс · Планировщик пространства · universalmotors.ru', PAGE_W - 40, footY2);
+      c2.textAlign = 'left';
+      pages.push({ bytes: canvasToJpegBytes(cv2), w: PAGE_W, h: PAGE_H });
+    }
+    camera.fov = oldFov; camera.updateProjectionMatrix();
+    const pdf = buildPdfBytes(pages);
     return new Blob([pdf], { type: 'application/pdf' });
   } finally {
+    camera.fov = oldFov; camera.updateProjectionMatrix();
     renderer.shadowMap.enabled = oldShadow;
     for (const it of wallFadeItems) { it.wallMaterial.opacity = 1; it.trimMaterial.opacity = 1; it.wallMaterial.transparent = true; it.trimMaterial.transparent = true; it.wallMaterial.depthWrite = true; it.trimMaterial.depthWrite = true; }
     camera.position.copy(oldPos); camera.up.copy(oldUp); controls.target.copy(oldTarget);
@@ -8708,13 +8833,13 @@ async function makePlanPDF() {
 async function exportPDF() {
   if (pdfBusy) return;
   pdfBusy = true;
-  showToast('Готовим PDF с видом сверху…');
+  showToast('Готовим PDF: план и виды с четырёх сторон…');
   try {
     const blob = await makePlanPDF();
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     triggerDownload(blob, `um-plan-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.pdf`);
-    showToast('PDF сохранён: план помещения, вид сверху', 'ok');
+    showToast('PDF сохранён: план (вид сверху) + 4 фасада', 'ok');
   } catch (e) { console.error(e); showToast('Не удалось создать PDF: ' + e.message, 'error'); }
   finally { pdfBusy = false; }
 }
@@ -8972,6 +9097,7 @@ $('toolbar').addEventListener('click', (e) => {
   if (btn.dataset.tool) { setTool(btn.dataset.tool); return; }
   const action = btn.dataset.action;
   if (action === 'rotate') rotateSelected(90);
+  else if (action === 'shiftall') toggleShiftAllMode();
   else if (action === 'color') {
     const obj = objectById(selectedId);
     const wall = state.walls.find(w => w.id === selectedWallId);
@@ -9528,6 +9654,16 @@ function onPointerDown(e) {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (isUiTarget(e.target)) return;
   pointerDown = { x: e.clientX, y: e.clientY, moved: false, pointerType: e.pointerType };
+  if (shiftAllMode) {
+    const gs = groundHit(e);
+    if (gs) {
+      shiftAllDrag = { sx: gs.x, sz: gs.z, snap: buildShiftSnapshot(), dx: 0, dz: 0, moved: false };
+      controls.enabled = false;
+      document.body.classList.add('shift-drag');
+    }
+    e.preventDefault();
+    return;
+  }
   if (tool === 'hammer') {
     controls.enabled = false; hammering = true; hammerDeleted = 0; hammerChanged = false;
     deleteAtClient(e, true);
@@ -9611,6 +9747,21 @@ function onPointerDown(e) {
 }
 function onPointerMove(e) {
   if (walkMode) return;
+  if (shiftAllDrag) {
+    const gs = groundHit(e); if (!gs) return;
+    const snap = shiftAllDrag.snap, lim = snap.lim;
+    const dx = clamp(gs.x - shiftAllDrag.sx, lim.minDx, lim.maxDx);
+    const dz = clamp(gs.z - shiftAllDrag.sz, lim.minDz, lim.maxDz);
+    if (Math.abs(dx - shiftAllDrag.dx) > 0.0005 || Math.abs(dz - shiftAllDrag.dz) > 0.0005) {
+      shiftAllDrag.dx = dx; shiftAllDrag.dz = dz; shiftAllDrag.moved = true;
+      applyShiftDelta(snap, dx, dz);
+      rebuildAll(); updateStats();
+      const f = (v) => (v >= 0 ? '+' : '') + v.toFixed(2).replace('.', ',');
+      const sp = $('statusPill'); if (sp) sp.textContent = `Сдвиг плана: ${f(dx)} / ${f(dz)} м · Esc — выход`;
+    }
+    if (pointerDown) pointerDown.moved = true;
+    return;
+  }
   if (hammering) {
     if (deleteAtClient(e, false)) {
       if (pointerDown) pointerDown.moved = true;
@@ -9730,6 +9881,18 @@ function onPointerMove(e) {
 }
 function onPointerUp(e) {
   if (walkMode) return;
+  if (shiftAllDrag) {
+    const d = shiftAllDrag; shiftAllDrag = null;
+    document.body.classList.remove('shift-drag');
+    controls.enabled = true; pointerDown = null;
+    if (d.moved && (Math.abs(d.dx) > 0.0005 || Math.abs(d.dz) > 0.0005)) {
+      record(); updateInspector();
+      const f = (v) => (v >= 0 ? '+' : '') + v.toFixed(2).replace('.', ',');
+      showToast(`Вся постройка сдвинута: ${f(d.dx)} / ${f(d.dz)} м`, 'ok');
+      const sp = $('statusPill'); if (sp) sp.textContent = 'Сдвиг всей постройки: тяните мышь по плану · Esc — выход';
+    }
+    return;
+  }
   if (hammering) {
     hammering = false; controls.enabled = !isDrawTool(); pointerDown = null;
     if (hammerChanged) { record(); updateStats(); syncInspectorButtons(); showToast('Удалено: ' + hammerDeleted); }
@@ -9910,7 +10073,7 @@ function handleTap(e) {
 renderer.domElement.addEventListener('pointerdown', onPointerDown, true);
 window.addEventListener('pointermove', onPointerMove);
 window.addEventListener('pointerup', onPointerUp);
-window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; draggingOpening = null; floorDraw = null; holeDraw = null; clearFloorPreview(); clearHolePreview(); hammering = false; controls.enabled = !isDrawTool(); });
+window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; draggingOpening = null; floorDraw = null; holeDraw = null; shiftAllDrag = null; document.body.classList.remove('shift-drag'); clearFloorPreview(); clearHolePreview(); hammering = false; controls.enabled = !isDrawTool(); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
 ['buildWallM', 'buildWallCm', 'buildWallAngle', 'buildWallHM', 'buildWallHCm'].forEach(id => {
@@ -9961,6 +10124,12 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   const k = e.key.toLowerCase();
+  if (shiftAllMode) {
+    if (k === 'escape') { e.preventDefault(); exitShiftAll(false); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
+    return;
+  }
   if (k === 'arrowup' || k === 'arrowdown') {
     e.preventDefault();
     raiseSelectedObject(k === 'arrowup' ? 1 : -1, e.shiftKey ? 0.5 : 0.1);
@@ -10265,6 +10434,7 @@ window.__build = {
   rebuildAll, record, initHistory, resetCamera, topView, computeRoomMetrics, makePlanPDF, exportPDF, openCalc, closeCalc, calculateMaterials, exportJSON, snapFloorPoint, snapExistingFloorsToWalls,
   buildShareLink, encodeSharePayload, decodeSharePayload, openShareModal, closeShareModal, get readOnly() { return readOnly; },
   openWelcome, closeWelcome, get welcomeIsOpen() { return welcomeIsOpen(); },
+  toggleShiftAllMode, exitShiftAll, get shiftAllMode() { return shiftAllMode; },
   get currentFloor() { return currentFloor; },
   set currentFloor(v) { currentFloor = v; },
   get currentObject() { return currentObject; },
