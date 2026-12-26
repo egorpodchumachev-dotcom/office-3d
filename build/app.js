@@ -6010,7 +6010,36 @@ function cargoOBB(o) {
   let hx, hz;
   if (ew && el) { const k = (o.w && o.l) ? 1 : (o.scale ?? 1); hx = ew * k / 2; hz = el * k / 2; }
   else { const r = (OBJECT_META[o.kind]?.radius || 0.4) * (o.scale ?? 1); hx = hz = r; }
-  return { cx: Number(o.x) || 0, cz: Number(o.z) || 0, hx, hz, ang: deg(o.rot || 0) };
+  const y0 = Math.max(0, Number(o.y) || 0);
+  return { cx: Number(o.x) || 0, cz: Number(o.z) || 0, hx, hz, ang: deg(o.rot || 0), y0, y1: y0 + objectApproxHeight(o) };
+}
+function cargoStackable(o) { const m = OBJECT_BY_KIND[o.kind] || {}; return m.cat === 'warehouse'; }
+function pointInCargoOBB(x, z, ob) {
+  const c = Math.cos(ob.ang), s = Math.sin(ob.ang);
+  const dx = x - ob.cx, dz = z - ob.cz;
+  const lx = dx * c - dz * s, lz = dx * s + dz * c;
+  return Math.abs(lx) <= ob.hx && Math.abs(lz) <= ob.hz;
+}
+function cargoSupportY(probe, x, z) {
+  // верхняя поверхность под точкой: паллеты и ящики, на которые встаёт предмет
+  if (!cargoModeActive()) return 0;
+  let top = 0;
+  for (const o of state.objects) {
+    if (o.id === probe.id || levelOf(o) !== activeLevel || !cargoSolid(o.kind)) continue;
+    const ob = cargoOBB(o);
+    if (!pointInCargoOBB(x, z, ob)) continue;
+    if (ob.y1 > top) top = ob.y1;
+  }
+  const spec = currentTruckSpec();
+  const maxY = Math.max(0, (spec ? spec.H : WALL_H) - objectApproxHeight(probe) - 0.02);
+  return Math.min(top, maxY);
+}
+function cargoStackTargetY(obj, x, z) {
+  // складские предметы (паллеты, коробки) сами встают на опору под собой; поднятые высоко в воздух — сохраняют высоту
+  const support = cargoSupportY(obj, x, z);
+  const cur = Math.max(0, Number(obj.y) || 0);
+  if (cur <= 0.05 || Math.abs(cur - support) <= 0.16) return support;
+  return cur;
 }
 function obbMTV(a, b) {
   // 2D SAT: минимальный вектор выталкивания A из B (или null, если не пересекаются)
@@ -6028,10 +6057,11 @@ function obbMTV(a, b) {
   }
   return best;
 }
-function resolveCargoPosition(obj, x, z) {
+function resolveCargoPosition(obj, x, z, yOverride) {
   if (!cargoModeActive()) return null;
   const spec = currentTruckSpec(); if (!spec) return null;
-  const probe = { id: obj.id ?? null, kind: obj.kind, rot: obj.rot || 0, scale: obj.scale, w: obj.w, l: obj.l };
+  const y = (yOverride != null) ? yOverride : (Number(obj.y) || 0);
+  const probe = { id: obj.id ?? null, kind: obj.kind, rot: obj.rot || 0, scale: obj.scale, w: obj.w, l: obj.l, y };
   const fit = (px, pz) => {
     const ext = objectExtents({ ...probe, x: px, z: pz });
     const limX = Math.max(0.02, spec.L / 2 - ext.ex), limZ = Math.max(0.02, spec.W / 2 - ext.ez);
@@ -6045,7 +6075,10 @@ function resolveCargoPosition(obj, x, z) {
     let moved = false;
     for (const o of state.objects) {
       if (o.id === probe.id || levelOf(o) !== activeLevel || !cargoSolid(o.kind)) continue;
-      const mtv = obbMTV(a, cargoOBB(o));
+      const oo = cargoOBB(o);
+      // предметы на разной высоте (один стоит на другом или висит выше) друг другу не мешают
+      if (Math.min(a.y1, oo.y1) - Math.max(a.y0, oo.y0) <= 0.06) continue;
+      const mtv = obbMTV(a, oo);
       if (!mtv) continue;
       a.cx += mtv.nx * (mtv.depth + 0.0006);
       a.cz += mtv.nz * (mtv.depth + 0.0006);
@@ -7467,8 +7500,11 @@ function placeObjectAt(x, z) {
   x = boundObj(x); z = boundObj(z);
   const roomPos = clampToRoom(x, z, { kind: currentObject.kind, rot: ghostRot, scale, w: currentObject.w, l: currentObject.l });
   x = roomPos.x; z = roomPos.z;
+  let cargoY = null;
   if (cargoModeActive()) {
-    const cargoPos = resolveCargoPosition({ id: null, kind: currentObject.kind, rot: ghostRot, scale, w: currentObject.w, l: currentObject.l }, x, z);
+    const probeC = { id: null, kind: currentObject.kind, rot: ghostRot, scale, w: currentObject.w, l: currentObject.l };
+    if (cargoStackable(probeC) && !isElevKind(probeC.kind)) cargoY = cargoStackTargetY({ ...probeC, y: 0 }, x, z);
+    const cargoPos = resolveCargoPosition({ ...probeC, y: cargoY || 0 }, x, z, cargoY || 0);
     if (cargoPos) { x = cargoPos.x; z = cargoPos.z; }
   }
   const overlap = cargoModeActive() ? false : overlapsAny(x, z, currentObject.kind, scale);
@@ -7478,6 +7514,7 @@ function placeObjectAt(x, z) {
   if (currentObject.weight != null) obj.weight = currentObject.weight;
   if (currentObject.pitch != null) obj.pitch = currentObject.pitch;
   if (item && item.elev) obj.y = findTableTopAt(x, z) ?? 0;
+  else if (cargoY != null) obj.y = cargoY;
   state.objects.push(obj);
   rebuildObjects(); record(); updateStats();
   // Continuous placement: keep the same item and placement tool active until Esc / another tool.
@@ -7490,13 +7527,14 @@ function placeObjectAt(x, z) {
 
 /* ---------- ghost positioning ---------- */
 let ghostCell = { x: 0.5, z: 0.5 };
+let ghostCargoY = 0;
 function updateGhostPositionFromCell(x, z) {
   if (ghostGroup) {
     let gy = 0.03;
     const base = levelBaseY(activeLevel);
     if (isCeilingKind(currentObject.kind)) gy = base + WALL_H;
     else if (isElevKind(currentObject.kind)) { const top = findTableTopAt(x, z); gy = base + (top === null ? (currentObject.y || 0) : top) + 0.03; }
-    else gy = base + 0.03;
+    else gy = base + (ghostCargoY || 0) + 0.03;
     ghostGroup.position.set(x, gy, z);
     ghostGroup.rotation.y = deg(ghostRot);
     ghostGroup.scale.setScalar(ghostScale);
@@ -7509,9 +7547,11 @@ function updateGhostFromEvent(e) {
   if (ghostGroup) ghostGroup.visible = true;
   let cp = clampToRoom(g.x, g.z, { kind: currentObject.kind, rot: ghostRot, scale: ghostScale, w: currentObject.w, l: currentObject.l });
   if (cargoModeActive()) {
-    const cargoCp = resolveCargoPosition({ id: null, kind: currentObject.kind, rot: ghostRot, scale: ghostScale, w: currentObject.w, l: currentObject.l }, cp.x, cp.z);
+    const probeG = { id: null, kind: currentObject.kind, rot: ghostRot, scale: ghostScale, w: currentObject.w, l: currentObject.l };
+    ghostCargoY = (cargoStackable(probeG) && !isElevKind(probeG.kind)) ? cargoStackTargetY({ ...probeG, y: 0 }, cp.x, cp.z) : 0;
+    const cargoCp = resolveCargoPosition({ ...probeG, y: ghostCargoY }, cp.x, cp.z, ghostCargoY);
     if (cargoCp) cp = cargoCp;
-  }
+  } else ghostCargoY = 0;
   ghostCell = { x: cp.x, z: cp.z };
   updateGhostPositionFromCell(cp.x, cp.z);
   updateOutsideHint(cp.x, cp.z);
@@ -9650,25 +9690,28 @@ function onPointerMove(e) {
     const g = groundHit(e); if (!g) return;
     const obj = objectById(dragging.id); if (!obj) return;
     const wantX = dragging.startX + (g.x - dragging.grabX), wantZ = dragging.startZ + (g.z - dragging.grabZ);
-    let c = null;
+    let c = null, stackY = null;
     if (cargoModeActive() && dragging.cargo !== false) {
       // в кузове: предмет остаётся внутри борта и упирается в соседние предметы (вплотную, без наложения)
       const tr = currentTruckSpec();
       if (dragging.cargo == null && tr) dragging.cargo = Math.abs(dragging.startX) <= tr.L / 2 && Math.abs(dragging.startZ) <= tr.W / 2;
       if (dragging.cargo) {
-        const r = resolveCargoPosition(obj, wantX, wantZ);
+        // складские предметы (паллеты, коробки) сами встают на опору под собой
+        if (cargoStackable(obj) && !isElevKind(obj.kind)) { const sy = cargoStackTargetY(obj, wantX, wantZ); if (Math.abs(sy - (Number(obj.y) || 0)) > 1e-6) { stackY = sy; } }
+        const r = resolveCargoPosition(obj, wantX, wantZ, stackY != null ? stackY : undefined);
         if (r) {
           const back = Math.hypot(r.x - obj.x, r.z - obj.z), want = Math.hypot(wantX - obj.x, wantZ - obj.z);
           c = back > want + 0.02 ? { x: obj.x, z: obj.z } : r; // не «перепрыгиваем» сквозь соседний предмет
+          if (c !== r) stackY = null; // откатились — высоту тоже не меняем
         }
       }
     }
     if (!c) c = clampToRoom(wantX, wantZ, obj, { x: obj.x, z: obj.z });
     let nx = c.x, nz = c.z;
     const elev = isElevKind(obj.kind);
-    const nY = elev ? (findTableTopAt(nx, nz, obj.id) ?? 0) : objectBaseY(obj);
-    if (Math.abs(nx - obj.x) < 0.0001 && Math.abs(nz - obj.z) < 0.0001 && (!elev || Math.abs(nY - (obj.y || 0)) < 0.0001)) return;
-    obj.x = nx; obj.z = nz; if (elev) obj.y = nY;
+    const newY = elev ? (findTableTopAt(nx, nz, obj.id) ?? 0) : (stackY != null ? stackY : (Number(obj.y) || 0));
+    if (Math.abs(nx - obj.x) < 0.0001 && Math.abs(nz - obj.z) < 0.0001 && Math.abs(newY - (Number(obj.y) || 0)) < 0.0001) return;
+    obj.x = nx; obj.z = nz; obj.y = newY;
     const grp = objectsGroup.children.find(c2 => c2.userData.itemId === obj.id);
     if (grp) grp.position.set(nx, objectBaseY(obj), nz);
     updateOutsideHint(nx, nz);
