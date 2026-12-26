@@ -7164,13 +7164,50 @@ function vertexHit(e) {
   const x = clamp(snapFree(g.x), -HALF, HALF), z = clamp(snapFree(g.z), -HALF, HALF);
   return { x, z, inside: g.inside };
 }
+function elevOBBHit(g, ray) {
+  // Точный габаритный бокс предмета в его локальных осях (с запасом 3.5 см):
+  // тонкие вертикальные модели (мониторы, ПК, ноутбуки) плохо ловятся лучом между деталями.
+  g.updateWorldMatrix(true, true);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+  const bb = new THREE.Box3(); let any = false;
+  g.traverse(m => {
+    if (!m.isMesh || !m.geometry || m.visible === false) return;
+    if (m.userData && m.userData.isBlob) return;              // тень-пятно не часть габарита
+    if (m.material && m.material.opacity === 0) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).applyMatrix4(inv);
+    if (!any) { bb.copy(b); any = true; } else bb.union(b);
+  });
+  if (!any || bb.isEmpty()) return null;
+  bb.expandByVector(new THREE.Vector3(0.035, 0.02, 0.035));
+  const localRay = ray.clone().applyMatrix4(inv);
+  const p = localRay.intersectBox(bb, new THREE.Vector3());
+  if (!p) return null;
+  const wp = p.applyMatrix4(g.matrixWorld);
+  return { point: wp, dist: wp.distanceTo(ray.origin) };
+}
 function pickObject(e) {
   updateNdc(e);
   const hits = raycaster.intersectObjects(objectsGroup.children, true);
+  let direct = null;
   for (const h of hits) {
     let o = h.object;
-    while (o) { if (o.userData && o.userData.itemId) return { id: o.userData.itemId, point: h.point }; o = o.parent; }
+    while (o) { if (o.userData && o.userData.itemId) { direct = { id: o.userData.itemId, point: h.point, dist: h.distance, elev: isElevKind((objectById(o.userData.itemId) || {}).kind) }; break; } o = o.parent; }
+    if (direct) break;
   }
+  if (direct && direct.elev) return { id: direct.id, point: direct.point };
+  // Предметы на столах (мониторы, ПК, ноутбуки, настольный декор) — тонкие модели: луч часто
+  // проскакивает между деталями и попадает в стол. Проверяем их габарит с запасом и берём
+  // ближайший к курсору, но только если он ближе прямого попадания.
+  let elev = null;
+  for (const g of objectsGroup.children) {
+    const id = g.userData.itemId; if (!id) continue;
+    const ob = objectById(id); if (!ob || !isElevKind(ob.kind) || !g.visible) continue;
+    const hb = elevOBBHit(g, raycaster.ray);
+    if (hb && (!elev || hb.dist < elev.dist)) elev = { id, dist: hb.dist, point: hb.point };
+  }
+  if (elev && (!direct || elev.dist <= direct.dist + 0.05)) return { id: elev.id, point: elev.point };
+  if (direct) return { id: direct.id, point: direct.point };
   return null;
 }
 function pickOpening(e) {
