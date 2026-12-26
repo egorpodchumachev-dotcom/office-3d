@@ -9887,6 +9887,12 @@ $('buildWallBtn').addEventListener('click', () => {
 
 /* ---------- keyboard ---------- */
 window.addEventListener('keydown', (e) => {
+  if (welcomeIsOpen()) {
+    if (e.key === 'Escape') { e.preventDefault(); closeWelcome(true); }
+    else if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); $('wlNext').click(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); if (welcomeIndex > 0) { welcomeIndex--; renderWelcome(); } }
+    return;
+  }
   if (walkMode) {
     if (e.key === 'Escape') { e.preventDefault(); exitWalk(); return; }
     const wk = e.key.toLowerCase();
@@ -10053,6 +10059,131 @@ window.addEventListener('beforeunload', () => {
   if (dirty && !readOnly) { try { localStorage.setItem(STORAGE_KEY, snapshot()); } catch (_) {} }
 });
 
+/* ---------- приветственный экран / обучение ---------- */
+const WELCOME_SEEN_KEY = 'um_welcome_v1_seen';
+const WELCOME_STEPS = [
+  {
+    kicker: 'Добро пожаловать',
+    title: 'Планировщик пространства',
+    text: 'Это бесплатный 3D-планировщик: расставьте мебель в офисе или кабинете, постройте этажи и даже загрузите кузов грузовика. Всё работает прямо в браузере — без регистрации и установки, а работа сохраняется автоматически.',
+    tips: ['3D-сцена обновляется мгновенно', 'Работает на компьютере, планшете и телефоне', 'Проект можно отправить ссылкой или сохранить в PDF'],
+  },
+  {
+    kicker: 'Шаг 1 из 8',
+    title: 'Слева — каталог',
+    text: 'В каталоге 18 разделов и более 470 предметов: готовые комнаты, стены, полы, двери, окна, мебель, кузова грузовиков, склад, свет, декор и другое. Щёлкните раздел, чтобы открыть его, выберите предмет и кликните по плану.',
+    tips: ['Поиск работает внутри раздела', 'Кнопка «☰ Каталог» скрывает и показывает панель'],
+  },
+  {
+    kicker: 'Шаг 2 из 8',
+    title: 'Комната в один клик',
+    text: 'Раздел «Комнаты» — 10 готовых шаблонов: кабинет руководителя, спальня, гостиная, кухня, ванная, детская, переговорная, приёмная, склад, гардеробная. Выберите комнату — на плане сразу появятся стены, пол, дверь, окна и мебель.',
+    tips: ['Выберите стену комнаты — в инспекторе можно изменить длину, ширину и высоту, а стены, пол и расстановка подстроятся сами'],
+  },
+  {
+    kicker: 'Шаг 3 из 8',
+    title: 'Стены, полы, двери, окна',
+    text: '«Стена» (B): клик — начало, второй клик — конец; или введите точную длину и угол в панели сверху. «Пол» (F): протяните прямоугольник по диагонали. Дверь или окно: выберите в каталоге и кликните по стене — проём встанет точно в это место.',
+    keys: [['B', 'Стена'], ['F', 'Пол'], ['Esc', 'Отменить инструмент']],
+  },
+  {
+    kicker: 'Шаг 4 из 8',
+    title: 'Мебель и декор',
+    text: 'Выберите предмет в каталоге и кликните по плану — он появится в этой точке. Перетаскивайте мышью, поворачивайте колесом «ВРАЩАЙТЕ» под предметом или клавишей R. Настольные предметы (мониторы, лампы, декор) сами встанут на стол, настенные — на стену.',
+    tips: ['После установки режим остаётся активным — ставьте несколько подряд, пока не нажмёте Esc'],
+    keys: [['R', 'Поворот 90°'], ['Ctrl+D', 'Копия'], ['↑ ↓', 'Поднять / опустить'], ['Delete', 'Удалить']],
+  },
+  {
+    kicker: 'Шаг 5 из 8',
+    title: 'Инспектор справа',
+    text: 'Кликните по объекту — справа откроются его параметры: точные размеры в метрах и сантиметрах, координаты X/Z, поворот, масштаб, цвет и вес. Для стены — длина, угол, высота и обои (100 рисунков).',
+    tips: ['Размеры вводятся в метрах и сантиметрах — как в жизни', 'Кнопка «Дублировать» или Ctrl+D создаёт копию объекта'],
+  },
+  {
+    kicker: 'Шаг 6 из 8',
+    title: 'Этажи, крыши и кузова',
+    text: 'Переключатель «1 этаж / 2 этаж» — второй уровень с перекрытием; «Подложка» показывает контуры нижнего этажа, лестницы соединяют уровни, «Крыши» ставятся на стены. Раздел «Грузовики» загружает кузов: грузите внутрь мебель и паллеты — система следит за паллетоместами и весом, а предметы не проходят друг сквозь друга.',
+    tips: ['В кузове предметы останавливаются вплотную друг к другу и к бортам'],
+  },
+  {
+    kicker: 'Шаг 7 из 8',
+    title: 'Сохранить и поделиться',
+    text: 'Работа автосохраняется в этом браузере. «Сохранить» и «Проекты» — именные проекты; «Ссылка» — отправить проект на просмотр (получатель сможет только смотреть и вращать камеру); «Экспорт» — скачать PDF-план, «Импорт» — загрузить JSON. «3D-прогулка» — вид от первого лица, «Сверху» — план сверху, «Калькулятор» считает обои, плитку и ламинат.',
+    keys: [['Сохранить', 'проект в браузере'], ['Ссылка', 'просмотр по ссылке'], ['Экспорт', 'PDF-план']],
+  },
+  {
+    kicker: 'Шаг 8 из 8',
+    title: 'Горячие клавиши',
+    text: 'Всё как в 3D-редакторах — мышь и клавиатура работают вместе. Подсказка всегда видна в нижней строке, а этот экран можно открыть заново кнопкой «Помощь» вверху.',
+    keys: [['H', 'Выбор'], ['B', 'Стена'], ['F', 'Пол'], ['M', 'Рулетка'], ['E', 'Пипетка'], ['K', 'Кувалда'], ['R', 'Поворот 90°'], ['Ctrl+Z', 'Отменить'], ['Ctrl+Y', 'Повторить'], ['Ctrl+D', 'Дублировать'], ['↑ ↓', 'Поднять / опустить'], ['Shift', 'Шаг 0.5 м'], ['Delete', 'Удалить'], ['Esc', 'Снять инструмент'], ['Alt+ЛКМ / СКМ', 'Вращать камеру'], ['ПКМ', 'Сдвиг'], ['Колесо', 'Зум']],
+  }
+];
+let welcomeIndex = 0;
+function welcomeIsOpen() { return !!$('welcomeScreen') && !$('welcomeScreen').hidden; }
+function renderWelcome() {
+  const step = WELCOME_STEPS[welcomeIndex];
+  $('wlKicker').textContent = step.kicker;
+  $('wlTitle').textContent = step.title;
+  $('wlText').textContent = step.text;
+  const tipsEl = $('wlTips');
+  tipsEl.innerHTML = '';
+  (step.tips || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; tipsEl.appendChild(li); });
+  tipsEl.hidden = !(step.tips && step.tips.length);
+  const keysEl = $('wlKeys');
+  keysEl.innerHTML = '';
+  (step.keys || []).forEach(([k, label]) => {
+    const span = document.createElement('span'); span.className = 'wl-key';
+    const kb = document.createElement('kbd'); kb.textContent = k;
+    span.appendChild(kb); span.appendChild(document.createTextNode(label));
+    keysEl.appendChild(span);
+  });
+  keysEl.hidden = !(step.keys && step.keys.length);
+  const dots = $('wlDots');
+  dots.innerHTML = '';
+  WELCOME_STEPS.forEach((_, i) => {
+    const d = document.createElement('button'); d.type = 'button';
+    d.className = 'wl-dot' + (i === welcomeIndex ? ' active' : '');
+    d.setAttribute('role', 'tab');
+    d.setAttribute('aria-label', 'Шаг ' + (i + 1));
+    d.setAttribute('aria-selected', i === welcomeIndex ? 'true' : 'false');
+    d.addEventListener('click', () => { welcomeIndex = i; renderWelcome(); });
+    dots.appendChild(d);
+  });
+  $('wlPrev').hidden = welcomeIndex === 0;
+  $('wlNext').textContent = welcomeIndex === WELCOME_STEPS.length - 1 ? 'Начать работу ✓' : 'Далее →';
+  const body = $('wlBody');
+  body.classList.remove('wl-in'); void body.offsetWidth; body.classList.add('wl-in');
+  body.scrollTop = 0;
+}
+function openWelcome(index = 0) {
+  welcomeIndex = Math.max(0, Math.min(WELCOME_STEPS.length - 1, index));
+  $('welcomeScreen').hidden = false;
+  renderWelcome();
+  setTimeout(() => { try { $('wlNext').focus({ preventScroll: true }); } catch (_) {} }, 90);
+}
+function closeWelcome(markSeen = true) {
+  $('welcomeScreen').hidden = true;
+  if (markSeen) { try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {} }
+  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (_) {}
+}
+function maybeShowWelcome() {
+  if (readOnly) return;
+  let seen = false;
+  try { seen = !!localStorage.getItem(WELCOME_SEEN_KEY); } catch (_) {}
+  if (!seen) setTimeout(() => { if (!welcomeIsOpen()) openWelcome(0); }, 650);
+}
+$('wlNext').addEventListener('click', () => {
+  if (welcomeIndex >= WELCOME_STEPS.length - 1) {
+    closeWelcome(true);
+    showToast('Приятной работы! Подсказку можно открыть кнопкой «Помощь»');
+    return;
+  }
+  welcomeIndex++; renderWelcome();
+});
+$('wlPrev').addEventListener('click', () => { if (welcomeIndex > 0) { welcomeIndex--; renderWelcome(); } });
+$('wlSkip').addEventListener('click', () => closeWelcome(true));
+$('btnHelp').addEventListener('click', () => openWelcome(0));
+
 /* ---------- start ---------- */
 renderCatalogMenu();
 (async () => {
@@ -10062,7 +10193,7 @@ renderCatalogMenu();
     try { shared = await loadSharedFromUrl(payload); }
     catch (err) { console.error(err); setTimeout(() => showToast('Не удалось открыть проект по ссылке: ' + (err && err.message ? err.message : 'ошибка'), 'error'), 700); }
   }
-  if (!shared) { setCatalogVisible(true); initState(); }
+  if (!shared) { setCatalogVisible(true); initState(); maybeShowWelcome(); }
   animate();
 })();
 
@@ -10090,6 +10221,7 @@ window.__build = {
   get camera() { return camera; }, get controls() { return controls; }, get renderer() { return renderer; }, get scene() { return scene; },
   rebuildAll, record, initHistory, resetCamera, topView, computeRoomMetrics, makePlanPDF, exportPDF, openCalc, closeCalc, calculateMaterials, exportJSON, snapFloorPoint, snapExistingFloorsToWalls,
   buildShareLink, encodeSharePayload, decodeSharePayload, openShareModal, closeShareModal, get readOnly() { return readOnly; },
+  openWelcome, closeWelcome, get welcomeIsOpen() { return welcomeIsOpen(); },
   get currentFloor() { return currentFloor; },
   set currentFloor(v) { currentFloor = v; },
   get currentObject() { return currentObject; },
