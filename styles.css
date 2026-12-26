@@ -637,3 +637,25 @@ body.view-only .truck-hud, body.walk-active .truck-hud { display: none !importan
 #btnShiftAll.active { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: 0 4px 12px rgba(31, 30, 28, 0.25); }
 body.shift-all #viewport, body.shift-all #viewport canvas { cursor: grab; }
 body.shift-all.shift-drag #viewport, body.shift-all.shift-drag #viewport canvas { cursor: grabbing; }
+
+/* ---------- сворачиваемая верхняя панель ---------- */
+.topbar-tab {
+  display: none; position: fixed; left: 50%; top: 0; transform: translateX(-50%); z-index: 61;
+  align-items: center; gap: 8px; height: 24px; padding: 0 14px 0 12px;
+  border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px;
+  background: rgba(250, 248, 243, 0.96); color: var(--muted);
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(63, 52, 36, 0.14);
+  transition: opacity .18s ease, transform .18s ease, color .15s ease;
+}
+.topbar-tab:hover { color: var(--ink); }
+.topbar-tab-grip { width: 22px; height: 3px; border-radius: 99px; background: #c5bbac; box-shadow: 0 5px 0 -1px rgba(197, 187, 172, 0.6); }
+@media (min-width: 1000px) {
+  .topbar { position: fixed; left: 0; right: 0; top: 0; z-index: 60; transition: transform .24s cubic-bezier(.2, .7, .2, 1), opacity .16s ease; }
+  body.topbar-collapsed .topbar { transform: translateY(-104%); opacity: 0; pointer-events: none; box-shadow: none; }
+  body.topbar-open .topbar { box-shadow: 0 10px 30px rgba(63, 52, 36, 0.16); }
+  .topbar-tab { display: inline-flex; }
+  body.topbar-open .topbar-tab { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(-8px); }
+  .panel { transition: top .22s ease; }
+  body.topbar-open .catalog-panel, body.topbar-open .inspector-panel { top: calc(14px + var(--topbar-h, 82px)); }
+}

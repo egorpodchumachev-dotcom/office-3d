@@ -971,7 +971,11 @@ let truckOverloadNotified = false;
 const WALK_STORAGE_NAME = 'um_build_projects_v1';
 let walkMode = false, walkYaw = 0, walkPitch = 0, walkPos = new THREE.Vector3(), walkKeys = {}, walkSaved = null, walkDragging = false, walkLastX = 0, walkLastY = 0, walkTime = 0;
 function levelOf(x) { return Math.max(0, Math.min(MAX_LEVEL, Number(x && x.level) || 0)); }
-function levelBaseY(lv) { return Math.max(0, Math.min(MAX_LEVEL, Number(lv) || 0)) * LEVEL_ELEV; }
+const TRUCK_LIFT = 1.0; // подъём кузова над землёй: пол погрузки на 1 м выше земли, колёса остаются на земле
+function levelBaseY(lv) {
+  const l = Math.max(0, Math.min(MAX_LEVEL, Number(lv) || 0));
+  return l * LEVEL_ELEV + (l === 0 && state && state.truck ? TRUCK_LIFT : 0);
+}
 function itemShown(x) { return displayAllLevels || levelOf(x) === activeLevel; }
 function activeWalls() { return state.walls.filter(w => levelOf(w) === activeLevel); }
 let tool = 'select';
@@ -5831,7 +5835,7 @@ function rebuildFloors() {
     const lv = levelOf(f);
     const base = levelBaseY(lv);
     const thick = lv === 0 ? 0.04 : SLAB_T;
-    const cy = lv === 0 ? 0.02 : base - thick / 2;
+    const cy = lv === 0 ? base + 0.02 : base - thick / 2;
     const x1 = Math.min(f.x1, f.x2), x2 = Math.max(f.x1, f.x2);
     const z1 = Math.min(f.z1, f.z2), z2 = Math.max(f.z1, f.z2);
     if (x2 - x1 < 0.05 || z2 - z1 < 0.05) continue;
@@ -6187,7 +6191,7 @@ function truckPlateTexture(text) {
   });
 }
 
-function buildTruckVisual(spec) {
+function buildTruckVisual(spec, lift = 0) {
   const g = new THREE.Group(); g.userData.truckPart = 'body';
   const cabG = new THREE.Group(); cabG.userData.truckPart = 'cab'; g.add(cabG);
   const CAB_GAP = 0.13; cabG.position.x = -CAB_GAP;
@@ -6235,7 +6239,9 @@ function buildTruckVisual(spec) {
     bx(parent, wr * 2.30, 0.055, ww + 0.11, darkMat, x, wr * 2 + 0.035, z);
     bx(parent, 0.02, wr * 0.95, ww + 0.05, darkMat, x - wr - 0.08, wr * 0.55, z);
   };
-  [-1, 1].forEach(s => { addWheelD(cabG, axleFront, s); addWheelD(g, axleRear, s); });
+  // колёса живут в «наземной» системе координат: при подъёме кузова на lift они остаются на земле
+  const wheelsG = new THREE.Group(); wheelsG.position.y = -lift; g.add(wheelsG);
+  [-1, 1].forEach(s => { addWheelD(wheelsG, axleFront - CAB_GAP, s); addWheelD(wheelsG, axleRear, s); });
   // cargo body panels (no roof, so cargo stays visible from above)
   const lowBody = bt === 'open' || bt === 'flatbed';
   const bodyH = bt === 'open' ? Math.min(H, 0.75) : (bt === 'flatbed' ? Math.min(H, 0.24) : H);
@@ -6303,19 +6309,17 @@ function buildTruckVisual(spec) {
       });
     }
   }
-  // задние двери (распашные, закрытые) с рамой, петлями, штангами и ручками
+  // задние двери: снаружи прозрачные (груз виден, как будто дверей нет), изнутри — непрозрачные створки
   if (!lowBody && bt !== 'tent') {
-    const doorMat = mat(darken(bodyColor, 0.94), 0.55, 0.18);
-    const dW = (W - 0.18) / 2, dH = bodyH - 0.2, dX = L / 2 + 0.035;
+    const doorInMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(darken(bodyColor, 0.94)), roughness: 0.55, metalness: 0.18, side: THREE.FrontSide });
+    const dW = (W - 0.18) / 2, dH = bodyH - 0.2;
     [-1, 1].forEach(s => {
-      bx(g, 0.045, dH, dW, doorMat, dX, 0.1 + dH / 2, s * (W / 2 - 0.09 - dW / 2));
-      [0.22, 0.50, 0.78].forEach(hy => bx(g, 0.05, 0.11, 0.05, trimMat, dX + 0.025, 0.1 + dH * hy, s * (W / 2 - 0.035)));
-      // штанга замка + фиксатор + рукоятка
-      addCyl(g, 0.016, 0.016, dH - 0.12, trimMat, dX + 0.055, 0.1 + dH / 2, s * (W * 0.16), 10);
-      bx(g, 0.05, 0.05, 0.10, trimMat, dX + 0.05, 0.1 + dH * 0.30, s * (W * 0.16));
-      bx(g, 0.03, 0.05, 0.26, trimMat, dX + 0.065, 0.1 + dH * 0.52, s * (W * 0.16) - s * 0.13);
+      const leaf = new THREE.Mesh(new THREE.PlaneGeometry(dW, dH), doorInMat);
+      leaf.position.set(L / 2 + 0.02, 0.1 + dH / 2, s * (W / 2 - 0.09 - dW / 2));
+      leaf.rotation.y = -Math.PI / 2;      // нормаль смотрит внутрь кузова: изнутри видна, снаружи отсекается
+      leaf.userData.noCast = true;
+      g.add(leaf);
     });
-    bx(g, 0.05, dH, 0.022, mat('#191b1d', 0.9), dX + 0.01, 0.1 + dH / 2, 0); // стык дверей
   }
   // задний отбойник, фонари, подножка
   if (!lowBody) {
@@ -6414,10 +6418,11 @@ function buildTruckVisual(spec) {
 }
 function rebuildTruck() {
   disposeGroup(truckGroup);
-  if (!state.truck) return;
+  if (!state.truck) { truckGroup.position.y = 0; return; }
   const spec = currentTruckSpec(); if (!spec) return;
   truckGroup.visible = activeLevel === 0 || displayAllLevels;
-  const g = buildTruckVisual(spec);
+  truckGroup.position.y = TRUCK_LIFT;
+  const g = buildTruckVisual(spec, TRUCK_LIFT);
   g.traverse(o => { if (o.isMesh) { const nc = o.userData && o.userData.noCast; o.castShadow = !nc; o.receiveShadow = !nc; } });
   truckGroup.add(g);
 }
@@ -6436,7 +6441,7 @@ function applyTruckTemplate(item) {
   setTool('select');
   rebuildAll(); record(); updateLevelButtons(); updateInspector();
   const camX = Math.max(8.6, spec.L * 0.82 + 3.2);
-  camera.position.set(camX, Math.max(7.3, spec.L * 0.5 + 3.2), 8.4); controls.target.set(-0.3, 0.9, 0); controls.update();
+  camera.position.set(camX, Math.max(7.3, spec.L * 0.5 + 3.2) + TRUCK_LIFT, 8.4); controls.target.set(-0.3, 0.9 + TRUCK_LIFT, 0); controls.update();
   showToast(`Кузов ${spec.name}: ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ставьте грузы из каталога`, 'ok');
 }
 function syncTruckRoomGeometry(spec) {
@@ -7754,6 +7759,62 @@ function syncToolButtons() {
   syncInspectorButtons();
 }
 function isDrawTool(t = tool) { return t === 'floor' || t === 'floorHole'; }
+/* ---------- сворачиваемая верхняя панель ---------- */
+const topbarEl = document.querySelector('.topbar');
+const topbarTab = $('topbarTab');
+let topbarCloseTimer = null;
+const topbarCollapsible = () => window.matchMedia('(min-width: 1000px)').matches;
+function topbarHeightPx() {
+  const h = topbarEl ? topbarEl.getBoundingClientRect().height : 80;
+  document.documentElement.style.setProperty('--topbar-h', Math.round(h) + 'px');
+  return h;
+}
+function openTopbar() {
+  if (!topbarCollapsible()) return;
+  if (topbarCloseTimer) { clearTimeout(topbarCloseTimer); topbarCloseTimer = null; }
+  if (document.body.classList.contains('topbar-open')) return;
+  document.body.classList.remove('topbar-collapsed');
+  document.body.classList.add('topbar-open');
+  topbarHeightPx();
+}
+function closeTopbar() {
+  if (topbarCloseTimer) { clearTimeout(topbarCloseTimer); topbarCloseTimer = null; }
+  document.body.classList.remove('topbar-open');
+  document.body.classList.add('topbar-collapsed');
+}
+function scheduleCloseTopbar(e) {
+  if (!document.body.classList.contains('topbar-open')) return;
+  if (topbarCloseTimer) return;
+  const h = topbarHeightPx();
+  const y = e && e.clientY != null ? e.clientY : 0;
+  if (y <= h + 8) return;
+  topbarCloseTimer = setTimeout(closeTopbar, 420);
+}
+if (topbarEl) {
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || !topbarCollapsible()) return;
+    if (e.clientY <= 18) openTopbar(); else scheduleCloseTopbar(e);
+  }, { passive: true });
+  topbarEl.addEventListener('pointerenter', () => { if (topbarCollapsible()) openTopbar(); });
+  topbarEl.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && document.body.classList.contains('topbar-open')) { if (topbarCloseTimer) clearTimeout(topbarCloseTimer); topbarCloseTimer = setTimeout(closeTopbar, 420); } });
+  document.addEventListener('mouseleave', () => { if (document.body.classList.contains('topbar-open')) closeTopbar(); });
+  window.addEventListener('resize', () => { if (document.body.classList.contains('topbar-open')) topbarHeightPx(); });
+  // тач: тап у верхней кромки открывает, тап мимо панели — закрывает
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    if (e.clientY <= 34) { openTopbar(); return; }
+    if (document.body.classList.contains('topbar-open')) {
+      const tg = e.target; const isNode = tg && typeof tg.nodeType === 'number';
+      const insideBar = isNode && topbarEl.contains(tg);
+      const insideTab = isNode && topbarTab && topbarTab.contains(tg);
+      if (!insideBar && !insideTab) closeTopbar();
+    }
+  }, true);
+}
+if (topbarTab) {
+  topbarTab.addEventListener('click', (e) => { e.preventDefault(); openTopbar(); });
+  topbarTab.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') openTopbar(); });
+}
 /* ---------- сдвиг всей постройки целиком ---------- */
 let shiftAllMode = false, shiftAllDrag = null;
 function buildShiftSnapshot() {
@@ -8828,7 +8889,7 @@ function buildHeightExtent() {
   let top = WALL_H;
   for (const w of state.walls) { if (itemShown(w)) top = Math.max(top, levelBaseY(levelOf(w)) + wallHeightOf(w)); }
   for (const o of state.objects) { if (itemShown(o)) top = Math.max(top, objectBaseY(o) + objectApproxHeight(o)); }
-  if (state.truck && activeLevel === 0) { const s = currentTruckSpec(); if (s) top = Math.max(top, s.H); }
+  if (state.truck && activeLevel === 0) { const s = currentTruckSpec(); if (s) top = Math.max(top, TRUCK_LIFT + Math.max(s.H + 0.3, s.van ? 2.55 : 2.95)); }
   return Math.max(1.2, top);
 }
 function triggerDownload(blob, filename) {
@@ -8945,7 +9006,12 @@ async function makePlanPDF() {
     // ----- фасады: виды со всех четырёх сторон -----
     const heightTop = buildHeightExtent();
     const midY = Math.max(0.6, heightTop / 2);
-    const sideViews = [
+    const sideViews = state.truck ? [
+      { label: 'Вид спереди', sub: 'со стороны −X · кабина', dir: [-1, 0], span: spanZ, depth: spanX },
+      { label: 'Вид сзади',   sub: 'со стороны +X · задний борт', dir: [1, 0], span: spanZ, depth: spanX },
+      { label: 'Вид сбоку',   sub: 'со стороны +Z', dir: [0, 1], span: spanX, depth: spanZ },
+      { label: 'Вид сбоку',   sub: 'со стороны −Z', dir: [0, -1], span: spanX, depth: spanZ },
+    ] : [
       { label: 'Вид спереди', sub: 'со стороны +Z', dir: [0, 1], span: spanX, depth: spanZ },
       { label: 'Вид сзади',   sub: 'со стороны −Z', dir: [0, -1], span: spanX, depth: spanZ },
       { label: 'Вид слева',   sub: 'со стороны −X', dir: [-1, 0], span: spanZ, depth: spanX },
