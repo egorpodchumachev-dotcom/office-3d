@@ -6147,6 +6147,46 @@ function currentTruckSpec() {
   const L = t.L || base.L, W = t.W || base.W, H = t.H || base.H;
   return { ...base, L, W, H, vol: t.vol || Math.round(L * W * H * 100) / 100, pallets: t.pallets || base.pallets, payload: t.payload != null ? t.payload : base.payload };
 }
+/* ---------- текстуры и материалы для грузовиков ---------- */
+const _truckTexCache = {};
+function truckCanvasTex(key, w, h, draw) {
+  if (_truckTexCache[key]) return _truckTexCache[key];
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const cx = c.getContext('2d');
+  draw(cx, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  _truckTexCache[key] = t; return t;
+}
+function truckBrandTexture(light = false) {
+  return truckCanvasTex(light ? 'um_brand_l' : 'um_brand', 1024, 160, (x, w, h) => {
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = light ? '#f4f6f7' : '#2c3238';
+    x.font = '900 84px Impact, "Arial Black", Arial, sans-serif';
+    x.textBaseline = 'middle';
+    x.fillText('ЮНИВЕРСАЛ МОТОРС', 10, 60);
+    x.fillStyle = '#E9001C'; x.fillRect(10, 110, 300, 10);
+    x.fillStyle = light ? '#dfe4e8' : '#4d545c';
+    x.font = '700 34px Arial, sans-serif';
+    x.fillText('ЛОГИСТИКА · ПЕРЕВОЗКИ · СКЛАД', 10, 140);
+  });
+}
+function truckReflectTexture() {
+  return truckCanvasTex('um_refl', 256, 32, (x, w, h) => {
+    x.fillStyle = '#f3f4f5'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#E9001C';
+    for (let i = -1; i < 8; i++) { x.beginPath(); x.moveTo(i * 48, 0); x.lineTo(i * 48 + 24, 0); x.lineTo(i * 48 + 56, h); x.lineTo(i * 48 + 32, h); x.closePath(); x.fill(); }
+  });
+}
+function truckPlateTexture(text) {
+  return truckCanvasTex('um_plate_' + text, 256, 64, (x, w, h) => {
+    x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#1c1c1c'; x.lineWidth = 6; x.strokeRect(4, 4, w - 8, h - 8);
+    x.fillStyle = '#111'; x.font = '900 38px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(text, w / 2, h / 2 + 2);
+  });
+}
+
 function buildTruckVisual(spec) {
   const g = new THREE.Group(); g.userData.truckPart = 'body';
   const cabG = new THREE.Group(); cabG.userData.truckPart = 'cab'; g.add(cabG);
@@ -6154,52 +6194,155 @@ function buildTruckVisual(spec) {
   const L = spec.L, W = spec.W, H = spec.H, cabLen = spec.cabLen || 1.9;
   const bt = spec.bodyType || (spec.van ? 'van' : 'box');
   const bodyColor = spec.bodyColor || '#e6e9ec';
+  const darken = (hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
   const bodyMat = mat(bodyColor, bt === 'tent' ? 0.88 : 0.58, bt === 'container' ? 0.28 : 0.18);
+  const sideMat = bt === 'tent' ? mat(bodyColor, 0.9, 0) : bodyMat;
   const cabMat = mat(spec.color || '#f1f2f3', 0.52, 0.15);
   const darkMat = mat('#25282c', 0.78, 0.15);
   const tire = mat('#1d1f22', 0.92, 0.02);
   const hub = mat('#aeb4b9', 0.38, 0.6);
+  const chrome = mat('#dfe3e6', 0.22, 0.85);
   const glass = new THREE.MeshStandardMaterial({ color: 0x26343d, roughness: 0.16, metalness: 0.35, transparent: true, opacity: 0.9 });
-  const rib = mat('#cfd5da', 0.55, 0.25);
+  const rib = mat(darken(bodyColor, bt === 'tent' ? 0.9 : 0.85), 0.55, 0.22);
+  const trimMat = bt === 'container' ? mat(darken(bodyColor, 0.8), 0.45, 0.45) : mat('#c3c9ce', 0.42, 0.55);
+  const lampAmber = new THREE.MeshStandardMaterial({ color: 0xffa42e, emissive: 0xff8a00, emissiveIntensity: 0.55, roughness: 0.35 });
+  const lampRed = new THREE.MeshStandardMaterial({ color: 0xd42a22, emissive: 0xb01208, emissiveIntensity: 0.55, roughness: 0.35 });
+  const lampLens = new THREE.MeshStandardMaterial({ color: 0xf6f1da, emissive: 0xfff3c4, emissiveIntensity: 0.3, roughness: 0.2, metalness: 0.1 });
+  const bx = (parent, w, h, d, m, x, y, z) => addBoxSharp(parent, w, h, d, m, x, y, z);
   // chassis only under the cab — keep the cargo floor clean
   addBox(cabG, cabLen + 0.10, 0.24, Math.min(W * 0.72, 1.9), darkMat, -L / 2 - cabLen / 2 - 0.08, 0.42, 0);
-  // wheels
+  // wheels (детализированные: шина, диск, ступица, 5 гаек, брызговик)
   const wr = spec.wheelR || 0.42, ww = spec.van ? 0.24 : 0.30;
   const axleFront = -L / 2 - cabLen * 0.55;
   const archLen = spec.archLen || 0.70;
   const axleRear = spec.archFrom ? (-L / 2 + spec.archFrom + archLen / 2) : (spec.van ? L / 2 - 1.05 : L / 2 - 1.30);
-  const addWheel = (parent, x, z) => {
-    const w = addCyl(parent, wr, wr, ww, tire, x, wr, z, 24); w.rotation.x = Math.PI / 2;
-    const h = addCyl(parent, wr * 0.48, wr * 0.48, ww + 0.015, hub, x, wr, z, 18); h.rotation.x = Math.PI / 2;
+  const wheelZ = (s) => s * (W / 2 + ww / 2 + 0.01);
+  const rimDark = mat('#43484d', 0.5, 0.5);
+  const nutMat = mat('#c8cdd2', 0.35, 0.7);
+  const addWheelD = (parent, x, s) => {
+    const z = wheelZ(s);
+    const t = addCyl(parent, wr, wr, ww, tire, x, wr, z, 26); t.rotation.x = Math.PI / 2;
+    const rg = addCyl(parent, wr * 0.60, wr * 0.60, ww - 0.012, hub, x, wr, z, 22); rg.rotation.x = Math.PI / 2;
+    const dish = addCyl(parent, wr * 0.44, wr * 0.50, ww + 0.014, rimDark, x, wr, z, 18); dish.rotation.x = Math.PI / 2;
+    const cap = addCyl(parent, wr * 0.15, wr * 0.15, ww + 0.03, hub, x, wr, z, 12); cap.rotation.x = Math.PI / 2;
+    const zo = z + s * (ww / 2 + 0.018);
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * 2 / 5 + 0.3;
+      const nut = addCyl(parent, 0.026, 0.026, 0.028, nutMat, x + Math.cos(a) * wr * 0.30, wr + Math.sin(a) * wr * 0.30, zo, 8);
+      nut.rotation.x = Math.PI / 2;
+    }
+    // брызговик и крыло над колесом
+    bx(parent, wr * 2.30, 0.055, ww + 0.11, darkMat, x, wr * 2 + 0.035, z);
+    bx(parent, 0.02, wr * 0.95, ww + 0.05, darkMat, x - wr - 0.08, wr * 0.55, z);
   };
-  [-1, 1].forEach(s => { addWheel(cabG, axleFront, s * (W / 2 + ww / 2 + 0.01)); addWheel(g, axleRear, s * (W / 2 + ww / 2 + 0.01)); });
+  [-1, 1].forEach(s => { addWheelD(cabG, axleFront, s); addWheelD(g, axleRear, s); });
   // cargo body panels (no roof, so cargo stays visible from above)
   const lowBody = bt === 'open' || bt === 'flatbed';
   const bodyH = bt === 'open' ? Math.min(H, 0.75) : (bt === 'flatbed' ? Math.min(H, 0.24) : H);
-  const sideMat = bt === 'tent' ? mat(bodyColor, 0.9) : bodyMat;
-  addBox(g, L, bodyH, 0.07, sideMat, 0, bodyH / 2, -W / 2 - 0.035);
-  addBox(g, L, bodyH, 0.07, sideMat, 0, bodyH / 2, W / 2 + 0.035);
-  addBox(g, 0.07, bodyH, W + 0.14, bodyMat, -L / 2 - 0.035, bodyH / 2, 0);
-  addBox(g, 0.09, bodyH, 0.09, bodyMat, L / 2 + 0.03, bodyH / 2, -W / 2 + 0.01);
-  addBox(g, 0.09, bodyH, 0.09, bodyMat, L / 2 + 0.03, bodyH / 2, W / 2 - 0.01);
-  addBox(g, 0.09, 0.1, W + 0.16, bodyMat, L / 2 + 0.03, bodyH - 0.05, 0);
-  // side ribs / top rails / lower skirt
+  const wallT = 0.07;
+  // панели кузова
+  bx(g, L, bodyH, wallT, sideMat, 0, bodyH / 2, -W / 2 - wallT / 2);
+  bx(g, L, bodyH, wallT, sideMat, 0, bodyH / 2, W / 2 + wallT / 2);
+  bx(g, wallT, bodyH, W + wallT * 2, bodyMat, -L / 2 - wallT / 2, bodyH / 2, 0);
+  // угловые стойки (передние и задние)
+  [-1, 1].forEach(s => {
+    bx(g, 0.09, bodyH, 0.09, trimMat, -L / 2 - 0.045, bodyH / 2, s * (W / 2 + 0.0));
+    bx(g, 0.09, bodyH, 0.09, trimMat, L / 2 + 0.03, bodyH / 2, s * (W / 2 - 0.01));
+  });
+  bx(g, 0.09, 0.1, W + 0.16, trimMat, L / 2 + 0.03, bodyH - 0.05, 0);
+  // рёбра жёсткости / детали по типу кузова
   if (!lowBody) {
-    const ribStep = bt === 'container' ? 0.42 : 0.72;
-    for (let x = -L / 2 + 0.45; x < L / 2 - 0.2; x += ribStep) {
-      [-1, 1].forEach(s => addBox(g, bt === 'container' ? 0.055 : 0.045, bodyH - 0.14, 0.03, rib, x, bodyH / 2, s * (W / 2 + 0.075)));
+    if (bt === 'container') {
+      for (let x = -L / 2 + 0.30; x < L / 2 - 0.22; x += 0.26) {
+        [-1, 1].forEach(s => bx(g, 0.075, bodyH - 0.16, 0.035, rib, x, bodyH / 2, s * (W / 2 + wallT + 0.018)));
+      }
+      [-1, 1].forEach(s => {
+        bx(g, L + 0.06, 0.12, 0.10, trimMat, 0, bodyH - 0.06, s * (W / 2 + wallT + 0.02));
+        bx(g, L + 0.06, 0.10, 0.10, trimMat, 0, 0.10, s * (W / 2 + wallT + 0.02));
+      });
+    } else if (bt === 'tent') {
+      // каркас тента: вертикальные рёбра-дуги и верхний рельс
+      for (let x = -L / 2 + 0.45; x < L / 2 - 0.2; x += 0.55) {
+        [-1, 1].forEach(s => bx(g, 0.035, bodyH - 0.05, 0.03, rib, x, bodyH / 2, s * (W / 2 + wallT + 0.012)));
+      }
+      [-1, 1].forEach(s => bx(g, L, 0.055, 0.04, trimMat, 0, bodyH - 0.025, s * (W / 2 + wallT + 0.018)));
+    } else {
+      const ribStep = 0.72;
+      for (let x = -L / 2 + 0.45; x < L / 2 - 0.2; x += ribStep) {
+        [-1, 1].forEach(s => bx(g, 0.05, bodyH - 0.14, 0.03, rib, x, bodyH / 2, s * (W / 2 + wallT + 0.012)));
+      }
     }
   }
+  // верхний рельс, нижний тёмный бампер-юбка и светоотражающая лента
   [-1, 1].forEach(s => {
-    addBox(g, L + 0.04, 0.055, 0.05, rib, 0, bodyH - 0.02, s * (W / 2 + 0.07));
-    addBox(g, L, 0.30, 0.07, darkMat, 0, 0.20, s * (W / 2 + 0.045));
+    if (bt !== 'container') bx(g, L + 0.04, 0.055, 0.05, trimMat, 0, bodyH - 0.02, s * (W / 2 + wallT + 0.01));
+    bx(g, L, 0.30, 0.07, darkMat, 0, 0.20, s * (W / 2 + wallT - 0.025));
   });
+  if (!lowBody && bt !== 'tent') {
+    // светоотражающие ленты по бортам
+    const reflBase = truckReflectTexture();
+    const rt = reflBase.clone(); rt.needsUpdate = true; rt.wrapS = THREE.RepeatWrapping; rt.repeat.set(Math.max(4, Math.round(L * 1.6)), 1);
+    const reflMat = new THREE.MeshStandardMaterial({ map: rt, roughness: 0.45, metalness: 0.1 });
+    [-1, 1].forEach(s => bx(g, L - 0.9, 0.085, 0.012, reflMat, 0, 0.475, s * (W / 2 + wallT + 0.012)));
+    // боковые маркеры (спереди — жёлтые, сзади — красные)
+    [-1, 1].forEach(s => {
+      [0.16, 0.40, 0.64].forEach(fx => bx(g, 0.055, 0.035, 0.016, lampAmber, -L / 2 + (L - 0.9) * fx, 0.60, s * (W / 2 + wallT + 0.014)));
+      bx(g, 0.055, 0.035, 0.016, lampRed, L / 2 - 0.46, 0.60, s * (W / 2 + wallT + 0.014));
+    });
+    // фирменная надпись на бортах
+    if (bodyH > 1.6) {
+      const hslB = {}; new THREE.Color(bodyColor).getHSL(hslB);
+      const lightBody = hslB.l > 0.52;
+      const brandMat = new THREE.MeshStandardMaterial({ map: truckBrandTexture(lightBody), transparent: true, roughness: 0.6, metalness: 0, depthWrite: false });
+      const bw = Math.min(3.2, L * 0.50), bh = bw * 160 / 1024;
+      [-1, 1].forEach(s => {
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), brandMat);
+        p.position.set(-0.25, bodyH * 0.60, s * (W / 2 + wallT + 0.052));
+        p.rotation.y = s > 0 ? 0 : Math.PI;
+        p.userData.noCast = true; g.add(p);
+      });
+    }
+  }
+  // задние двери (распашные, закрытые) с рамой, петлями, штангами и ручками
+  if (!lowBody && bt !== 'tent') {
+    const doorMat = mat(darken(bodyColor, 0.94), 0.55, 0.18);
+    const dW = (W - 0.18) / 2, dH = bodyH - 0.2, dX = L / 2 + 0.035;
+    [-1, 1].forEach(s => {
+      bx(g, 0.045, dH, dW, doorMat, dX, 0.1 + dH / 2, s * (W / 2 - 0.09 - dW / 2));
+      [0.22, 0.50, 0.78].forEach(hy => bx(g, 0.05, 0.11, 0.05, trimMat, dX + 0.025, 0.1 + dH * hy, s * (W / 2 - 0.035)));
+      // штанга замка + фиксатор + рукоятка
+      addCyl(g, 0.016, 0.016, dH - 0.12, trimMat, dX + 0.055, 0.1 + dH / 2, s * (W * 0.16), 10);
+      bx(g, 0.05, 0.05, 0.10, trimMat, dX + 0.05, 0.1 + dH * 0.30, s * (W * 0.16));
+      bx(g, 0.03, 0.05, 0.26, trimMat, dX + 0.065, 0.1 + dH * 0.52, s * (W * 0.16) - s * 0.13);
+    });
+    bx(g, 0.05, dH, 0.022, mat('#191b1d', 0.9), dX + 0.01, 0.1 + dH / 2, 0); // стык дверей
+  }
+  // задний отбойник, фонари, подножка
+  if (!lowBody) {
+    bx(g, 0.10, 0.075, W * 0.88, darkMat, L / 2 + 0.13, 0.26, 0);
+    [-1, 1].forEach(s => bx(g, 0.04, 0.11, 0.06, darkMat, L / 2 + 0.07, 0.26, s * (W * 0.30)));
+    [-1, 1].forEach(s => {
+      bx(g, 0.022, 0.10, 0.12, lampRed, L / 2 + 0.085, 0.36, s * (W / 2 - 0.20));
+      bx(g, 0.022, 0.10, 0.12, lampAmber, L / 2 + 0.085, 0.36, s * (W / 2 - 0.34));
+    });
+  }
   if (bt === 'flatbed') {
-    [-1, 1].forEach(s => addBox(g, L + 0.02, 0.12, 0.06, rib, 0, 0.28, s * (W / 2 + 0.06)));
+    [-1, 1].forEach(s => {
+      bx(g, L + 0.02, 0.12, 0.06, rib, 0, 0.28, s * (W / 2 + 0.06));
+      for (let x = -L / 2 + 0.35; x < L / 2 - 0.2; x += 1.5) bx(g, 0.08, 0.26, 0.055, trimMat, x, 0.24 + 0.13, s * (W / 2 + 0.055));
+    });
+  }
+  if (bt === 'open') {
+    // стойки бортов и задний борт
+    for (let x = -L / 2 + 0.3; x < L / 2 - 0.1; x += 1.15) [-1, 1].forEach(s => bx(g, 0.07, bodyH + 0.02, 0.045, trimMat, x, bodyH / 2, s * (W / 2 + wallT + 0.01)));
+    bx(g, 0.05, bodyH - 0.06, W - 0.12, sideMat, L / 2 + 0.03, bodyH / 2 - 0.02, 0);
   }
   if (bt === 'reefer') {
     addBox(g, 0.55, 0.85, 1.35, mat('#e3e9ec', 0.5, 0.2), -L / 2 - 0.32, H - 0.58, 0);
     addBox(g, 0.05, 0.5, 0.95, mat('#394148', 0.6), -L / 2 - 0.60, H - 0.62, 0);
+    const fan = addCyl(g, 0.21, 0.21, 0.03, mat('#22262a', 0.5, 0.4), -L / 2 - 0.625, H - 0.60, 0, 18); fan.rotation.z = Math.PI / 2;
+    const fanCap = addCyl(g, 0.06, 0.06, 0.035, mat('#9aa2a8', 0.4, 0.7), -L / 2 - 0.632, H - 0.60, 0, 12); fanCap.rotation.z = Math.PI / 2;
+    bx(g, 0.03, 0.05, 1.20, mat('#E9001C', 0.5, 0.2), -L / 2 - 0.61, H - 0.22, 0);
   }
   if (bt === 'container') {
     [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => addBox(g, 0.14, 0.14, 0.14, mat('#5d6a73', 0.5, 0.4), sx * (L / 2 + 0.02), bodyH - 0.07, sz * (W / 2 + 0.02)));
@@ -6217,22 +6360,55 @@ function buildTruckVisual(spec) {
       addBox(g, 0.05, 0.36, archDepth + 0.03, mat('#575d63', 0.7), archX + archLen / 2 - 0.025, 0.18, s * archZ);
     });
   }
-  // cab
+  // cab — детализированная кабина
   const cabW = Math.min(W + 0.02, 2.46);
   const cabTop = spec.van ? 2.18 : Math.min(2.65, Math.max(H + 0.04, 2.2));
   const cabBase = 0.55, cabH = cabTop - cabBase, cabX = -L / 2 - cabLen / 2;
+  const xf = -L / 2 - cabLen;                      // «морда» кабины (локально в cabG)
   addBox(cabG, cabLen, cabH, cabW, cabMat, cabX, cabBase + cabH / 2, 0);
   addBox(cabG, cabLen * 0.86, 0.22, cabW * 0.94, cabMat, cabX - cabLen * 0.08, cabTop + 0.08, 0);
-  // windshield and side windows
-  addBox(cabG, 0.025, 0.66, cabW * 0.78, glass, -L / 2 - cabLen - 0.013, cabBase + cabH * 0.69, 0);
-  [-1, 1].forEach(s => addBox(cabG, cabLen * 0.40, 0.60, 0.025, glass, cabX - cabLen * 0.06, cabBase + cabH * 0.72, s * (cabW / 2 + 0.013)));
-  // grille, bumper, headlights, mirrors
-  addBox(cabG, 0.03, 0.30, cabW * 0.56, darkMat, -L / 2 - cabLen - 0.015, cabBase + 0.43, 0);
-  addBox(cabG, 0.12, 0.22, cabW + 0.04, darkMat, -L / 2 - cabLen + 0.02, cabBase + 0.12, 0);
+  // лобовое стекло в тёмной рамке, дворники, козырёк
+  const wsY = cabBase + cabH * 0.685;
+  bx(cabG, 0.03, 0.71, cabW * 0.83, darkMat, xf - 0.004, wsY, 0);
+  bx(cabG, 0.025, 0.62, cabW * 0.78, glass, xf - 0.022, wsY + 0.005, 0);
+  [-1, 1].forEach(s => { const wip = bx(cabG, 0.022, 0.024, 0.36, darkMat, xf - 0.04, wsY - 0.31, s * 0.28); wip.rotation.x = -s * 0.22; });
+  const visor = addBox(cabG, 0.19, 0.028, cabW * 0.87, darkMat, xf - 0.055, cabTop - 0.05, 0); visor.rotation.z = -0.20;
+  // боковые окна, швы дверей, ручки, подножки, зеркала
   [-1, 1].forEach(s => {
-    addBox(cabG, 0.035, 0.17, 0.25, mat('#f5efd6', 0.35), -L / 2 - cabLen - 0.02, cabBase + 0.40, s * (cabW / 2 - 0.26));
-    addBox(cabG, 0.06, 0.26, 0.11, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.16));
-    addBox(cabG, 0.05, 0.05, 0.22, darkMat, -L / 2 - cabLen * 0.82, cabBase + cabH * 0.62, s * (cabW / 2 + 0.07));
+    bx(cabG, cabLen * 0.42, 0.66, 0.022, darkMat, cabX - cabLen * 0.06, cabBase + cabH * 0.72, s * (cabW / 2 + 0.004));
+    bx(cabG, cabLen * 0.36, 0.57, 0.022, glass, cabX - cabLen * 0.06, cabBase + cabH * 0.72, s * (cabW / 2 + 0.014));
+    bx(cabG, 0.016, cabH * 0.86, 0.014, darkMat, cabX - cabLen * 0.34, cabBase + cabH * 0.46, s * (cabW / 2 + 0.008));
+    bx(cabG, 0.016, cabH * 0.86, 0.014, darkMat, cabX + cabLen * 0.31, cabBase + cabH * 0.46, s * (cabW / 2 + 0.008));
+    bx(cabG, 0.17, 0.035, 0.024, trimMat, cabX + cabLen * 0.15, cabBase + cabH * 0.30, s * (cabW / 2 + 0.012));
+    bx(cabG, 0.48, 0.05, 0.15, darkMat, cabX + cabLen * 0.02, cabBase - 0.16, s * (cabW / 2 + 0.02));
+    // зеркало: кронштейн, корпус, полотно
+    bx(cabG, 0.05, 0.05, 0.20, darkMat, xf + 0.10, cabBase + cabH * 0.62, s * (cabW / 2 + 0.10));
+    addBox(cabG, 0.07, 0.30, 0.14, darkMat, xf + 0.10, cabBase + cabH * 0.62, s * (cabW / 2 + 0.22));
+    bx(cabG, 0.014, 0.24, 0.10, chrome, xf + 0.135, cabBase + cabH * 0.62, s * (cabW / 2 + 0.22));
+  });
+  // решётка радиатора: тёмная вставка, хром-ламели, эмблема
+  bx(cabG, 0.03, 0.34, cabW * 0.52, darkMat, xf - 0.012, cabBase + 0.47, 0);
+  for (let i = 0; i < 3; i++) bx(cabG, 0.014, 0.03, cabW * 0.47, chrome, xf - 0.03, cabBase + 0.36 + i * 0.11, 0);
+  const embl = addCyl(cabG, 0.055, 0.055, 0.02, mat('#E9001C', 0.4, 0.2), xf - 0.045, cabBase + 0.49, 0, 18); embl.rotation.z = Math.PI / 2;
+  // бампер, номер, фары, поворотники, противотуманки
+  addBox(cabG, 0.14, 0.24, cabW + 0.04, darkMat, xf - 0.02, cabBase + 0.10, 0);
+  bx(cabG, 0.02, 0.16, cabW * 0.86, mat('#33383d', 0.7), xf - 0.095, cabBase - 0.04, 0);
+  const plate = bx(cabG, 0.02, 0.115, 0.42, new THREE.MeshStandardMaterial({ map: truckPlateTexture('У 137 УМ 77'), roughness: 0.5, metalness: 0.1 }), xf - 0.105, cabBase + 0.10, 0);
+  plate.userData.noCast = true;
+  [-1, 1].forEach(s => {
+    bx(cabG, 0.035, 0.21, 0.30, darkMat, xf - 0.015, cabBase + 0.46, s * (cabW / 2 - 0.24));
+    bx(cabG, 0.026, 0.15, 0.22, lampLens, xf - 0.036, cabBase + 0.47, s * (cabW / 2 - 0.24));
+    bx(cabG, 0.026, 0.07, 0.12, lampAmber, xf - 0.034, cabBase + 0.355, s * (cabW / 2 - 0.40));
+    const fog = addCyl(cabG, 0.055, 0.055, 0.03, lampLens, xf - 0.095, cabBase - 0.02, s * 0.52, 14); fog.rotation.z = Math.PI / 2; fog.userData.noCast = true;
+  });
+  // маркеры на крыше, антенна, топливный бак
+  [-0.36, 0, 0.36].forEach(z => bx(cabG, 0.05, 0.035, 0.06, lampAmber, xf + cabLen * 0.12, cabTop + 0.20, z));
+  addCyl(cabG, 0.007, 0.007, 0.5, darkMat, cabX - cabLen * 0.30, cabTop + 0.45, cabW / 2 - 0.12, 8);
+  if (!spec.van) [-1, 1].forEach(s => {
+    const tkZ = s * (cabW / 2 + 0.16), tkX = -L / 2 - 0.31;
+    const tank = addCyl(cabG, 0.19, 0.19, 0.60, chrome, tkX, 0.36, tkZ, 18); tank.rotation.z = Math.PI / 2;
+    bx(cabG, 0.045, 0.40, 0.40, darkMat, tkX - 0.17, 0.36, tkZ);
+    bx(cabG, 0.045, 0.40, 0.40, darkMat, tkX + 0.17, 0.36, tkZ);
   });
   return g;
 }
@@ -6242,7 +6418,7 @@ function rebuildTruck() {
   const spec = currentTruckSpec(); if (!spec) return;
   truckGroup.visible = activeLevel === 0 || displayAllLevels;
   const g = buildTruckVisual(spec);
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  g.traverse(o => { if (o.isMesh) { const nc = o.userData && o.userData.noCast; o.castShadow = !nc; o.receiveShadow = !nc; } });
   truckGroup.add(g);
 }
 function applyTruckTemplate(item) {
