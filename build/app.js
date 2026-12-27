@@ -2802,6 +2802,28 @@ function buildOpening(o, ghost = false) {
     addCyl(g, 0.016, 0.016, 0.16, chrome, x, y, zSide, 12);
     addSphere(g, 0.028, chrome, x, y + 0.08, zSide + 0.03);
   };
+  // Створки дверей и распашных окон: подвижная часть собирается в pivot-группе, чтобы её
+  // можно было поворачивать вокруг петли (или сдвигать вдоль стены у раздвижной).
+  const pivotHinge = o.hinge === 'r' ? 1 : -1;
+  const pivots = [];
+  const leafAt = (px, hSign = pivotHinge, kind = 'swing', len = null) => {
+    const pv = new THREE.Group();
+    pv.position.set(px, 0, 0);
+    g.add(pv);
+    const p = { g: pv, kind, hingeSign: hSign, x0: px, shift: 0, dir: 1, len: len != null ? len : Math.max(0.2, w - 2 * ft) };
+    pivots.push(p);
+    return { pv, px, p };
+  };
+  const addL = (leaf, bw, bh, bd, m, x, y, z) => {
+    const b = addBox(leaf.pv, bw, bh, bd, m, x - leaf.px, y, z);
+    if (ghost) b.castShadow = false;
+    return b;
+  };
+  const addHandleL = (leaf, x, y, zSide = 0.09) => {
+    if (ghost) return;
+    addCyl(leaf.pv, 0.016, 0.016, 0.16, chrome, x - leaf.px, y, zSide, 12);
+    addSphere(leaf.pv, 0.028, chrome, x - leaf.px, y + 0.08, zSide + 0.03);
+  };
   const frameRect = (m = frameMat, x0 = -w / 2, x1 = w / 2, y0 = base, y1 = base + h, d = depth) => {
     const midX = (x0 + x1) / 2, midY = (y0 + y1) / 2, ww = x1 - x0, hh = y1 - y0;
     add(ft, hh, d, m, x0 + ft / 2, midY, 0);
@@ -2811,51 +2833,58 @@ function buildOpening(o, ghost = false) {
   };
   if (style === 'office_glass' || style === 'glass' || style === 'full_glass' || style === 'metal_glass') {
     frameRect(style === 'glass' ? chrome : (style === 'metal_glass' ? darkFrame : frameMat));
-    add(w - ft * 2, h - ft * 2, 0.035, glass, 0, base + h / 2, 0);
+    const leaf = leafAt(pivotHinge * (w / 2 - ft));
+    addL(leaf, w - ft * 2, h - ft * 2, 0.035, glass, 0, base + h / 2, 0);
     const mullionX = style === 'office_glass' ? 0 : (style === 'metal_glass' ? -w * 0.16 : 0);
-    if (style === 'metal_glass') add(0.05, h - ft * 2, depth - 0.02, darkFrame, mullionX, base + h / 2, 0);
-    if (style === 'full_glass') { add(0.04, h - ft * 2, depth - 0.02, frameMat, 0, base + h / 2, 0); }
+    if (style === 'metal_glass') addL(leaf, 0.05, h - ft * 2, depth - 0.02, darkFrame, mullionX, base + h / 2, 0);
+    if (style === 'full_glass') { addL(leaf, 0.04, h - ft * 2, depth - 0.02, frameMat, 0, base + h / 2, 0); }
     if (style === 'office_glass') {
-      add(0.04, h - ft * 2, depth - 0.02, frameMat, 0, base + h / 2, 0);
-      addHandle(w / 2 - ft - 0.1, base + h * 0.46, 0.1);
-      addHandle(-w / 2 + ft + 0.1, base + h * 0.46, 0.1);
-    } else addHandle(w / 2 - ft - 0.12, base + h * 0.46, 0.1);
+      addL(leaf, 0.04, h - ft * 2, depth - 0.02, frameMat, 0, base + h / 2, 0);
+      addHandleL(leaf, w / 2 - ft - 0.1, base + h * 0.46, 0.1);
+      addHandleL(leaf, -w / 2 + ft + 0.1, base + h * 0.46, 0.1);
+    } else addHandleL(leaf, w / 2 - ft - 0.12, base + h * 0.46, 0.1);
     if (style === 'office_glass') add(w, 0.035, depth + 0.02, frameMat, 0, base + 0.02, 0);
   } else if (style === 'solid') {
     frameRect(woodMat);
-    add(w - ft * 1.5, h - ft * 1.5, depth - 0.12, ghost ? frameMat : mat(col, 0.77), 0, base + h / 2, 0);
+    const leaf = leafAt(pivotHinge * (w / 2 - ft * 0.75), pivotHinge, 'swing', Math.max(0.2, w - ft * 1.5));
+    addL(leaf, w - ft * 1.5, h - ft * 1.5, depth - 0.12, ghost ? frameMat : mat(col, 0.77), 0, base + h / 2, 0);
     if (!ghost) {
       const lighter = mat(new THREE.Color(col).offsetHSL(0, 0, 0.06).getStyle(), 0.76);
-      add(w * 0.62, h * 0.32, 0.025, lighter, 0, base + h * 0.68, depth / 2 - 0.05);
-      add(w * 0.62, h * 0.26, 0.025, lighter, 0, base + h * 0.28, depth / 2 - 0.05);
+      addL(leaf, w * 0.62, h * 0.32, 0.025, lighter, 0, base + h * 0.68, depth / 2 - 0.05);
+      addL(leaf, w * 0.62, h * 0.26, 0.025, lighter, 0, base + h * 0.28, depth / 2 - 0.05);
     }
-    addHandle(w / 2 - ft - 0.13, base + h * 0.48, 0.11);
+    addHandleL(leaf, w / 2 - ft - 0.13, base + h * 0.48, 0.11);
   } else if (style === 'double') {
     frameRect(woodMat);
     const mid = 0; add(ft * 0.8, h - ft * 2, depth, woodMat, mid, base + h / 2, 0);
     [-1, 1].forEach(s => {
       const cx = s * w / 4;
-      add(w / 2 - ft * 1.3, h - ft * 2, 0.045, glass, cx, base + h / 2, 0);
-      add(0.055, h - ft * 1.8, depth - 0.02, woodMat, cx - s * (w / 4 - ft * 0.8), base + h / 2, 0);
-      addHandle(s * 0.09, base + h * 0.47, 0.11);
+      const leaf = leafAt(s * (w / 2 - ft * 0.75), s, 'swing', Math.max(0.2, w / 2 - ft * 0.75));
+      addL(leaf, w / 2 - ft * 1.3, h - ft * 2, 0.045, glass, cx, base + h / 2, 0);
+      addL(leaf, 0.055, h - ft * 1.8, depth - 0.02, woodMat, cx - s * (w / 4 - ft * 0.8), base + h / 2, 0);
+      addHandleL(leaf, s * 0.09, base + h * 0.47, 0.11);
     });
   } else if (style === 'sliding') {
     frameRect(darkFrame, -w / 2 - 0.04, w / 2 + 0.04, base, base + h + 0.03, depth + 0.04);
-    add(w * 0.55, h - ft * 2, 0.045, glass, -w * 0.23, base + h / 2, 0.045);
+    // правая створка неподвижна, левая — в pivot-группе и сдвигается вправо
     add(w * 0.55, h - ft * 2, 0.045, glass, w * 0.23, base + h / 2, -0.045);
-    add(w * 0.565, ft * 0.7, 0.075, darkFrame, -w * 0.23, base + h - ft / 2, 0.045);
     add(w * 0.565, ft * 0.7, 0.075, darkFrame, w * 0.23, base + h - ft / 2, -0.045);
-    add(w * 0.565, ft * 0.7, 0.075, darkFrame, -w * 0.23, base + ft / 2, 0.045);
     add(w * 0.565, ft * 0.7, 0.075, darkFrame, w * 0.23, base + ft / 2, -0.045);
-    add(0.04, h - ft * 2, 0.07, darkFrame, -w * 0.23 - w * 0.27, base + h / 2, 0.045);
     add(0.04, h - ft * 2, 0.07, darkFrame, w * 0.23 + w * 0.27, base + h / 2, -0.045);
-    addHandle(-w * 0.06, base + h * 0.46, 0.12);
+    const leaf = leafAt(-w * 0.23, 1, 'slide', w * 0.55);
+    leaf.p.dir = 1; leaf.p.shift = Math.max(0.25, w * 0.56);
+    addL(leaf, w * 0.55, h - ft * 2, 0.045, glass, -w * 0.23, base + h / 2, 0.045);
+    addL(leaf, w * 0.565, ft * 0.7, 0.075, darkFrame, -w * 0.23, base + h - ft / 2, 0.045);
+    addL(leaf, w * 0.565, ft * 0.7, 0.075, darkFrame, -w * 0.23, base + ft / 2, 0.045);
+    addL(leaf, 0.04, h - ft * 2, 0.07, darkFrame, -w * 0.23 - w * 0.27, base + h / 2, 0.045);
+    addHandleL(leaf, -w * 0.06, base + h * 0.46, 0.12);
   } else if (style === 'loft') {
     frameRect(darkFrame);
+    const leaf = leafAt(pivotHinge * (w / 2 - ft * 0.75), pivotHinge, 'swing', Math.max(0.2, w - ft * 1.2));
     const rows = 3, rh = (h - ft * 2) / rows;
-    for (let i = 0; i < rows; i++) add(w - ft * 1.2, rh - 0.045, depth - 0.08, ghost ? frameMat : mat(col, 0.8), 0, base + ft + rh * (i + 0.5), 0);
-    add(0.06, h - ft * 2, depth - 0.02, darkFrame, 0, base + h / 2, 0);
-    addHandle(w / 2 - ft - 0.11, base + h * 0.47, 0.11);
+    for (let i = 0; i < rows; i++) addL(leaf, w - ft * 1.2, rh - 0.045, depth - 0.08, ghost ? frameMat : mat(col, 0.8), 0, base + ft + rh * (i + 0.5), 0);
+    addL(leaf, 0.06, h - ft * 2, depth - 0.02, darkFrame, 0, base + h / 2, 0);
+    addHandleL(leaf, w / 2 - ft - 0.11, base + h * 0.47, 0.11);
   } else if (style === 'round') {
     const rx = Math.max(0.16, w / 2), ry = Math.max(0.16, h / 2), cy = base + h / 2;
     const irx = Math.max(0.08, rx - ft), iry = Math.max(0.08, ry - ft);
@@ -2875,15 +2904,18 @@ function buildOpening(o, ghost = false) {
   } else {
     /* окна: office, panoramic, full, wide, strip, narrow, sliding, vitrage */
     frameRect(frameMat);
-    add(w - ft * 2, h - ft * 2, 0.04, glass, 0, base + h / 2, 0);
+    const casement = !isDoor && (style === 'office' || style === 'wide' || style === 'narrow');
+    const wleaf = casement ? leafAt(pivotHinge * (w / 2 - ft)) : null;
+    const putW = (bw, bh, bd, m, x, y, z) => (wleaf ? addL(wleaf, bw, bh, bd, m, x, y, z) : add(bw, bh, bd, m, x, y, z));
+    putW(w - ft * 2, h - ft * 2, 0.04, glass, 0, base + h / 2, 0);
     const bars = style === 'strip' ? Math.max(2, Math.round(w / 0.65)) : (style === 'vitrage' ? 3 : (style === 'wide' || style === 'panoramic' || style === 'office' ? 1 : 1));
     for (let i = 1; i < bars + 1; i++) {
       if (i === bars + 1) break;
       const x = -w / 2 + (w * i) / (bars + 1);
-      add(0.04, h - ft * 2, depth - 0.02, frameMat, x, base + h / 2, 0);
+      putW(0.04, h - ft * 2, depth - 0.02, frameMat, x, base + h / 2, 0);
     }
     if (style === 'office' || style === 'wide' || style === 'sliding') {
-      add(w - ft * 2, 0.045, depth - 0.02, frameMat, 0, base + h * 0.52, 0);
+      putW(w - ft * 2, 0.045, depth - 0.02, frameMat, 0, base + h * 0.52, 0);
     }
     if (style === 'sliding') {
       add(w * 0.5, ft * 0.6, depth + 0.02, frameMat, 0, base + h * 0.52, 0.02);
@@ -2898,7 +2930,9 @@ function buildOpening(o, ghost = false) {
     if (!isDoor && style !== 'full' && style !== 'panoramic' && style !== 'vitrage' && style !== 'strip') {
       add(w - ft * 2, 0.05, depth + 0.03, mat('#d9d3c8', 0.8), 0, base - 0.025, 0);
     }
+    if (wleaf) addHandleL(wleaf, -pivotHinge * (w / 2 - ft - 0.1), base + h * 0.46, 0.1);
   }
+  g.userData.pivots = pivots;
   return g;
 }
 
@@ -5864,6 +5898,7 @@ function updateOneFloorTile() { rebuildFloors(); }
 function rebuildOpenings() {
   shadowDirty = true;
   disposeGroup(openingsGroup);
+  openingAnims.clear(); openingPose.clear(); planSymList.length = 0;
   for (const o of state.openings) {
     if (!itemShown(o)) continue;
     const w = state.walls.find(w => w.id === o.wallId); if (!w) continue;
@@ -5872,13 +5907,18 @@ function rebuildOpenings() {
     const halfT = (effW / 2 + 0.02) / len;
     const tt = halfT >= 0.5 ? 0.5 : clamp(o.t ?? 0.5, halfT, 1 - halfT);
     o.t = tt;
-    const g = buildOpening({ ...o, width: effW });
+    const g = buildOpening({ ...o, width: effW, hinge: o.hinge === 'r' ? 'r' : 'l' });
     g.position.set(w.x1 + dx * tt, levelBaseY(o.level), w.z1 + dz * tt);
     g.rotation.y = openingRotY(w, o);
     g.userData.openingId = o.id;
     g.userData.baseSill = o.sill || 0;
     openingsGroup.add(g);
+    applyOpeningPose(g, o.open ? 1 : 0, openingSwingSign(o));
+    const sym = buildOpeningPlanSymbols(g, o);
+    if (sym) { g.add(sym); planSymList.push(sym); }
   }
+  planSymVisible = null;
+  updatePlanSymbols();
   rebuildRoomLighting();
 }
 function refreshOpeningGroup(o) {
@@ -5889,6 +5929,123 @@ function refreshOpeningGroup(o) {
   g.position.set(w.x1 + dx * (o.t ?? 0.5), yShift, w.z1 + dz * (o.t ?? 0.5));
   g.rotation.y = openingRotY(w, o);
   return g;
+}
+/* ---------- двери и окна: открывание створок ---------- */
+const openingAnims = new Map();
+const openingPose = new Map();
+const planSymList = [];
+let planSymVisible = null, planSymLock = false;
+
+function openingOperable(o) {
+  if (!o) return false;
+  const door = o.type === 'door' || o.cat === 'doors';
+  const style = o.style || '';
+  if (door) {
+    if (style === 'sliding') return 'slide';
+    if (['office_glass', 'glass', 'full_glass', 'metal_glass', 'solid', 'double', 'loft'].includes(style)) return 'swing';
+    return false;
+  }
+  if (o.type === 'window' || o.cat === 'windows') {
+    if (style === 'office' || style === 'wide' || style === 'narrow') return 'swing';
+  }
+  return false;
+}
+function wallRoomInsideSign(wall) {
+  if (!wall || wall.roomId == null) return 0;
+  const f = state.floors.find(fl => fl.roomId === wall.roomId);
+  if (!f) return 0;
+  const cx = (Math.min(f.x1, f.x2) + Math.max(f.x1, f.x2)) / 2, cz = (Math.min(f.z1, f.z2) + Math.max(f.z1, f.z2)) / 2;
+  return wallSideForPoint(wall, cx, cz);
+}
+function openingInSign(o, wall) {
+  if (o && (o.inSign === 1 || o.inSign === -1)) return o.inSign;
+  const w = wall || state.walls.find(x => x.id === (o && o.wallId));
+  return wallRoomInsideSign(w) || 1;
+}
+function openingSwingSign(o) {
+  const inS = openingInSign(o);
+  return o.opensIn === false ? -inS : inS;
+}
+function applyOpeningPose(g, t, swingSign) {
+  const piv = g && g.userData && g.userData.pivots; if (!piv || !piv.length) return;
+  const k = clamp(t, 0, 1);
+  for (const p of piv) {
+    if (p.kind === 'slide') p.g.position.x = p.x0 + (p.dir || 1) * (p.shift || 0) * k;
+    else p.g.rotation.y = p.hingeSign * swingSign * (Math.PI / 2) * k;
+  }
+  if (g.userData && g.userData.openingId != null) openingPose.set(g.userData.openingId, k);
+}
+function openingGroupById(id) { return openingsGroup.children.find(c => c.userData.openingId === id) || null; }
+function toggleOpeningOpen(id) {
+  const o = state.openings.find(x => x.id === id); if (!o) return;
+  if (!openingOperable(o)) { showToast('Этот элемент не открывается', 'warn'); return; }
+  const g = openingGroupById(id); if (!g) return;
+  o.open = !o.open;
+  const to = o.open ? 1 : 0;
+  const from = openingPose.has(id) ? openingPose.get(id) : (to ? 0 : 1);
+  openingAnims.set(id, { g, from, to, start: performance.now(), dur: 420, swing: openingSwingSign(o) });
+  dirty = true;
+  updateInspector();
+}
+function setOpeningSwing(opensIn) {
+  const o = state.openings.find(x => x.id === selectedOpeningId); if (!o) return;
+  if (openingOperable(o) !== 'swing') return;
+  const wall = state.walls.find(w => w.id === o.wallId);
+  if (o.inSign !== 1 && o.inSign !== -1) o.inSign = openingInSign(o, wall);
+  o.opensIn = !!opensIn;
+  rebuildOpenings(); updateSelectionVisual(); updateInspector(); record();
+}
+function setOpeningHinge(side) {
+  const o = state.openings.find(x => x.id === selectedOpeningId); if (!o) return;
+  if (!openingOperable(o)) return;
+  const h = side === 'r' ? 'r' : 'l';
+  if ((o.hinge === 'r' ? 'r' : 'l') === h) return;
+  o.hinge = h;
+  rebuildOpenings(); updateSelectionVisual(); updateInspector(); record();
+}
+function planSymbolMaterial() {
+  return new THREE.MeshBasicMaterial({ color: 0xe9001c, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
+}
+function buildOpeningPlanSymbols(g, o) {
+  const piv = g && g.userData && g.userData.pivots;
+  if (!piv || !piv.length) return null;
+  const swing = openingSwingSign(o);
+  const sg = new THREE.Group();
+  sg.userData.planSym = true;
+  const m = planSymbolMaterial();
+  const ySym = (o.level || 0) === 0 ? 0.045 : 0.012;
+  let any = false;
+  for (const p of piv) {
+    if (p.kind !== 'swing') continue;
+    any = true;
+    const len = Math.max(0.25, p.len || 0.8);
+    const hs = p.hingeSign;
+    const a0 = hs < 0 ? (swing > 0 ? 0 : -Math.PI / 2) : (swing > 0 ? Math.PI / 2 : Math.PI);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.05, len - 0.03), len, 28, 1, a0, Math.PI / 2), m);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(p.x0, ySym, 0);
+    sg.add(ring);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, len), m);
+    bar.position.set(p.x0, ySym, swing * len / 2);
+    sg.add(bar);
+  }
+  return any ? sg : null;
+}
+function setPlanSymbolsVisible(v) {
+  planSymVisible = v;
+  for (const sg of planSymList) { if (sg && sg.visible !== v) sg.visible = v; }
+}
+function planSymbolsShouldShow() {
+  if (walkMode) return false;
+  const dx = camera.position.x - controls.target.x, dz = camera.position.z - controls.target.z;
+  const dy = camera.position.y - controls.target.y;
+  return dy > 1 && dy > Math.hypot(dx, dz) * 2.2;
+}
+function updatePlanSymbols() {
+  if (planSymLock) return;
+  const v = planSymbolsShouldShow();
+  if (v === planSymVisible) return;
+  setPlanSymbolsVisible(v);
 }
 function safePosNum(v, def = 1) {
   const n = Number(v);
@@ -8099,6 +8256,7 @@ function placeOpeningFromEvent(e) {
   const item = currentOpening;
   const side = item.mount === 'wall' ? (wallSideForPoint(hit.wall, hit.point.x, hit.point.z) || wallSideFromCamera(hit.wall)) : 1;
   const o = { id: state.nextId++, level: levelOf(pl.wall), cat: item.cat, type: item.kind, style: item.style, name: item.name, color: item.color, width: pl.width, height: Math.min(item.height || 2.1, wallHeightOf(pl.wall) - (item.sill || 0)), sill: item.sill || 0, wallId: pl.wall.id, t: pl.t };
+  o.hinge = 'l'; o.inSign = wallRoomInsideSign(pl.wall) || side; o.opensIn = true; o.open = false;
   if (item.mount === 'wall') o.side = side;
   state.openings.push(o);
   rebuildWalls(); rebuildOpenings(); clearOpeningGhost(); record(); updateStats(); selectOpening(o.id); setTool('select');
@@ -8157,6 +8315,11 @@ $('insOpeningFlip').addEventListener('click', () => {
   rebuildOpenings(); updateSelectionVisual(); updateInspector(); record();
   showToast('Декор перенесён на другую сторону стены');
 });
+$('insOpenIn').addEventListener('click', () => setOpeningSwing(true));
+$('insOpenOut').addEventListener('click', () => setOpeningSwing(false));
+$('insHingeL').addEventListener('click', () => setOpeningHinge('l'));
+$('insHingeR').addEventListener('click', () => setOpeningHinge('r'));
+$('insOpenToggle').addEventListener('click', () => { if (selectedOpeningId) toggleOpeningOpen(selectedOpeningId); });
 
 /* ---------- selection / inspector ---------- */
 function clearSelection() {
@@ -8285,6 +8448,18 @@ function updateInspector() {
     $('insColor').value = opening.color || '#2b2d31'; $('insColorText').textContent = String(opening.color || '#2b2d31').toUpperCase();
     show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', true); show('insWallBlock', false); show('insOpeningBlock', true); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
     $('insOpeningFlip').hidden = !isWallDec;
+    const opType = openingOperable(opening);
+    show('insOpenSwingBlock', opType === 'swing');
+    show('insOpenHingeBlock', opType === 'swing');
+    show('insOpenToggle', !!opType);
+    if (opType) {
+      const openIn = opening.opensIn !== false;
+      $('insOpenIn').classList.toggle('active', openIn);
+      $('insOpenOut').classList.toggle('active', !openIn);
+      $('insHingeL').classList.toggle('active', opening.hinge !== 'r');
+      $('insHingeR').classList.toggle('active', opening.hinge === 'r');
+      $('insOpenToggle').textContent = opening.open ? (isDoor ? 'Закрыть дверь' : 'Закрыть окно') : (isDoor ? 'Открыть дверь' : 'Открыть окно');
+    }
     $('insDelete').textContent = isSconce ? 'Удалить светильник' : (isWallDec ? 'Удалить декор' : (isDoor ? 'Удалить дверь' : 'Удалить окно'));
     $('insNote').textContent = isSconce ? 'Настенный светильник: перетаскивается по стене, цвет свечения меняется здесь.' : (isWallDec ? 'Настенный декор перетаскивается мышью свободно по всей плоскости стены: и вдоль, и вверх-вниз. Ширина, высота и цвет меняются здесь.' : 'Ширина и высота проёма задаются точно в метрах и сантиметрах. Окно можно двигать по стене и вдоль, и вверх-вниз; дверь — вдоль стены или на другую стену.');
   } else {
@@ -9050,7 +9225,9 @@ async function makePlanPDF() {
     const dist = Math.max(halfD / Math.tan(vf / 2), halfW / (Math.tan(vf / 2) * roomAspect)) * 1.06 + 0.8;
     camera.position.set(cx, Math.max(8, dist), cz + 0.012); camera.up.set(0, 1, 0); camera.lookAt(cx, 0, cz);
     for (const it of wallFadeItems) { it.wallMaterial.opacity = 1; it.wallMaterial.transparent = true; it.wallMaterial.depthWrite = true; it.trimMaterial.opacity = 1; it.trimMaterial.transparent = true; it.trimMaterial.depthWrite = true; }
+    planSymLock = true; setPlanSymbolsVisible(true);
     renderer.render(scene, camera);
+    setPlanSymbolsVisible(false);
     // декоративная композиция страницы
     const cv = document.createElement('canvas'); cv.width = PAGE_W; cv.height = PAGE_H;
     const ctx = cv.getContext('2d');
@@ -9192,6 +9369,7 @@ async function makePlanPDF() {
     renderer.setPixelRatio(oldPR); resize();
     camera.position.copy(oldPos); controls.target.copy(oldTarget); controls.update();
     for (const o of hidden) o.visible = true;
+    planSymLock = false; planSymVisible = null;
     updateWallTransparency();
     shadowDirty = true;
     renderer.render(scene, camera);
@@ -10447,6 +10625,16 @@ window.addEventListener('pointermove', onPointerMove);
 window.addEventListener('pointerup', onPointerUp);
 window.addEventListener('pointercancel', () => { pointerDown = null; dragging = null; draggingOpening = null; floorDraw = null; holeDraw = null; shiftAllDrag = null; document.body.classList.remove('shift-drag'); clearFloorPreview(); clearHolePreview(); hammering = false; controls.enabled = !isDrawTool(); });
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+renderer.domElement.addEventListener('dblclick', (e) => {
+  if (walkMode || readOnly || tool !== 'select') return;
+  const ho = pickOpening(e);
+  let id = ho ? ho.id : null;
+  if (id == null) { const h = pickAny(e); if (h && h.type === 'opening') id = h.id; }
+  if (id == null) return;
+  const o = state.openings.find(x => x.id === id); if (!o || !openingOperable(o)) return;
+  selectOpening(o.id);
+  toggleOpeningOpen(o.id);
+});
 
 ['buildWallM', 'buildWallCm', 'buildWallAngle', 'buildWallHM', 'buildWallHCm'].forEach(id => {
   $(id).addEventListener('input', () => {
@@ -10624,6 +10812,17 @@ function animate() {
     positionRotationWheel();
     updateWallTransparency();
   }
+  if (openingAnims.size) {
+    const now = performance.now();
+    for (const [id, an] of openingAnims) {
+      const k = Math.min(1, (now - an.start) / an.dur);
+      const e = k * k * (3 - 2 * k);
+      applyOpeningPose(an.g, an.from + (an.to - an.from) * e, an.swing);
+      if (k >= 1) openingAnims.delete(id);
+    }
+    shadowDirty = true;
+  }
+  updatePlanSymbols();
   if (shadowDirty) { shadowDirty = false; renderer.shadowMap.needsUpdate = true; }
   renderer.render(scene, camera);
 }
@@ -10796,6 +10995,10 @@ window.__build = {
   undo, redo, saveLocal, loadLocal, exportJSON, clearPlot, rotateSelected,
   pickObject, pickAny, groundHit, vertexHit, renderCatalog, demoState, setStateFromData, buildObject,
   selectWall, selectFloor, selectOpening, clearSelection, updateInspector, syncInspectorButtons, placeOpeningFromEvent, rebuildOpenings,
+  toggleOpeningOpen, setOpeningSwing, setOpeningHinge, openingOperable, openingSwingSign, openingInSign,
+  get planSymList() { return planSymList; },
+  get openingPose() { return openingPose; },
+  get planSymbolsShown() { return planSymbolsShouldShow(); },
   get OBJECT_META() { return OBJECT_META; },
   get wallFadeItems() { return wallFadeItems; },
   get openingsGroup() { return openingsGroup; },

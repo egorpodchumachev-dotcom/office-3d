@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261227-fit1">
+<link rel="stylesheet" href="styles.css?v=20261228-doors1">
 </head>
 <body class="topbar-collapsed">
 <div id="app">
@@ -139,6 +139,19 @@
           <div class="field-block">Высота
             <div class="dim-row"><input type="number" id="insOpeningHM" min="0" max="10" step="1"><span>м</span><input type="number" id="insOpeningHCm" min="0" max="99" step="1"><span>см</span></div>
           </div>
+          <div class="field-block" id="insOpenSwingBlock" hidden>Открывание
+            <div class="opt-row">
+              <button type="button" class="opt-btn" id="insOpenIn">Внутрь</button>
+              <button type="button" class="opt-btn" id="insOpenOut">Наружу</button>
+            </div>
+          </div>
+          <div class="field-block" id="insOpenHingeBlock" hidden>Петли
+            <div class="opt-row">
+              <button type="button" class="opt-btn" id="insHingeL">Слева</button>
+              <button type="button" class="opt-btn" id="insHingeR">Справа</button>
+            </div>
+          </div>
+          <button type="button" class="move-btn" id="insOpenToggle" hidden>Открыть</button>
           <button type="button" class="move-btn" id="insOpeningMove">✥ Переместить</button>
           <button type="button" class="move-btn" id="insOpeningFlip" hidden>⇄ На другую сторону стены</button>
         </div>
@@ -473,6 +486,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261227-fit1"></script>
+<script type="module" src="app.js?v=20261228-doors1"></script>
 </body>
 </html>
