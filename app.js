@@ -989,6 +989,7 @@ let wallStart = null, wallHover = null, wallExact = null, wallLastPoint = null;
 let floorDraw = null, floorPreview = null;
 let painting = false, paintBefore = null, paintChanged = false;
 let dragging = null, draggingOpening = null, pointerDown = null, movingOpening = null;
+let workspaceRectCache = null;
 let history = [], histIndex = -1, restoring = false;
 let dirty = false, autosaveTimer = null;
 let currentCat = 'walls';
@@ -1008,10 +1009,15 @@ const deg = (r) => r * Math.PI / 180;
 
 /* ---------- renderer / scene ---------- */
 const viewport = $('viewport');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+let shadowDirty = true;
+let lastShadowMark = 0;
+function markShadowDirty() { shadowDirty = true; }
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false; // тени пересчитываются только по запросу — иначе каждый кадр сцена рисуется дважды
+renderer.shadowMap.needsUpdate = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
@@ -1050,7 +1056,7 @@ scene.add(hemiLight);
 const sun = new THREE.DirectionalLight(0xfff0d8, 3.8);
 sun.position.set(12, 18, 9);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
 sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 75;
@@ -5475,6 +5481,7 @@ function subtractYIntervals(base, holes) {
   return segs;
 }
 function rebuildWalls() {
+  shadowDirty = true;
   disposeGroup(wallsGroup);
   wallFadeItems = [];
   let cx = 0, cz = 0, cN = 0;
@@ -5829,6 +5836,7 @@ function floorRectsWithHoles(x1, z1, x2, z2, holes) {
   return rects;
 }
 function rebuildFloors() {
+  shadowDirty = true;
   disposeGroup(floorsGroup);
   for (const f of state.floors) {
     if (!itemShown(f)) continue;
@@ -5854,6 +5862,7 @@ function rebuildFloors() {
 }
 function updateOneFloorTile() { rebuildFloors(); }
 function rebuildOpenings() {
+  shadowDirty = true;
   disposeGroup(openingsGroup);
   for (const o of state.openings) {
     if (!itemShown(o)) continue;
@@ -6113,6 +6122,7 @@ function pathCrossesWall(x1, z1, x2, z2) {
   return false;
 }
 function rebuildObjects() {
+  shadowDirty = true;
   disposeGroup(objectsGroup);
   for (const o of state.objects) {
     if (!itemShown(o)) continue;
@@ -6478,6 +6488,7 @@ function buildTruckVisual(spec, lift = 0) {
   return g;
 }
 function rebuildTruck() {
+  shadowDirty = true;
   disposeGroup(truckGroup);
   if (!state.truck) { truckGroup.position.y = 0; return; }
   const spec = currentTruckSpec(); if (!spec) return;
@@ -9130,6 +9141,7 @@ async function makePlanPDF() {
     camera.position.copy(oldPos); controls.target.copy(oldTarget); controls.update();
     for (const o of hidden) o.visible = true;
     updateWallTransparency();
+    shadowDirty = true;
     renderer.render(scene, camera);
   }
 }
@@ -9502,6 +9514,7 @@ function enterWalk() {
   walkYaw = Math.hypot(dx, dz) > 0.05 ? Math.atan2(-dx, -dz) : Math.PI;
   walkPitch = 0; walkKeys = {}; walkTime = 0;
   walkMode = true;
+  renderer.shadowMap.autoUpdate = true; // в прогулке стены «проявляются» и меняют тени — пусть пересчитываются
   document.body.classList.add('walk-active');
   if ($('walkHud')) $('walkHud').hidden = false;
   if ($('btnWalk')) $('btnWalk').classList.add('active');
@@ -9517,6 +9530,7 @@ function enterWalk() {
 function exitWalk() {
   if (!walkMode) return;
   walkMode = false; walkKeys = {}; walkDragging = false;
+  renderer.shadowMap.autoUpdate = false; shadowDirty = true;
   document.body.classList.remove('walk-active');
   if ($('walkHud')) $('walkHud').hidden = true;
   if ($('btnWalk')) $('btnWalk').classList.remove('active');
@@ -9673,7 +9687,7 @@ function positionRotationWheel() {
   const el = $('rotWheel'); if (!el) return;
   const obj = objectById(selectedId);
   if (!obj) { el.hidden = true; return; }
-  const ws = $('workspace').getBoundingClientRect();
+  const ws = workspaceRectCache || (workspaceRectCache = (() => { const r = $('workspace').getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; })());
   const p = projectToClient(obj.x, objectBaseY(obj) + 0.02, obj.z);
   let left = p.x - ws.left;
   let top = p.y - ws.top + 24;
@@ -9688,6 +9702,7 @@ function applyObjectRotation(obj) {
   else { const cp = clampToRoom(obj.x, obj.z, obj); obj.x = cp.x; obj.z = cp.z; }
   const g = objectsGroup.children.find(c => c.userData.itemId === obj.id);
   if (g) { g.position.set(obj.x, objectBaseY(obj), obj.z); g.rotation.y = deg(obj.rot || 0); }
+  shadowDirty = true;
   updateSelectionVisual(); updateInspector(); positionRotationWheel();
 }
 (function initRotWheel() {
@@ -10168,6 +10183,7 @@ function onPointerMove(e) {
     obj.x = nx; obj.z = nz; obj.y = newY;
     const grp = objectsGroup.children.find(c2 => c2.userData.itemId === obj.id);
     if (grp) grp.position.set(nx, objectBaseY(obj), nz);
+    { const nowMs = performance.now(); if (nowMs - lastShadowMark > 110) { lastShadowMark = nowMs; shadowDirty = true; } } // тень при перетаскивании обновляем не чаще 9 раз/с
     updateOutsideHint(nx, nz);
     updateSelectionVisual(); updateInspector(); positionRotationWheel();
     return;
@@ -10243,6 +10259,7 @@ function onPointerUp(e) {
   }
   if (dragging) {
     const d = dragging; dragging = null; controls.enabled = !isDrawTool();
+    shadowDirty = true;
     updateOutsideHint(0, 0, true);
     if (d.moved) {
       record();
@@ -10528,6 +10545,7 @@ function initState() {
 /* ---------- resize / render ---------- */
 let lastMobileLayout = window.innerWidth <= 900;
 function resize() {
+  workspaceRectCache = null;
   const w = viewport.clientWidth || 1, h = viewport.clientHeight || 1;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -10554,6 +10572,7 @@ function animate() {
     positionRotationWheel();
     updateWallTransparency();
   }
+  if (shadowDirty) { shadowDirty = false; renderer.shadowMap.needsUpdate = true; }
   renderer.render(scene, camera);
 }
 
