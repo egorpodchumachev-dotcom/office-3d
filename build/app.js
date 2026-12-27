@@ -5955,13 +5955,59 @@ function getRoomBounds() {
   if (!isFinite(minX) || maxX - minX < 0.3 || maxZ - minZ < 0.3) return null;
   return { minX, maxX, minZ, maxZ };
 }
+/* реальный габарит модели (половина ширины/глубины в базовых координатах) — чтобы предметы
+   прижимались к стене вплотную по фактической геометрии, а не по приблизительным размерам из каталога */
+const _footCache = new Map();
+function objectFootprintHalf(kind, color) {
+  if (!kind) return null;
+  if (_footCache.has(kind)) return _footCache.get(kind);
+  let res = null;
+  try {
+    if (isRoofKind(kind) || /^(led_|stair_)/.test(kind)) { _footCache.set(kind, null); return null; }
+    const g = buildObject(kind, color || '#c8c2b8', null);
+    g.updateMatrixWorld(true);
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, n = 0;
+    g.traverse(m => {
+      if (!m.isMesh || m.visible === false || !m.geometry || !m.geometry.attributes || !m.geometry.attributes.position) return;
+      if (m.userData && (m.userData.isBlob || m.userData.noExtent || m.userData.ghost)) return;
+      const pos = m.geometry.attributes.position; const e = m.matrixWorld.elements;
+      n++;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const wx = e[0] * x + e[4] * y + e[8] * z + e[12];
+        const wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+        if (wx < minX) minX = wx; if (wx > maxX) maxX = wx;
+        if (wz < minZ) minZ = wz; if (wz > maxZ) maxZ = wz;
+      }
+    });
+    if (n > 0 && isFinite(minX) && isFinite(maxX) && maxX > minX && maxZ > minZ) {
+      res = { hw: Math.max(Math.abs(minX), Math.abs(maxX)), hl: Math.max(Math.abs(minZ), Math.abs(maxZ)) };
+    }
+    try { disposeGroup(g); } catch (e2) {}
+  } catch (e) { res = null; }
+  _footCache.set(kind, res);
+  return res;
+}
+function footprintScaleOf(spec) {
+  const meta = OBJECT_BY_KIND[spec.kind] || {};
+  const baseScale = safePosNum(spec.scale, 1);
+  let sx = meta.baseW ? (spec.w != null ? safePosNum(spec.w, meta.baseW) / meta.baseW : baseScale) : baseScale;
+  let sz = meta.baseL && meta.baseW ? (spec.l != null ? safePosNum(spec.l, meta.baseL) / meta.baseL : baseScale) : (meta.baseW ? baseScale : sx);
+  return { sx: Math.max(0.05, sx), sz: Math.max(0.05, sz) };
+}
 function objectExtents(spec) {
   const meta = OBJECT_BY_KIND[spec.kind] || {};
+  const a = deg(spec.rot || 0), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  const real = objectFootprintHalf(spec.kind, spec.color);
+  if (real) {
+    const { sx, sz } = footprintScaleOf(spec);
+    const hw = real.hw * sx, hl = real.hl * sz;
+    return { ex: hw * c + hl * s, ez: hw * s + hl * c };
+  }
   const explicitW = spec.w || meta.baseW, explicitL = spec.l || meta.baseL;
   const bw = explicitW || meta.footW, bl = explicitL || meta.footL;
   if (bw && bl) {
     const k = (explicitW && explicitL) ? 1 : (spec.scale ?? 1);
-    const a = deg(spec.rot || 0), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
     return { ex: (bw * c + bl * s) / 2 * k, ez: (bw * s + bl * c) / 2 * k };
   }
   const r = (OBJECT_META[spec.kind]?.radius || 0.4) * (spec.scale ?? 1);
@@ -5992,7 +6038,7 @@ function clampToRoom(x, z, spec, prev = null) {
       const along = rx * ux + rz * uz;
       const normal = rx * nx + rz * nz;
       if (Math.abs(along) >= len / 2 + eu) continue;
-      const want = WALL_T / 2 + en + 0.001;
+      const want = WALL_T / 2 + 0.018 + en + 0.001; // + плинтус (выступает на ~1.8 см внутрь)
       if (Math.abs(normal) >= want) continue;
       let dir = normal >= 0 ? 1 : -1;
       if (prev) {
@@ -6019,10 +6065,16 @@ function cargoSolid(kind) {
 }
 function cargoOBB(o) {
   const meta = OBJECT_BY_KIND[o.kind] || {};
-  const ew = o.w || meta.baseW || meta.footW, el = o.l || meta.baseL || meta.footL;
+  const real = objectFootprintHalf(o.kind, o.color);
   let hx, hz;
-  if (ew && el) { const k = (o.w && o.l) ? 1 : (o.scale ?? 1); hx = ew * k / 2; hz = el * k / 2; }
-  else { const r = (OBJECT_META[o.kind]?.radius || 0.4) * (o.scale ?? 1); hx = hz = r; }
+  if (real) {
+    const { sx, sz } = footprintScaleOf(o);
+    hx = real.hw * sx; hz = real.hl * sz;
+  } else {
+    const ew = o.w || meta.baseW || meta.footW, el = o.l || meta.baseL || meta.footL;
+    if (ew && el) { const k = (o.w && o.l) ? 1 : (o.scale ?? 1); hx = ew * k / 2; hz = el * k / 2; }
+    else { const r = (OBJECT_META[o.kind]?.radius || 0.4) * (o.scale ?? 1); hx = hz = r; }
+  }
   const y0 = Math.max(0, Number(o.y) || 0);
   return { cx: Number(o.x) || 0, cz: Number(o.z) || 0, hx, hz, ang: deg(o.rot || 0), y0, y1: y0 + objectApproxHeight(o) };
 }
