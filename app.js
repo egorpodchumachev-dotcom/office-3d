@@ -993,7 +993,7 @@ let tool = 'select';
 /* Грузовой режим (для сайта логистики): window.PLANER_MODE = 'cargo' до загрузки app.js — в каталоге остаются только
    грузовики, склад, транспорт, мебель, хранение, техника, кухня/санузел, декор; стены/полы/дома/фундамент/терраса/крыши скрыты. */
 const CARGO_MODE = typeof window !== 'undefined' && (window.PLANER_MODE === 'cargo' || /[?&]cargo=1/.test(location.search));
-const CARGO_CATS = ['trucks', 'warehouse', 'transport', 'tables', 'chairs', 'soft', 'storage', 'equipment', 'home', 'decor'];
+const CARGO_CATS = ['trucks', 'warehouse', 'equipment', 'transport', 'home', 'tables', 'chairs', 'soft', 'storage', 'decor'];
 const CARGO_ALLOWED_TOOLS = ['select', 'place', 'eyedropper', 'hammer', 'tape', 'catalog'];
 if (CARGO_MODE && typeof document !== 'undefined') {
   for (const sel of ['.tool[data-tool="wall"]', '.tool[data-tool="floor"]']) document.querySelectorAll(sel).forEach(el => { el.style.display = 'none'; });
@@ -1044,7 +1044,7 @@ renderer.toneMappingExposure = 1.12;
 viewport.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#ece7df');
+scene.background = new THREE.Color(CARGO_MODE ? '#0d0e11' : '#ece7df');
 try {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -1092,14 +1092,14 @@ scene.add(rim);
 // ground + grid (light studio)
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(GRID, GRID),
-  new THREE.MeshStandardMaterial({ color: 0xe2dcd3, roughness: 0.96, metalness: 0.0 })
+  new THREE.MeshStandardMaterial({ color: CARGO_MODE ? 0x15161a : 0xe2dcd3, roughness: 0.96, metalness: 0.0 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.01;
 ground.receiveShadow = true;
 scene.add(ground);
 
-const grid = new THREE.GridHelper(GRID, GRID, 0x938a7c, 0xb9b0a2);
+const grid = new THREE.GridHelper(GRID, GRID, CARGO_MODE ? 0x3d424b : 0x938a7c, CARGO_MODE ? 0x2a2e35 : 0xb9b0a2);
 grid.position.y = 0.005;
 grid.material.transparent = true;
 grid.material.opacity = 0.8;
@@ -6080,8 +6080,8 @@ function placeTerraceFromEvent(e) {
 let groundGrid = null, gridVisible = true;
 function updateGroundGrid() {
   if (!groundGrid) {
-    const g = new THREE.GridHelper(50, 50, 0x8f9dad, 0x8f9dad);
-    g.material.transparent = true; g.material.opacity = 0.18; g.material.depthWrite = false;
+    const g = new THREE.GridHelper(50, 50, CARGO_MODE ? 0x4a5160 : 0x8f9dad, CARGO_MODE ? 0x4a5160 : 0x8f9dad);
+    g.material.transparent = true; g.material.opacity = CARGO_MODE ? 0.3 : 0.18; g.material.depthWrite = false;
     g.renderOrder = 1;
     groundGrid = g; scene.add(g);
   }
@@ -7627,7 +7627,9 @@ const CATALOG_HINTS = {
 };
 function renderCatalogMenu() {
   const el = $('catalogMenu'); if (!el) return;
-  el.innerHTML = CATALOG_SECTIONS.filter(sec => !CARGO_MODE || CARGO_CATS.includes(sec.cat)).map(sec => {
+  el.innerHTML = CATALOG_SECTIONS.filter(sec => !CARGO_MODE || CARGO_CATS.includes(sec.cat))
+    .sort((a, b) => CARGO_MODE ? CARGO_CATS.indexOf(a.cat) - CARGO_CATS.indexOf(b.cat) : 0)
+    .map(sec => {
     const items = CATALOG.filter(x => x.cat === sec.cat);
     return `<button type="button" class="menu-item${sec.cat === currentCat ? ' active' : ''}" data-cat="${sec.cat}">
       <span class="menu-ico">${sec.icon}</span>
@@ -11313,6 +11315,7 @@ $('inspectorClose').addEventListener('click', () => $('inspectorPanel').classLis
 
 /* ---------- demo / init ---------- */
 function demoState() {
+  if (CARGO_MODE) return { walls: [], floors: [], openings: [], objects: [], nextId: 1 };
   const walls = [], floors = [], objects = [];
   let id = 1;
   const wallColor = '#e4dac8';
@@ -11365,6 +11368,10 @@ function initState() {
   resetCamera();
   setTool('select');
   renderCatalog();
+  if (CARGO_MODE && !state.truck) {
+    const tplTruck = CATALOG.find(x => x.id === 'truck_universal');
+    if (tplTruck) { applyTruckTemplate(tplTruck); dirty = false; initHistory(); }
+  }
 }
 
 /* ---------- resize / render ---------- */
@@ -11488,6 +11495,20 @@ const WELCOME_STEPS = [
     keys: [['H', 'Выбор'], ['B', 'Стена'], ['F', 'Пол'], ['M', 'Рулетка'], ['E', 'Пипетка'], ['K', 'Кувалда'], ['R', 'Поворот 90°'], ['Ctrl+Z', 'Отменить'], ['Ctrl+Y', 'Повторить'], ['Ctrl+D', 'Дублировать'], ['↑ ↓', 'Поднять / опустить'], ['Shift', 'Шаг 0.5 м'], ['Delete', 'Удалить'], ['Esc', 'Снять инструмент'], ['Alt+ЛКМ / СКМ', 'Вращать камеру'], ['ПКМ', 'Сдвиг'], ['Колесо', 'Зум']],
   }
 ];
+if (CARGO_MODE) {
+  WELCOME_STEPS.length = 0;
+  WELCOME_STEPS.push(
+    { kicker: 'Добро пожаловать', title: '3D-загрузка кузова', text: 'Это 3D-схема загрузки грузовика: выберите кузов и расставьте в нём грузы — паллеты, коробки, мотоциклы, технику и вещи. Всё работает прямо в браузере без регистрации, работа сохраняется автоматически.', tips: ['Сцена обновляется мгновенно', 'Работает на компьютере, планшете и телефоне', 'Расстановку можно сохранить ссылкой или выгрузить в PDF'] },
+    { kicker: 'Шаг 1 из 3', title: 'Выберите кузов', text: 'Слева — каталог. Раздел «Грузовики · макеты»: фургоны Atego, ISUZU, MAN, Sprinter, тент, рефрижератор, изотермический, открытый борт, трал, контейнеры 20′ и 40′. Внизу — «Универсальный кузов»: он уже открыт на сцене, его длину, ширину и высоту можно менять в инспекторе справа.', tips: ['Сверху показывается загрузка: объём, вес и паллетоместа'], keys: [['ЛКМ', 'выбрать'], ['ПКМ', 'вращать камеру']] },
+    { kicker: 'Шаг 2 из 3', title: 'Расставьте груз в кузове', text: 'Откройте «Склад» — евро- и американские паллеты, квадратные коробки; «Транспорт» — мотоциклы, квадроциклы, снегоходы, багги; «Техника и быт», «Мебель», «Декор» — тоже груз. Выберите предмет и кликните по полу кузова — он встанет в эту точку. Предметы можно перетаскивать мышью.', tips: ['После установки режим остаётся активным — ставьте несколько подряд, пока не нажмёте Esc', 'Колесо мыши — зум, ПКМ — вращение камеры'], keys: [['R', 'поворот на 90°'], ['K', 'кувалда — удалить'], ['Esc', 'отмена инструмента']] },
+    { kicker: 'Шаг 3 из 3', title: 'Проверка и сохранение', text: 'Выберите предмет на плане — справа появятся его размеры, вес и поворот. Следите за счётчиком «Паллетомест» и весом над сценой. «Сохранить» даёт ссылку на расстановку, «Экспорт» — PDF.', tips: ['«Очистить» — начать загрузку заново'] }
+  );
+  try {
+    const sb = document.querySelector('.wl-side-brand'); if (sb) sb.innerHTML = '<b>Юниверсал Моторс</b><br>3D-загрузка кузова';
+    const lg = document.querySelector('.wl-logo span'); if (lg) lg.textContent = 'Юниверсал Моторс · 3D планирование';
+    const bsub = document.querySelector('.brand-sub'); if (bsub) bsub.textContent = 'Логистика · 3D планирование';
+  } catch (_) {}
+}
 let welcomeIndex = 0;
 function welcomeIsOpen() { return !!$('welcomeScreen') && !$('welcomeScreen').hidden; }
 function renderWelcome() {
