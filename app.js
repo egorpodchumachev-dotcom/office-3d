@@ -5525,6 +5525,27 @@ function rebuildWalls() {
     const dx = x2 - x1, dz = z2 - z1;
     const len = Math.hypot(dx, dz);
     if (len < 0.01) continue;
+    // сшивка углов: продлеваем торец на (WALL_T/2)/tan(phi/2), где phi — угол между стенами в этом узле
+    const uxw = dx / len, uzw = dz / len;
+    const miterExt = (px, pz, vx, vz) => {
+      let best = 0;
+      for (const w2 of state.walls) {
+        if (w2.id === w.id || w2.hide || !itemShown(w2) || levelOf(w2) !== levelOf(w)) continue;
+        let ox = null, oz = null;
+        if (Math.hypot(w2.x1 - px, w2.z1 - pz) < 0.035) { ox = w2.x2 - w2.x1; oz = w2.z2 - w2.z1; }
+        else if (Math.hypot(w2.x2 - px, w2.z2 - pz) < 0.035) { ox = w2.x1 - w2.x2; oz = w2.z1 - w2.z2; }
+        if (ox === null) continue;
+        const ol = Math.hypot(ox, oz); if (ol < 0.02) continue;
+        const cosphi = clamp((vx * ox + vz * oz) / ol, -1, 1);
+        const phi = Math.acos(cosphi);
+        if (phi < 0.2 || phi > Math.PI - 0.02) continue;
+        const e = (WALL_T / 2) / Math.tan(phi / 2);
+        if (e > best) best = Math.min(e, 2.0);
+      }
+      return best;
+    };
+    const eL = miterExt(x1, z1, uxw, uzw);
+    const eR = miterExt(x2, z2, -uxw, -uzw);
     const H = wallHeightOf(w);
     const rotY = Math.atan2(-dz, dx);
     const material = wallMaterialFor(w, len, H);
@@ -5557,8 +5578,9 @@ function rebuildWalls() {
     const xs = [];
     for (const v of xsRaw) if (!xs.length || v - xs[xs.length - 1] > 0.004) xs.push(v);
     const addPiece = (xa, xb, ya, yb, matW, depth, cast = true) => {
-      const extL = xa <= 0.002 ? WALL_T / 2 : 0;
-      const extR = xb >= len - 0.002 ? WALL_T / 2 : 0;
+      const kd = depth / WALL_T;
+      const extL = xa <= 0.002 ? eL * kd : 0;
+      const extR = xb >= len - 0.002 ? eR * kd : 0;
       const left = xa - extL, right = xb + extR;
       const pw = right - left; if (pw < 0.01) return;
       const m = new THREE.Mesh(new THREE.BoxGeometry(pw, yb - ya, depth), matW);
@@ -7564,7 +7586,7 @@ function hideWallPanel() { const p = $('wallPanel'); if (p) p.hidden = true; }
 function setWallPanelValues(len, angle) {
   $('buildWallM').value = Math.floor(len + 1e-6);
   $('buildWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
-  $('buildWallAngle').value = Math.round(((angle % 360) + 360) % 360);
+  { const a360 = ((angle % 360) + 360) % 360; $('buildWallAngle').value = Math.round(a360 * 10) / 10; }
 }
 function drawWallGhost(end) {
   if (wallGhost) { scene.remove(wallGhost); wallGhost.geometry.dispose(); wallGhost.material.dispose(); wallGhost = null; }
@@ -8429,7 +8451,7 @@ function updateInspector() {
       $('insKind').textContent = 'Стена' + (wItem ? ' · ' + wItem.name : '');
       $('insWallM').value = Math.floor(len + 1e-6);
       $('insWallCm').value = Math.min(99, Math.max(0, Math.round((len - Math.floor(len + 1e-6)) * 100)));
-      $('insWallAngle').value = Math.round(angle);
+      $('insWallAngle').value = Math.round(angle * 10) / 10;
       const whv = wallHeightOf(wall);
       $('insWallHM').value = Math.floor(whv + 1e-6);
       $('insWallHCm').value = Math.min(99, Math.max(0, Math.round((whv - Math.floor(whv + 1e-6)) * 100)));
@@ -8549,7 +8571,14 @@ function applyInspectorWallDims() {
   const nx = clamp(wall.x1 + Math.cos(a) * len, -HALF, HALF);
   const nz = clamp(wall.z1 + Math.sin(a) * len, -HALF, HALF);
   if (Math.hypot(nx - wall.x1, nz - wall.z1) < 0.05) { updateInspector(); return; }
+  const oldX2 = wall.x2, oldZ2 = wall.z2;
   wall.x2 = nx; wall.z2 = nz;
+  // тянем за собой концы соседних стен, пристыкованных к этому углу (<= 3 см) — соединение не рвётся
+  for (const w2 of state.walls) {
+    if (w2.id === wall.id || levelOf(w2) !== levelOf(wall)) continue;
+    if (Math.hypot(w2.x1 - oldX2, w2.z1 - oldZ2) < 0.03) { w2.x1 = nx; w2.z1 = nz; }
+    if (Math.hypot(w2.x2 - oldX2, w2.z2 - oldZ2) < 0.03) { w2.x2 = nx; w2.z2 = nz; }
+  }
   const nh = clamp(hm + hc / 100, 1.2, 8);
   const oldH = wallHeightOf(wall);
   wall.h = nh;
