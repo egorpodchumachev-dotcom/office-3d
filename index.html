@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261228-cargo3">
+<link rel="stylesheet" href="styles.css?v=20261228-cargo4">
 </head>
 <body class="topbar-collapsed">
 <div id="app">
@@ -271,6 +271,10 @@
         <circle cx="50" cy="50" r="7" fill="#E9001C"/>
         <circle cx="50" cy="50" r="2.2" fill="#fff"/>
       </svg>
+      <div class="rot-elev" id="rotElev">
+        <button type="button" class="rot-elev-btn" id="rotUp" aria-label="Поднять объект" title="Поднять (↑)">▲</button>
+        <button type="button" class="rot-elev-btn" id="rotDown" aria-label="Опустить объект" title="Опустить (↓)">▼</button>
+      </div>
     </div>
     <div class="walk-hud" id="walkHud" hidden>
       <div class="walk-crosshair"></div>
@@ -521,6 +525,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261228-cargo3"></script>
+<script type="module" src="app.js?v=20261228-cargo4"></script>
 </body>
 </html>

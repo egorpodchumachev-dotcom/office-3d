@@ -249,11 +249,21 @@ button:disabled { opacity: 0.38; cursor: default; pointer-events: none; }
 
 /* ---------- interactive rotation wheel ---------- */
 .rot-wheel {
-  position: absolute; left: 0; top: 0; width: 66px; height: 66px; margin-left: -33px; z-index: 26;
+  position: absolute; left: 0; top: 0; width: 96px; height: 96px; margin-left: -48px; z-index: 26;
   cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
   filter: drop-shadow(0 7px 14px rgba(48, 37, 24, 0.28));
   transition: opacity .15s;
 }
+.rot-elev { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+.rot-elev-btn {
+  width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  border: 1.5px solid #E9001C; background: #fff; color: #E9001C;
+  font-size: 12px; font-weight: 800; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22); cursor: pointer; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none;
+}
+.rot-elev-btn:active { background: #E9001C; color: #fff; }
 .rot-wheel:active { cursor: grabbing; }
 .rot-wheel svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .rot-wheel::after {

@@ -10476,8 +10476,8 @@ function positionRotationWheel() {
   const p = projectToClient(obj.x, objectBaseY(obj) + 0.02, obj.z);
   let left = p.x - ws.left;
   let top = p.y - ws.top + 24;
-  left = clamp(left, 44, Math.max(44, ws.width - 44));
-  top = clamp(top, 44, Math.max(44, ws.height - 104));
+  left = clamp(left, 52, Math.max(52, ws.width - 96));
+  top = clamp(top, 52, Math.max(52, ws.height - 116));
   el.style.left = left + 'px';
   el.style.top = top + 'px';
   el.hidden = false;
@@ -10493,6 +10493,7 @@ function applyObjectRotation(obj) {
 (function initRotWheel() {
   const el = $('rotWheel'); if (!el) return;
   el.addEventListener('pointerdown', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.rot-elev')) return;
     e.preventDefault(); e.stopPropagation();
     const obj = objectById(selectedId); if (!obj) return;
     const r = el.getBoundingClientRect();
@@ -10524,6 +10525,9 @@ function applyObjectRotation(obj) {
   };
   el.addEventListener('pointerup', finish);
   el.addEventListener('pointercancel', finish);
+  const upBtn = $('rotUp'), downBtn = $('rotDown');
+  if (upBtn) upBtn.addEventListener('click', (e) => { e.stopPropagation(); raiseSelectedObject(1, 0.1); positionRotationWheel(); });
+  if (downBtn) downBtn.addEventListener('click', (e) => { e.stopPropagation(); raiseSelectedObject(-1, 0.1); positionRotationWheel(); });
 })();
 
 function pickTruck(e) {
