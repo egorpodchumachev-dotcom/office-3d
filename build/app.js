@@ -5927,20 +5927,27 @@ function rebuildFloors() {
 }
 function updateOneFloorTile() { rebuildFloors(); }
 /* ---------- фундамент: плита по контуру; всё на уровне поднимается на её высоту ---------- */
-function clearFndPreview() { if (fndPreview) { scene.remove(fndPreview); fndPreview.geometry.dispose(); fndPreview.material.dispose(); fndPreview = null; } }
+function clearFndPreview() { if (fndPreview) { scene.remove(fndPreview); disposeGroup(fndPreview); fndPreview = null; } }
 function drawFndPreview(pts, cur) {
   clearFndPreview();
   if (!pts || !pts.length) return;
-  const yy = levelBaseY(activeLevel) + 0.05;
-  const arr = [];
-  for (const p of pts) arr.push(new THREE.Vector3(p[0], yy, p[1]));
-  if (cur) arr.push(new THREE.Vector3(cur.x, yy, cur.z));
-  if (pts.length >= 3) arr.push(new THREE.Vector3(pts[0][0], yy, pts[0][1]));
-  if (arr.length < 2) return;
-  const geo = new THREE.BufferGeometry().setFromPoints(arr);
-  fndPreview = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xE9001C, depthTest: false }));
-  fndPreview.renderOrder = 60;
-  scene.add(fndPreview);
+  const h = 0.5;
+  const base = levelBaseY(activeLevel) - foundLift(activeLevel);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.95 });
+  const grp = new THREE.Group();
+  const addSeg = (a, b) => {
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const len = Math.hypot(dx, dz); if (len < 0.02) return;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len + 0.2, h, 0.2), mat);
+    m.position.set((a[0] + b[0]) / 2, base + h / 2, (a[1] + b[1]) / 2);
+    m.rotation.y = Math.atan2(-dz, dx);
+    m.castShadow = true; m.receiveShadow = true;
+    grp.add(m);
+  };
+  for (let i = 0; i < pts.length - 1; i++) addSeg(pts[i], pts[i + 1]);
+  if (cur) addSeg(pts[pts.length - 1], [cur.x, cur.z]);
+  fndPreview = grp;
+  scene.add(grp);
 }
 function rebuildFoundations() {
   shadowDirty = true;
@@ -5985,7 +5992,7 @@ function handleFoundationTap(e) {
   const last = fndPts[fndPts.length - 1];
   if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.05) return;
   fndPts.push(p);
-  drawFndPreview(fndPts, { x: p[0], z: p[1] });
+  drawFndPreview(fndPts, null);
 }
 function finishFoundation() {
   if (!fndPts || fndPts.length < 3) { fndPts = null; clearFndPreview(); syncToolButtons(); return; }
