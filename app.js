@@ -13,16 +13,11 @@ const STORAGE_KEY = 'um_build_mode_v6';
 const OBJECT_META = {};
 const CATALOG = [
   /* ----- готовые комнаты ----- */
-  { id: 'room_office',    cat: 'rooms', kind: 'room_office',    roomKey: 'room_office',    group: 'Готовые комнаты', name: 'Кабинет руководителя · 4,8×4,0 м', color: '#6d4d33', radius: 2.5 },
-  { id: 'room_bedroom',   cat: 'rooms', kind: 'room_bedroom',   roomKey: 'room_bedroom',   group: 'Готовые комнаты', name: 'Спальня · 4,2×4,6 м', color: '#7b8794', radius: 2.5 },
-  { id: 'room_living',    cat: 'rooms', kind: 'room_living',    roomKey: 'room_living',    group: 'Готовые комнаты', name: 'Гостиная · 5,2×4,4 м', color: '#7d6f5f', radius: 2.5 },
-  { id: 'room_kitchen',   cat: 'rooms', kind: 'room_kitchen',   roomKey: 'room_kitchen',   group: 'Готовые комнаты', name: 'Кухня · 4,0×3,4 м', color: '#8b6a45', radius: 2.5 },
-  { id: 'room_bath',      cat: 'rooms', kind: 'room_bath',      roomKey: 'room_bath',      group: 'Готовые комнаты', name: 'Ванная · 2,8×2,6 м', color: '#a9bfc5', radius: 2.0 },
-  { id: 'room_kids',      cat: 'rooms', kind: 'room_kids',      roomKey: 'room_kids',      group: 'Готовые комнаты', name: 'Детская · 3,8×4,2 м', color: '#8fae9a', radius: 2.5 },
-  { id: 'room_meeting',   cat: 'rooms', kind: 'room_meeting',   roomKey: 'room_meeting',   group: 'Готовые комнаты', name: 'Переговорная · 5,6×4,2 м', color: '#7b5b3f', radius: 2.5 },
-  { id: 'room_reception', cat: 'rooms', kind: 'room_reception', roomKey: 'room_reception', group: 'Готовые комнаты', name: 'Приёмная · 4,6×4,0 м', color: '#4d6178', radius: 2.5 },
-  { id: 'room_warehouse', cat: 'rooms', kind: 'room_warehouse', roomKey: 'room_warehouse', group: 'Готовые комнаты', name: 'Склад · 5,0×4,2 м', color: '#8a8c8e', radius: 2.5 },
-  { id: 'room_wardrobe',  cat: 'rooms', kind: 'room_wardrobe',  roomKey: 'room_wardrobe',  group: 'Готовые комнаты', name: 'Гардеробная · 3,4×3,8 м', color: '#a38663', radius: 2.5 },
+  { id: 'house_48',  cat: 'rooms', kind: 'house_48',  roomKey: 'house_48',  group: 'Готовые дома', name: 'Дом 6×8 м · 48 м² · 1 этаж', color: '#cbb89d', radius: 4 },
+  { id: 'house_72',  cat: 'rooms', kind: 'house_72',  roomKey: 'house_72',  group: 'Готовые дома', name: 'Дом 8×9 м · 72 м² · 1 этаж', color: '#cbb89d', radius: 4.5 },
+  { id: 'house_117', cat: 'rooms', kind: 'house_117', roomKey: 'house_117', group: 'Готовые дома', name: 'Дом 9,5×12,3 м · 2 этажа · 234 м²', color: '#cbb89d', radius: 6 },
+  { id: 'house_240', cat: 'rooms', kind: 'house_240', roomKey: 'house_240', group: 'Готовые дома', name: 'Дом 10×12 м · 2 этажа · 240 м²', color: '#cbb89d', radius: 6 },
+  { id: 'house_336', cat: 'rooms', kind: 'house_336', roomKey: 'house_336', group: 'Готовые дома', name: 'Дом 12×14 м · 2 этажа · 336 м²', color: '#cbb89d', radius: 7 },
 
   /* ----- стены ----- */
   { id: 'wall_light',    cat: 'walls', kind: 'wall', group: 'Стены', name: 'Светлая стена',    color: '#eee9df' },
@@ -34,6 +29,15 @@ const CATALOG = [
   { id: 'wall_graphite', cat: 'walls', kind: 'wall', group: 'Стены', name: 'Графитовая стена', color: '#4b4d56' },
   { id: 'wall_red',      cat: 'walls', kind: 'wall', group: 'Стены', name: 'Красный акцент',   color: '#E9001C' },
   { id: 'foundation_tape', cat: 'foundation', kind: 'foundation', group: 'Фундамент', name: 'Фундамент · плита по контуру', color: '#9aa0a6' },
+  { id: 'terrace_wood_front',  cat: 'terrace', kind: 'terrace', group: 'Терраса · дерево', name: 'Терраса · доска · ступени спереди', color: '#b0895f', tmat: 'wood', tstairs: 'front', tw: 4, td: 2.4 },
+  { id: 'terrace_wood_side',   cat: 'terrace', kind: 'terrace', group: 'Терраса · дерево', name: 'Терраса · доска · ступени сбоку', color: '#b0895f', tmat: 'wood', tstairs: 'side', tw: 4, td: 2.4 },
+  { id: 'terrace_wood_both',   cat: 'terrace', kind: 'terrace', group: 'Терраса · дерево', name: 'Терраса · доска · ступени с двух сторон', color: '#b0895f', tmat: 'wood', tstairs: 'both', tw: 4, td: 2.4 },
+  { id: 'terrace_tile_front',  cat: 'terrace', kind: 'terrace', group: 'Терраса · плитка', name: 'Терраса · плитка · ступени спереди', color: '#b9b2a6', tmat: 'tile', tstairs: 'front', tw: 4, td: 2.4 },
+  { id: 'terrace_tile_side',   cat: 'terrace', kind: 'terrace', group: 'Терраса · плитка', name: 'Терраса · плитка · ступени сбоку', color: '#b9b2a6', tmat: 'tile', tstairs: 'side', tw: 4, td: 2.4 },
+  { id: 'terrace_tile_both',   cat: 'terrace', kind: 'terrace', group: 'Терраса · плитка', name: 'Терраса · плитка · ступени с двух сторон', color: '#b9b2a6', tmat: 'tile', tstairs: 'both', tw: 4, td: 2.4 },
+  { id: 'terrace_conc_front',  cat: 'terrace', kind: 'terrace', group: 'Терраса · бетон', name: 'Терраса · бетон · ступени спереди', color: '#a7abad', tmat: 'concrete', tstairs: 'front', tw: 4, td: 2.4 },
+  { id: 'terrace_conc_side',   cat: 'terrace', kind: 'terrace', group: 'Терраса · бетон', name: 'Терраса · бетон · ступени сбоку', color: '#a7abad', tmat: 'concrete', tstairs: 'side', tw: 4, td: 2.4 },
+  { id: 'terrace_conc_both',   cat: 'terrace', kind: 'terrace', group: 'Терраса · бетон', name: 'Терраса · бетон · ступени с двух сторон', color: '#a7abad', tmat: 'concrete', tstairs: 'both', tw: 4, td: 2.4 },
 
   /* ----- обои и плитка на стены ----- */
   { id: 'wall_wp_stripe', cat: 'walls', kind: 'wall', group: 'Обои', name: 'Обои · вертикальная полоса', color: '#d9cfc0', finish: 'wp_stripe' },
@@ -1136,6 +1140,7 @@ function updateOutsideHint(x, z, forceHide = false) {
 
 const floorsGroup = new THREE.Group(); scene.add(floorsGroup);
 const foundationsGroup = new THREE.Group(); scene.add(foundationsGroup);
+const terracesGroup = new THREE.Group(); scene.add(terracesGroup);
 const underlayGroup = new THREE.Group(); scene.add(underlayGroup);
 const dimsGroup = new THREE.Group(); scene.add(dimsGroup);
 const wallsGroup = new THREE.Group(); scene.add(wallsGroup);
@@ -5972,6 +5977,97 @@ function rebuildFoundations() {
     foundationsGroup.add(mesh);
   }
 }
+/* ---------- терраса (веранда): пристройка к стене, пол на уровне фундамента, лестницы ---------- */
+let currentTerrace = null, terraceGhost = null;
+function tcDeckColor(mat) { return mat === 'tile' ? '#b9b2a6' : (mat === 'concrete' ? '#a7abad' : '#b0895f'); }
+function buildTerraceMesh(t) {
+  const g = new THREE.Group();
+  const topY = Math.max(0.16, levelBaseY(t.level));
+  const th = 0.14;
+  const deckMat = new THREE.MeshStandardMaterial({ color: tcDeckColor(t.mat), roughness: 0.85 });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(t.w, th, t.d), deckMat);
+  deck.position.set(0, topY - th / 2, 0);
+  deck.castShadow = true; deck.receiveShadow = true; g.add(deck);
+  const postMat = new THREE.MeshStandardMaterial({ color: '#7a6a58', roughness: 0.9 });
+  const py0 = 0.02, py1 = topY - th;
+  if (py1 - py0 > 0.05) {
+    for (const x of [-t.w / 2 + 0.12, t.w / 2 - 0.12]) for (const z of [-t.d / 2 + 0.12, t.d / 2 - 0.12]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, py1 - py0, 0.1), postMat);
+      p.position.set(x, (py0 + py1) / 2, z); p.castShadow = true; g.add(p);
+    }
+  }
+  if (t.stairs && t.stairs !== 'none' && topY >= 0.28) {
+    const n = 3, stepH = topY / (n + 1), stepD = 0.3;
+    const stepMat = new THREE.MeshStandardMaterial({ color: tcDeckColor(t.mat), roughness: 0.85 });
+    const addStep = (wBox, dBox, hgt, posX, posZ) => {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(wBox, hgt, dBox), stepMat);
+      s.position.set(posX, hgt / 2, posZ); s.castShadow = true; s.receiveShadow = true; g.add(s);
+    };
+    if (t.stairs === 'front') {
+      const sw = Math.min(1.6, t.w - 0.6);
+      for (let i = 1; i <= n; i++) { const hgt = topY - i * stepH; if (hgt > 0.03) addStep(sw, stepD, hgt, 0, t.d / 2 + stepD * (i - 0.5)); }
+    }
+    const sides = t.stairs === 'both' ? [1, -1] : (t.stairs === 'side' ? [1] : []);
+    for (const sx of sides) {
+      const sd = Math.min(1.4, t.d - 0.4);
+      for (let i = 1; i <= n; i++) { const hgt = topY - i * stepH; if (hgt > 0.03) addStep(stepD, sd, hgt, sx * (t.w / 2 + stepD * (i - 0.5)), 0); }
+    }
+  }
+  return g;
+}
+function rebuildTerraces() {
+  shadowDirty = true;
+  disposeGroup(terracesGroup);
+  for (const t of (state.terraces || [])) {
+    if (!itemShown(t)) continue;
+    const g = buildTerraceMesh(t);
+    g.position.set(t.x, 0, t.z);
+    g.rotation.y = deg(t.rot || 0);
+    g.userData.terraceId = t.id;
+    terracesGroup.add(g);
+  }
+}
+function clearTerraceGhost() { if (terraceGhost) { scene.remove(terraceGhost); disposeGroup(terraceGhost); terraceGhost = null; } }
+function terraceSnapAt(gx, gz) {
+  let best = null, bd = 2.0;
+  for (const w of activeWalls()) {
+    const dx = w.x2 - w.x1, dz = w.z2 - w.z1; const l2 = dx * dx + dz * dz; if (l2 < 0.01) continue;
+    let tt = ((gx - w.x1) * dx + (gz - w.z1) * dz) / l2; tt = Math.max(0, Math.min(1, tt));
+    const px = w.x1 + dx * tt, pz = w.z1 + dz * tt;
+    const d = Math.hypot(gx - px, gz - pz);
+    if (d < bd) { bd = d; best = { px, pz, dx, dz, len: Math.sqrt(l2) }; }
+  }
+  if (!best) return null;
+  const ux = best.dx / best.len, uz = best.dz / best.len;
+  let nx = -uz, nz = ux;
+  const side = (gx - best.px) * nx + (gz - best.pz) * nz;
+  let rot = Math.atan2(-uz, ux) * 180 / Math.PI; // local +z смотрит в (nx,nz)
+  if (side < 0) { nx = -nx; nz = -nz; rot += 180; }
+  return { px: best.px, pz: best.pz, nx, nz, rot };
+}
+function terracePlacementAt(g) {
+  const w = currentTerrace ? (currentTerrace.tw || 4) : 4, d = currentTerrace ? (currentTerrace.td || 2.4) : 2.4;
+  const snap = terraceSnapAt(g.x, g.z);
+  if (snap) return { x: snap.px + snap.nx * (d / 2), z: snap.pz + snap.nz * (d / 2), rot: snap.rot, w, d, snapped: true };
+  return { x: g.x, z: g.z, rot: 0, w, d, snapped: false };
+}
+function updateTerraceGhost(e) {
+  const g = groundHit(e); if (!g) return;
+  const pl = terracePlacementAt(g);
+  clearTerraceGhost();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(pl.w, 0.14, pl.d), new THREE.MeshBasicMaterial({ color: currentTerrace ? tcDeckColor(currentTerrace.tmat) : '#b0895f', transparent: true, opacity: 0.55, depthWrite: false }));
+  box.position.set(pl.x, Math.max(0.16, levelBaseY(activeLevel)) - 0.07, pl.z);
+  box.rotation.y = deg(pl.rot);
+  terraceGhost = box; scene.add(box);
+}
+function placeTerraceFromEvent(e) {
+  const g = groundHit(e); if (!g || !currentTerrace) return;
+  const pl = terracePlacementAt(g);
+  state.terraces = Array.isArray(state.terraces) ? state.terraces : [];
+  state.terraces.push({ id: state.nextId++, level: activeLevel, x: pl.x, z: pl.z, rot: pl.rot, w: pl.w, d: pl.d, mat: currentTerrace.tmat, stairs: currentTerrace.tstairs });
+  rebuildTerraces(); record(); updateStats();
+  showToast(pl.snapped ? 'Терраса пристроена к стене и встала на уровень пола (верх фундамента)' : 'Терраса поставлена', 'ok');
+}
 let groundGrid = null, gridVisible = true;
 function updateGroundGrid() {
   if (!groundGrid) {
@@ -7206,7 +7302,7 @@ function rebuildRoomLighting() {
   });
 }
 function rebuildAll() {
-  rebuildWalls(); rebuildFloors(); rebuildFoundations(); rebuildOpenings(); rebuildObjects(); rebuildTruck(); rebuildUnderlay(); rebuildDimensions(); rebuildRoomLighting();
+  rebuildWalls(); rebuildFloors(); rebuildFoundations(); rebuildTerraces(); rebuildOpenings(); rebuildObjects(); rebuildTruck(); rebuildUnderlay(); rebuildDimensions(); rebuildRoomLighting();
   updateGroundGrid();
   updateInspector(); updateStats(); updateUndoUI();
 }
@@ -7471,7 +7567,8 @@ function catalogMatches(item, q) {
 }
 const CATALOG_SECTIONS = [
   { cat: 'foundation', label: 'Фундамент', icon: '▦', desc: 'Плита по контуру: обведите точки периметра и замкните контур; стены и всё остальное поднимаются на фундамент, высота меняется кликом по плите' },
-  { cat: 'rooms',     label: 'Комнаты',      icon: '⌂', desc: '10 готовых комнат: стены, пол, двери, окна и расстановка — редактируются по стене' },
+  { cat: 'terrace', label: 'Терраса', icon: '▤', desc: 'Веранда к дому: при наведении сама пристраивается к стене и встаёт на уровень фундамента; 3 материала и 3 варианта лестниц' },
+  { cat: 'rooms',     label: 'Дома',      icon: '⌂', desc: 'Готовые дома разной площади: 1–2 этажа, стены с перегородками, окна, двери, лестница и крыша — редактируются по стене' },
   { cat: 'walls',     label: 'Стены',        icon: '▥', desc: 'Материалы и цвета стен' },
   { cat: 'floors',    label: 'Полы',         icon: '▦', desc: 'Паркет, плитка, ковролин' },
   { cat: 'doors',     label: 'Двери',        icon: '▯', desc: 'Офисные, цельные, стеклянные' },
@@ -7493,7 +7590,7 @@ const CATALOG_SECTIONS = [
   { cat: 'light',     label: 'Освещение',    icon: '✦', desc: 'Торшеры, потолочные, 12 настенных бра и LED-лента по периметру/точечно' }
 ];
 const CATALOG_HINTS = {
-  rooms: 'Готовые комнаты с мебелью, дверью, окнами и полом. Нажмите на комнату — она добавится на план. Выберите любую её стену: длина, ширина и высота комнаты меняются целиком, а смежные стены, углы, пол, проёмы и расстановка подстраиваются автоматически.',
+  rooms: 'Готовые дома разной площади: одно- и двухэтажные. Нажмите на дом — он добавится на план (этажи 1 и 2, перегородки, окна, двери, лестница и крыша). Каждая стена редактируется как обычная: длина, угол, высота — дом при этом не разваливается.',
   walls: 'Выберите цвет, обои (100+ рисунков) или плитку и кликните начало и конец стены — или введите точную длину. Для готовой стены: выберите её на плане и выберите обои в инспекторе или кликните материал.',
   floors: 'Паркет, ламинат, плитка, мрамор, ковролин и др. Протяните мышь по диагонали — края пола притягиваются к стенам. Для смены покрытия выберите пол и кликните материал.',
   doors: 'Выберите дверь, затем кликните по стене — дверь встанет в это место. Ширину и высоту можно менять в инспекторе.',
@@ -7501,6 +7598,7 @@ const CATALOG_HINTS = {
   tables: 'Столы руководителя и сотрудника, полукруглый офисный стол, угловые, круглые, овальные и другие. Ширина и длина настраиваются в м/см.',
   foundation: 'Фундамент строится как стены: клик — начало участка, клик — конец (или точная длина и угол в панели). Обойдите периметр и кликните в первую точку — контур замкнётся в единую плиту. Высота, длина и ширина — в инспекторе; стены при постройке сами притягиваются к границе фундамента. Сетка на плане: клавиша G — скрыть/показать.',
   chairs: 'Офисные кресла руководителя, сотрудника, эргономичное, оператора, посетителя, а также стулья, кресла и пуфы.',
+  terrace: 'Терраса (веранда): выберите материал и вариант лестницы, наведите на стену дома — терраса сама пристроится к стене и встанет на уровень пола (верх фундамента). Клик — поставить. Удалить — кувалдой (K).',
   soft: 'Диваны, кресла-кровати и кровати: односпальные, двуспальные, king-size, с ящиками, балдахином и круглые.',
   storage: 'Шкафы для комнат (купе, угловые, прихожие, гардеробные, комоды, витрины), стеллажи, картотеки и офисные тумбы.',
   warehouse: 'Паллеты и 10 квадратных коробок 10×10×10 … 100×100×100 см для загрузки кузова. Длина, ширина и высота меняются в инспекторе; коробки можно ставить друг на друга стрелками ↑/↓.',
@@ -7574,7 +7672,71 @@ function renderCatalog() {
   }).join('');
   gridEl.querySelectorAll('.cat-card').forEach(btn => btn.addEventListener('click', () => chooseCatalog(btn.dataset.id)));
 }
+const HOUSE_TEMPLATES = {
+  house_48: { name: 'Дом 6×8 м', W: 6, D: 8, levels: 1, H: 2.7, roof: 'roof_gable', parts: { 0: [['x', 3.8]] }, door: { side: 's', t: 0.3 }, win: { 0: { n: 2, e: 1, w: 1 } } },
+  house_72: { name: 'Дом 8×9 м', W: 8, D: 9, levels: 1, H: 2.7, roof: 'roof_gable', parts: { 0: [['x', 5.0], ['z', 4.6]] }, door: { side: 's', t: 0.25 }, win: { 0: { n: 2, e: 2, w: 1 } } },
+  house_117: { name: 'Дом 9,5×12,3 м', W: 9.5, D: 12.3, levels: 2, H: 2.8, roof: 'roof_hip', stair: [3.2, 6.4], parts: { 0: [['x', 5.6], ['z', 7.6]], 1: [['x', 4.8], ['z', 6.2]] }, door: { side: 's', t: 0.5 }, win: { 0: { n: 2, e: 2, w: 2, s: 1 }, 1: { n: 2, e: 2, w: 2, s: 2 } } },
+  house_240: { name: 'Дом 10×12 м', W: 10, D: 12, levels: 2, H: 2.8, roof: 'roof_gable', stair: [3.4, 6.2], parts: { 0: [['x', 6.0], ['z', 6.4]], 1: [['x', 4.6], ['z', 6.6]] }, door: { side: 's', t: 0.35 }, win: { 0: { n: 2, e: 2, w: 2, s: 2 }, 1: { n: 2, e: 2, w: 2, s: 2 } } },
+  house_336: { name: 'Дом 12×14 м', W: 12, D: 14, levels: 2, H: 2.9, roof: 'roof_hip', stair: [3.6, 7.0], parts: { 0: [['x', 7.0], ['z', 7.2], ['x', 2.2]], 1: [['x', 5.4], ['z', 7.6]] }, door: { side: 's', t: 0.4 }, win: { 0: { n: 2, e: 2, w: 2, s: 2 }, 1: { n: 2, e: 2, w: 2, s: 2 } } }
+};
+function placeHouseTemplate(item) {
+  const tpl = HOUSE_TEMPLATES[item.roomKey]; if (!tpl || readOnly) return;
+  const W = tpl.W, D = tpl.D, HV = clamp(tpl.H || 2.7, 1.8, 5);
+  const levels = tpl.levels || 1;
+  const candidates = [[0, 0], [W / 2 + 3, 0], [-W / 2 - 3, 0], [0, D / 2 + 3], [0, -D / 2 - 3], [W / 2 + 3, D / 2 + 3], [-W / 2 - 3, D / 2 + 3], [W / 2 + 3, -D / 2 - 3], [-W / 2 - 3, -D / 2 - 3], [12, 0], [-12, 0], [0, 12], [0, -12]];
+  let cx = 0, cz = 0, found = false;
+  for (const [tx, tz] of candidates) {
+    const ax0 = tx - W / 2, ax1 = tx + W / 2, az0 = tz - D / 2, az1 = tz + D / 2;
+    if (ax0 < -HALF + 0.5 || ax1 > HALF - 0.5 || az0 < -HALF + 0.5 || az1 > HALF - 0.5) continue;
+    let hit = false;
+    for (const w of state.walls) {
+      if (levelOf(w) !== activeLevel) continue;
+      const wx1 = Math.min(w.x1, w.x2), wx2 = Math.max(w.x1, w.x2), wz1 = Math.min(w.z1, w.z2), wz2 = Math.max(w.z1, w.z2);
+      if (!(ax1 + 0.45 < wx1 || ax0 - 0.45 > wx2 || az1 + 0.45 < wz1 || az0 - 0.45 > wz2)) { hit = true; break; }
+    }
+    if (!hit) { cx = tx; cz = tz; found = true; break; }
+  }
+  if (!found) { cx = 0; cz = 0; }
+  cx = clamp(cx, -HALF + W / 2 + 0.2, HALF - W / 2 - 0.2);
+  cz = clamp(cz, -HALF + D / 2 + 0.2, HALF - D / 2 - 0.2);
+  const x0 = cx - W / 2, x1 = cx + W / 2, z0 = cz - D / 2, z1 = cz + D / 2;
+  const defByKind = {};
+  CATALOG.forEach(x => { if (!['rooms', 'walls', 'floors', 'doors', 'windows', 'trucks'].includes(x.cat) && !defByKind[x.kind]) defByKind[x.kind] = x; });
+  const addWin = (w, t) => state.openings.push({ id: state.nextId++, level: w.level, cat: 'windows', type: 'window', style: 'office', name: 'Окно', color: '#2b2d31', width: 1.3, height: Math.min(1.35, HV - 0.96), sill: 0.9, wallId: w.id, t });
+  const addDoor = (w, t) => state.openings.push({ id: state.nextId++, level: w.level, cat: 'doors', type: 'door', style: 'solid', name: 'Дверь', color: '#2b2d31', width: 0.9, height: Math.min(2.1, HV - 0.06), sill: 0, wallId: w.id, t });
+  for (let lv = 0; lv < levels; lv++) {
+    const mk = (ax1, az1, ax2, az2) => { const w = { id: state.nextId++, level: lv, x1: ax1, z1: az1, x2: ax2, z2: az2, color: '#eee9df', finish: null, h: HV }; state.walls.push(w); return w; };
+    const wn = mk(x0, z0, x1, z0), ws = mk(x0, z1, x1, z1), ww = mk(x0, z0, x0, z1), we = mk(x1, z0, x1, z1);
+    state.floors.push({ id: state.nextId++, level: lv, x1: x0, z1: z0, x2: x1, z2: z1, mat: lv === 0 ? 'floor_oak' : 'floor_lam_light' });
+    const spec = (tpl.win && tpl.win[lv]) || {};
+    const putWins = (w, n) => { for (let i = 0; i < (n || 0); i++) addWin(w, (i + 1) / ((n || 0) + 1)); };
+    putWins(wn, spec.n); putWins(ws, spec.s); putWins(ww, spec.w); putWins(we, spec.e);
+    if (lv === 0 && tpl.door) addDoor({ n: wn, s: ws, w: ww, e: we }[tpl.door.side] || ws, tpl.door.t ?? 0.5);
+    for (const [dir, at] of ((tpl.parts && tpl.parts[lv]) || [])) {
+      const pw = dir === 'x' ? mk(x0 + at, z0, x0 + at, z1) : mk(x0, z0 + at, x1, z0 + at);
+      addDoor(pw, dir === 'x' ? 0.5 : 0.45);
+    }
+  }
+  const addObj = (kind, ox, oz, lv, rot = 0, size = null) => {
+    const def = defByKind[kind] || {}; const meta = OBJECT_BY_KIND[kind] || def || {};
+    const obj = { id: state.nextId++, level: lv, kind, x: ox, z: oz, rot, scale: 1, color: def.color || '#8b6a45' };
+    if (meta.baseW && meta.baseL) { obj.w = meta.baseW; obj.l = meta.baseL; if (meta.baseH) obj.h = meta.baseH; }
+    if (size) { obj.w = size.w; obj.l = size.l; }
+    if (def.weight != null) obj.weight = def.weight;
+    if (def.pitch != null) obj.pitch = def.pitch;
+    if (meta.elev) obj.y = 0;
+    state.objects.push(obj);
+  };
+  if (tpl.stair) addObj('stair_straight', x0 + tpl.stair[0], z0 + tpl.stair[1], 0, 0);
+  if (tpl.roof) addObj(tpl.roof, cx, cz, levels - 1, 0, { w: W + 0.3, l: D + 0.3 });
+  activeLevel = 0;
+  clearSelection(); setTool('select');
+  rebuildAll();
+  updateStats(); record(); if (typeof updateLevelButtons === 'function') updateLevelButtons();
+  showToast('Дом «' + tpl.name + '» добавлен: ' + levels + (levels > 1 ? ' этажа' : ' этаж') + ', ' + Math.round(W * D * levels) + ' м² — выбирайте стену и правьте', 'ok');
+}
 function placeRoomTemplate(item) {
+  if (HOUSE_TEMPLATES[item.roomKey]) { placeHouseTemplate(item); return; }
   const tpl = ROOM_TEMPLATES[item.roomKey]; if (!tpl || readOnly) return;
   const W = tpl.W, D = tpl.D, HV = clamp(tpl.H || WALL_H, 1.8, 5);
   const candidates = [[0, 0], [W / 2 + 2, 0], [-W / 2 - 2, 0], [0, D / 2 + 2], [0, -D / 2 - 2], [W / 2 + 2, D / 2 + 2], [-W / 2 - 2, D / 2 + 2], [W / 2 + 2, -D / 2 - 2], [-W / 2 - 2, -D / 2 - 2], [8, 0], [-8, 0], [0, 8], [0, -8]];
@@ -7650,6 +7812,11 @@ function chooseCatalog(id) {
     renderCatalog(); closeMobilePanels(); return;
   }
   if (item.cat === 'rooms') { placeRoomTemplate(item); renderCatalog(); closeMobilePanels(); return; }
+  if (item.cat === 'terrace') {
+    currentTerrace = item; setTool('terrace');
+    showToast(item.name + ': наведите на стену дома — терраса сама пристроится к ней и встанет на уровень фундамента');
+    renderCatalog(); closeMobilePanels(); return;
+  }
   if (item.cat === 'walls' && selectedWallId) {
     const w = state.walls.find(x => x.id === selectedWallId);
     if (w) { w.color = item.color; w.finish = item.finish || null; currentWall = item; rebuildWalls(); updateSelectionVisual(); updateInspector(); record(); renderCatalog(); showToast('Стена: ' + item.name); return; }
@@ -7930,7 +8097,7 @@ function wallPointAtClient(e) {
 }
 function pickAny(e) {
   updateNdc(e);
-  const hits = raycaster.intersectObjects([objectsGroup, openingsGroup, wallsGroup, floorsGroup, foundationsGroup], true);
+  const hits = raycaster.intersectObjects([objectsGroup, openingsGroup, wallsGroup, floorsGroup, foundationsGroup, terracesGroup], true);
   for (const h of hits) {
     let o = h.object;
     while (o) {
@@ -7939,6 +8106,7 @@ function pickAny(e) {
       if (o.userData && o.userData.wallId) return { type: 'wall', id: o.userData.wallId };
       if (o.userData && o.userData.floorId) return { type: 'floor', id: o.userData.floorId };
       if (o.userData && o.userData.fndId) return { type: 'foundation', id: o.userData.fndId };
+      if (o.userData && o.userData.terraceId) return { type: 'terrace', id: o.userData.terraceId };
       o = o.parent;
     }
   }
@@ -8369,7 +8537,7 @@ function toggleShiftAllMode() {
 function setTool(next) {
   if (shiftAllMode) exitShiftAll(true);
   if (next === 'catalog') { openCatalog(); return; }
-  if (!['select', 'wall', 'floor', 'floorHole', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening', 'tape', 'led', 'foundation'].includes(next)) return;
+  if (!['select', 'wall', 'floor', 'floorHole', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening', 'tape', 'led', 'foundation', 'terrace'].includes(next)) return;
   if (readOnly && next !== 'select') return;
   updateOutsideHint(0, 0, true);
   if (next !== tool) clearTapeMeasure();
@@ -8380,7 +8548,7 @@ function setTool(next) {
   floorDraw = null; clearFloorPreview();
   holeDraw = null; clearHolePreview();
   if (floorHover) { scene.remove(floorHover); floorHover.geometry.dispose(); floorHover.material.dispose(); floorHover = null; }
-  clearGhost(); clearOpeningGhost();
+  clearGhost(); clearOpeningGhost(); clearTerraceGhost();
   if (next !== 'moveOpening') movingOpening = null;
   controls.enabled = !(tool === 'floor' || tool === 'floorHole');
   if (tool === 'place' && currentObject) {
@@ -9093,7 +9261,7 @@ function syncInspectorButtons() {
 
 /* ---------- history ---------- */
 function snapshot() {
-  return JSON.stringify({ walls: state.walls, floors: state.floors, openings: state.openings, objects: state.objects, holes: state.holes || [], foundations: state.foundations || [], truck: state.truck || null, activeLevel, nextId: state.nextId });
+  return JSON.stringify({ walls: state.walls, floors: state.floors, openings: state.openings, objects: state.objects, holes: state.holes || [], foundations: state.foundations || [], terraces: state.terraces || [], truck: state.truck || null, activeLevel, nextId: state.nextId });
 }
 function setStateFromData(data) {
   state.walls = Array.isArray(data.walls) ? data.walls : [];
@@ -9101,6 +9269,7 @@ function setStateFromData(data) {
   state.openings = Array.isArray(data.openings) ? data.openings : [];
   state.holes = Array.isArray(data.holes) ? data.holes : [];
   state.foundations = Array.isArray(data.foundations) ? data.foundations : [];
+  state.terraces = Array.isArray(data.terraces) ? data.terraces : [];
   state.truck = data.truck && typeof data.truck === 'object' ? data.truck : null;
   state.objects = (Array.isArray(data.objects) ? data.objects : []).map(o => {
     const x = Number.isFinite(Number(o.x)) ? Number(o.x) : cellCenter(o.cx ?? 25);
@@ -9124,6 +9293,7 @@ function computeNextId() {
   state.objects.forEach(o => max = Math.max(max, o.id || 0));
   (state.holes || []).forEach(h => max = Math.max(max, h.id || 0));
   (state.foundations || []).forEach(f => max = Math.max(max, f.id || 0));
+  (state.terraces || []).forEach(t => max = Math.max(max, t.id || 0));
   return max + 1;
 }
 function restoreSnapshot(snapStr) {
@@ -10591,6 +10761,7 @@ function onPointerDown(e) {
     }
   }
   if (tool === 'place') { updateGhostFromEvent(e); }
+  if (tool === 'terrace') { updateTerraceGhost(e); }
   if (tool === 'wall' || tool === 'foundation') { if (wallStart) updateWallPreview(vertexHit(e)); }
 }
 function onPointerMove(e) {
@@ -10814,6 +10985,7 @@ function handleTap(e) {
   if (tool === 'tape') { handleTapeClick(e); return; }
   if (tool === 'led') { handleLedClick(e); return; }
   if (tool === 'foundation') { handleFoundationTap(e); return; }
+  if (tool === 'terrace') { placeTerraceFromEvent(e); return; }
   if (tool === 'wall') {
     const v = vertexHit(e);
     if (!v || !v.inside) return;
@@ -10908,6 +11080,9 @@ function handleTap(e) {
     } else if (hit.type === 'floor') {
       state.floors = state.floors.filter(f => f.id !== hit.id); if (selectedFloorKey === hit.id) selectedFloorKey = null;
       rebuildFloors(); updateSelectionVisual(); record(); updateStats(); updateInspector(); showToast('Пол удалён');
+    } else if (hit.type === 'terrace') {
+      state.terraces = (state.terraces || []).filter(t => t.id !== hit.id);
+      rebuildTerraces(); record(); updateStats(); updateInspector(); showToast('Терраса удалена');
     }
     return;
   }
