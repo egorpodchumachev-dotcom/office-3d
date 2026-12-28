@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261228-terr1">
+<link rel="stylesheet" href="styles.css?v=20261228-terr2">
 </head>
 <body class="topbar-collapsed">
 <div id="app">
@@ -136,6 +136,28 @@
           </div>
           <div class="field-block">Высота фундамента
             <div class="dim-row"><input type="number" id="insFndHM" min="0" max="5" step="1"><span>м</span><input type="number" id="insFndHCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+        </div>
+        <div class="wall-dims" id="insTerrBlock" hidden>
+          <div class="field-block">Ширина террасы
+            <div class="dim-row"><input type="number" id="insTerrWM" min="0" max="20" step="1"><span>м</span><input type="number" id="insTerrWCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block">Глубина террасы
+            <div class="dim-row"><input type="number" id="insTerrDM" min="0" max="20" step="1"><span>м</span><input type="number" id="insTerrDCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
+          <div class="field-block">Лестница
+            <div class="opt-row">
+              <button type="button" class="opt-btn" id="insTerrStF">Спереди</button>
+              <button type="button" class="opt-btn" id="insTerrStS">Сбоку</button>
+              <button type="button" class="opt-btn" id="insTerrStB">С двух сторон</button>
+            </div>
+          </div>
+          <div class="field-block">Материал
+            <div class="opt-row">
+              <button type="button" class="opt-btn" id="insTerrMatW">Доска</button>
+              <button type="button" class="opt-btn" id="insTerrMatT">Плитка</button>
+              <button type="button" class="opt-btn" id="insTerrMatC">Бетон</button>
+            </div>
           </div>
         </div>
         <div class="wall-dims" id="insWallFinishBlock" hidden>
@@ -497,6 +519,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261228-terr1"></script>
+<script type="module" src="app.js?v=20261228-terr2"></script>
 </body>
 </html>

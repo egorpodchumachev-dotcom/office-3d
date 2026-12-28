@@ -990,7 +990,7 @@ function levelBaseY(lv) {
 function itemShown(x) { return displayAllLevels || levelOf(x) === activeLevel; }
 function activeWalls() { return state.walls.filter(w => levelOf(w) === activeLevel); }
 let tool = 'select';
-let selectedId = null, selectedWallId = null, selectedFloorKey = null, selectedOpeningId = null, selectedFoundationId = null;
+let selectedId = null, selectedWallId = null, selectedFloorKey = null, selectedOpeningId = null, selectedFoundationId = null, selectedTerraceId = null;
 let currentWall = CATALOG.find(x => x.id === 'wall_light');
 let currentFloor = CATALOG.find(x => x.id === 'floor_oak');
 let currentObject = null; // { catalogId, kind, color }
@@ -7328,6 +7328,9 @@ function updateSelectionVisual() {
   } else if (selectedFoundationId) {
     target = foundationsGroup.children.find(c => c.userData.fndId === selectedFoundationId) || null;
     if (!target) { selectedFoundationId = null; }
+  } else if (selectedTerraceId) {
+    target = terracesGroup.children.find(c => c.userData.terraceId === selectedTerraceId) || null;
+    if (!target) { selectedTerraceId = null; }
   }
   if (!target) { const w = $('rotWheel'); if (w) w.hidden = true; return; }
   target.updateWorldMatrix(true, true);
@@ -8712,28 +8715,52 @@ $('insOpenToggle').addEventListener('click', () => { if (selectedOpeningId) togg
 
 /* ---------- selection / inspector ---------- */
 function clearSelection() {
-  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null; selectedTerraceId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectObject(id) {
-  selectedId = id || null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null;
+  selectedId = id || null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null; selectedTerraceId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectWall(id) {
-  selectedId = null; selectedWallId = id || null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null;
+  selectedId = null; selectedWallId = id || null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null; selectedTerraceId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectFloor(key) {
-  selectedId = null; selectedWallId = null; selectedFloorKey = key || null; selectedOpeningId = null; selectedFoundationId = null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = key || null; selectedOpeningId = null; selectedFoundationId = null; selectedTerraceId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectOpening(id) {
-  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = id || null; selectedFoundationId = null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = id || null; selectedFoundationId = null; selectedTerraceId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectFoundation(id) {
-  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = id || null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = id || null; selectedTerraceId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
+}
+function selectTerrace(id) {
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null; selectedTerraceId = id || null;
+  updateSelectionVisual(); updateInspector(); syncInspectorButtons();
+}
+function applyTerraceDims() {
+  if (inspectorSync) return;
+  const t = (state.terraces || []).find(x => x.id === selectedTerraceId); if (!t) return;
+  const rd = (mId, cId) => (Number(String($(mId).value).replace(',', '.')) || 0) + (Number(String($(cId).value).replace(',', '.')) || 0) / 100;
+  const nW = clamp(rd('insTerrWM', 'insTerrWCm'), 0.8, 20), nD = clamp(rd('insTerrDM', 'insTerrDCm'), 0.8, 12);
+  if (Math.abs(nW - t.w) < 0.005 && Math.abs(nD - t.d) < 0.005) { updateInspector(); return; }
+  t.w = nW; t.d = nD;
+  rebuildTerraces(); updateSelectionVisual(); updateInspector(); record();
+  showToast('Терраса: ' + nW.toFixed(2).replace('.', ',') + ' × ' + nD.toFixed(2).replace('.', ',') + ' м', 'ok');
+}
+function setTerraceStairs(v) {
+  const t = (state.terraces || []).find(x => x.id === selectedTerraceId); if (!t) return;
+  t.stairs = v; rebuildTerraces(); updateSelectionVisual(); updateInspector(); record();
+  showToast('Лестница террасы: ' + ({ front: 'спереди', side: 'сбоку', both: 'с двух сторон', none: 'без лестницы' }[v] || v));
+}
+function setTerraceMat(m) {
+  const t = (state.terraces || []).find(x => x.id === selectedTerraceId); if (!t) return;
+  t.mat = m; rebuildTerraces(); updateSelectionVisual(); updateInspector(); record();
+  showToast('Материал террасы: ' + ({ wood: 'доска', tile: 'плитка', concrete: 'бетон' }[m] || m));
 }
 function foundationBBox(f) {
   let x1 = Infinity, x2 = -Infinity, z1 = Infinity, z2 = -Infinity;
@@ -8798,10 +8825,11 @@ function updateInspector() {
   const floorItem = floor ? FLOOR_BY_ID[floor.mat] : null;
   const opening = selectedOpeningId ? state.openings.find(o => o.id === selectedOpeningId) : null;
   const fnd = selectedFoundationId ? (state.foundations || []).find(f => f.id === selectedFoundationId) : null;
+  const terr = selectedTerraceId ? (state.terraces || []).find(t => t.id === selectedTerraceId) : null;
   inspectorSync = true;
   const show = (id, v) => { const el = $(id); if (el) el.hidden = !v; };
-  show('insRoomBlock', false); show('insWallFinishBlock', false); show('insFndBlock', false);
-  if (!obj && !wall && !floor && !opening && !fnd) {
+  show('insRoomBlock', false); show('insWallFinishBlock', false); show('insFndBlock', false); show('insTerrBlock', false);
+  if (!obj && !wall && !floor && !opening && !fnd && !terr) {
     $('inspectorEmpty').hidden = false; $('inspectorBody').hidden = true;
     $('inspectorTitle').textContent = 'Объект';
     $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
@@ -8846,6 +8874,22 @@ function updateInspector() {
     $('insDelete').textContent = 'Удалить объект';
     $('insNote').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Балка крепится под потолком: длина — пролёт, ширина и высота — сечение. Перетаскивайте мышью, колесо или R — поворот.' : 'Колонна стоит от пола до потолка. Длина, ширина и высота настраиваются отдельно; колесо или R — поворот.') : (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? (itemMeta.cat === 'warehouse' ? 'Склад: длина, ширина и высота меняются отдельно. Коробки можно ставить друг на друга стрелками ↑/↓.' : 'Мебель: длина, ширина и высота меняются отдельно; предмет прижимается к стенам и не ломается.') : (hasSize ? 'Длина и ширина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот. ↑ / ↓ — поднять или опустить предмет.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°. ↑ / ↓ — поднять или опустить предмет по высоте.')));
     if (isRoof) $('insNote').textContent = 'Крыша стоит сверху стен выбранного этажа. Длина, ширина и высота конька меняются в инспекторе; наклон в градусах пересчитывает высоту конька.';
+  } else if (terr) {
+    $('inspectorTitle').textContent = 'Терраса';
+    const tTop = terraceTopY(terr.level);
+    $('insKind').textContent = 'Терраса · ' + terr.w.toFixed(2).replace('.', ',') + ' × ' + terr.d.toFixed(2).replace('.', ',') + ' м · высота пола ' + tTop.toFixed(2).replace('.', ',') + ' м';
+    const fillT = (mid, cid, val) => { $(mid).value = Math.floor(val + 1e-6); $(cid).value = Math.min(99, Math.max(0, Math.round((val - Math.floor(val + 1e-6)) * 100))); };
+    fillT('insTerrWM', 'insTerrWCm', terr.w); fillT('insTerrDM', 'insTerrDCm', terr.d);
+    const st = terr.stairs || 'front';
+    $('insTerrStF').classList.toggle('active', st === 'front');
+    $('insTerrStS').classList.toggle('active', st === 'side');
+    $('insTerrStB').classList.toggle('active', st === 'both');
+    $('insTerrMatW').classList.toggle('active', (terr.mat || 'wood') === 'wood');
+    $('insTerrMatT').classList.toggle('active', terr.mat === 'tile');
+    $('insTerrMatC').classList.toggle('active', terr.mat === 'concrete');
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false); show('insTerrBlock', true);
+    $('insDelete').textContent = 'Удалить террасу';
+    $('insNote').textContent = 'Терраса: тяните её мышью, чтобы переместить. Ширина и глубина меняются здесь; высота пола сама равна верху фундамента (или 0,4 м без него).';
   } else if (fnd) {
     $('inspectorTitle').textContent = 'Фундамент';
     const fbb = foundationBBox(fnd);
@@ -9095,6 +9139,16 @@ if ($('insFndWM')) $('insFndWM').addEventListener('change', () => { if (!inspect
 if ($('insFndWCm')) $('insFndWCm').addEventListener('change', applyFoundationDims);
 if ($('insFndDM')) $('insFndDM').addEventListener('change', () => { if (!inspectorSync) $('insFndDCm').value = 0; applyFoundationDims(); });
 if ($('insFndDCm')) $('insFndDCm').addEventListener('change', applyFoundationDims);
+if ($('insTerrWM')) $('insTerrWM').addEventListener('change', () => { if (!inspectorSync) $('insTerrWCm').value = 0; applyTerraceDims(); });
+if ($('insTerrWCm')) $('insTerrWCm').addEventListener('change', applyTerraceDims);
+if ($('insTerrDM')) $('insTerrDM').addEventListener('change', () => { if (!inspectorSync) $('insTerrDCm').value = 0; applyTerraceDims(); });
+if ($('insTerrDCm')) $('insTerrDCm').addEventListener('change', applyTerraceDims);
+if ($('insTerrStF')) $('insTerrStF').addEventListener('click', () => setTerraceStairs('front'));
+if ($('insTerrStS')) $('insTerrStS').addEventListener('click', () => setTerraceStairs('side'));
+if ($('insTerrStB')) $('insTerrStB').addEventListener('click', () => setTerraceStairs('both'));
+if ($('insTerrMatW')) $('insTerrMatW').addEventListener('click', () => setTerraceMat('wood'));
+if ($('insTerrMatT')) $('insTerrMatT').addEventListener('click', () => setTerraceMat('tile'));
+if ($('insTerrMatC')) $('insTerrMatC').addEventListener('click', () => setTerraceMat('concrete'));
 $('insColor').addEventListener('input', () => {
   if (inspectorSync) return;
   const color = $('insColor').value;
@@ -9246,6 +9300,10 @@ function deleteSelected() {
     state.foundations = (state.foundations || []).filter(f => f.id !== selectedFoundationId);
     selectedFoundationId = null;
     rebuildAll(); updateSelectionVisual(); updateInspector();
+  } else if (selectedTerraceId) {
+    state.terraces = (state.terraces || []).filter(t => t.id !== selectedTerraceId);
+    selectedTerraceId = null;
+    rebuildTerraces(); updateSelectionVisual(); updateInspector();
   } else return;
   record(); updateStats(); syncInspectorButtons(); showToast('Удалено');
 }
@@ -9255,7 +9313,8 @@ function syncInspectorButtons() {
   const hasFloor = !!(selectedFloorKey && state.floors.some(f => f.id === selectedFloorKey));
   const hasOpening = !!(selectedOpeningId && state.openings.some(o => o.id === selectedOpeningId));
   const hasFnd = !!(selectedFoundationId && (state.foundations || []).some(f => f.id === selectedFoundationId));
-  $('insDelete').disabled = !(hasObj || hasWall || hasFloor || hasOpening || hasFnd);
+  const hasTerr = !!(selectedTerraceId && (state.terraces || []).some(t => t.id === selectedTerraceId));
+  $('insDelete').disabled = !(hasObj || hasWall || hasFloor || hasOpening || hasFnd || hasTerr);
   $('btnRotate').disabled = !hasObj && !(tool === 'place' && currentObject);
   $('btnColor').disabled = !hasObj && !hasWall && !hasOpening && !(tool === 'place' && currentObject);
 }
@@ -9305,6 +9364,7 @@ function restoreSnapshot(snapStr) {
   if (selectedFloorKey && !state.floors.some(f => f.id === selectedFloorKey)) selectedFloorKey = null;
   if (selectedOpeningId && !state.openings.some(o => o.id === selectedOpeningId)) selectedOpeningId = null;
   if (selectedFoundationId && !(state.foundations || []).some(f => f.id === selectedFoundationId)) selectedFoundationId = null;
+  if (selectedTerraceId && !(state.terraces || []).some(t => t.id === selectedTerraceId)) selectedTerraceId = null;
   rebuildAll(); updateInspector(); syncInspectorButtons(); syncToolButtons(); updateLevelButtons();
   if (ghostGroup) { buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.x, ghostCell.z); }
   restoring = false;
@@ -10522,6 +10582,12 @@ function deleteAtClient(e, allowStructure = true) {
     if (selectedFloorKey === hit.id) { selectedFloorKey = null; updateInspector(); }
     rebuildFloors(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
   }
+  if (hit.type === 'terrace') {
+    const idx = (state.terraces || []).findIndex(t => t.id === hit.id); if (idx < 0) return false;
+    state.terraces.splice(idx, 1);
+    if (selectedTerraceId === hit.id) { selectedTerraceId = null; updateInspector(); }
+    rebuildTerraces(); hammerDeleted++; hammerChanged = true; updateSelectionVisual(); updateStats(); return true;
+  }
   return false;
 }
 
@@ -10759,6 +10825,15 @@ function onPointerDown(e) {
         e.preventDefault();
         return;
       }
+      else if (h && h.type === 'terrace') {
+        const t = (state.terraces || []).find(x => x.id === h.id);
+        if (t) {
+          selectTerrace(t.id);
+          const g = groundHit(e);
+          dragging = { id: t.id, terr: true, startX: t.x, startZ: t.z, grabX: g ? g.x : t.x, grabZ: g ? g.z : t.z, moved: false };
+          controls.enabled = false;
+        }
+      }
     }
   }
   if (tool === 'place') { updateGhostFromEvent(e); }
@@ -10856,6 +10931,15 @@ function onPointerMove(e) {
     return;
   }
   if (dragging) {
+    if (dragging.terr) {
+      if (!pointerDown || !pointerDown.moved) return;
+      dragging.moved = true;
+      const g = groundHit(e); if (!g) return;
+      const t = (state.terraces || []).find(x => x.id === dragging.id); if (!t) return;
+      t.x = clamp(dragging.startX + (g.x - dragging.grabX), -HALF, HALF);
+      t.z = clamp(dragging.startZ + (g.z - dragging.grabZ), -HALF, HALF);
+      rebuildTerraces(); updateSelectionVisual(); return;
+    }
     if (!pointerDown || !pointerDown.moved) return;
     dragging.moved = true;
     const g = groundHit(e); if (!g) return;
@@ -10964,6 +11048,7 @@ function onPointerUp(e) {
     shadowDirty = true;
     updateOutsideHint(0, 0, true);
     if (d.moved) {
+      if (d.terr) { record(); updateInspector(); showToast('Терраса перемещена'); pointerDown = null; return; }
       record();
       const obj = objectById(d.id);
       rebuildRoomLighting();
@@ -11095,6 +11180,7 @@ function handleTap(e) {
     else if (hit.type === 'floor') selectFloor(hit.id);
     else if (hit.type === 'opening') selectOpening(hit.id);
     else if (hit.type === 'foundation') selectFoundation(hit.id);
+    else if (hit.type === 'terrace') selectTerrace(hit.id);
   }
 }
 
