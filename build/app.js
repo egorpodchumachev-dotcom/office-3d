@@ -990,6 +990,14 @@ function levelBaseY(lv) {
 function itemShown(x) { return displayAllLevels || levelOf(x) === activeLevel; }
 function activeWalls() { return state.walls.filter(w => levelOf(w) === activeLevel); }
 let tool = 'select';
+/* Грузовой режим (для сайта логистики): window.PLANER_MODE = 'cargo' до загрузки app.js — в каталоге остаются только
+   грузовики, склад, транспорт, мебель, хранение, техника, кухня/санузел, декор; стены/полы/дома/фундамент/терраса/крыши скрыты. */
+const CARGO_MODE = typeof window !== 'undefined' && (window.PLANER_MODE === 'cargo' || /[?&]cargo=1/.test(location.search));
+const CARGO_CATS = ['trucks', 'warehouse', 'transport', 'tables', 'chairs', 'soft', 'storage', 'equipment', 'home', 'decor'];
+const CARGO_ALLOWED_TOOLS = ['select', 'place', 'eyedropper', 'hammer', 'tape', 'catalog'];
+if (CARGO_MODE && typeof document !== 'undefined') {
+  for (const sel of ['.tool[data-tool="wall"]', '.tool[data-tool="floor"]']) document.querySelectorAll(sel).forEach(el => { el.style.display = 'none'; });
+}
 let selectedId = null, selectedWallId = null, selectedFloorKey = null, selectedOpeningId = null, selectedFoundationId = null, selectedTerraceId = null;
 let currentWall = CATALOG.find(x => x.id === 'wall_light');
 let currentFloor = CATALOG.find(x => x.id === 'floor_oak');
@@ -7619,7 +7627,7 @@ const CATALOG_HINTS = {
 };
 function renderCatalogMenu() {
   const el = $('catalogMenu'); if (!el) return;
-  el.innerHTML = CATALOG_SECTIONS.map(sec => {
+  el.innerHTML = CATALOG_SECTIONS.filter(sec => !CARGO_MODE || CARGO_CATS.includes(sec.cat)).map(sec => {
     const items = CATALOG.filter(x => x.cat === sec.cat);
     return `<button type="button" class="menu-item${sec.cat === currentCat ? ' active' : ''}" data-cat="${sec.cat}">
       <span class="menu-ico">${sec.icon}</span>
@@ -7657,7 +7665,7 @@ function setCatalogVisible(v) {
 function renderCatalog() {
   const gridEl = $('catalogGrid');
   const q = searchQuery.trim();
-  const items = q ? CATALOG.filter(x => catalogMatches(x, q)) : CATALOG.filter(x => x.cat === currentCat);
+  const items = q ? CATALOG.filter(x => catalogMatches(x, q) && (!CARGO_MODE || CARGO_CATS.includes(x.cat))) : CATALOG.filter(x => x.cat === currentCat);
   if (!items.length) { gridEl.innerHTML = '<div class="catalog-empty">Ничего не найдено. Измените запрос.</div>'; return; }
   gridEl.innerHTML = items.map(item => {
     const isOpening = item.cat === 'doors' || item.cat === 'windows' || item.mount === 'wall';
@@ -8541,6 +8549,7 @@ function toggleShiftAllMode() {
 function setTool(next) {
   if (shiftAllMode) exitShiftAll(true);
   if (next === 'catalog') { openCatalog(); return; }
+  if (CARGO_MODE && !CARGO_ALLOWED_TOOLS.includes(next)) return;
   if (!['select', 'wall', 'floor', 'floorHole', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening', 'tape', 'led', 'foundation', 'terrace'].includes(next)) return;
   if (readOnly && next !== 'select') return;
   updateOutsideHint(0, 0, true);
