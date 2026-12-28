@@ -6076,7 +6076,7 @@ function updateGroundGrid() {
     g.renderOrder = 1;
     groundGrid = g; scene.add(g);
   }
-  groundGrid.position.y = levelBaseY(activeLevel) - foundLift(activeLevel) + 0.012;
+  groundGrid.position.y = 0.012; // сетка всегда лежит на земле (не на полу кузова/террасы/фундамента)
   groundGrid.visible = gridVisible && !walkMode;
 }
 function foundationEndPoint(start, v) {
