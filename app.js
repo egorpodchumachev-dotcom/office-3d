@@ -33,6 +33,9 @@ const CATALOG = [
   { id: 'wall_bluegray', cat: 'walls', kind: 'wall', group: 'Стены', name: 'Серо-голубая',     color: '#8f9eab' },
   { id: 'wall_graphite', cat: 'walls', kind: 'wall', group: 'Стены', name: 'Графитовая стена', color: '#4b4d56' },
   { id: 'wall_red',      cat: 'walls', kind: 'wall', group: 'Стены', name: 'Красный акцент',   color: '#E9001C' },
+  { id: 'foundation_low',  cat: 'foundation', kind: 'wall', group: 'Фундамент', name: 'Фундамент · 0,3 м', color: '#9aa0a6', fndH: 0.3 },
+  { id: 'foundation_mid',  cat: 'foundation', kind: 'wall', group: 'Фундамент', name: 'Фундамент · 0,5 м', color: '#9aa0a6', fndH: 0.5 },
+  { id: 'foundation_high', cat: 'foundation', kind: 'wall', group: 'Фундамент', name: 'Фундамент · 0,8 м', color: '#9aa0a6', fndH: 0.8 },
 
   /* ----- обои и плитка на стены ----- */
   { id: 'wall_wp_stripe', cat: 'walls', kind: 'wall', group: 'Обои', name: 'Обои · вертикальная полоса', color: '#d9cfc0', finish: 'wp_stripe' },
@@ -7341,6 +7344,7 @@ function catalogMatches(item, q) {
   return item.name.toLowerCase().includes(q.toLowerCase());
 }
 const CATALOG_SECTIONS = [
+  { cat: 'foundation', label: 'Фундамент', icon: '▦', desc: 'Лента фундамента: рисуйте как стены; замкнули контур — появляется пол комнаты, сверху ставьте стены' },
   { cat: 'rooms',     label: 'Комнаты',      icon: '⌂', desc: '10 готовых комнат: стены, пол, двери, окна и расстановка — редактируются по стене' },
   { cat: 'walls',     label: 'Стены',        icon: '▥', desc: 'Материалы и цвета стен' },
   { cat: 'floors',    label: 'Полы',         icon: '▦', desc: 'Паркет, плитка, ковролин' },
@@ -7369,6 +7373,7 @@ const CATALOG_HINTS = {
   doors: 'Выберите дверь, затем кликните по стене — дверь встанет в это место. Ширину и высоту можно менять в инспекторе.',
   windows: 'Выберите окно, затем кликните по стене. Размер окна настраивается в метрах и сантиметрах.',
   tables: 'Столы руководителя и сотрудника, полукруглый офисный стол, угловые, круглые, овальные и другие. Ширина и длина настраиваются в м/см.',
+  foundation: 'Фундамент: выберите высоту ленты и рисуйте по контуру как стены. Замкните контур — появится пол комнаты; стены ставьте сверху, углы привяжутся к углам фундамента. Высоту стены-фундамента можно менять в инспекторе.',
   chairs: 'Офисные кресла руководителя, сотрудника, эргономичное, оператора, посетителя, а также стулья, кресла и пуфы.',
   soft: 'Диваны, кресла-кровати и кровати: односпальные, двуспальные, king-size, с ящиками, балдахином и круглые.',
   storage: 'Шкафы для комнат (купе, угловые, прихожие, гардеробные, комоды, витрины), стеллажи, картотеки и офисные тумбы.',
@@ -7513,6 +7518,13 @@ function placeRoomTemplate(item) {
 function chooseCatalog(id) {
   const item = CATALOG.find(x => x.id === id); if (!item) return;
   if (item.id === 'led_perimeter' || item.id === 'led_points') { startLedMode(item.id === 'led_perimeter' ? 'perimeter' : 'points', item); renderCatalog(); closeMobilePanels(); return; }
+  if (item.cat === 'foundation') {
+    currentWall = item; setTool('wall');
+    const fh = Number(item.fndH) || 0.5;
+    $('buildWallHM').value = Math.floor(fh + 1e-6); $('buildWallHCm').value = Math.round((fh - Math.floor(fh + 1e-6)) * 100);
+    showToast('Фундамент ' + item.name + ': кликните начало и конец участка по контуру; замкните контур — появится пол');
+    renderCatalog(); closeMobilePanels(); return;
+  }
   if (item.cat === 'rooms') { placeRoomTemplate(item); renderCatalog(); closeMobilePanels(); return; }
   if (item.cat === 'walls' && selectedWallId) {
     const w = state.walls.find(x => x.id === selectedWallId);
@@ -7525,7 +7537,10 @@ function chooseCatalog(id) {
   if (item.cat === 'trucks') { applyTruckTemplate(item); renderCatalog(); closeMobilePanels(); return; }
   if (selectedId || selectedWallId || selectedFloorKey || selectedOpeningId) clearSelection();
   if (item.cat === 'walls') {
-    currentWall = item; setTool('wall'); showToast('Стена: ' + item.name + '. Кликните начало и конец стены.');
+    const wasFnd = currentWall && currentWall.cat === 'foundation';
+    currentWall = item; setTool('wall');
+    if (wasFnd) { $('buildWallHM').value = 2; $('buildWallHCm').value = 50; }
+    showToast('Стена: ' + item.name + '. Кликните начало и конец стены.');
   } else if (item.cat === 'holes') {
     currentHole = item; currentObject = null; setTool('floorHole');
     showToast('Проём в полу: протяните мышь по диагонали на плане');
@@ -7617,7 +7632,28 @@ function readBuildWallExact() {
   const ang = Number(String($('buildWallAngle').value).replace(',', '.')) || 0;
   const hm = Number(String($('buildWallHM').value).replace(',', '.')) || 0;
   const hc = Number(String($('buildWallHCm').value).replace(',', '.')) || 0;
-  return { len: Math.max(0.05, m + cm / 100), angleDeg: ((ang % 360) + 360) % 360, h: clamp(hm + hc / 100, 1.2, 8) };
+  return { len: Math.max(0.05, m + cm / 100), angleDeg: ((ang % 360) + 360) % 360, h: clamp(hm + hc / 100, 0.15, 8) };
+}
+function checkClosedContourRoom() {
+  const ws = state.walls.filter(w => levelOf(w) === activeLevel && !w.hide && !w.roomId);
+  if (ws.length < 3) return false;
+  const keyOf = (x, z) => Math.round(x * 50) + '|' + Math.round(z * 50);
+  const deg = new Map();
+  for (const w of ws) {
+    const a = keyOf(w.x1, w.z1), b = keyOf(w.x2, w.z2);
+    if (a === b) return false;
+    deg.set(a, (deg.get(a) || 0) + 1); deg.set(b, (deg.get(b) || 0) + 1);
+  }
+  for (const [, d] of deg) if (d !== 2) return false;
+  let x1 = Infinity, x2 = -Infinity, z1 = Infinity, z2 = -Infinity;
+  ws.forEach(w => { x1 = Math.min(x1, w.x1, w.x2); x2 = Math.max(x2, w.x1, w.x2); z1 = Math.min(z1, w.z1, w.z2); z2 = Math.max(z2, w.z1, w.z2); });
+  if (x2 - x1 < 0.3 || z2 - z1 < 0.3) return false;
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  const done = state.floors.some(f => levelOf(f) === activeLevel && cx >= Math.min(f.x1, f.x2) && cx <= Math.max(f.x1, f.x2) && cz >= Math.min(f.z1, f.z2) && cz <= Math.max(f.z1, f.z2));
+  if (done) return false;
+  state.floors.push({ id: state.nextId++, level: activeLevel, x1, z1, x2, z2, mat: 'floor_oak' });
+  showToast('Контур замкнут — комната готова: пол добавлен', 'ok');
+  return true;
 }
 function finishWall(end) {
   if (!wallStart) return false;
@@ -7626,13 +7662,16 @@ function finishWall(end) {
   if (nearEnd && Math.hypot(nearEnd.x - start.x, nearEnd.z - start.z) > 0.05) end = nearEnd;
   const len = Math.hypot(end.x - start.x, end.z - start.z);
   if (len < 0.05) { showToast('Слишком короткая стена', 'warn'); return false; }
-  const bh = clamp(wallExact ? wallExact.h : readBuildWallExact().h, 1.2, 8);
+  const bh = clamp(wallExact ? wallExact.h : readBuildWallExact().h, 0.15, 8);
   const ok = addWallSegment(start, end, bh);
   wallStart = null; wallExact = null; wallLastPoint = null;
   clearWallHelpers(); hideWallPanel();
   if (ok) {
-    rebuildWalls(); record(); updateStats(); updateInspector(); syncToolButtons();
-    showToast('Стена добавлена: ' + len.toFixed(2).replace('.', ',') + ' м · высота ' + bh.toFixed(2).replace('.', ',') + ' м', 'ok');
+    rebuildWalls();
+    const roomMade = checkClosedContourRoom();
+    if (roomMade) { rebuildFloors(); rebuildDimensions(); }
+    record(); updateStats(); updateInspector(); syncToolButtons();
+    showToast(roomMade ? ('Контур замкнут — комната готова: пол добавлен · ' + len.toFixed(2).replace('.', ',') + ' м') : ('Стена добавлена: ' + len.toFixed(2).replace('.', ',') + ' м · высота ' + bh.toFixed(2).replace('.', ',') + ' м'), 'ok');
   } else syncToolButtons();
   return ok;
 }
@@ -7834,12 +7873,12 @@ function addWallSegment(start, end, height = WALL_H) {
   const len = Math.hypot(end.x - start.x, end.z - start.z);
   if (len < 0.05) return false;
   if (wallExists(start.x, start.z, end.x, end.z)) { showToast('Такая стена уже есть', 'warn'); return false; }
-  state.walls.push({ id: state.nextId++, level: activeLevel, x1: start.x, z1: start.z, x2: end.x, z2: end.z, color: currentWall.color, finish: currentWall.finish || null, h: clamp(Number(height) || WALL_H, 1.2, 8) });
+  state.walls.push({ id: state.nextId++, level: activeLevel, x1: start.x, z1: start.z, x2: end.x, z2: end.z, color: currentWall.color, finish: currentWall.finish || null, h: clamp(Number(height) || WALL_H, 0.15, 8) });
   return true;
 }
 function wallHeightOf(w) {
   const h = Number(w && w.h);
-  return Number.isFinite(h) && h > 0 ? clamp(h, 1.2, 8) : WALL_H;
+  return Number.isFinite(h) && h > 0 ? clamp(h, 0.15, 8) : WALL_H;
 }
 function roomInfoForWall(wall) {
   if (!wall || !wall.roomId) return null;
@@ -8579,7 +8618,7 @@ function applyInspectorWallDims() {
     if (Math.hypot(w2.x1 - oldX2, w2.z1 - oldZ2) < 0.03) { w2.x1 = nx; w2.z1 = nz; }
     if (Math.hypot(w2.x2 - oldX2, w2.z2 - oldZ2) < 0.03) { w2.x2 = nx; w2.z2 = nz; }
   }
-  const nh = clamp(hm + hc / 100, 1.2, 8);
+  const nh = clamp(hm + hc / 100, 0.15, 8);
   const oldH = wallHeightOf(wall);
   wall.h = nh;
   if (Math.abs(nh - oldH) > 0.001) {
