@@ -5980,9 +5980,10 @@ function rebuildFoundations() {
 /* ---------- терраса (веранда): пристройка к стене, пол на уровне фундамента, лестницы ---------- */
 let currentTerrace = null, terraceGhost = null;
 function tcDeckColor(mat) { return mat === 'tile' ? '#b9b2a6' : (mat === 'concrete' ? '#a7abad' : '#b0895f'); }
+function terraceTopY(level) { const f = foundLift(level); return f > 0.05 ? Math.max(0.16, levelBaseY(level)) : 0.4; }
 function buildTerraceMesh(t) {
   const g = new THREE.Group();
-  const topY = Math.max(0.16, levelBaseY(t.level));
+  const topY = terraceTopY(t.level);
   const th = 0.14;
   const deckMat = new THREE.MeshStandardMaterial({ color: tcDeckColor(t.mat), roughness: 0.85 });
   const deck = new THREE.Mesh(new THREE.BoxGeometry(t.w, th, t.d), deckMat);
@@ -6056,7 +6057,7 @@ function updateTerraceGhost(e) {
   const pl = terracePlacementAt(g);
   clearTerraceGhost();
   const box = new THREE.Mesh(new THREE.BoxGeometry(pl.w, 0.14, pl.d), new THREE.MeshBasicMaterial({ color: currentTerrace ? tcDeckColor(currentTerrace.tmat) : '#b0895f', transparent: true, opacity: 0.55, depthWrite: false }));
-  box.position.set(pl.x, Math.max(0.16, levelBaseY(activeLevel)) - 0.07, pl.z);
+  box.position.set(pl.x, terraceTopY(activeLevel) - 0.07, pl.z);
   box.rotation.y = deg(pl.rot);
   terraceGhost = box; scene.add(box);
 }
