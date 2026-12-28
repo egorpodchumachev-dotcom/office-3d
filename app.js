@@ -5972,36 +5972,75 @@ function rebuildFoundations() {
     foundationsGroup.add(mesh);
   }
 }
-function foundationPoint(v) {
-  const nv = nearestWallVertex(v.x, v.z, 0.4);
-  const nx = nv ? nv.x : snapFree(v.x), nz = nv ? nv.z : snapFree(v.z);
-  return [clamp(nx, -HALF, HALF), clamp(nz, -HALF, HALF)];
+let groundGrid = null, gridVisible = true;
+function updateGroundGrid() {
+  if (!groundGrid) {
+    const g = new THREE.GridHelper(50, 50, 0x8f9dad, 0x8f9dad);
+    g.material.transparent = true; g.material.opacity = 0.18; g.material.depthWrite = false;
+    g.renderOrder = 1;
+    groundGrid = g; scene.add(g);
+  }
+  groundGrid.position.y = levelBaseY(activeLevel) + 0.045;
+  groundGrid.visible = gridVisible && !walkMode;
 }
+function foundationEndPoint(start, v) {
+  // как у стен: привязка к углу контура (замкнуть/вернуться) или к углам/линиям стен, иначе сетка
+  if (fndPts && fndPts.length) {
+    let best = null, bd = 0.48;
+    for (const p of fndPts) { const d = Math.hypot(p[0] - v.x, p[1] - v.z); if (d < bd) { bd = d; best = p; } }
+    if (best) return { x: best[0], z: best[1] };
+  }
+  return constrainWallEnd(start, v);
+}
+function wallPanelTitle(isFnd) { const t = document.querySelector('#wallPanel .wp-title'); if (t) t.textContent = isFnd ? 'Фундамент · точный размер' : 'Стена · точный размер'; }
 function handleFoundationTap(e) {
   const v = vertexHit(e);
   if (!v || !v.inside) return;
-  const p = foundationPoint(v);
-  if (!fndPts) {
-    fndPts = [p];
-    drawFndPreview(fndPts, { x: p[0], z: p[1] });
-    showToast('Фундамент: кликните следующую точку контура (замкните на первой — плита готова)');
+  if (!wallStart) {
+    // клик по первой точке — замкнуть контур
+    if (fndPts && fndPts.length >= 3 && Math.hypot(v.x - fndPts[0][0], v.z - fndPts[0][1]) < 0.48) { finishFoundation(); return; }
+    // клик рядом с концом контура — продолжить от него
+    if (fndPts && fndPts.length >= 1) {
+      const last = fndPts[fndPts.length - 1];
+      if (Math.hypot(v.x - last[0], v.z - last[1]) < 0.48) {
+        wallStart = { x: last[0], z: last[1] }; wallExact = null;
+        $('wallPanel').hidden = false; wallPanelTitle(true); setWallPanelValues(0, 0);
+        syncToolButtons(); return;
+      }
+      fndPts = null; // начат новый контур — старый черновик сбрасываем
+    }
+    const sp = snapWallStart(v);
+    wallStart = { x: sp.x, z: sp.z }; wallExact = null; fndPts = [[sp.x, sp.z]];
+    $('wallPanel').hidden = false; wallPanelTitle(true); setWallPanelValues(0, 0);
+    drawFndPreview(fndPts, null);
+    showToast(sp.snapped ? 'Фундамент: старт привязан к углу. Кликните конец участка' : 'Фундамент: кликните конец участка или задайте длину в панели');
     syncToolButtons(); return;
   }
+  const end = wallExact ? wallEndFromExact(wallStart) : foundationEndPoint(wallStart, v);
+  foundationStep(end);
+}
+function foundationStep(end) {
+  if (!wallStart) return;
+  if (!fndPts || !fndPts.length) fndPts = [[wallStart.x, wallStart.z]];
   const first = fndPts[0];
-  if (fndPts.length >= 3 && Math.hypot(p[0] - first[0], p[1] - first[1]) < 0.45) { finishFoundation(); return; }
+  if (fndPts.length >= 3 && Math.hypot(end.x - first[0], end.z - first[1]) < 0.45) { finishFoundation(); return; }
   const last = fndPts[fndPts.length - 1];
-  if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.05) return;
-  fndPts.push(p);
+  if (Math.hypot(end.x - last[0], end.z - last[1]) < 0.05) return;
+  fndPts.push([end.x, end.z]);
+  wallStart = null; wallExact = null; // участок завершён — как у стены
+  hideWallPanel(); clearWallHelpers();
   drawFndPreview(fndPts, null);
+  if (fndPts.length >= 3) showToast('Кликните в первую точку, чтобы замкнуть контур и получить плиту');
+  syncToolButtons();
 }
 function finishFoundation() {
-  if (!fndPts || fndPts.length < 3) { fndPts = null; clearFndPreview(); syncToolButtons(); return; }
+  if (!fndPts || fndPts.length < 3) { fndPts = null; wallStart = null; wallExact = null; clearFndPreview(); hideWallPanel(); syncToolButtons(); return; }
   const pts = fndPts.map(p => [p[0], p[1]]);
   state.foundations = Array.isArray(state.foundations) ? state.foundations : [];
   state.foundations.push({ id: state.nextId++, level: activeLevel, pts, h: 0.5, color: (currentFoundation && currentFoundation.color) || '#9aa0a6' });
-  fndPts = null; clearFndPreview();
+  fndPts = null; wallStart = null; wallExact = null; clearFndPreview(); hideWallPanel();
   rebuildAll(); record(); syncToolButtons();
-  showToast('Фундамент 0,50 м готов: стены, пол и предметы подняты на фундамент. Кликните по нему, чтобы изменить высоту', 'ok');
+  showToast('Фундамент 0,50 м готов: стены и пол подняты на фундамент. Кликните по плите — измените высоту, длину и ширину', 'ok');
 }
 function rebuildOpenings() {
   shadowDirty = true;
@@ -7168,6 +7207,7 @@ function rebuildRoomLighting() {
 }
 function rebuildAll() {
   rebuildWalls(); rebuildFloors(); rebuildFoundations(); rebuildOpenings(); rebuildObjects(); rebuildTruck(); rebuildUnderlay(); rebuildDimensions(); rebuildRoomLighting();
+  updateGroundGrid();
   updateInspector(); updateStats(); updateUndoUI();
 }
 
@@ -7459,7 +7499,7 @@ const CATALOG_HINTS = {
   doors: 'Выберите дверь, затем кликните по стене — дверь встанет в это место. Ширину и высоту можно менять в инспекторе.',
   windows: 'Выберите окно, затем кликните по стене. Размер окна настраивается в метрах и сантиметрах.',
   tables: 'Столы руководителя и сотрудника, полукруглый офисный стол, угловые, круглые, овальные и другие. Ширина и длина настраиваются в м/см.',
-  foundation: 'Фундамент: обведите точки по периметру здания и замкните на первой точке — появится плита. Стены, полы, проёмы и предметы на этом этаже поднимаются на высоту фундамента; кликните по плите — в инспекторе измените высоту, и вся конструкция пересчитается.',
+  foundation: 'Фундамент строится как стены: клик — начало участка, клик — конец (или точная длина и угол в панели). Обойдите периметр и кликните в первую точку — контур замкнётся в единую плиту. Высота, длина и ширина — в инспекторе; стены при постройке сами притягиваются к границе фундамента. Сетка на плане: клавиша G — скрыть/показать.',
   chairs: 'Офисные кресла руководителя, сотрудника, эргономичное, оператора, посетителя, а также стулья, кресла и пуфы.',
   soft: 'Диваны, кресла-кровати и кровати: односпальные, двуспальные, king-size, с ящиками, балдахином и круглые.',
   storage: 'Шкафы для комнат (купе, угловые, прихожие, гардеробные, комоды, витрины), стеллажи, картотеки и офисные тумбы.',
@@ -7606,7 +7646,7 @@ function chooseCatalog(id) {
   if (item.id === 'led_perimeter' || item.id === 'led_points') { startLedMode(item.id === 'led_perimeter' ? 'perimeter' : 'points', item); renderCatalog(); closeMobilePanels(); return; }
   if (item.cat === 'foundation') {
     currentFoundation = item; setTool('foundation');
-    showToast('Фундамент: кликните точки контура по очереди; замкните на первой — плита появится, стены встанут на неё');
+    showToast('Фундамент: кликните начало и конец участка (как стена); обойдите периметр и замкните на первой точке — получится плита');
     renderCatalog(); closeMobilePanels(); return;
   }
   if (item.cat === 'rooms') { placeRoomTemplate(item); renderCatalog(); closeMobilePanels(); return; }
@@ -7700,9 +7740,18 @@ function drawWallGhost(end) {
   wallGhost = mesh; scene.add(mesh);
 }
 function updateWallPreview(vertex) {
-  if (tool !== 'wall') { clearWallHelpers(); hideWallPanel(); return; }
-  if (!wallStart) { drawWallGhost(null); return; }
+  if (tool !== 'wall' && tool !== 'foundation') { clearWallHelpers(); hideWallPanel(); return; }
+  if (!wallStart) { if (tool === 'wall') drawWallGhost(null); return; }
   const end = wallExact ? wallEndFromExact(wallStart) : constrainWallEnd(wallStart, vertex || wallStart);
+  if (tool === 'foundation') {
+    drawFndPreview((fndPts && fndPts.length) ? fndPts : [[wallStart.x, wallStart.z]], { x: end.x, z: end.z });
+    if (!wallExact) {
+      const len = Math.hypot(end.x - wallStart.x, end.z - wallStart.z);
+      let angle = Math.atan2(end.z - wallStart.z, end.x - wallStart.x) * 180 / Math.PI;
+      setWallPanelValues(len, angle);
+    }
+    return;
+  }
   drawWallGhost(end);
   if (!wallExact) {
     const len = Math.hypot(end.x - wallStart.x, end.z - wallStart.z);
@@ -7907,16 +7956,39 @@ function nearestWallVertex(x, z, maxDist = 0.48) {
   }
   return best;
 }
+function nearestFoundationSnap(x, z, maxDist = 0.45) {
+  let best = null, bd = maxDist;
+  for (const f of (state.foundations || [])) {
+    if (levelOf(f) !== activeLevel) continue;
+    const pts = f.pts || [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      const l2 = dx * dx + dz * dz; if (l2 < 1e-6) continue;
+      let t = ((x - a[0]) * dx + (z - a[1]) * dz) / l2;
+      t = Math.max(0, Math.min(1, t));
+      const px = a[0] + dx * t, pz = a[1] + dz * t;
+      const d = Math.hypot(x - px, z - pz);
+      if (d < bd) { bd = d; best = { x: px, z: pz }; }
+    }
+  }
+  return best;
+}
 function attachedWallsAt(x, z) {
   return activeWalls().filter(w => Math.hypot(w.x1 - x, w.z1 - z) < 0.06 || Math.hypot(w.x2 - x, w.z2 - z) < 0.06);
 }
 function snapWallStart(raw) {
   const v = nearestWallVertex(raw.x, raw.z, 0.48);
-  return v ? { x: v.x, z: v.z, snapped: true } : { x: clamp(snapFree(raw.x), -HALF, HALF), z: clamp(snapFree(raw.z), -HALF, HALF), snapped: false };
+  if (v) return { x: v.x, z: v.z, snapped: true };
+  const fs = nearestFoundationSnap(raw.x, raw.z, 0.45);
+  if (fs) return { x: fs.x, z: fs.z, snapped: true };
+  return { x: clamp(snapFree(raw.x), -HALF, HALF), z: clamp(snapFree(raw.z), -HALF, HALF), snapped: false };
 }
 function smartWallEnd(start, rawEnd) {
   const ev = nearestWallVertex(rawEnd.x, rawEnd.z, 0.48);
   if (ev) return { x: ev.x, z: ev.z, snapped: true, reason: 'corner' };
+  const fnd = nearestFoundationSnap(rawEnd.x, rawEnd.z, 0.45);
+  if (fnd) return { x: fnd.x, z: fnd.z, snapped: true, reason: 'foundation' };
   const attached = attachedWallsAt(start.x, start.z);
   if (attached.length) {
     const rawDx = rawEnd.x - start.x, rawDz = rawEnd.z - start.z;
@@ -8172,7 +8244,7 @@ function syncToolButtons() {
   const labels = {
     select: 'Выбор · кликните объект или пустое место',
     wall: wallStart ? 'Стена · задайте длину или кликните конец' : 'Стена · кликните начало стены',
-    foundation: fndPts ? 'Фундамент · кликните следующую точку контура (замкните на первой точке)' : 'Фундамент · кликните первую точку контура',
+    foundation: wallStart ? 'Фундамент · кликните конец участка или задайте длину в панели' : ((fndPts && fndPts.length >= 3) ? 'Фундамент · кликните в первую точку, чтобы замкнуть контур' : 'Фундамент · кликните начало участка'),
     floor: 'Пол · ' + (currentFloor ? currentFloor.name : 'выберите покрытие') + ' · протяните мышь по площади пола',
     floorHole: 'Проём в полу · протяните мышь по диагонали',
     place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · кликните для установки (можно несколько; Esc — завершить)' : 'Объект · выберите в каталоге'),
@@ -10519,8 +10591,7 @@ function onPointerDown(e) {
     }
   }
   if (tool === 'place') { updateGhostFromEvent(e); }
-  if (tool === 'wall') { if (wallStart) updateWallPreview(vertexHit(e)); }
-  if (tool === 'foundation' && fndPts) { const fv = vertexHit(e); if (fv && fv.inside) drawFndPreview(fndPts, { x: fv.x, z: fv.z }); }
+  if (tool === 'wall' || tool === 'foundation') { if (wallStart) updateWallPreview(vertexHit(e)); }
 }
 function onPointerMove(e) {
   if (walkMode) return;
@@ -10749,7 +10820,7 @@ function handleTap(e) {
     if (!wallStart) {
       const sp = snapWallStart(v);
       wallStart = { x: sp.x, z: sp.z }; wallExact = null; wallLastPoint = sp;
-      $('wallPanel').hidden = false; setWallPanelValues(0, 0);
+      $('wallPanel').hidden = false; wallPanelTitle(false); setWallPanelValues(0, 0);
       updateWallPreview({ x: sp.x, z: sp.z }); syncToolButtons();
       showToast(sp.snapped ? 'Начало привязано к углу стены' : 'Начало стены: кликните конец или введите длину в панели');
       return;
@@ -10871,15 +10942,25 @@ renderer.domElement.addEventListener('dblclick', (e) => {
   $(id).addEventListener('input', () => {
     if (!wallStart) return;
     wallExact = readBuildWallExact();
+    if (tool === 'foundation') {
+      const e2 = wallEndFromExact(wallStart);
+      drawFndPreview((fndPts && fndPts.length) ? fndPts : [[wallStart.x, wallStart.z]], { x: e2.x, z: e2.z });
+      return;
+    }
     drawWallGhost(wallEndFromExact(wallStart));
   });
   $(id).addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && wallStart) { e.preventDefault(); wallExact = readBuildWallExact(); finishWall(wallEndFromExact(wallStart)); }
+    if (e.key === 'Enter' && wallStart) {
+      e.preventDefault(); wallExact = readBuildWallExact();
+      if (tool === 'foundation') foundationStep(wallEndFromExact(wallStart)); else finishWall(wallEndFromExact(wallStart));
+    }
   });
 });
 $('buildWallBtn').addEventListener('click', () => {
   if (!wallStart) return;
-  wallExact = readBuildWallExact(); finishWall(wallEndFromExact(wallStart));
+  wallExact = readBuildWallExact();
+  if (tool === 'foundation') { foundationStep(wallEndFromExact(wallStart)); return; }
+  finishWall(wallEndFromExact(wallStart));
 });
 
 /* ---------- keyboard ---------- */
@@ -10931,13 +11012,14 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); duplicateSelected(); return; }
   if (k === 'escape') {
     if (tool === 'moveOpening') { clearOpeningGhost(); movingOpening = null; setTool('select'); if (selectedOpeningId) selectOpening(selectedOpeningId); showToast('Перемещение отменено'); return; }
-    if (fndPts) { fndPts = null; clearFndPreview(); syncToolButtons(); showToast('Построение фундамента отменено'); return; }
+    if (tool === 'foundation' && (fndPts || wallStart)) { fndPts = null; wallStart = null; wallExact = null; clearFndPreview(); clearWallHelpers(); hideWallPanel(); syncToolButtons(); showToast('Построение фундамента отменено'); return; }
     if (wallStart) { wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel(); syncToolButtons(); showToast('Построение стены отменено'); return; }
     if (document.querySelector('.panel.open')) { closeMobilePanels(); return; }
     if (tool !== 'select') { setTool('select'); return; }
     selectObject(null); return;
   }
   if (k === 'h' || k === 'р') { setTool('select'); return; }
+  if (k === 'g' || k === 'п') { gridVisible = !gridVisible; updateGroundGrid(); showToast(gridVisible ? 'Сетка показана' : 'Сетка скрыта (G — вернуть)'); return; }
   if (k === 'b' || k === 'и') { setTool('wall'); return; }
   if (k === 'f' || k === 'а') { setTool('floor'); return; }
   if (k === 'e' || k === 'у') { setTool('eyedropper'); return; }
