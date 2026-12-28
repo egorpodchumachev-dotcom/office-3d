@@ -8494,6 +8494,39 @@ function selectFoundation(id) {
   selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = id || null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
+function foundationBBox(f) {
+  let x1 = Infinity, x2 = -Infinity, z1 = Infinity, z2 = -Infinity;
+  for (const p of (f.pts || [])) { x1 = Math.min(x1, p[0]); x2 = Math.max(x2, p[0]); z1 = Math.min(z1, p[1]); z2 = Math.max(z2, p[1]); }
+  if (!isFinite(x1)) return { x1: 0, x2: 0, z1: 0, z2: 0, W: 0, D: 0 };
+  return { x1, x2, z1, z2, W: x2 - x1, D: z2 - z1 };
+}
+function foundationArea(f) {
+  const pts = f.pts || []; let s = 0;
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s += a[0] * b[1] - b[0] * a[1]; }
+  return Math.abs(s) / 2;
+}
+function applyFoundationDims() {
+  if (inspectorSync) return;
+  const f = (state.foundations || []).find(x => x.id === selectedFoundationId); if (!f) return;
+  const rd = (mId, cId) => (Number(String($(mId).value).replace(',', '.')) || 0) + (Number(String($(cId).value).replace(',', '.')) || 0) / 100;
+  const bb = foundationBBox(f);
+  if (bb.W < 0.05 || bb.D < 0.05) return;
+  const nW = clamp(rd('insFndWM', 'insFndWCm'), 0.5, 45);
+  const nD = clamp(rd('insFndDM', 'insFndDCm'), 0.5, 45);
+  const cx = (bb.x1 + bb.x2) / 2, cz = (bb.z1 + bb.z2) / 2;
+  const kx = nW / bb.W, kz = nD / bb.D;
+  const sx = (v) => clamp(cx + (v - cx) * kx, -HALF, HALF);
+  const sz = (v) => clamp(cz + (v - cz) * kz, -HALF, HALF);
+  f.pts = (f.pts || []).map(p => [sx(p[0]), sz(p[1])]);
+  const lv = levelOf(f);
+  // вместе с фундаментом тянется всё, что на этом этаже: стены, полы, проёмы (через стены), предметы
+  for (const w of state.walls) { if (levelOf(w) !== lv) continue; w.x1 = sx(w.x1); w.z1 = sz(w.z1); w.x2 = sx(w.x2); w.z2 = sz(w.z2); }
+  for (const fl of state.floors) { if (levelOf(fl) !== lv) continue; fl.x1 = sx(fl.x1); fl.z1 = sz(fl.z1); fl.x2 = sx(fl.x2); fl.z2 = sz(fl.z2); }
+  for (const h of (state.holes || [])) { if (levelOf(h) !== lv) continue; if (h.x1 != null) { h.x1 = sx(h.x1); h.x2 = sx(h.x2); h.z1 = sz(h.z1); h.z2 = sz(h.z2); } }
+  for (const o of state.objects) { if (levelOf(o) !== lv) continue; o.x = sx(o.x); o.z = sz(o.z); }
+  rebuildAll(); updateInspector(); record();
+  showToast('Фундамент: ' + nW.toFixed(2).replace('.', ',') + ' × ' + nD.toFixed(2).replace('.', ',') + ' м · ' + foundationArea(f).toFixed(1).replace('.', ',') + ' м²', 'ok');
+}
 function applyFoundationHeight() {
   if (inspectorSync) return;
   const f = (state.foundations || []).find(x => x.id === selectedFoundationId); if (!f) return;
@@ -8574,12 +8607,15 @@ function updateInspector() {
     if (isRoof) $('insNote').textContent = 'Крыша стоит сверху стен выбранного этажа. Длина, ширина и высота конька меняются в инспекторе; наклон в градусах пересчитывает высоту конька.';
   } else if (fnd) {
     $('inspectorTitle').textContent = 'Фундамент';
-    $('insKind').textContent = 'Плита фундамента';
+    const fbb = foundationBBox(fnd);
+    const fillF = (mid, cid, val) => { $(mid).value = Math.floor(val + 1e-6); $(cid).value = Math.min(99, Math.max(0, Math.round((val - Math.floor(val + 1e-6)) * 100))); };
+    fillF('insFndWM', 'insFndWCm', fbb.W); fillF('insFndDM', 'insFndDCm', fbb.D);
+    $('insKind').textContent = 'Плита фундамента · ' + fbb.W.toFixed(2).replace('.', ',') + ' × ' + fbb.D.toFixed(2).replace('.', ',') + ' м · ' + foundationArea(fnd).toFixed(1).replace('.', ',') + ' м²';
     const fh = Math.max(0.05, Number(fnd.h) || 0.5);
     $('insFndHM').value = Math.floor(fh + 1e-6); $('insFndHCm').value = Math.min(99, Math.max(0, Math.round((fh - Math.floor(fh + 1e-6)) * 100)));
     show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false); show('insFndBlock', true);
     $('insDelete').textContent = 'Удалить фундамент';
-    $('insNote').textContent = 'Высота фундамента: стены, пол, проёмы и предметы этого этажа поднимаются вместе с ним. Измените высоту — конструкция пересчитается автоматически.';
+    $('insNote').textContent = 'Длина и ширина растягивают фундамент вместе со всем, что на нём стоит (стены, пол, проёмы, предметы). Высота поднимает всю конструкцию. Площадь фундамента — в заголовке.';
   } else if (wall) {
     const wItem = wall.finish ? CATALOG.find(x => x.cat === 'walls' && (x.id === wall.finish || x.finish === wall.finish)) : CATALOG.find(x => x.cat === 'walls' && x.color === wall.color && !x.finish);
     const ri = roomInfoForWall(wall);
@@ -8814,6 +8850,10 @@ $('insWallHM').addEventListener('change', () => { if (!inspectorSync) $('insWall
 $('insWallHCm').addEventListener('change', applyInspectorWallDims);
 if ($('insFndHM')) $('insFndHM').addEventListener('change', applyFoundationHeight);
 if ($('insFndHCm')) $('insFndHCm').addEventListener('change', applyFoundationHeight);
+if ($('insFndWM')) $('insFndWM').addEventListener('change', () => { if (!inspectorSync) $('insFndWCm').value = 0; applyFoundationDims(); });
+if ($('insFndWCm')) $('insFndWCm').addEventListener('change', applyFoundationDims);
+if ($('insFndDM')) $('insFndDM').addEventListener('change', () => { if (!inspectorSync) $('insFndDCm').value = 0; applyFoundationDims(); });
+if ($('insFndDCm')) $('insFndDCm').addEventListener('change', applyFoundationDims);
 $('insColor').addEventListener('input', () => {
   if (inspectorSync) return;
   const color = $('insColor').value;
