@@ -5980,7 +5980,7 @@ function updateGroundGrid() {
     g.renderOrder = 1;
     groundGrid = g; scene.add(g);
   }
-  groundGrid.position.y = levelBaseY(activeLevel) + 0.045;
+  groundGrid.position.y = levelBaseY(activeLevel) - foundLift(activeLevel) + 0.012;
   groundGrid.visible = gridVisible && !walkMode;
 }
 function foundationEndPoint(start, v) {
