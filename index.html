@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261228-dims1">
+<link rel="stylesheet" href="styles.css?v=20261228-dims2">
 </head>
 <body class="topbar-collapsed">
 <div id="app">
@@ -156,18 +156,18 @@
           <button type="button" class="move-btn" id="insOpeningFlip" hidden>⇄ На другую сторону стены</button>
         </div>
         <div class="wall-dims" id="insTransportBlock" hidden>
-          <div class="field-block">Ширина
-            <div class="dim-row"><input type="number" id="insObjWM" min="0" max="10" step="1"><span>м</span><input type="number" id="insObjWCm" min="0" max="99" step="1"><span>см</span></div>
-          </div>
           <div class="field-block">Длина
             <div class="dim-row"><input type="number" id="insObjLM" min="0" max="20" step="1"><span>м</span><input type="number" id="insObjLCm" min="0" max="99" step="1"><span>см</span></div>
           </div>
+          <div class="field-block">Ширина
+            <div class="dim-row"><input type="number" id="insObjWM" min="0" max="10" step="1"><span>м</span><input type="number" id="insObjWCm" min="0" max="99" step="1"><span>см</span></div>
+          </div>
         </div>
         <div class="wall-dims" id="insStorageBlock" hidden>
-          <div class="field-block"><span id="insStorWLabel">Ширина</span>
+          <div class="field-block"><span id="insStorWLabel">Длина</span>
             <div class="dim-row"><input type="number" id="insStorWM" min="0" max="15" step="1"><span>м</span><input type="number" id="insStorWCm" min="0" max="99" step="1"><span>см</span></div>
           </div>
-          <div class="field-block"><span id="insStorDLabel">Глубина</span>
+          <div class="field-block"><span id="insStorDLabel">Ширина</span>
             <div class="dim-row"><input type="number" id="insStorDM" min="0" max="5" step="1"><span>м</span><input type="number" id="insStorDCm" min="0" max="99" step="1"><span>см</span></div>
           </div>
           <div class="field-block"><span id="insStorHLabel">Высота</span>
@@ -486,6 +486,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261228-dims1"></script>
+<script type="module" src="app.js?v=20261228-dims2"></script>
 </body>
 </html>
