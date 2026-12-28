@@ -33,9 +33,7 @@ const CATALOG = [
   { id: 'wall_bluegray', cat: 'walls', kind: 'wall', group: 'Стены', name: 'Серо-голубая',     color: '#8f9eab' },
   { id: 'wall_graphite', cat: 'walls', kind: 'wall', group: 'Стены', name: 'Графитовая стена', color: '#4b4d56' },
   { id: 'wall_red',      cat: 'walls', kind: 'wall', group: 'Стены', name: 'Красный акцент',   color: '#E9001C' },
-  { id: 'foundation_low',  cat: 'foundation', kind: 'wall', group: 'Фундамент', name: 'Фундамент · 0,3 м', color: '#9aa0a6', fndH: 0.3 },
-  { id: 'foundation_mid',  cat: 'foundation', kind: 'wall', group: 'Фундамент', name: 'Фундамент · 0,5 м', color: '#9aa0a6', fndH: 0.5 },
-  { id: 'foundation_high', cat: 'foundation', kind: 'wall', group: 'Фундамент', name: 'Фундамент · 0,8 м', color: '#9aa0a6', fndH: 0.8 },
+  { id: 'foundation_tape', cat: 'foundation', kind: 'foundation', group: 'Фундамент', name: 'Фундамент · плита по контуру', color: '#9aa0a6' },
 
   /* ----- обои и плитка на стены ----- */
   { id: 'wall_wp_stripe', cat: 'walls', kind: 'wall', group: 'Обои', name: 'Обои · вертикальная полоса', color: '#d9cfc0', finish: 'wp_stripe' },
@@ -961,7 +959,7 @@ FLOOR_BY_ID.floor_truck = { id: 'floor_truck', cat: 'floors', name: 'Пол ку
 const OBJECT_BY_KIND = Object.fromEntries(CATALOG.filter(x => !['walls', 'floors', 'doors', 'windows', 'trucks', 'rooms'].includes(x.cat)).map(x => [x.kind, x]));
 
 /* ---------- state ---------- */
-let state = { walls: [], floors: [], openings: [], objects: [], holes: [], truck: null, nextId: 1 };
+let state = { walls: [], floors: [], openings: [], objects: [], holes: [], foundations: [], truck: null, nextId: 1 };
 let activeLevel = 0;
 let displayAllLevels = false;
 let viewFloorFilter = 'all';
@@ -975,20 +973,27 @@ const WALK_STORAGE_NAME = 'um_build_projects_v1';
 let walkMode = false, walkYaw = 0, walkPitch = 0, walkPos = new THREE.Vector3(), walkKeys = {}, walkSaved = null, walkDragging = false, walkLastX = 0, walkLastY = 0, walkTime = 0;
 function levelOf(x) { return Math.max(0, Math.min(MAX_LEVEL, Number(x && x.level) || 0)); }
 const TRUCK_LIFT = 1.0; // подъём кузова над землёй: пол погрузки на 1 м выше земли, колёса остаются на земле
+function foundLift(lv) {
+  const l = Math.max(0, Math.min(MAX_LEVEL, Number(lv) || 0));
+  let m = 0;
+  if (state && Array.isArray(state.foundations)) for (const f of state.foundations) { if (levelOf(f) === l) m = Math.max(m, Number(f.h) || 0); }
+  return m;
+}
 function levelBaseY(lv) {
   const l = Math.max(0, Math.min(MAX_LEVEL, Number(lv) || 0));
-  return l * LEVEL_ELEV + (l === 0 && state && state.truck ? TRUCK_LIFT : 0);
+  return l * LEVEL_ELEV + (l === 0 && state && state.truck ? TRUCK_LIFT : 0) + foundLift(l);
 }
 function itemShown(x) { return displayAllLevels || levelOf(x) === activeLevel; }
 function activeWalls() { return state.walls.filter(w => levelOf(w) === activeLevel); }
 let tool = 'select';
-let selectedId = null, selectedWallId = null, selectedFloorKey = null, selectedOpeningId = null;
+let selectedId = null, selectedWallId = null, selectedFloorKey = null, selectedOpeningId = null, selectedFoundationId = null;
 let currentWall = CATALOG.find(x => x.id === 'wall_light');
 let currentFloor = CATALOG.find(x => x.id === 'floor_oak');
 let currentObject = null; // { catalogId, kind, color }
 let currentOpening = null;
 let ghostRot = 0, ghostScale = 1;
 let wallStart = null, wallHover = null, wallExact = null, wallLastPoint = null;
+let fndPts = null, fndPreview = null, currentFoundation = null;
 let floorDraw = null, floorPreview = null;
 let painting = false, paintBefore = null, paintChanged = false;
 let dragging = null, draggingOpening = null, pointerDown = null, movingOpening = null;
@@ -1130,6 +1135,7 @@ function updateOutsideHint(x, z, forceHide = false) {
 }
 
 const floorsGroup = new THREE.Group(); scene.add(floorsGroup);
+const foundationsGroup = new THREE.Group(); scene.add(foundationsGroup);
 const underlayGroup = new THREE.Group(); scene.add(underlayGroup);
 const dimsGroup = new THREE.Group(); scene.add(dimsGroup);
 const wallsGroup = new THREE.Group(); scene.add(wallsGroup);
@@ -5920,6 +5926,76 @@ function rebuildFloors() {
   rebuildRoomLighting();
 }
 function updateOneFloorTile() { rebuildFloors(); }
+/* ---------- фундамент: плита по контуру; всё на уровне поднимается на её высоту ---------- */
+function clearFndPreview() { if (fndPreview) { scene.remove(fndPreview); fndPreview.geometry.dispose(); fndPreview.material.dispose(); fndPreview = null; } }
+function drawFndPreview(pts, cur) {
+  clearFndPreview();
+  if (!pts || !pts.length) return;
+  const yy = levelBaseY(activeLevel) + 0.05;
+  const arr = [];
+  for (const p of pts) arr.push(new THREE.Vector3(p[0], yy, p[1]));
+  if (cur) arr.push(new THREE.Vector3(cur.x, yy, cur.z));
+  if (pts.length >= 3) arr.push(new THREE.Vector3(pts[0][0], yy, pts[0][1]));
+  if (arr.length < 2) return;
+  const geo = new THREE.BufferGeometry().setFromPoints(arr);
+  fndPreview = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xE9001C, depthTest: false }));
+  fndPreview.renderOrder = 60;
+  scene.add(fndPreview);
+}
+function rebuildFoundations() {
+  shadowDirty = true;
+  disposeGroup(foundationsGroup);
+  for (const f of (state.foundations || [])) {
+    if (!itemShown(f)) continue;
+    const lv = levelOf(f);
+    const h = Math.max(0.05, Number(f.h) || 0.5);
+    const base = levelBaseY(lv) - foundLift(lv);
+    const pts = f.pts || [];
+    if (pts.length < 3) continue;
+    const shape = new THREE.Shape();
+    pts.forEach((p, i) => { const sx = Number(p[0]), sy = -Number(p[1]); if (i) shape.lineTo(sx, sy); else shape.moveTo(sx, sy); });
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshStandardMaterial({ color: f.color || '#9aa0a6', roughness: 0.95, metalness: 0.02, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.y = base;
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    mesh.userData.fndId = f.id;
+    foundationsGroup.add(mesh);
+  }
+}
+function foundationPoint(v) {
+  const nv = nearestWallVertex(v.x, v.z, 0.4);
+  const nx = nv ? nv.x : snapFree(v.x), nz = nv ? nv.z : snapFree(v.z);
+  return [clamp(nx, -HALF, HALF), clamp(nz, -HALF, HALF)];
+}
+function handleFoundationTap(e) {
+  const v = vertexHit(e);
+  if (!v || !v.inside) return;
+  const p = foundationPoint(v);
+  if (!fndPts) {
+    fndPts = [p];
+    drawFndPreview(fndPts, { x: p[0], z: p[1] });
+    showToast('Фундамент: кликните следующую точку контура (замкните на первой — плита готова)');
+    syncToolButtons(); return;
+  }
+  const first = fndPts[0];
+  if (fndPts.length >= 3 && Math.hypot(p[0] - first[0], p[1] - first[1]) < 0.45) { finishFoundation(); return; }
+  const last = fndPts[fndPts.length - 1];
+  if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.05) return;
+  fndPts.push(p);
+  drawFndPreview(fndPts, { x: p[0], z: p[1] });
+}
+function finishFoundation() {
+  if (!fndPts || fndPts.length < 3) { fndPts = null; clearFndPreview(); syncToolButtons(); return; }
+  const pts = fndPts.map(p => [p[0], p[1]]);
+  state.foundations = Array.isArray(state.foundations) ? state.foundations : [];
+  state.foundations.push({ id: state.nextId++, level: activeLevel, pts, h: 0.5, color: (currentFoundation && currentFoundation.color) || '#9aa0a6' });
+  fndPts = null; clearFndPreview();
+  rebuildAll(); record(); syncToolButtons();
+  showToast('Фундамент 0,50 м готов: стены, пол и предметы подняты на фундамент. Кликните по нему, чтобы изменить высоту', 'ok');
+}
 function rebuildOpenings() {
   shadowDirty = true;
   disposeGroup(openingsGroup);
@@ -7084,7 +7160,7 @@ function rebuildRoomLighting() {
   });
 }
 function rebuildAll() {
-  rebuildWalls(); rebuildFloors(); rebuildOpenings(); rebuildObjects(); rebuildTruck(); rebuildUnderlay(); rebuildDimensions(); rebuildRoomLighting();
+  rebuildWalls(); rebuildFloors(); rebuildFoundations(); rebuildOpenings(); rebuildObjects(); rebuildTruck(); rebuildUnderlay(); rebuildDimensions(); rebuildRoomLighting();
   updateInspector(); updateStats(); updateUndoUI();
 }
 
@@ -7105,6 +7181,9 @@ function updateSelectionVisual() {
   } else if (selectedOpeningId) {
     target = openingsGroup.children.find(c => c.userData.openingId === selectedOpeningId) || null;
     if (!target) { selectedOpeningId = null; }
+  } else if (selectedFoundationId) {
+    target = foundationsGroup.children.find(c => c.userData.fndId === selectedFoundationId) || null;
+    if (!target) { selectedFoundationId = null; }
   }
   if (!target) { const w = $('rotWheel'); if (w) w.hidden = true; return; }
   target.updateWorldMatrix(true, true);
@@ -7344,7 +7423,7 @@ function catalogMatches(item, q) {
   return item.name.toLowerCase().includes(q.toLowerCase());
 }
 const CATALOG_SECTIONS = [
-  { cat: 'foundation', label: 'Фундамент', icon: '▦', desc: 'Лента фундамента: рисуйте как стены; замкнули контур — появляется пол комнаты, сверху ставьте стены' },
+  { cat: 'foundation', label: 'Фундамент', icon: '▦', desc: 'Плита по контуру: обведите точки периметра и замкните контур; стены и всё остальное поднимаются на фундамент, высота меняется кликом по плите' },
   { cat: 'rooms',     label: 'Комнаты',      icon: '⌂', desc: '10 готовых комнат: стены, пол, двери, окна и расстановка — редактируются по стене' },
   { cat: 'walls',     label: 'Стены',        icon: '▥', desc: 'Материалы и цвета стен' },
   { cat: 'floors',    label: 'Полы',         icon: '▦', desc: 'Паркет, плитка, ковролин' },
@@ -7373,7 +7452,7 @@ const CATALOG_HINTS = {
   doors: 'Выберите дверь, затем кликните по стене — дверь встанет в это место. Ширину и высоту можно менять в инспекторе.',
   windows: 'Выберите окно, затем кликните по стене. Размер окна настраивается в метрах и сантиметрах.',
   tables: 'Столы руководителя и сотрудника, полукруглый офисный стол, угловые, круглые, овальные и другие. Ширина и длина настраиваются в м/см.',
-  foundation: 'Фундамент: выберите высоту ленты и рисуйте по контуру как стены. Замкните контур — появится пол комнаты; стены ставьте сверху, углы привяжутся к углам фундамента. Высоту стены-фундамента можно менять в инспекторе.',
+  foundation: 'Фундамент: обведите точки по периметру здания и замкните на первой точке — появится плита. Стены, полы, проёмы и предметы на этом этаже поднимаются на высоту фундамента; кликните по плите — в инспекторе измените высоту, и вся конструкция пересчитается.',
   chairs: 'Офисные кресла руководителя, сотрудника, эргономичное, оператора, посетителя, а также стулья, кресла и пуфы.',
   soft: 'Диваны, кресла-кровати и кровати: односпальные, двуспальные, king-size, с ящиками, балдахином и круглые.',
   storage: 'Шкафы для комнат (купе, угловые, прихожие, гардеробные, комоды, витрины), стеллажи, картотеки и офисные тумбы.',
@@ -7519,10 +7598,8 @@ function chooseCatalog(id) {
   const item = CATALOG.find(x => x.id === id); if (!item) return;
   if (item.id === 'led_perimeter' || item.id === 'led_points') { startLedMode(item.id === 'led_perimeter' ? 'perimeter' : 'points', item); renderCatalog(); closeMobilePanels(); return; }
   if (item.cat === 'foundation') {
-    currentWall = item; setTool('wall');
-    const fh = Number(item.fndH) || 0.5;
-    $('buildWallHM').value = Math.floor(fh + 1e-6); $('buildWallHCm').value = Math.round((fh - Math.floor(fh + 1e-6)) * 100);
-    showToast('Фундамент ' + item.name + ': кликните начало и конец участка по контуру; замкните контур — появится пол');
+    currentFoundation = item; setTool('foundation');
+    showToast('Фундамент: кликните точки контура по очереди; замкните на первой — плита появится, стены встанут на неё');
     renderCatalog(); closeMobilePanels(); return;
   }
   if (item.cat === 'rooms') { placeRoomTemplate(item); renderCatalog(); closeMobilePanels(); return; }
@@ -7797,7 +7874,7 @@ function wallPointAtClient(e) {
 }
 function pickAny(e) {
   updateNdc(e);
-  const hits = raycaster.intersectObjects([objectsGroup, openingsGroup, wallsGroup, floorsGroup], true);
+  const hits = raycaster.intersectObjects([objectsGroup, openingsGroup, wallsGroup, floorsGroup, foundationsGroup], true);
   for (const h of hits) {
     let o = h.object;
     while (o) {
@@ -7805,6 +7882,7 @@ function pickAny(e) {
       if (o.userData && o.userData.itemId) return { type: 'object', id: o.userData.itemId };
       if (o.userData && o.userData.wallId) return { type: 'wall', id: o.userData.wallId };
       if (o.userData && o.userData.floorId) return { type: 'floor', id: o.userData.floorId };
+      if (o.userData && o.userData.fndId) return { type: 'foundation', id: o.userData.fndId };
       o = o.parent;
     }
   }
@@ -8087,6 +8165,7 @@ function syncToolButtons() {
   const labels = {
     select: 'Выбор · кликните объект или пустое место',
     wall: wallStart ? 'Стена · задайте длину или кликните конец' : 'Стена · кликните начало стены',
+    foundation: fndPts ? 'Фундамент · кликните следующую точку контура (замкните на первой точке)' : 'Фундамент · кликните первую точку контура',
     floor: 'Пол · ' + (currentFloor ? currentFloor.name : 'выберите покрытие') + ' · протяните мышь по площади пола',
     floorHole: 'Проём в полу · протяните мышь по диагонали',
     place: (currentObject ? (OBJECT_META[currentObject.kind]?.name || 'Объект') + ' · кликните для установки (можно несколько; Esc — завершить)' : 'Объект · выберите в каталоге'),
@@ -8211,13 +8290,14 @@ function toggleShiftAllMode() {
 function setTool(next) {
   if (shiftAllMode) exitShiftAll(true);
   if (next === 'catalog') { openCatalog(); return; }
-  if (!['select', 'wall', 'floor', 'floorHole', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening', 'tape', 'led'].includes(next)) return;
+  if (!['select', 'wall', 'floor', 'floorHole', 'place', 'eyedropper', 'hammer', 'opening', 'moveOpening', 'tape', 'led', 'foundation'].includes(next)) return;
   if (readOnly && next !== 'select') return;
   updateOutsideHint(0, 0, true);
   if (next !== tool) clearTapeMeasure();
   if (next !== 'led') { ledMode = null; ledStart = null; clearLedPreview(); }
   tool = next;
   wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel();
+  fndPts = null; clearFndPreview();
   floorDraw = null; clearFloorPreview();
   holeDraw = null; clearHolePreview();
   if (floorHover) { scene.remove(floorHover); floorHover.geometry.dispose(); floorHover.material.dispose(); floorHover = null; }
@@ -8384,24 +8464,38 @@ $('insOpenToggle').addEventListener('click', () => { if (selectedOpeningId) togg
 
 /* ---------- selection / inspector ---------- */
 function clearSelection() {
-  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectObject(id) {
-  selectedId = id || null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null;
+  selectedId = id || null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectWall(id) {
-  selectedId = null; selectedWallId = id || null; selectedFloorKey = null; selectedOpeningId = null;
+  selectedId = null; selectedWallId = id || null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectFloor(key) {
-  selectedId = null; selectedWallId = null; selectedFloorKey = key || null; selectedOpeningId = null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = key || null; selectedOpeningId = null; selectedFoundationId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
 }
 function selectOpening(id) {
-  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = id || null;
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = id || null; selectedFoundationId = null;
   updateSelectionVisual(); updateInspector(); syncInspectorButtons();
+}
+function selectFoundation(id) {
+  selectedId = null; selectedWallId = null; selectedFloorKey = null; selectedOpeningId = null; selectedFoundationId = id || null;
+  updateSelectionVisual(); updateInspector(); syncInspectorButtons();
+}
+function applyFoundationHeight() {
+  if (inspectorSync) return;
+  const f = (state.foundations || []).find(x => x.id === selectedFoundationId); if (!f) return;
+  const v = (Number(String($('insFndHM').value).replace(',', '.')) || 0) + (Number(String($('insFndHCm').value).replace(',', '.')) || 0) / 100;
+  const nh = clamp(v, 0.05, 5);
+  if (Math.abs(nh - (Number(f.h) || 0.5)) < 0.001) { updateInspector(); return; }
+  f.h = nh;
+  rebuildAll(); updateInspector(); record();
+  showToast('Высота фундамента: ' + nh.toFixed(2).replace('.', ',') + ' м — конструкция поднята', 'ok');
 }
 function ensureWallFinishOptions() {
   const sel = $('insWallFinish'); if (!sel) return;
@@ -8422,10 +8516,11 @@ function updateInspector() {
   const floor = selectedFloorKey ? state.floors.find(f => f.id === selectedFloorKey) : null;
   const floorItem = floor ? FLOOR_BY_ID[floor.mat] : null;
   const opening = selectedOpeningId ? state.openings.find(o => o.id === selectedOpeningId) : null;
+  const fnd = selectedFoundationId ? (state.foundations || []).find(f => f.id === selectedFoundationId) : null;
   inspectorSync = true;
   const show = (id, v) => { const el = $(id); if (el) el.hidden = !v; };
-  show('insRoomBlock', false); show('insWallFinishBlock', false);
-  if (!obj && !wall && !floor && !opening) {
+  show('insRoomBlock', false); show('insWallFinishBlock', false); show('insFndBlock', false);
+  if (!obj && !wall && !floor && !opening && !fnd) {
     $('inspectorEmpty').hidden = false; $('inspectorBody').hidden = true;
     $('inspectorTitle').textContent = 'Объект';
     $('insDelete').textContent = 'Удалить объект'; show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false);
@@ -8470,6 +8565,14 @@ function updateInspector() {
     $('insDelete').textContent = 'Удалить объект';
     $('insNote').textContent = isStruct ? (obj.kind.startsWith('beam_') ? 'Балка крепится под потолком: длина — пролёт, ширина и высота — сечение. Перетаскивайте мышью, колесо или R — поворот.' : 'Колонна стоит от пола до потолка. Длина, ширина и высота настраиваются отдельно; колесо или R — поворот.') : (hasElev && itemMeta.cat === 'decor') ? 'Настольные цветы: при установке на стол сами встают на столешницу; высоту над полом можно задать точно в метрах и сантиметрах.' : (hasElev ? 'Оргтехника: перетащите на стол — предмет сам встанет на столешницу. Высоту над полом можно точно задать в метрах и сантиметрах.' : (hasStoreDims ? (itemMeta.cat === 'warehouse' ? 'Склад: длина, ширина и высота меняются отдельно. Коробки можно ставить друг на друга стрелками ↑/↓.' : 'Мебель: длина, ширина и высота меняются отдельно; предмет прижимается к стенам и не ломается.') : (hasSize ? 'Длина и ширина задаются точно в метрах и сантиметрах — удобно проверить, встанет ли предмет в комнату. Перетаскивайте мышью, колесо — поворот. ↑ / ↓ — поднять или опустить предмет.' : 'Перетаскивайте объект мышью или пальцем свободно. Колесо под предметом — поворот на любой угол, R — на 90°. ↑ / ↓ — поднять или опустить предмет по высоте.')));
     if (isRoof) $('insNote').textContent = 'Крыша стоит сверху стен выбранного этажа. Длина, ширина и высота конька меняются в инспекторе; наклон в градусах пересчитывает высоту конька.';
+  } else if (fnd) {
+    $('inspectorTitle').textContent = 'Фундамент';
+    $('insKind').textContent = 'Плита фундамента';
+    const fh = Math.max(0.05, Number(fnd.h) || 0.5);
+    $('insFndHM').value = Math.floor(fh + 1e-6); $('insFndHCm').value = Math.min(99, Math.max(0, Math.round((fh - Math.floor(fh + 1e-6)) * 100)));
+    show('insPosFields', false); show('insRotBlock', false); show('insScaleBlock', false); show('insColorBlock', false); show('insWallBlock', false); show('insOpeningBlock', false); show('insTransportBlock', false); show('insStorageBlock', false); show('insElevBlock', false); show('insWeightBlock', false); show('insRoofBlock', false); show('insFndBlock', true);
+    $('insDelete').textContent = 'Удалить фундамент';
+    $('insNote').textContent = 'Высота фундамента: стены, пол, проёмы и предметы этого этажа поднимаются вместе с ним. Измените высоту — конструкция пересчитается автоматически.';
   } else if (wall) {
     const wItem = wall.finish ? CATALOG.find(x => x.cat === 'walls' && (x.id === wall.finish || x.finish === wall.finish)) : CATALOG.find(x => x.cat === 'walls' && x.color === wall.color && !x.finish);
     const ri = roomInfoForWall(wall);
@@ -8702,6 +8805,8 @@ $('insWallFinish').addEventListener('change', () => {
 });
 $('insWallHM').addEventListener('change', () => { if (!inspectorSync) $('insWallHCm').value = 0; applyInspectorWallDims(); });
 $('insWallHCm').addEventListener('change', applyInspectorWallDims);
+if ($('insFndHM')) $('insFndHM').addEventListener('change', applyFoundationHeight);
+if ($('insFndHCm')) $('insFndHCm').addEventListener('change', applyFoundationHeight);
 $('insColor').addEventListener('input', () => {
   if (inspectorSync) return;
   const color = $('insColor').value;
@@ -8849,6 +8954,10 @@ function deleteSelected() {
   } else if (selectedFloorKey) {
     state.floors = state.floors.filter(f => f.id !== selectedFloorKey); selectedFloorKey = null;
     rebuildFloors(); updateSelectionVisual(); updateInspector();
+  } else if (selectedFoundationId) {
+    state.foundations = (state.foundations || []).filter(f => f.id !== selectedFoundationId);
+    selectedFoundationId = null;
+    rebuildAll(); updateSelectionVisual(); updateInspector();
   } else return;
   record(); updateStats(); syncInspectorButtons(); showToast('Удалено');
 }
@@ -8857,20 +8966,22 @@ function syncInspectorButtons() {
   const hasWall = !!state.walls.find(w => w.id === selectedWallId);
   const hasFloor = !!(selectedFloorKey && state.floors.some(f => f.id === selectedFloorKey));
   const hasOpening = !!(selectedOpeningId && state.openings.some(o => o.id === selectedOpeningId));
-  $('insDelete').disabled = !(hasObj || hasWall || hasFloor || hasOpening);
+  const hasFnd = !!(selectedFoundationId && (state.foundations || []).some(f => f.id === selectedFoundationId));
+  $('insDelete').disabled = !(hasObj || hasWall || hasFloor || hasOpening || hasFnd);
   $('btnRotate').disabled = !hasObj && !(tool === 'place' && currentObject);
   $('btnColor').disabled = !hasObj && !hasWall && !hasOpening && !(tool === 'place' && currentObject);
 }
 
 /* ---------- history ---------- */
 function snapshot() {
-  return JSON.stringify({ walls: state.walls, floors: state.floors, openings: state.openings, objects: state.objects, holes: state.holes || [], truck: state.truck || null, activeLevel, nextId: state.nextId });
+  return JSON.stringify({ walls: state.walls, floors: state.floors, openings: state.openings, objects: state.objects, holes: state.holes || [], foundations: state.foundations || [], truck: state.truck || null, activeLevel, nextId: state.nextId });
 }
 function setStateFromData(data) {
   state.walls = Array.isArray(data.walls) ? data.walls : [];
   state.floors = Array.isArray(data.floors) ? data.floors : [];
   state.openings = Array.isArray(data.openings) ? data.openings : [];
   state.holes = Array.isArray(data.holes) ? data.holes : [];
+  state.foundations = Array.isArray(data.foundations) ? data.foundations : [];
   state.truck = data.truck && typeof data.truck === 'object' ? data.truck : null;
   state.objects = (Array.isArray(data.objects) ? data.objects : []).map(o => {
     const x = Number.isFinite(Number(o.x)) ? Number(o.x) : cellCenter(o.cx ?? 25);
@@ -8893,6 +9004,7 @@ function computeNextId() {
   state.openings.forEach(o => max = Math.max(max, o.id || 0));
   state.objects.forEach(o => max = Math.max(max, o.id || 0));
   (state.holes || []).forEach(h => max = Math.max(max, h.id || 0));
+  (state.foundations || []).forEach(f => max = Math.max(max, f.id || 0));
   return max + 1;
 }
 function restoreSnapshot(snapStr) {
@@ -8902,6 +9014,7 @@ function restoreSnapshot(snapStr) {
   if (selectedWallId && !state.walls.find(w => w.id === selectedWallId)) selectedWallId = null;
   if (selectedFloorKey && !state.floors.some(f => f.id === selectedFloorKey)) selectedFloorKey = null;
   if (selectedOpeningId && !state.openings.some(o => o.id === selectedOpeningId)) selectedOpeningId = null;
+  if (selectedFoundationId && !(state.foundations || []).some(f => f.id === selectedFoundationId)) selectedFoundationId = null;
   rebuildAll(); updateInspector(); syncInspectorButtons(); syncToolButtons(); updateLevelButtons();
   if (ghostGroup) { buildGhostForCurrent(); updateGhostPositionFromCell(ghostCell.x, ghostCell.z); }
   restoring = false;
@@ -10360,6 +10473,7 @@ function onPointerDown(e) {
   }
   if (tool === 'place') { updateGhostFromEvent(e); }
   if (tool === 'wall') { if (wallStart) updateWallPreview(vertexHit(e)); }
+  if (tool === 'foundation' && fndPts) { const fv = vertexHit(e); if (fv && fv.inside) drawFndPreview(fndPts, { x: fv.x, z: fv.z }); }
 }
 function onPointerMove(e) {
   if (walkMode) return;
@@ -10581,6 +10695,7 @@ function handleTap(e) {
   if (isUiTarget(e.target)) return;
   if (tool === 'tape') { handleTapeClick(e); return; }
   if (tool === 'led') { handleLedClick(e); return; }
+  if (tool === 'foundation') { handleFoundationTap(e); return; }
   if (tool === 'wall') {
     const v = vertexHit(e);
     if (!v || !v.inside) return;
@@ -10685,6 +10800,7 @@ function handleTap(e) {
     else if (hit.type === 'wall') selectWall(hit.id);
     else if (hit.type === 'floor') selectFloor(hit.id);
     else if (hit.type === 'opening') selectOpening(hit.id);
+    else if (hit.type === 'foundation') selectFoundation(hit.id);
   }
 }
 
@@ -10768,6 +10884,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); duplicateSelected(); return; }
   if (k === 'escape') {
     if (tool === 'moveOpening') { clearOpeningGhost(); movingOpening = null; setTool('select'); if (selectedOpeningId) selectOpening(selectedOpeningId); showToast('Перемещение отменено'); return; }
+    if (fndPts) { fndPts = null; clearFndPreview(); syncToolButtons(); showToast('Построение фундамента отменено'); return; }
     if (wallStart) { wallStart = null; wallExact = null; clearWallHelpers(); hideWallPanel(); syncToolButtons(); showToast('Построение стены отменено'); return; }
     if (document.querySelector('.panel.open')) { closeMobilePanels(); return; }
     if (tool !== 'select') { setTool('select'); return; }
