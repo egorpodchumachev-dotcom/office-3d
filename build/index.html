@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261228-cargo2">
+<link rel="stylesheet" href="styles.css?v=20261228-cargo3">
 </head>
 <body class="topbar-collapsed">
 <div id="app">
@@ -249,7 +249,9 @@
     <div class="mobile-tabs" id="mobileTabs">
       <button type="button" id="mobCatalog">Каталог</button>
       <button type="button" id="mobInspector">Объект</button>
+      <button type="button" id="mobSelect" class="mob-select">Выбор</button>
     </div>
+    <button type="button" class="tools-fab" id="toolsFab" aria-label="Инструменты" aria-expanded="false">☰<span>Инструменты</span></button>
 
     <div class="wall-panel" id="wallPanel" hidden>
       <div class="wp-title">Стена · точный размер</div>
@@ -519,6 +521,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261228-cargo2"></script>
+<script type="module" src="app.js?v=20261228-cargo3"></script>
 </body>
 </html>

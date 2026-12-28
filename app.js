@@ -7868,6 +7868,19 @@ $('catalogClose').addEventListener('click', () => setCatalogVisible(false));
 $('catalogToggle').addEventListener('click', () => setCatalogVisible($('catalogPanel').classList.contains('collapsed')));
 $('mobCatalog').addEventListener('click', () => { setCatalogVisible(true); showCatalogMenu(); openCatalog(); });
 if ($('mobInspector')) $('mobInspector').addEventListener('click', openInspector);
+/* мобильные: постоянная кнопка «Выбор» и выдвижное боковое меню инструментов */
+function setToolsDrawer(open) {
+  const w = document.querySelector('.toolbar-wrap'), f = $('toolsFab');
+  if (w) w.classList.toggle('open', !!open);
+  document.body.classList.toggle('tools-open', !!open);
+  if (f) { f.classList.toggle('active', !!open); f.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+}
+if ($('toolsFab')) $('toolsFab').addEventListener('click', () => {
+  const w = document.querySelector('.toolbar-wrap');
+  setToolsDrawer(!(w && w.classList.contains('open')));
+});
+document.querySelectorAll('.toolbar .tool').forEach(btn => btn.addEventListener('click', () => { if (window.innerWidth <= 900) setToolsDrawer(false); }));
+if ($('mobSelect')) $('mobSelect').addEventListener('click', () => { setToolsDrawer(false); clearSelection(); setTool('select'); });
 
 /* ---------- ghost previews ---------- */
 function clearGhost() {

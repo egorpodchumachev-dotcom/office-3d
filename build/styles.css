@@ -663,3 +663,34 @@ body.shift-all.shift-drag #viewport, body.shift-all.shift-drag #viewport canvas 
   .panel { transition: top .22s ease; }
   body.topbar-open .catalog-panel, body.topbar-open .inspector-panel { top: calc(14px + var(--topbar-h, 82px)); }
 }
+
+/* ---------- mobile (≤900px): инструменты в выдвижной боковой панели + постоянная кнопка «Выбор» ---------- */
+.tools-fab { display: none; }
+@media (max-width: 900px) {
+  .tools-fab {
+    display: inline-flex; align-items: center; gap: 5px;
+    position: fixed; right: 0; top: 46%; transform: translateY(-50%);
+    z-index: 80; height: 66px; padding: 0 7px 0 10px;
+    border: 0; border-radius: 14px 0 0 14px;
+    background: var(--red); color: #fff;
+    font-size: 18px; font-weight: 800; line-height: 1;
+    writing-mode: vertical-rl; letter-spacing: .08em; text-transform: uppercase;
+    box-shadow: -6px 6px 18px rgba(0, 0, 0, .32);
+  }
+  .tools-fab span { font-size: 9px; letter-spacing: .12em; }
+  .tools-fab.active { background: #1f1e1c; }
+  .toolbar-wrap {
+    display: block; position: fixed; top: 0; right: 0; bottom: 0; width: min(280px, 78vw);
+    z-index: 60; background: var(--panel); border-left: 1px solid var(--line);
+    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.35);
+    transform: translateX(104%); transition: transform .24s ease;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 16px 10px calc(78px + var(--safe-b));
+  }
+  .toolbar-wrap.open { transform: translateX(0); }
+  body.tools-open .topbar { z-index: 70; }
+  .toolbar-wrap .toolbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; padding: 0; }
+  .toolbar-wrap .toolbar .tool { width: 100%; height: 42px; justify-content: flex-start; font-size: 12.5px; padding: 0 12px; }
+  .toolbar-wrap .toolbar .toolbar-sep { width: auto; height: 1px; margin: 2px 0; flex: 0 0 1px; align-self: stretch; }
+  .mobile-tabs button.mob-select { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 6px 18px rgba(233, 0, 28, 0.3); }
+}
