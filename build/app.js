@@ -12026,7 +12026,7 @@ updateWallsModeUi();
 /* ================== ИМПОРТ ПЛАНА: загрузка чертежа → распознавание стен → индикатор готовности ================== */
 const PlanImport = (() => {
   const el = id => document.getElementById(id);
-  let img = null, segs = [], maxLen = 1, busy = false, baseCv = null, editDrag = null;
+  let img = null, segs = [], maxLen = 1, busy = false, baseCv = null, editDrag = null, detOpenings = [], detBBox = null;
   const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));
   function setProg(p, text) {
     const w = el('planProgressWrap'); if (w) w.hidden = false;
@@ -12239,31 +12239,16 @@ const PlanImport = (() => {
     return [...hs, ...vs];
   }
   function detect(mask, W, H) {
-    // 1) пробуем распознать помещения целиком: замкнутые светлые области → прямоугольные комнаты
-    const rooms = detectRooms(mask, W, H);
-    if (rooms.length >= 2) {
-      const segsR = roomsToSegs(rooms, W, H);
-      if (segsR.length) {
-        let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
-        for (const s of segsR) { minx = Math.min(minx, s.x1, s.x2); maxx = Math.max(maxx, s.x1, s.x2); miny = Math.min(miny, s.y1, s.y2); maxy = Math.max(maxy, s.y1, s.y2); }
-        return { segs: segsR, maxLen: Math.max(maxx - minx, maxy - miny, 1), rooms: rooms.length };
-      }
-    }
-    // 2) иначе — пословный поиск полос стен
     const minRun = Math.max(20, Math.round(W * 0.018));
     const maxThick = Math.max(12, Math.round(Math.min(W, H) * 0.085));
     const k = Math.max(4, Math.round(Math.min(W, H) * 0.014));
     const h1 = scanDir(mask, W, H, true, minRun, maxThick, 0.5);
     const v1 = scanDir(mask, W, H, false, minRun, maxThick, 0.5);
-    // контурные (двойные) стены
     const h2 = scanDir(closeDir(mask, W, H, true, k), W, H, true, minRun, maxThick, 0.22);
     const v2 = scanDir(closeDir(mask, W, H, false, k), W, H, false, minRun, maxThick, 0.22);
-    let hs = mergeCollinear(h1.concat(h2), true, minRun * 0.6);
-    let vs = mergeCollinear(v1.concat(v2), false, minRun * 0.6);
-    // склейка почти-совпадающих дублей (одна стена, найденная двумя проходами) и доводка углов
     const dedupe2 = (list, horiz) => {
       const tol = Math.max(12, Math.round(minRun * 0.9));
-      list.sort((a, b) => (horiz ? a.y1 - b.y1 : a.x1 - b.x1));
+      list.sort((p, q) => (horiz ? p.y1 - q.y1 : p.x1 - q.x1));
       const out = [];
       for (const s of list) {
         let merged = false;
@@ -12272,10 +12257,9 @@ const PlanImport = (() => {
           if (pc > tol) continue;
           const a0 = horiz ? s.x1 : s.y1, a1 = horiz ? s.x2 : s.y2;
           const b0 = horiz ? o.x1 : o.y1, b1 = horiz ? o.x2 : o.y2;
-          const overlap = Math.min(a1, b1) - Math.max(a0, b0);
-          if (overlap > 0.5 * Math.min(a1 - a0, b1 - b0)) {
-            const u0 = Math.min(a0, b0), u1 = Math.max(a1, b1);
-            const pos = horiz ? (o.y1 + s.y1) / 2 : (o.x1 + s.x1) / 2;
+          const ov = Math.min(a1, b1) - Math.max(a0, b0);
+          if (ov > 0.5 * Math.min(a1 - a0, b1 - b0)) {
+            const u0 = Math.min(a0, b0), u1 = Math.max(a1, b1), pos = horiz ? (o.y1 + s.y1) / 2 : (o.x1 + s.x1) / 2;
             if (horiz) { o.x1 = u0; o.x2 = u1; o.y1 = pos; o.y2 = pos; } else { o.y1 = u0; o.y2 = u1; o.x1 = pos; o.x2 = pos; }
             merged = true; break;
           }
@@ -12284,54 +12268,67 @@ const PlanImport = (() => {
       }
       return out;
     };
-    hs = dedupe2(hs, true); vs = dedupe2(vs, false);
-    // углы: дотягиваем концы стен до перпендикулярных стен, если зазор в пределах толщины
-    const tol = Math.max(14, Math.round(minRun * 1.1));
-    for (const h of hs) {
-      const y = h.y1;
-      for (const v of vs) {
-        const y0 = Math.min(v.y1, v.y2), y1b = Math.max(v.y1, v.y2);
-        if (y < y0 - tol || y > y1b + tol) continue;
-        if (Math.abs(v.x1 - h.x1) <= tol) h.x1 = v.x1;
-        if (Math.abs(v.x1 - h.x2) <= tol) h.x2 = v.x1;
-      }
-    }
-    for (const v of vs) {
-      const x = v.x1;
+    let hs = dedupe2(mergeCollinear(h1.concat(h2), true, minRun * 0.4), true);
+    let vs = dedupe2(mergeCollinear(v1.concat(v2), false, minRun * 0.4), false);
+    // Углы: дотягиваем концы стен до перпендикулярных стен (зазор в пределах толщины стены)
+    const tolC = Math.max(14, Math.round(minRun * 1.2));
+    const joinCorners = () => {
       for (const h of hs) {
-        const x0 = Math.min(h.x1, h.x2), x1b = Math.max(h.x1, h.x2);
-        if (x < x0 - tol || x > x1b + tol) continue;
-        if (Math.abs(h.y1 - v.y1) <= tol) v.y1 = h.y1;
-        if (Math.abs(h.y1 - v.y2) <= tol) v.y2 = h.y1;
+        const y = h.y1;
+        for (const v of vs) {
+          const y0 = Math.min(v.y1, v.y2), y1b = Math.max(v.y1, v.y2);
+          if (y < y0 - tolC || y > y1b + tolC) continue;
+          if (Math.abs(v.x1 - h.x1) <= tolC) h.x1 = v.x1;
+          if (Math.abs(v.x1 - h.x2) <= tolC) h.x2 = v.x1;
+        }
       }
-    }
-    // склейка разрывов (окна/двери/примыкания) в сплошные стены — чтобы получались цельные комнаты
-    hs = mergeCollinear(hs, true, Math.max(30, Math.round(W * 0.085)));
-    vs = mergeCollinear(vs, false, Math.max(30, Math.round(W * 0.085)));
-    hs = dedupe2(hs, true); vs = dedupe2(vs, false);
-    for (const h of hs) {
-      const y = h.y1;
       for (const v of vs) {
-        const y0 = Math.min(v.y1, v.y2), y1b = Math.max(v.y1, v.y2);
-        if (y < y0 - tol * 2 || y > y1b + tol * 2) continue;
-        if (Math.abs(v.x1 - h.x1) <= tol * 2) h.x1 = v.x1;
-        if (Math.abs(v.x1 - h.x2) <= tol * 2) h.x2 = v.x1;
+        const x = v.x1;
+        for (const h of hs) {
+          const x0 = Math.min(h.x1, h.x2), x1b = Math.max(h.x1, h.x2);
+          if (x < x0 - tolC || x > x1b + tolC) continue;
+          if (Math.abs(h.y1 - v.y1) <= tolC) v.y1 = h.y1;
+          if (Math.abs(h.y1 - v.y2) <= tolC) v.y2 = h.y1;
+        }
       }
-    }
-    for (const v of vs) {
-      const x = v.x1;
-      for (const h of hs) {
-        const x0 = Math.min(h.x1, h.x2), x1b = Math.max(h.x1, h.x2);
-        if (x < x0 - tol * 2 || x > x1b + tol * 2) continue;
-        if (Math.abs(h.y1 - v.y1) <= tol * 2) v.y1 = h.y1;
-        if (Math.abs(h.y1 - v.y2) <= tol * 2) v.y2 = h.y1;
+    };
+    joinCorners();
+    // Проёмы: группируем коллинеарные участки; разрыв 0.5–2.6 м = окно/дверь; стена продолжается сплошной
+    const collect = (segs, horiz) => {
+      const tol = Math.max(6, Math.round(W * 0.0065));
+      const list = segs.map(s => horiz ? { pos: s.y1, a: Math.min(s.x1, s.x2), b: Math.max(s.x1, s.x2) } : { pos: s.x1, a: Math.min(s.y1, s.y2), b: Math.max(s.y1, s.y2) });
+      list.sort((p, q) => p.pos - q.pos);
+      const clusters = [];
+      for (const g of list) {
+        const cl = clusters.find(c => Math.abs(c.pos - g.pos) <= tol);
+        if (cl) { cl.items.push(g); cl.pos = (cl.pos * (cl.items.length - 1) + g.pos) / cl.items.length; } else clusters.push({ pos: g.pos, items: [g] });
       }
-    }
+      const wallsOut = [], openings = [];
+      for (const cl of clusters) {
+        cl.items.sort((p, q) => p.a - q.a);
+        let cur = null;
+        for (const it of cl.items) {
+          if (!cur) { cur = { a: it.a, b: it.b }; continue; }
+          const gap = it.a - cur.b;
+          if (gap <= minRun * 0.4) { cur.b = Math.max(cur.b, it.b); continue; }
+          if (gap >= minRun * 1.0 && gap <= minRun * 7.5) { openings.push({ axis: horiz ? 'h' : 'v', pos: cl.pos, c: (cur.b + it.a) / 2, width: gap }); cur.b = Math.max(cur.b, it.b); }
+          else if (gap > minRun * 7.5) { wallsOut.push({ pos: cl.pos, a: cur.a, b: cur.b }); cur = { a: it.a, b: it.b }; }
+          else cur.b = Math.max(cur.b, it.b);
+        }
+        if (cur) wallsOut.push({ pos: cl.pos, a: cur.a, b: cur.b });
+      }
+      return { wallsOut, openings };
+    };
+    const rh = collect(hs, true), rv = collect(vs, false);
+    hs = rh.wallsOut.map(w => ({ x1: w.a, y1: w.pos, x2: w.b, y2: w.pos, t: 1 }));
+    vs = rv.wallsOut.map(w => ({ x1: w.pos, y1: w.a, x2: w.pos, y2: w.b, t: 1 }));
+    joinCorners();
+    const openings = rh.openings.concat(rv.openings);
     const all = [...hs, ...vs];
     let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
     for (const s of all) { minx = Math.min(minx, s.x1, s.x2); maxx = Math.max(maxx, s.x1, s.x2); miny = Math.min(miny, s.y1, s.y2); maxy = Math.max(maxy, s.y1, s.y2); }
     const ml = all.length ? Math.max(maxx - minx, maxy - miny, 1) : 1;
-    return { segs: all, maxLen: ml }; // maxLen = габарит плана на картинке (px) — по нему задаётся масштаб
+    return { segs: all, maxLen: ml, openings, bbox: [minx, miny, maxx, maxy] };
   }
   async function analyze() {
     if (!img || busy) return; busy = true;
@@ -12358,7 +12355,7 @@ const PlanImport = (() => {
       setProg(36, '3 из 5 · Ищем линии стен…'); await tick(50);
       const res = detect(mask, W, H);
       setProg(64, '4 из 5 · Собираем стены и проёмы…'); await tick(50);
-      segs = res.segs; maxLen = res.maxLen;
+      segs = res.segs; maxLen = res.maxLen; detOpenings = res.openings || []; detBBox = res.bbox || null;
       // снимок плана без разметки — по нему перерисовываем превью после правок
       baseCv = document.createElement('canvas'); baseCv.width = W; baseCv.height = H;
       baseCv.getContext('2d').drawImage(img, 0, 0, W, H);
@@ -12409,6 +12406,41 @@ const PlanImport = (() => {
         await tick(120);
       }
       rebuildWalls();
+      // проёмы: окна/двери в стенах по разрывам плана
+      try {
+        const bb = detBBox || [0, 0, 0, 0]; const pcx = (bb[0] + bb[2]) / 2, pcy = (bb[1] + bb[3]) / 2;
+        let nOp = 0;
+        for (const op of detOpenings) {
+          const widthM = Math.min(2.6, Math.max(0.55, op.width * sc));
+          const kind = widthM <= 1.25 ? 'door' : 'window';
+          const px = op.c * sc - pcx * sc, py = op.pos * sc - pcy * sc; // относительно центра (совпадает с cx,cz)
+          let bestW = null, bestD = 1e9;
+          for (let i = 0; i < walls.length; i++) {
+            const w = walls[i];
+            if (op.axis === 'h') {
+              if (Math.abs(w.z1 - py) > 0.09 || Math.abs(w.z1 - w.z2) > 0.01) continue;
+              const a = Math.min(w.x1, w.x2), b2 = Math.max(w.x1, w.x2);
+              if (px < a + 0.05 || px > b2 - 0.05) continue;
+              const d = Math.min(px - a, b2 - px); if (d < bestD) { bestD = d; bestW = { w, a, b2 }; }
+            } else {
+              if (Math.abs(w.x1 - px) > 0.09 || Math.abs(w.x1 - w.x2) > 0.01) continue;
+              const a = Math.min(w.z1, w.z2), b2 = Math.max(w.z1, w.z2);
+              if (py < a + 0.05 || py > b2 - 0.05) continue;
+              const d = Math.min(py - a, b2 - py); if (d < bestD) { bestD = d; bestW = { w, a, b2 }; }
+            }
+          }
+          if (!bestW) continue;
+          const w = bestW.w;
+          const startX = op.axis === 'h' ? Math.min(w.x1, w.x2) : w.x1, startZ = op.axis === 'h' ? w.z1 : Math.min(w.z1, w.z2);
+          const t = op.axis === 'h' ? px - startX : py - startZ;
+          if (t - widthM / 2 < -0.02 || t + widthM / 2 > Math.abs(op.axis === 'h' ? w.x2 - w.x1 : w.z2 - w.z1) + 0.02) continue;
+          if (kind === 'door') state.openings.push({ id: state.nextId++, level: w.level, cat: 'doors', type: 'door', style: 'solid', name: 'Дверь', color: '#2b2d31', width: widthM, height: 2.1, sill: 0, wallId: w.id, t });
+          else state.openings.push({ id: state.nextId++, level: w.level, cat: 'windows', type: 'window', style: 'office', name: 'Окно', color: '#2b2d31', width: widthM, height: 1.35, sill: 0.9, wallId: w.id, t });
+          nOp++;
+        }
+        if (nOp) { rebuildWalls(); if (typeof rebuildOpenings === 'function') rebuildOpenings(); }
+      } catch (_) {}
+      try { addPerimeterFoundation(true); } catch (_) {}
       try { resetCamera(); } catch (_) {}
       record(); updateStats();
       setProg(100, 'Готово: построено стен — ' + total); await tick(500);
