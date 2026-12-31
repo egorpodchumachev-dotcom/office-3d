@@ -9514,6 +9514,22 @@ $('insWallFinish').addEventListener('change', () => {
     showToast('Фасад, ' + label + ' сторона: ' + (item ? item.name : paint ? 'краска ' + paint : 'как у стены'), 'ok');
   });
 });
+[['wallApplyFinish', 'finish', 'Цвет и обои'], ['wallApplyIn', 'inFinish', 'Внутренняя отделка'], ['wallApplyOut', 'outFinish', 'Наружная отделка']].forEach(([id, field, label]) => {
+  const btn = $(id); if (!btn) return;
+  btn.addEventListener('click', () => {
+    const wall = state.walls.find(w => w.id === selectedWallId); if (!wall) return;
+    const lvl = levelOf(wall);
+    let n = 0;
+    for (const w of state.walls) {
+      if (w.id === wall.id || levelOf(w) !== lvl) continue;
+      if (field === 'finish') { w.finish = wall.finish || null; w.color = wall.color; }
+      else w[field] = wall[field] || null;
+      n++;
+    }
+    rebuildWalls(); rebuildOpenings(); updateSelectionVisual(); updateInspector(); record();
+    showToast(label + ' применена ко всем стенам этого этажа' + (n ? ' (+' + n + ')' : ''), 'ok');
+  });
+});
 $('insWallHM').addEventListener('change', () => { if (!inspectorSync) $('insWallHCm').value = 0; applyInspectorWallDims(); });
 $('insWallHCm').addEventListener('change', applyInspectorWallDims);
 if ($('insFndHM')) $('insFndHM').addEventListener('change', applyFoundationHeight);
