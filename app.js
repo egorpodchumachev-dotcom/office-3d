@@ -12272,6 +12272,21 @@ const PlanImport = (() => {
       return segsOut.map(([k, a, b]) => horiz ? { x1: a, y1: k, x2: b, y2: k, t: 1 } : { x1: k, y1: a, x2: k, y2: b, t: 1 });
     };
     const hs = lines(true, true), vs = lines(false, false);
+    // внешний контур: замыкаем периметр — если по краю здания стены нет, добавляем её
+    const minx = Math.min(...sm.map(r => r.x0)), maxx = Math.max(...sm.map(r => r.x1)), miny = Math.min(...sm.map(r => r.y0)), maxy = Math.max(...sm.map(r => r.y1));
+    const cov = (list, horiz, key, a, b) => {
+      let s = 0;
+      for (const g of list) {
+        if (horiz) { if (Math.abs(g.y1 - key) > Math.max(6, g2)) continue; s += Math.max(0, Math.min(g.x2, b) - Math.max(g.x1, a)); }
+        else { if (Math.abs(g.x1 - key) > Math.max(6, g2)) continue; s += Math.max(0, Math.min(g.y2, b) - Math.max(g.y1, a)); }
+      }
+      return (b - a) > 0 ? s / (b - a) : 1;
+    };
+    const g2 = g * 1.5;
+    if (cov(hs, true, miny, minx, maxx) < 0.6) hs.push({ x1: minx, y1: miny, x2: maxx, y2: miny, t: 1 });
+    if (cov(hs, true, maxy, minx, maxx) < 0.6) hs.push({ x1: minx, y1: maxy, x2: maxx, y2: maxy, t: 1 });
+    if (cov(vs, false, minx, miny, maxy) < 0.6) vs.push({ x1: minx, y1: miny, x2: minx, y2: maxy, t: 1 });
+    if (cov(vs, false, maxx, miny, maxy) < 0.6) vs.push({ x1: maxx, y1: miny, x2: maxx, y2: maxy, t: 1 });
     return [...hs, ...vs];
   }
   function detect(mask, W, H) {
