@@ -1,6 +1,6 @@
 /* Юниверсал Моторс — планировщик пространства (светлая версия в стиле первого макета) */
 :root {
-  --red: #E9001C;
+  --red: #B08D4F;
   --bg: #e9e4db;
   --panel: rgba(255, 255, 255, 0.95);
   --panel-2: #f5f1ea;
@@ -257,13 +257,13 @@ button:disabled { opacity: 0.38; cursor: default; pointer-events: none; }
 .rot-elev { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
 .rot-elev-btn {
   width: 36px; height: 36px; padding: 0; border-radius: 50%;
-  border: 1.5px solid #E9001C; background: #fff; color: #E9001C;
+  border: 1.5px solid #B08D4F; background: #fff; color: #B08D4F;
   font-size: 12px; font-weight: 800; line-height: 1;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22); cursor: pointer; touch-action: manipulation;
   user-select: none; -webkit-user-select: none;
 }
-.rot-elev-btn:active { background: #E9001C; color: #fff; }
+.rot-elev-btn:active { background: #B08D4F; color: #fff; }
 .rot-wheel:active { cursor: grabbing; }
 .rot-wheel svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .rot-wheel::after {
@@ -458,11 +458,11 @@ body.walk-active .status-pill { display: none !important; }
 body.walk-active .topbar { display: none !important; }
 .walk-hud { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
 .walk-crosshair { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid rgba(255,255,255,.85); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.2); }
-.walk-crosshair::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #E9001C; border-radius: 50%; }
+.walk-crosshair::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #B08D4F; border-radius: 50%; }
 .walk-tip { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); background: rgba(25,24,22,.82); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
 .walk-tip b { color: #ffd2d6; }
 .walk-exit { position: absolute; right: 22px; top: 20px; pointer-events: auto; background: #fff; color: #1f1e1c; border: none; border-radius: 999px; padding: 10px 18px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
-.walk-exit:hover { background: #E9001C; color: #fff; }
+.walk-exit:hover { background: #B08D4F; color: #fff; }
 .projects-modal { max-width: 720px; width: calc(100vw - 32px); }
 .project-save-row { display: flex; gap: 10px; margin-bottom: 14px; }
 .project-save-row input { flex: 1; border: 1px solid #d9d2c7; border-radius: 10px; padding: 11px 13px; font-size: 14px; background: #fff; color: #1f1e1c; }
@@ -472,7 +472,7 @@ body.walk-active .topbar { display: none !important; }
 .project-row-name { font-weight: 700; font-size: 14px; color: #1f1e1c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .project-row-meta { font-size: 12px; color: #8a8277; margin-top: 3px; }
 .project-row button { border: none; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; background: #f2eee7; color: #37332d; }
-.project-row button.open:hover { background: #E9001C; color: #fff; }
+.project-row button.open:hover { background: #B08D4F; color: #fff; }
 .project-row button.del:hover { background: #f6d7d9; color: #9b1727; }
 .project-empty { text-align: center; color: #8a8277; font-size: 13px; padding: 26px 10px; border: 1px dashed #d9d2c7; border-radius: 12px; }
 .project-note { margin-top: 12px; font-size: 12px; color: #8a8277; }
@@ -517,8 +517,8 @@ body.view-only .truck-hud, body.walk-active .truck-hud { display: none !importan
 @media (max-width: 900px) { .truck-hud .th-controls { gap: 6px; } .truck-hud .th-controls input { width: 52px; } .truck-hud .th-hint { display: none; } }
 
 /* accent toolbar buttons: select / hammer / tape */
-.tool.select-tool { background: #fff4f4; border-color: #e9001c; color: #9f0011; font-weight: 800; box-shadow: 0 0 0 1px rgba(233,0,28,.12); }
-.tool.select-tool .ico { color: #e9001c; font-size: 15px; }
+.tool.select-tool { background: #fff4f4; border-color: #B08D4F; color: #9f0011; font-weight: 800; box-shadow: 0 0 0 1px rgba(233,0,28,.12); }
+.tool.select-tool .ico { color: #B08D4F; font-size: 15px; }
 .tool.select-tool:hover { background: #ffe9e9; border-color: #c90018; }
 .tool.hammer-tool { background: #fff1ee; border: 2px solid #d92d20; color: #8f1d12; font-weight: 800; }
 .tool.hammer-tool .ico { color: #d92d20; font-size: 15px; }
@@ -706,7 +706,7 @@ body.shift-all.shift-drag #viewport, body.shift-all.shift-drag #viewport canvas 
 }
 
 /* Импорт плана */
-.tool.plan-import-tool{background:#e9001c;color:#fff;border-color:#e9001c;font-weight:800}
+.tool.plan-import-tool{background:#B08D4F;color:#fff;border-color:#B08D4F;font-weight:800}
 .tool.plan-import-tool:hover{background:#c80018}
 .tool.plan-import-tool .ico{background:rgba(255,255,255,.22)}
 .plan-bar{height:12px;border-radius:99px;background:#ece9e3;overflow:hidden}

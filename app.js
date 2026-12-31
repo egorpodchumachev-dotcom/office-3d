@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ============================================================
-   Юниверсал Моторс — Build Mode / планировщик пространства
+   ПЛАНЕР 3Д — Build Mode / планировщик пространства
    ============================================================ */
 const GRID = 50, HALF = 25, WALL_H = 2.5, WALL_T = 0.2;
 const SLAB_T = 0.2, LEVEL_ELEV = WALL_H + SLAB_T, MAX_LEVEL = 1;
@@ -27,7 +27,7 @@ const CATALOG = [
   { id: 'wall_sage',     cat: 'walls', kind: 'wall', group: 'Стены', name: 'Шалфей',           color: '#a8b3a1' },
   { id: 'wall_bluegray', cat: 'walls', kind: 'wall', group: 'Стены', name: 'Серо-голубая',     color: '#8f9eab' },
   { id: 'wall_graphite', cat: 'walls', kind: 'wall', group: 'Стены', name: 'Графитовая стена', color: '#4b4d56' },
-  { id: 'wall_red',      cat: 'walls', kind: 'wall', group: 'Стены', name: 'Красный акцент',   color: '#E9001C' },
+  { id: 'wall_red',      cat: 'walls', kind: 'wall', group: 'Стены', name: 'Красный акцент',   color: '#B08D4F' },
   { id: 'foundation_tape', cat: 'foundation', kind: 'foundation', group: 'Фундамент', name: 'Фундамент · плита по контуру', color: '#9aa0a6' },
   { id: 'terrace_wood_front',  cat: 'terrace', kind: 'terrace', group: 'Терраса · дерево', name: 'Терраса · доска · ступени спереди', color: '#b0895f', tmat: 'wood', tstairs: 'front', tw: 4, td: 2.4 },
   { id: 'terrace_wood_side',   cat: 'terrace', kind: 'terrace', group: 'Терраса · дерево', name: 'Терраса · доска · ступени сбоку', color: '#b0895f', tmat: 'wood', tstairs: 'side', tw: 4, td: 2.4 },
@@ -256,7 +256,7 @@ const CATALOG = [
   { id: 'lamp_globe',    cat: 'light', kind: 'lamp_globe',    group: 'Свет', name: 'Лампа-шар',          color: '#f2dba7', radius: 0.26 },
   { id: 'lamp_cylinder', cat: 'light', kind: 'lamp_cylinder', group: 'Свет', name: 'Лампа-цилиндр',      color: '#e6d4b4', radius: 0.28 },
   { id: 'lamp_pleated',  cat: 'light', kind: 'lamp_pleated',  group: 'Свет', name: 'Лампа со складками', color: '#f0e2c4', radius: 0.30 },
-  { id: 'lamp_red',      cat: 'light', kind: 'lamp_red',      group: 'Свет', name: 'Лампа красный абажур', color: '#E9001C', radius: 0.28 },
+  { id: 'lamp_red',      cat: 'light', kind: 'lamp_red',      group: 'Свет', name: 'Лампа красный абажур', color: '#B08D4F', radius: 0.28 },
   { id: 'lamp_small',    cat: 'light', kind: 'lamp_small',    group: 'Свет', name: 'Лампа низкая',       color: '#f0c36b', radius: 0.22 },
   { id: 'lamp_twin',     cat: 'light', kind: 'lamp_twin',     group: 'Свет', name: 'Лампа с двумя плафонами', color: '#e6cf9e', radius: 0.36 },
   { id: 'lamp_lantern',  cat: 'light', kind: 'lamp_lantern',  group: 'Свет', name: 'Фонарь напольный',   color: '#e6c584', radius: 0.26 },
@@ -346,7 +346,7 @@ const CATALOG = [
 
   /* ----- бренд, картины, шторы ----- */
   { id: 'wall_clock', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Часы и картины', name: 'Часы настенные', style: 'bd_clock', color: '#2c2e32', width: 0.5, height: 0.5, sill: 1.95, radius: 0.25 },
-  { id: 'poster_logo', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Картины и постеры', name: 'Постер с логотипом ЮМ', style: 'bd_poster_logo', color: '#E9001C', width: 0.9, height: 1.25, sill: 1.1, radius: 0.45 },
+  { id: 'poster_logo', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Картины и постеры', name: 'Постер с логотипом ЮМ', style: 'bd_poster_logo', color: '#B08D4F', width: 0.9, height: 1.25, sill: 1.1, radius: 0.45 },
   { id: 'poster_truck', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Картины и постеры', name: 'Постер «Грузоперевозки»', style: 'bd_poster_truck', color: '#2d5d8f', width: 0.95, height: 1.2, sill: 1.1, radius: 0.45 },
   { id: 'poster_map', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Картины и постеры', name: 'Постер «Схема маршрутов»', style: 'bd_poster_map', color: '#b33a3a', width: 1.1, height: 0.85, sill: 1.2, radius: 0.45 },
   { id: 'poster_office', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Картины и постеры', name: 'Постер «Офис и сервис»', style: 'bd_poster_office', color: '#c8a36a', width: 0.9, height: 1.2, sill: 1.1, radius: 0.45 },
@@ -354,21 +354,21 @@ const CATALOG = [
   { id: 'curtain_office', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Шторы и жалюзи', name: 'Шторы офисные', style: 'bd_curtain', color: '#a8b3a1', width: 1.6, height: 1.9, sill: 0.55, radius: 0.5 },
   { id: 'brand_plate', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Табличка с логотипом ЮМ', style: 'bd_plate', color: '#f2f0ea', width: 0.46, height: 0.18, sill: 1.7, radius: 0.18 },
   { id: 'brand_plate_office', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Табличка «Офис»', style: 'bd_plate_office', color: '#f2f0ea', width: 0.34, height: 0.16, sill: 1.62, radius: 0.15 },
-  { id: 'brand_stand', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Стенд с логотипом ЮМ', style: 'bd_stand', color: '#E9001C', width: 1.2, height: 0.9, sill: 1.05, radius: 0.5 },
-  { id: 'brand_wall_logo', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Бренд ЮМ', name: 'Объёмный логотип ЮМ на стену', style: 'bd_logo_um', color: '#E9001C', width: 1.05, height: 0.55, sill: 1.55, radius: 0.5 },
+  { id: 'brand_stand', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Брендированные таблички', name: 'Стенд с логотипом ЮМ', style: 'bd_stand', color: '#B08D4F', width: 1.2, height: 0.9, sill: 1.05, radius: 0.5 },
+  { id: 'brand_wall_logo', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Бренд ЮМ', name: 'Объёмный логотип ЮМ на стену', style: 'bd_logo_um', color: '#B08D4F', width: 1.05, height: 0.55, sill: 1.55, radius: 0.5 },
   { id: 'brand_wall_slogan', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Бренд ЮМ', name: 'Надпись «Доставляем точно в срок»', style: 'bd_slogan_um', color: '#2b2d31', width: 1.9, height: 0.34, sill: 1.85, radius: 0.6 },
-  { id: 'brand_glass_decal', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Бренд ЮМ', name: 'Логотип ЮМ — стеклянная наклейка', style: 'bd_glass_logo', color: '#E9001C', width: 0.8, height: 0.8, sill: 1.3, radius: 0.4 },
-  { id: 'brand_mug', cat: 'decor', kind: 'brand_mug', group: 'Бренд ЮМ', name: 'Кружка с логотипом ЮМ', color: '#E9001C', radius: 0.08, elev: true },
+  { id: 'brand_glass_decal', cat: 'decor', kind: 'walldecor', mount: 'wall', group: 'Бренд ЮМ', name: 'Логотип ЮМ — стеклянная наклейка', style: 'bd_glass_logo', color: '#B08D4F', width: 0.8, height: 0.8, sill: 1.3, radius: 0.4 },
+  { id: 'brand_mug', cat: 'decor', kind: 'brand_mug', group: 'Бренд ЮМ', name: 'Кружка с логотипом ЮМ', color: '#B08D4F', radius: 0.08, elev: true },
   { id: 'brand_notebook', cat: 'decor', kind: 'brand_notebook', group: 'Бренд ЮМ', name: 'Блокнот ЮМ', color: '#2b2d31', radius: 0.16, elev: true },
-  { id: 'brand_folder', cat: 'decor', kind: 'brand_folder', group: 'Бренд ЮМ', name: 'Папка с логотипом ЮМ', color: '#E9001C', radius: 0.16, elev: true },
-  { id: 'brand_desk_flag', cat: 'decor', kind: 'brand_desk_flag', group: 'Бренд ЮМ', name: 'Настольный флажок ЮМ', color: '#E9001C', radius: 0.12, elev: true },
+  { id: 'brand_folder', cat: 'decor', kind: 'brand_folder', group: 'Бренд ЮМ', name: 'Папка с логотипом ЮМ', color: '#B08D4F', radius: 0.16, elev: true },
+  { id: 'brand_desk_flag', cat: 'decor', kind: 'brand_desk_flag', group: 'Бренд ЮМ', name: 'Настольный флажок ЮМ', color: '#B08D4F', radius: 0.12, elev: true },
   { id: 'brand_calendar', cat: 'decor', kind: 'brand_calendar', group: 'Бренд ЮМ', name: 'Настольный календарь ЮМ', color: '#f2f0ea', radius: 0.16, elev: true },
   { id: 'brand_pen', cat: 'decor', kind: 'brand_pen', group: 'Бренд ЮМ', name: 'Ручка с логотипом ЮМ', color: '#1f1e1c', radius: 0.09, elev: true },
-  { id: 'brand_banner', cat: 'decor', kind: 'brand_banner', group: 'Бренд ЮМ', name: 'Ролл-ап с логотипом ЮМ', color: '#E9001C', baseW: 0.85, baseL: 0.28, radius: 0.45 },
+  { id: 'brand_banner', cat: 'decor', kind: 'brand_banner', group: 'Бренд ЮМ', name: 'Ролл-ап с логотипом ЮМ', color: '#B08D4F', baseW: 0.85, baseL: 0.28, radius: 0.45 },
   { id: 'brand_sign_floor', cat: 'decor', kind: 'brand_sign_floor', group: 'Бренд ЮМ', name: 'Стойка с логотипом ЮМ', color: '#2b2d31', baseW: 0.48, baseL: 0.48, baseH: 1.15, radius: 0.34 },
   { id: 'brand_doormat', cat: 'decor', kind: 'brand_doormat', group: 'Бренд ЮМ', name: 'Коврик с логотипом ЮМ', color: '#2b2d31', baseW: 0.95, baseL: 0.62, radius: 0.45 },
-  { id: 'brand_box', cat: 'decor', kind: 'brand_box', group: 'Бренд ЮМ', name: 'Брендированная коробка ЮМ', color: '#E9001C', baseW: 0.46, baseL: 0.32, baseH: 0.28, radius: 0.3 },
-  { id: 'brand_umbrella', cat: 'decor', kind: 'brand_umbrella', group: 'Бренд ЮМ', name: 'Зонт с логотипом ЮМ', color: '#E9001C', baseW: 0.2, baseL: 0.2, baseH: 0.92, radius: 0.2 },
+  { id: 'brand_box', cat: 'decor', kind: 'brand_box', group: 'Бренд ЮМ', name: 'Брендированная коробка ЮМ', color: '#B08D4F', baseW: 0.46, baseL: 0.32, baseH: 0.28, radius: 0.3 },
+  { id: 'brand_umbrella', cat: 'decor', kind: 'brand_umbrella', group: 'Бренд ЮМ', name: 'Зонт с логотипом ЮМ', color: '#B08D4F', baseW: 0.2, baseL: 0.2, baseH: 0.92, radius: 0.2 },
 
   /* ----- лестницы ----- */
   { id: 'stair_straight', cat: 'stairs', kind: 'stair_straight', group: 'Лестницы', name: 'Лестница прямая', color: '#8b6a45', baseW: 1.0, baseL: 2.8, radius: 1.4 },
@@ -990,7 +990,7 @@ const ROOM_TEMPLATES = {
   });
   // +50 офисных атрибутов (10 предметов × 5 цветов)
   const aKinds = ['laptop', 'phone_office', 'doc_trays', 'folders', 'brand_mug', 'brand_pen', 'brand_notebook', 'archive_box', 'speaker_bt', 'trash_bin'];
-  const aCols = [['белый', '#f4f2ee'], ['чёрный', '#2b2d31'], ['дуб', '#c9a66b'], ['графит', '#8a8d91'], ['красный', '#e9001c']];
+  const aCols = [['белый', '#f4f2ee'], ['чёрный', '#2b2d31'], ['дуб', '#c9a66b'], ['графит', '#8a8d91'], ['красный', '#B08D4F']];
   let an = 0;
   aKinds.forEach(k => {
     const b = CATALOG.find(x => x.kind === k); if (!b) return;
@@ -2900,22 +2900,22 @@ function buildWallExtra(g, style, w, h, base, col, ghost) {
     [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach(([sx, sy]) => sp(0.009, chrome, sx * (w / 2 - 0.02), midY + sy * (h / 2 - 0.02), wallFace + 0.034));
   } else if (style === 'bd_stand') {
     bx(w, h, 0.045, mat('#e6e2d9', 0.5), 0, midY, wallFace + 0.0225);
-    bx(w + 0.05, 0.045, 0.06, mat('#E9001C', 0.5), 0, base + h + 0.02, wallFace + 0.025);
-    bx(w + 0.05, 0.045, 0.06, mat('#E9001C', 0.5), 0, base - 0.02, wallFace + 0.025);
-    bx(0.045, h, 0.06, mat('#E9001C', 0.5), -w / 2 - 0.025, midY, wallFace + 0.025);
-    bx(0.045, h, 0.06, mat('#E9001C', 0.5), w / 2 + 0.025, midY, wallFace + 0.025);
+    bx(w + 0.05, 0.045, 0.06, mat('#B08D4F', 0.5), 0, base + h + 0.02, wallFace + 0.025);
+    bx(w + 0.05, 0.045, 0.06, mat('#B08D4F', 0.5), 0, base - 0.02, wallFace + 0.025);
+    bx(0.045, h, 0.06, mat('#B08D4F', 0.5), -w / 2 - 0.025, midY, wallFace + 0.025);
+    bx(0.045, h, 0.06, mat('#B08D4F', 0.5), w / 2 + 0.025, midY, wallFace + 0.025);
     texPlane('brand_stand', w - 0.06, h - 0.06, 0, midY, wallFace + 0.048);
     bx(w * 0.5, 0.025, 0.12, mat('#d9d5cc', 0.5), 0, base - 0.07, wallFace + 0.08);
   } else if (style === 'bd_logo_um') {
     bx(w, h, 0.05, mat('#f7f4ee', 0.42, 0.08), 0, midY, wallFace + 0.025);
-    bx(w + 0.03, 0.035, 0.06, mat('#E9001C', 0.45), 0, base + h + 0.012, wallFace + 0.025);
-    bx(w + 0.03, 0.035, 0.06, mat('#E9001C', 0.45), 0, base - 0.012, wallFace + 0.025);
+    bx(w + 0.03, 0.035, 0.06, mat('#B08D4F', 0.45), 0, base + h + 0.012, wallFace + 0.025);
+    bx(w + 0.03, 0.035, 0.06, mat('#B08D4F', 0.45), 0, base - 0.012, wallFace + 0.025);
     texPlane('logo_um_square', w - 0.035, h - 0.035, 0, midY, wallFace + 0.056);
   } else if (style === 'bd_slogan_um') {
     bx(w, h, 0.045, mat('#fbfaf6', 0.45), 0, midY, wallFace + 0.0225);
     texPlane('slogan_um', w - 0.035, h - 0.035, 0, midY, wallFace + 0.051);
-    bx(0.06, 0.05, 0.05, mat('#E9001C', 0.45), 0, base + h + 0.015, wallFace + 0.025);
-    bx(0.06, 0.05, 0.05, mat('#E9001C', 0.45), 0, base - 0.015, wallFace + 0.025);
+    bx(0.06, 0.05, 0.05, mat('#B08D4F', 0.45), 0, base + h + 0.015, wallFace + 0.025);
+    bx(0.06, 0.05, 0.05, mat('#B08D4F', 0.45), 0, base - 0.015, wallFace + 0.025);
   } else if (style === 'bd_glass_logo') {
     const gm = new THREE.MeshStandardMaterial({ map: makeSignTexture('logo_um_round'), transparent: true, roughness: 0.15, metalness: 0.05, depthWrite: false });
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), gm); p.position.set(0, midY, wallFace + 0.006); p.renderOrder = 2; g.add(p);
@@ -3905,7 +3905,7 @@ function buildEquipment(g, kind, main, darkWood, metal, white, dark) {
 const signTexCache = new Map();
 function drawUmLogo(x, cx, cy, r) {
   x.save();
-  x.fillStyle = '#E9001C'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#B08D4F'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
   x.strokeStyle = '#ffffff'; x.lineWidth = r * 0.08; x.beginPath(); x.arc(cx, cy, r * 0.86, 0, Math.PI * 2); x.stroke();
   x.fillStyle = '#ffffff'; x.font = `900 ${Math.round(r * 0.78)}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText('UM', cx, cy + r * 0.02);
@@ -3928,33 +3928,33 @@ function makeSignTexture(kind) {
     x.strokeStyle = '#26282c'; x.lineCap = 'round'; x.lineWidth = 14; x.beginPath(); x.moveTo(256, 256); x.lineTo(256 + 78, 256 - 62); x.stroke();
     x.lineWidth = 9; x.beginPath(); x.moveTo(256, 256); x.lineTo(256 - 100, 256 - 80); x.stroke();
     drawUmLogo(x, 256, 256, 34);
-    x.fillStyle = '#E9001C'; x.font = 'bold 25px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 256, 430);
+    x.fillStyle = '#B08D4F'; x.font = 'bold 25px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 256, 430);
   } else if (kind === 'brand_plate' || kind === 'brand_plate_office') {
     const g = x.createLinearGradient(0, 0, 512, 512); g.addColorStop(0, '#fbfaf6'); g.addColorStop(1, '#e9e3d8');
     x.fillStyle = g; x.fillRect(0, 0, 512, 512);
-    x.strokeStyle = '#E9001C'; x.lineWidth = 16; x.strokeRect(14, 14, 484, 484);
+    x.strokeStyle = '#B08D4F'; x.lineWidth = 16; x.strokeRect(14, 14, 484, 484);
     if (kind === 'brand_plate_office') {
       drawUmLogo(x, 110, 256, 78);
       x.fillStyle = '#26282c'; x.font = 'bold 104px Arial'; x.fillText('ОФИС', 318, 230);
-      x.fillStyle = '#E9001C'; x.font = 'bold 30px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 318, 338);
+      x.fillStyle = '#B08D4F'; x.font = 'bold 30px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 318, 338);
     } else {
       drawUmLogo(x, 110, 256, 86);
       x.fillStyle = '#26282c'; x.font = 'bold 52px Arial'; x.fillText('ЮНИВЕРСАЛ', 335, 198);
       x.fillStyle = '#26282c'; x.font = 'bold 52px Arial'; x.fillText('МОТОРС', 335, 264);
-      x.fillStyle = '#E9001C'; x.font = 'bold 30px Arial'; x.fillText('ЛОГИСТИКА · 24/7', 335, 340);
+      x.fillStyle = '#B08D4F'; x.font = 'bold 30px Arial'; x.fillText('ЛОГИСТИКА · 24/7', 335, 340);
     }
   } else if (kind === 'poster_logo') {
     x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, 512, 512);
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, 512, 84);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, 512, 84);
     x.fillStyle = '#fff'; x.font = 'bold 34px Arial'; x.fillText('UNIVERSAL MOTORS · ЛОГИСТИКА', 256, 44);
     drawUmLogo(x, 256, 230, 124);
     x.fillStyle = '#23262b'; x.font = 'bold 50px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 256, 392);
     x.fillStyle = '#5b6066'; x.font = '28px Arial'; x.fillText('Доставляем точно в срок', 256, 446);
-    x.fillStyle = '#E9001C'; x.fillRect(110, 476, 292, 8);
+    x.fillStyle = '#B08D4F'; x.fillRect(110, 476, 292, 8);
   } else if (kind === 'poster_truck') {
     const gr = x.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#dbeaf2'); gr.addColorStop(.62, '#f1eee5'); gr.addColorStop(.62, '#4d5257'); gr.addColorStop(1, '#33373b');
     x.fillStyle = gr; x.fillRect(0, 0, 512, 512);
-    x.fillStyle = '#E9001C'; x.fillRect(78, 262, 240, 108);
+    x.fillStyle = '#B08D4F'; x.fillRect(78, 262, 240, 108);
     x.fillRect(318, 300, 100, 70);
     x.fillStyle = '#20242a'; x.beginPath(); x.arc(142, 378, 38, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(366, 378, 38, 0, Math.PI * 2); x.fill();
     x.fillStyle = '#aeb6bd'; x.beginPath(); x.arc(142, 378, 15, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(366, 378, 15, 0, Math.PI * 2); x.fill();
@@ -3965,13 +3965,13 @@ function makeSignTexture(kind) {
     x.fillStyle = '#f4f1e8'; x.fillRect(0, 0, 512, 512);
     x.fillStyle = '#e7e2d4'; for (let i = 0; i < 18; i++) x.fillRect((i * 97) % 450 + 20, (i * 53) % 450 + 20, 60 + (i % 3) * 40, 34);
     x.strokeStyle = '#2d5d8f'; x.lineWidth = 9; x.beginPath(); x.moveTo(84, 390); x.bezierCurveTo(170, 180, 330, 360, 430, 130); x.stroke();
-    x.strokeStyle = '#E9001C'; x.lineWidth = 8; x.setLineDash([18, 12]); x.beginPath(); x.moveTo(84, 390); x.bezierCurveTo(280, 300, 280, 130, 430, 130); x.stroke(); x.setLineDash([]);
-    [[84, 390], [250, 310], [330, 220], [430, 130]].forEach(([px, py], i) => { x.fillStyle = '#E9001C'; x.beginPath(); x.arc(px, py, 17, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 20px Arial'; x.fillText(String(i + 1), px, py + 1); });
+    x.strokeStyle = '#B08D4F'; x.lineWidth = 8; x.setLineDash([18, 12]); x.beginPath(); x.moveTo(84, 390); x.bezierCurveTo(280, 300, 280, 130, 430, 130); x.stroke(); x.setLineDash([]);
+    [[84, 390], [250, 310], [330, 220], [430, 130]].forEach(([px, py], i) => { x.fillStyle = '#B08D4F'; x.beginPath(); x.arc(px, py, 17, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 20px Arial'; x.fillText(String(i + 1), px, py + 1); });
     x.fillStyle = '#23262b'; x.font = 'bold 36px Arial'; x.fillText('СХЕМА МАРШРУТОВ', 256, 70);
     x.fillStyle = '#5b6066'; x.font = '24px Arial'; x.fillText('6 городов · 12 направлений', 256, 112);
   } else if (kind === 'poster_office') {
     x.fillStyle = '#f6f2e8'; x.fillRect(0, 0, 512, 512);
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, 512, 70);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, 512, 70);
     x.fillStyle = '#fff'; x.font = 'bold 32px Arial'; x.fillText('ОФИС И СЕРВИС', 256, 38);
     x.fillStyle = '#d9cfbf'; x.fillRect(70, 150, 190, 22); x.fillRect(95, 172, 12, 100); x.fillRect(223, 172, 12, 100);
     x.fillStyle = '#2d5d8f'; x.fillRect(260, 140, 36, 70); x.fillStyle = '#3c3f44'; x.beginPath(); x.arc(278, 122, 24, 0, Math.PI * 2); x.fill();
@@ -3981,7 +3981,7 @@ function makeSignTexture(kind) {
     drawUmLogo(x, 256, 444, 42);
   } else if (kind === 'brand_stand') {
     x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, 512, 512);
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, 512, 92);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, 512, 92);
     drawUmLogo(x, 76, 46, 28);
     x.fillStyle = '#fff'; x.font = 'bold 34px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 310, 35);
     x.font = '20px Arial'; x.fillText('ЛОГИСТИКА И ПЕРЕВОЗКИ', 310, 68);
@@ -4008,64 +4008,64 @@ function makeSignTexture(kind) {
     x.fillStyle = '#5b6066'; x.font = '28px Arial'; x.fillText('Презентация · Логистика', 256, 386);
   } else if (kind === 'logo_um_square') {
     x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, cw, ch);
-    x.strokeStyle = '#E9001C'; x.lineWidth = 10; x.strokeRect(8, 8, cw - 16, ch - 16);
+    x.strokeStyle = '#B08D4F'; x.lineWidth = 10; x.strokeRect(8, 8, cw - 16, ch - 16);
     drawUmLogo(x, 128, cym, Math.min(88, ch * 0.36));
     x.fillStyle = '#23262b'; x.font = 'bold 46px Arial'; x.fillText('ЮНИВЕРСАЛ', 360, cym - 30);
     x.fillStyle = '#23262b'; x.font = 'bold 46px Arial'; x.fillText('МОТОРС', 360, cym + 24);
-    x.fillStyle = '#E9001C'; x.font = 'bold 24px Arial'; x.fillText('ЛОГИСТИКА · 24/7', 360, cym + 76);
+    x.fillStyle = '#B08D4F'; x.font = 'bold 24px Arial'; x.fillText('ЛОГИСТИКА · 24/7', 360, cym + 76);
   } else if (kind === 'logo_um_round') {
     x.clearRect(0, 0, cw, ch);
     drawUmLogo(x, cxm, cym, 190);
-    x.fillStyle = '#E9001C'; x.font = 'bold 25px Arial'; x.fillText('UNIVERSAL MOTORS', cxm, cym + 224);
+    x.fillStyle = '#B08D4F'; x.font = 'bold 25px Arial'; x.fillText('UNIVERSAL MOTORS', cxm, cym + 224);
   } else if (kind === 'logo_um_wide') {
     x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, cw, ch);
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, cw, 20); x.fillRect(0, ch - 20, cw, 20);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, cw, 20); x.fillRect(0, ch - 20, cw, 20);
     drawUmLogo(x, 110, cym, 78);
     x.fillStyle = '#23262b'; x.font = 'bold 52px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 445, cym - 26);
-    x.fillStyle = '#E9001C'; x.font = 'bold 34px Arial'; x.fillText('ГРУЗОПЕРЕВОЗКИ · 24/7', 445, cym + 40);
+    x.fillStyle = '#B08D4F'; x.font = 'bold 34px Arial'; x.fillText('ГРУЗОПЕРЕВОЗКИ · 24/7', 445, cym + 40);
   } else if (kind === 'slogan_um') {
     x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, cw, ch);
     x.fillStyle = '#23262b'; x.font = 'bold 82px Arial'; x.fillText('ДОСТАВЛЯЕМ ТОЧНО В СРОК', cxm, cym - 6);
-    x.fillStyle = '#E9001C'; x.fillRect(160, ch - 38, cw - 320, 10);
+    x.fillStyle = '#B08D4F'; x.fillRect(160, ch - 38, cw - 320, 10);
   } else if (kind === 'brand_banner') {
     x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, cw, ch);
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, cw, 170);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, cw, 170);
     x.fillStyle = '#fff'; x.font = 'bold 43px Arial'; x.fillText('UNIVERSAL', cxm, 62); x.fillText('MOTORS', cxm, 116);
     drawUmLogo(x, cxm, 380, 118);
     x.fillStyle = '#23262b'; x.font = 'bold 48px Arial'; x.fillText('ЮНИВЕРСАЛ', cxm, 590); x.fillText('МОТОРС', cxm, 646);
     x.fillStyle = '#5b6066'; x.font = '30px Arial'; x.fillText('Грузоперевозки по России', cxm, 725);
-    x.fillStyle = '#E9001C'; x.font = 'bold 31px Arial'; x.fillText('ДОСТАВЛЯЕМ ТОЧНО В СРОК', cxm, 840);
-    x.strokeStyle = '#E9001C'; x.lineWidth = 9; x.strokeRect(22, 22, cw - 44, ch - 44);
+    x.fillStyle = '#B08D4F'; x.font = 'bold 31px Arial'; x.fillText('ДОСТАВЛЯЕМ ТОЧНО В СРОК', cxm, 840);
+    x.strokeStyle = '#B08D4F'; x.lineWidth = 9; x.strokeRect(22, 22, cw - 44, ch - 44);
   } else if (kind === 'brand_folder') {
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, cw, ch);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, cw, ch);
     drawUmLogo(x, cxm, 120, 54);
     x.fillStyle = '#fff'; x.font = 'bold 27px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', cxm, 210);
     x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(38, 245, cw - 76, 34);
-    x.fillStyle = '#E9001C'; x.font = 'bold 19px Arial'; x.fillText('ДОКУМЕНТЫ', cxm, 262);
+    x.fillStyle = '#B08D4F'; x.font = 'bold 19px Arial'; x.fillText('ДОКУМЕНТЫ', cxm, 262);
   } else if (kind === 'brand_notebook') {
     x.fillStyle = '#2b2d31'; x.fillRect(0, 0, cw, ch);
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, 18, ch);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, 18, ch);
     drawUmLogo(x, cxm + 8, 118, 48);
     x.fillStyle = '#f2efe7'; x.font = 'bold 26px Arial'; x.fillText('ЮНИВЕРСАЛ', cxm + 8, 205);
     x.fillStyle = '#aeb3b8'; x.font = '18px Arial'; x.fillText('рабочий блокнот', cxm + 8, 240);
   } else if (kind === 'brand_calendar') {
     x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, cw, ch);
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, cw, 92);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, cw, 92);
     drawUmLogo(x, 58, 46, 30);
     x.fillStyle = '#fff'; x.font = 'bold 27px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', 190, 46);
     x.strokeStyle = '#c9c3b8'; x.lineWidth = 3;
     for (let r = 0; r < 4; r++) for (let c2 = 0; c2 < 5; c2++) x.strokeRect(36 + c2 * 50, 140 + r * 54, 42, 44);
   } else if (kind === 'brand_doormat') {
     x.fillStyle = '#26282c'; x.fillRect(0, 0, cw, ch);
-    x.strokeStyle = '#E9001C'; x.lineWidth = 10; x.strokeRect(14, 14, cw - 28, ch - 28);
+    x.strokeStyle = '#B08D4F'; x.lineWidth = 10; x.strokeRect(14, 14, cw - 28, ch - 28);
     drawUmLogo(x, 92, cym, 62);
     x.fillStyle = '#f7f4ee'; x.font = 'bold 48px Arial'; x.fillText('UNIVERSAL', 330, cym - 24);
-    x.fillStyle = '#E9001C'; x.font = 'bold 42px Arial'; x.fillText('MOTORS', 330, cym + 36);
+    x.fillStyle = '#B08D4F'; x.font = 'bold 42px Arial'; x.fillText('MOTORS', 330, cym + 36);
   } else if (kind === 'logo_um_flag') {
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, cw, ch);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, cw, ch);
     drawUmLogo(x, cxm, cym, 60);
   } else if (kind === 'brand_box_logo') {
-    x.fillStyle = '#E9001C'; x.fillRect(0, 0, cw, ch);
+    x.fillStyle = '#B08D4F'; x.fillRect(0, 0, cw, ch);
     x.strokeStyle = '#fff'; x.lineWidth = 9; x.strokeRect(20, 20, cw - 40, ch - 40);
     drawUmLogo(x, cxm, cym - 38, 74);
     x.fillStyle = '#fff'; x.font = 'bold 45px Arial'; x.fillText('ЮНИВЕРСАЛ МОТОРС', cxm, cym + 92);
@@ -4074,7 +4074,7 @@ function makeSignTexture(kind) {
     x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, cw, ch);
     drawUmLogo(x, cxm - 118, cym, 58);
     x.fillStyle = '#23262b'; x.font = 'bold 44px Arial'; x.fillText('ЮНИВЕРСАЛ', cxm + 40, cym - 24);
-    x.fillStyle = '#E9001C'; x.font = 'bold 42px Arial'; x.fillText('МОТОРС', cxm + 40, cym + 30);
+    x.fillStyle = '#B08D4F'; x.font = 'bold 42px Arial'; x.fillText('МОТОРС', cxm + 40, cym + 30);
   } else {
     x.fillStyle = '#f2efe7'; x.fillRect(0, 0, 512, 512);
     drawUmLogo(x, 256, 256, 110);
@@ -4162,7 +4162,7 @@ function buildExtra(g, kind, main, darkWood, metal, white, dark) {
     const topGlass = bx(W - 0.1, 0.012, L - 0.12, glass, 0, 0.975, 0); topGlass.castShadow = false;
     // фасад с брендированием
     bx(W - 0.1, 0.66, 0.035, mat('#f0ece3', 0.72), 0, 0.46, L / 2 - 0.02);
-    bx(0.035, 0.66, 0.04, mat('#E9001C', 0.55), 0, 0.46, L / 2 - 0.015);
+    bx(0.035, 0.66, 0.04, mat('#B08D4F', 0.55), 0, 0.46, L / 2 - 0.015);
     texPlane('brand_plate', 0.9, 0.3, 0, 0.55, L / 2 + 0.004);
     // тумба за стойкой
     bx(0.62, 0.72, 0.42, darkWood, -0.45, 0.38, -0.12);
@@ -4735,12 +4735,12 @@ function buildNewItems(g, kind, main, darkWood, metal, white, dark) {
     cy(0.042, 0.035, 0.095, cup, 0, 0.048, 0, 24);
     cy(0.036, 0.036, 0.004, mat('#3a2f26', 0.7), 0, 0.092, 0, 24);
     const handle = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.008, 8, 16, Math.PI * 1.35), cup); handle.position.set(0.048, 0.052, 0); handle.rotation.z = -0.4; g.add(handle);
-    bx(0.07, 0.035, 0.004, mat('#E9001C', 0.4), 0, 0.052, 0.036);
+    bx(0.07, 0.035, 0.004, mat('#B08D4F', 0.4), 0, 0.052, 0.036);
   } else if (kind === 'brand_notebook') {
     bx(0.15, 0.022, 0.21, main, 0, 0.014, 0);
     bx(0.143, 0.012, 0.2, paper, 0.003, 0.019, 0);
     texPlane('brand_notebook', 0.14, 0.2, 0, 0.028, 0, 0, -Math.PI / 2);
-    bx(0.012, 0.004, 0.2, mat('#E9001C', 0.5), -0.069, 0.03, 0);
+    bx(0.012, 0.004, 0.2, mat('#B08D4F', 0.5), -0.069, 0.03, 0);
   } else if (kind === 'brand_folder') {
     bx(0.16, 0.03, 0.22, main, 0, 0.017, 0);
     bx(0.155, 0.01, 0.21, paper, 0, 0.028, 0.002);
@@ -4760,9 +4760,9 @@ function buildNewItems(g, kind, main, darkWood, metal, white, dark) {
   } else if (kind === 'brand_pen') {
     const penM = mat('#1f1e1c', 0.35, 0.25);
     const p = cy(0.006, 0.007, 0.145, penM, 0, 0.012, 0, 12); p.rotation.x = Math.PI / 2;
-    cy(0.0075, 0.0075, 0.018, mat('#E9001C', 0.35), 0, 0.012, 0.052, 12).rotation.x = Math.PI / 2;
+    cy(0.0075, 0.0075, 0.018, mat('#B08D4F', 0.35), 0, 0.012, 0.052, 12).rotation.x = Math.PI / 2;
     cy(0.004, 0.004, 0.024, chrome, 0, 0.012, -0.072, 10).rotation.x = Math.PI / 2;
-    bx(0.007, 0.004, 0.06, mat('#E9001C', 0.4), 0, 0.02, -0.01);
+    bx(0.007, 0.004, 0.06, mat('#B08D4F', 0.4), 0, 0.02, -0.01);
   } else if (kind === 'brand_banner') {
     const baseBar = bx(W, 0.04, L, blackM, 0, 0.02, 0);
     cy(0.026, 0.03, W, chrome, 0, 0.045, -L / 2 + 0.04, 16).rotation.z = Math.PI / 2;
@@ -6963,7 +6963,7 @@ function truckBrandTexture(light = false) {
     x.font = '900 84px Impact, "Arial Black", Arial, sans-serif';
     x.textBaseline = 'middle';
     x.fillText('ЮНИВЕРСАЛ МОТОРС', 10, 60);
-    x.fillStyle = '#E9001C'; x.fillRect(10, 110, 300, 10);
+    x.fillStyle = '#B08D4F'; x.fillRect(10, 110, 300, 10);
     x.fillStyle = light ? '#dfe4e8' : '#4d545c';
     x.font = '700 34px Arial, sans-serif';
     x.fillText('ЛОГИСТИКА · ПЕРЕВОЗКИ · СКЛАД', 10, 140);
@@ -6972,7 +6972,7 @@ function truckBrandTexture(light = false) {
 function truckReflectTexture() {
   return truckCanvasTex('um_refl', 256, 32, (x, w, h) => {
     x.fillStyle = '#f3f4f5'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#E9001C';
+    x.fillStyle = '#B08D4F';
     for (let i = -1; i < 8; i++) { x.beginPath(); x.moveTo(i * 48, 0); x.lineTo(i * 48 + 24, 0); x.lineTo(i * 48 + 56, h); x.lineTo(i * 48 + 32, h); x.closePath(); x.fill(); }
   });
 }
@@ -7207,7 +7207,7 @@ function buildTruckVisual(spec, lift = 0) {
     addBox(g, 0.05, 0.5, 0.95, mat('#394148', 0.6), -L / 2 - 0.60, H - 0.62, 0);
     const fan = addCyl(g, 0.21, 0.21, 0.03, mat('#22262a', 0.5, 0.4), -L / 2 - 0.625, H - 0.60, 0, 18); fan.rotation.z = Math.PI / 2;
     const fanCap = addCyl(g, 0.06, 0.06, 0.035, mat('#9aa2a8', 0.4, 0.7), -L / 2 - 0.632, H - 0.60, 0, 12); fanCap.rotation.z = Math.PI / 2;
-    bx(g, 0.03, 0.05, 1.20, mat('#E9001C', 0.5, 0.2), -L / 2 - 0.61, H - 0.22, 0);
+    bx(g, 0.03, 0.05, 1.20, mat('#B08D4F', 0.5, 0.2), -L / 2 - 0.61, H - 0.22, 0);
   }
   if (bt === 'container') {
     [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => addBox(g, 0.14, 0.14, 0.14, mat('#5d6a73', 0.5, 0.4), sx * (L / 2 + 0.02), bodyH - 0.07, sz * (W / 2 + 0.02)));
@@ -7254,7 +7254,7 @@ function buildTruckVisual(spec, lift = 0) {
   // решётка радиатора: тёмная вставка, хром-ламели, эмблема
   bx(cabG, 0.03, 0.34, cabW * 0.52, darkMat, xf - 0.012, cabBase + 0.47, 0);
   for (let i = 0; i < 3; i++) bx(cabG, 0.014, 0.03, cabW * 0.47, chrome, xf - 0.03, cabBase + 0.36 + i * 0.11, 0);
-  const embl = addCyl(cabG, 0.055, 0.055, 0.02, mat('#E9001C', 0.4, 0.2), xf - 0.045, cabBase + 0.49, 0, 18); embl.rotation.z = Math.PI / 2;
+  const embl = addCyl(cabG, 0.055, 0.055, 0.02, mat('#B08D4F', 0.4, 0.2), xf - 0.045, cabBase + 0.49, 0, 18); embl.rotation.z = Math.PI / 2;
   // бампер, номер, фары, поворотники, противотуманки
   addBox(cabG, 0.14, 0.24, cabW + 0.04, darkMat, xf - 0.02, cabBase + 0.10, 0);
   bx(cabG, 0.02, 0.16, cabW * 0.86, mat('#33383d', 0.7), xf - 0.095, cabBase - 0.04, 0);
@@ -7409,7 +7409,7 @@ function updateTruckHud() {
     </div>` : '';
   el.innerHTML = `<div class="th-head"><span class="th-name">⛟ ${spec.name}</span><span class="th-dim">Кузов ${fmtRu(spec.L, 2)} × ${fmtRu(spec.W, 2)} × ${fmtRu(spec.H, 2)} м · ${fmtRu(m.vol, 1)} м³ · ${String(spec.payload).replace('.', ',')} т · ${spec.pallets} паллет${spec.arches && spec.archFrom ? ` · до арок ${fmtRu(spec.archFrom, 2)} м, арки ~${fmtRu(spec.archLen || 0.70, 2)} м, между арками ${fmtRu(spec.archWidth, 2)} м, после арок ${fmtRu(Math.max(0, spec.L - spec.archFrom - (spec.archLen || 0.70)), 2)} м` : ''}</span></div>
     ${controls}
-    <div class="th-row"><span class="th-lab">Пол</span><div class="th-bar"><i style="width:${pctA}%;background:#E9001C"></i></div><b>${fmtRu(m.usedArea, 1)} / ${fmtRu(m.area, 1)} м²</b><span class="th-free">свободно ${fmtRu(m.freeArea, 1)} м²</span></div>
+    <div class="th-row"><span class="th-lab">Пол</span><div class="th-bar"><i style="width:${pctA}%;background:#B08D4F"></i></div><b>${fmtRu(m.usedArea, 1)} / ${fmtRu(m.area, 1)} м²</b><span class="th-free">свободно ${fmtRu(m.freeArea, 1)} м²</span></div>
     <div class="th-row"><span class="th-lab">Объём</span><div class="th-bar"><i style="width:${pctV}%;background:#2f6fa5"></i></div><b>${fmtRu(m.usedVol, 1)} / ${fmtRu(m.vol, 1)} м³</b><span class="th-free">свободно ${fmtRu(m.freeVol, 1)} м³</span></div>
     <div class="th-row"><span class="th-lab">Вес</span><div class="th-bar"><i style="width:${pctW}%;background:${m.overweight ? '#b42318' : '#2f8f5b'}"></i></div><b>${fmtKg(m.usedWeight)} / ${fmtKg(m.payloadKg)}</b>${m.overweight ? `<span class="th-warn">перегруз +${fmtKg(m.usedWeight - m.payloadKg)}</span>` : `<span class="th-free">осталось ${fmtKg(m.freeWeight)}</span>`}</div>
     <div class="th-foot">Паллетомест: <b>≈ ${m.palletsUsed} из ${spec.pallets}</b> · осталось <b>${m.freePallets}</b>${m.outside ? ` · <span class="th-warn">вне кузова: ${m.outside}</span>` : ''}${m.overHeight ? ` · <span class="th-warn">выше кузова: ${m.overHeight}</span>` : ''}</div>`;
@@ -7697,7 +7697,7 @@ function iconSvg(item) {
     return `<svg viewBox="0 0 64 64"><rect x="4" y="26" width="36" height="22" rx="2" fill="${c}" stroke="rgba(0,0,0,.22)"/><path d="M9 31 H35 M9 36 H35" stroke="rgba(0,0,0,.12)" stroke-width="1.6"/><path d="M40 30 H50 L57 40 V48 H40 Z" fill="#5b6a78"/><rect x="45" y="32" width="9" height="8" rx="1.5" fill="rgba(170,215,232,.7)"/><circle cx="17" cy="49" r="5.5" fill="#22262b"/><circle cx="48" cy="49" r="5.5" fill="#22262b"/><circle cx="17" cy="49" r="2" fill="#b9bdc2"/><circle cx="48" cy="49" r="2" fill="#b9bdc2"/></svg>`;
   }
   if (item.cat === 'holes') {
-    return `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" fill="#ddd6cb" stroke="rgba(0,0,0,.15)"/><rect x="20" y="23" width="24" height="18" fill="#3a3d42" stroke="#E9001C" stroke-width="2.5" stroke-dasharray="5 3"/><path d="M20 23 L44 41 M44 23 L20 41" stroke="rgba(255,255,255,.45)" stroke-width="2"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
+    return `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" fill="#ddd6cb" stroke="rgba(0,0,0,.15)"/><rect x="20" y="23" width="24" height="18" fill="#3a3d42" stroke="#B08D4F" stroke-width="2.5" stroke-dasharray="5 3"/><path d="M20 23 L44 41 M44 23 L20 41" stroke="rgba(255,255,255,.45)" stroke-width="2"/><rect x="1" y="1" width="62" height="62" fill="none" stroke="rgba(0,0,0,.18)"/></svg>`;
   }
   if (item.cat === 'structure') {
     if (item.kind.startsWith('beam_')) {
@@ -7773,7 +7773,7 @@ function iconSvg(item) {
   } else if (['shelf_tall', 'shelf_low', 'shelf_open', 'shelf_glass', 'shelf_corner'].includes(k)) {
     art = `<rect x="17" y="10" width="30" height="45" fill="${c}"/><path d="M17 21 H47 M17 32 H47 M17 43 H47" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/><rect x="21" y="13" width="5" height="7" fill="#c9a45b"/><rect x="30" y="23" width="7" height="8" fill="#b46a57"/><rect x="22" y="35" width="6" height="7" fill="#5c7b63"/>`;
   } else if (['wardrobe', 'wardrobe_wide', 'dresser', 'shelf', 'bookshelf', 'cabinet', 'sideboard', 'tv_stand', 'rack', 'chest', 'reception_desk', 'tribune', 'screen_office', 'file_cabinet4', 'doc_cabinet', 'archive_shelf', 'safe', 'archive_box', 'doc_trays', 'folders'].includes(k)) {
-    if (k === 'reception_desk') art = `<rect x="8" y="24" width="48" height="8" fill="${c}"/><rect x="11" y="32" width="42" height="19" fill="${c}" opacity=".78"/><circle cx="22" cy="40" r="6" fill="#E9001C"/><text x="22" y="43" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><rect x="32" y="36" width="16" height="3" fill="rgba(0,0,0,.28)"/><rect x="32" y="42" width="11" height="3" fill="rgba(0,0,0,.2)"/>`;
+    if (k === 'reception_desk') art = `<rect x="8" y="24" width="48" height="8" fill="${c}"/><rect x="11" y="32" width="42" height="19" fill="${c}" opacity=".78"/><circle cx="22" cy="40" r="6" fill="#B08D4F"/><text x="22" y="43" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><rect x="32" y="36" width="16" height="3" fill="rgba(0,0,0,.28)"/><rect x="32" y="42" width="11" height="3" fill="rgba(0,0,0,.2)"/>`;
     else if (k === 'tribune') art = `<path d="M22 23 H42 L46 27 H18 Z" fill="${c}"/><rect x="25" y="27" width="14" height="26" fill="${c}"/><rect x="17" y="51" width="30" height="4" fill="${c}"/><path d="M39 22 V13" stroke="#2a2d32" stroke-width="2"/><circle cx="39" cy="12" r="3" fill="#2a2d32"/>`;
     else if (k === 'screen_office') art = `<rect x="9" y="19" width="32" height="34" rx="1" fill="${c}" opacity=".85"/><path d="M14 19 V53 M40 19 V53 M9 18 H57" stroke="#2a2d32" stroke-width="2"/><path d="M9 53 L6 57 M57 53 L60 57" stroke="#2a2d32" stroke-width="2"/>`;
     else if (k === 'file_cabinet4') art = `<rect x="20" y="12" width="24" height="42" fill="${c}"/><path d="M20 22 H44 M20 32 H44 M20 42 H44" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/><path d="M28 17 H36 M28 27 H36 M28 37 H36 M28 47 H36" stroke="rgba(255,255,255,.75)" stroke-width="2"/>`;
@@ -7810,12 +7810,12 @@ function iconSvg(item) {
     art = led ? `<rect x="9" y="15" width="46" height="30" rx="2" fill="#1f2125"/><rect x="13" y="19" width="38" height="22" fill="#0d2b3c"/><path d="M17 36 V28 M23 36 V24 M29 36 V31 M35 36 V22 M41 36 V26 M47 36 V20" stroke="#6fe3ff" stroke-width="2.5"/><rect x="17" y="19" width="22" height="3" fill="#f2c14e"/>` : `<rect x="8" y="14" width="48" height="34" rx="2" fill="#f7f6f1" stroke="${c}" stroke-width="4"/><path d="M14 24 H30 M14 30 H42 M14 36 H35" stroke="#2f6fa5" stroke-width="2" opacity=".55"/><rect x="36" y="22" width="12" height="10" fill="#fff3a8"/><circle cx="42" cy="27" r="1.6" fill="#d6312b"/><path d="M18 49 H46" stroke="${c}" stroke-width="3"/>`;
   } else if (item.style && /^(scr_|ac_|san_|bd_|kc_|med_|doc_)/.test(String(item.style))) {
     const st = String(item.style);
-    if (st === 'bd_clock') art = `<circle cx="32" cy="32" r="20" fill="#f6f3ec" stroke="${c}" stroke-width="4"/><path d="M32 32 L32 19 M32 32 L42 37" stroke="#26282c" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="2.5" fill="#E9001C"/>`;
-    else if (st.startsWith('bd_poster')) art = `<rect x="15" y="9" width="34" height="46" fill="#f7f4ee" stroke="#3f3830" stroke-width="4"/><rect x="15" y="9" width="34" height="10" fill="${c}"/><circle cx="32" cy="31" r="8" fill="${st === 'bd_poster_logo' ? '#E9001C' : c}"/><path d="M22 44 H42 M24 49 H40" stroke="rgba(0,0,0,.28)" stroke-width="2"/>`;
+    if (st === 'bd_clock') art = `<circle cx="32" cy="32" r="20" fill="#f6f3ec" stroke="${c}" stroke-width="4"/><path d="M32 32 L32 19 M32 32 L42 37" stroke="#26282c" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="2.5" fill="#B08D4F"/>`;
+    else if (st.startsWith('bd_poster')) art = `<rect x="15" y="9" width="34" height="46" fill="#f7f4ee" stroke="#3f3830" stroke-width="4"/><rect x="15" y="9" width="34" height="10" fill="${c}"/><circle cx="32" cy="31" r="8" fill="${st === 'bd_poster_logo' ? '#B08D4F' : c}"/><path d="M22 44 H42 M24 49 H40" stroke="rgba(0,0,0,.28)" stroke-width="2"/>`;
     else if (st === 'bd_blinds') art = `<rect x="11" y="12" width="42" height="6" fill="${c}"/><path d="M13 23 H51 M13 30 H51 M13 37 H51 M13 44 H51 M13 51 H51" stroke="${c}" stroke-width="3"/><path d="M22 18 V55 M42 18 V55" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>`;
     else if (st === 'bd_curtain') art = `<path d="M10 14 H54" stroke="#aeb3b8" stroke-width="3"/><path d="M14 16 Q10 34 14 54 H26 Q22 34 26 16 Z M38 16 Q34 34 38 54 H50 Q46 34 50 16 Z" fill="${c}"/><path d="M18 16 V54 M22 16 V54 M42 16 V54 M46 16 V54" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/>`;
-    else if (st === 'bd_stand') art = `<rect x="10" y="14" width="44" height="34" rx="2" fill="#fbfaf6" stroke="#E9001C" stroke-width="4"/><circle cx="22" cy="31" r="7" fill="#E9001C"/><text x="22" y="34" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M36 38 V28 M41 38 V23 M46 38 V32" stroke="#2d5d8f" stroke-width="4"/><path d="M18 52 H46" stroke="#E9001C" stroke-width="3"/>`;
-    else if (st === 'bd_plate' || st === 'bd_plate_office') art = `<rect x="7" y="23" width="50" height="18" rx="2" fill="#f7f5ef" stroke="${c}" stroke-width="2"/><circle cx="18" cy="32" r="6" fill="#E9001C"/><text x="18" y="35" font-size="6" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M27 29 H48 M27 35 H43" stroke="#333" stroke-width="2.5"/>`;
+    else if (st === 'bd_stand') art = `<rect x="10" y="14" width="44" height="34" rx="2" fill="#fbfaf6" stroke="#B08D4F" stroke-width="4"/><circle cx="22" cy="31" r="7" fill="#B08D4F"/><text x="22" y="34" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M36 38 V28 M41 38 V23 M46 38 V32" stroke="#2d5d8f" stroke-width="4"/><path d="M18 52 H46" stroke="#B08D4F" stroke-width="3"/>`;
+    else if (st === 'bd_plate' || st === 'bd_plate_office') art = `<rect x="7" y="23" width="50" height="18" rx="2" fill="#f7f5ef" stroke="${c}" stroke-width="2"/><circle cx="18" cy="32" r="6" fill="#B08D4F"/><text x="18" y="35" font-size="6" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M27 29 H48 M27 35 H43" stroke="#333" stroke-width="2.5"/>`;
     else if (st === 'med_box') art = `<rect x="16" y="14" width="32" height="36" rx="3" fill="#f7f7f3" stroke="${c}" stroke-width="2"/><rect x="28" y="20" width="8" height="24" fill="#d42b2b"/><rect x="20" y="28" width="24" height="8" fill="#d42b2b"/><rect x="43" y="30" width="4" height="3" fill="#aeb3b8"/>`;
     else if (st === 'ac_split') art = `<rect x="8" y="21" width="48" height="18" rx="5" fill="#f1f2f1" stroke="${c}" stroke-width="2"/><path d="M13 35 H51" stroke="#646b71" stroke-width="3"/><circle cx="49" cy="26" r="1.4" fill="#45d67f"/><path d="M54 27 Q59 32 58 40" stroke="#aeb3b8" stroke-width="2.5" fill="none"/>`;
     else if (st === 'san_dryer') art = `<rect x="18" y="12" width="28" height="38" rx="5" fill="${c}"/><rect x="23" y="18" width="18" height="9" rx="2" fill="#e2e5e7"/><path d="M24 35 H40 M24 39 H40 M24 43 H40" stroke="#2c3035" stroke-width="2"/><circle cx="40" cy="20" r="1.4" fill="#45d67f"/>`;
@@ -7823,12 +7823,12 @@ function iconSvg(item) {
     else if (st === 'san_mirror_led') art = `<rect x="19" y="8" width="26" height="40" rx="3" fill="#cbdde5" stroke="#fff7dd" stroke-width="4"/><path d="M24 39 L38 15" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="19" y="8" width="26" height="40" rx="3" fill="none" stroke="#ffd56a" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M15 50 H49" stroke="#aeb3b8" stroke-width="3"/>`;
     else if (st === 'san_towel') art = `<path d="M22 12 V52 M42 12 V52" stroke="#aeb3b8" stroke-width="3"/><path d="M22 18 H42 M22 28 H42 M22 38 H42 M22 48 H42" stroke="#c3c7cb" stroke-width="2.5"/><rect x="24" y="24" width="11" height="20" rx="2" fill="#d8c5c8"/>`;
     else if (st === 'san_shelf') art = `<path d="M12 30 H52 M12 47 H52" stroke="#e5e1d8" stroke-width="5"/><path d="M16 30 V50 M48 30 V50" stroke="#c3c7cb" stroke-width="2"/><rect x="21" y="20" width="7" height="10" rx="2" fill="#d9e6e8"/><rect x="36" y="22" width="6" height="8" rx="2" fill="#e8c4b8"/>`;
-    else if (st === 'bd_logo_um') art = `<rect x="6" y="18" width="52" height="28" rx="2" fill="#fbfaf6" stroke="#E9001C" stroke-width="3"/><circle cx="21" cy="32" r="8" fill="#E9001C"/><text x="21" y="35" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M34 27 H50 M34 33 H46 M34 39 H43" stroke="#23262b" stroke-width="3"/>`;
-    else if (st === 'bd_slogan_um') art = `<rect x="4" y="24" width="56" height="16" rx="2" fill="#fbfaf6" stroke="#E9001C" stroke-width="2"/><path d="M10 32 H54" stroke="#23262b" stroke-width="4" stroke-dasharray="7 3"/>`;
-    else if (st === 'bd_glass_logo') art = `<circle cx="32" cy="32" r="22" fill="rgba(233,0,28,.16)" stroke="#E9001C" stroke-width="3"/><circle cx="32" cy="32" r="13" fill="#E9001C"/><text x="32" y="36" font-size="11" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text>`;
+    else if (st === 'bd_logo_um') art = `<rect x="6" y="18" width="52" height="28" rx="2" fill="#fbfaf6" stroke="#B08D4F" stroke-width="3"/><circle cx="21" cy="32" r="8" fill="#B08D4F"/><text x="21" y="35" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M34 27 H50 M34 33 H46 M34 39 H43" stroke="#23262b" stroke-width="3"/>`;
+    else if (st === 'bd_slogan_um') art = `<rect x="4" y="24" width="56" height="16" rx="2" fill="#fbfaf6" stroke="#B08D4F" stroke-width="2"/><path d="M10 32 H54" stroke="#23262b" stroke-width="4" stroke-dasharray="7 3"/>`;
+    else if (st === 'bd_glass_logo') art = `<circle cx="32" cy="32" r="22" fill="rgba(233,0,28,.16)" stroke="#B08D4F" stroke-width="3"/><circle cx="32" cy="32" r="13" fill="#B08D4F"/><text x="32" y="36" font-size="11" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text>`;
     else if (st === 'doc_keybox') art = `<rect x="19" y="10" width="26" height="40" rx="2" fill="${c}"/><rect x="22" y="14" width="20" height="32" fill="#3c3127"/><path d="M26 20 V27 M30 20 V27 M34 20 V27 M38 20 V27 M26 30 V37 M30 30 V37 M34 30 V37 M38 30 V37" stroke="#c9a45b" stroke-width="2"/><circle cx="38" cy="47" r="1.6" fill="#c3c7cb"/>`;
     else if (st === 'kc_cabs') art = `<rect x="8" y="16" width="48" height="32" rx="1" fill="${c}" stroke="#8b6a45" stroke-width="3"/><path d="M24 18 V46 M40 18 V46" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M20 29 V37 M28 29 V37 M36 29 V37 M44 29 V37" stroke="#c3c7cb" stroke-width="2"/>`;
-    else if (st === 'scr_screen') art = `<rect x="8" y="13" width="48" height="6" rx="2" fill="#e7e5df"/><rect x="11" y="19" width="42" height="30" fill="#f6f4ee" stroke="#d2cfc8" stroke-width="3"/><circle cx="32" cy="32" r="7" fill="#E9001C"/><text x="32" y="35" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><rect x="11" y="49" width="42" height="4" fill="#2a2d32"/>`;
+    else if (st === 'scr_screen') art = `<rect x="8" y="13" width="48" height="6" rx="2" fill="#e7e5df"/><rect x="11" y="19" width="42" height="30" fill="#f6f4ee" stroke="#d2cfc8" stroke-width="3"/><circle cx="32" cy="32" r="7" fill="#B08D4F"/><text x="32" y="35" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><rect x="11" y="49" width="42" height="4" fill="#2a2d32"/>`;
     else if (st === 'scr_panel') art = `<rect x="11" y="14" width="42" height="28" rx="2" fill="#1d2024"/><rect x="14" y="17" width="36" height="21" fill="#1c2b3a"/><path d="M18 33 V26 M23 33 V22 M28 33 V28 M33 33 V24 M38 33 V29 M43 33 V25" stroke="#6fc3ef" stroke-width="2.5"/><rect x="17" y="45" width="30" height="4" rx="1" fill="#2a2d32"/>`;
     else art = `<rect x="14" y="14" width="36" height="36" fill="${c}"/>`;
   } else if (k.startsWith('flower_') || k === 'walldecor') {
@@ -7884,14 +7884,14 @@ function iconSvg(item) {
   else if (k === 'home_console' || k === 'home_shoe_cabinet' || k === 'home_tv_console') art = `<rect x="8" y="24" width="48" height="18" rx="2" fill="${c}"/><rect x="6" y="20" width="52" height="5" fill="#3c3027"/><path d="M24 26 V40 M40 26 V40" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M14 42 V54 M50 42 V54" stroke="#6b5642" stroke-width="3"/>`;
   else if (k === 'home_armchair_wing') art = `<rect x="16" y="28" width="32" height="20" rx="4" fill="${c}"/><rect x="14" y="14" width="36" height="22" rx="6" fill="${c}"/><rect x="10" y="24" width="8" height="26" rx="3" fill="${c}"/><rect x="46" y="24" width="8" height="26" rx="3" fill="${c}"/><path d="M18 48 V54 M46 48 V54" stroke="#4a3a2a" stroke-width="3"/>`;
   else if (k.startsWith('brand_')) {
-    if (k === 'brand_mug') art = `<rect x="20" y="22" width="23" height="28" rx="4" fill="${c}"/><path d="M43 28 Q53 30 48 40 Q45 44 43 44" stroke="${c}" stroke-width="3" fill="none"/><circle cx="31" cy="36" r="7" fill="#fff"/><text x="31" y="39" font-size="6" text-anchor="middle" fill="#E9001C" font-family="Arial" font-weight="bold">UM</text>`;
-    else if (k === 'brand_banner') art = `<rect x="20" y="8" width="24" height="46" fill="#fbfaf6" stroke="#E9001C" stroke-width="3"/><circle cx="32" cy="24" r="7" fill="#E9001C"/><text x="32" y="27" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M24 38 H40 M26 44 H38" stroke="#23262b" stroke-width="2.5"/><rect x="16" y="54" width="32" height="4" rx="1" fill="#22262b"/>`;
-    else if (k === 'brand_doormat') art = `<rect x="8" y="18" width="48" height="30" rx="2" fill="#26282c" stroke="#E9001C" stroke-width="3"/><circle cx="24" cy="33" r="7" fill="#E9001C"/><text x="24" y="36" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M36 29 H50 M36 35 H46" stroke="#f7f4ee" stroke-width="3"/>`;
-    else if (k === 'brand_sign_floor') art = `<circle cx="32" cy="24" r="16" fill="#fbfaf6" stroke="#E9001C" stroke-width="3"/><circle cx="32" cy="24" r="9" fill="#E9001C"/><text x="32" y="27" font-size="8" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M32 40 V52 M20 54 H44" stroke="#3c4045" stroke-width="4"/>`;
+    if (k === 'brand_mug') art = `<rect x="20" y="22" width="23" height="28" rx="4" fill="${c}"/><path d="M43 28 Q53 30 48 40 Q45 44 43 44" stroke="${c}" stroke-width="3" fill="none"/><circle cx="31" cy="36" r="7" fill="#fff"/><text x="31" y="39" font-size="6" text-anchor="middle" fill="#B08D4F" font-family="Arial" font-weight="bold">UM</text>`;
+    else if (k === 'brand_banner') art = `<rect x="20" y="8" width="24" height="46" fill="#fbfaf6" stroke="#B08D4F" stroke-width="3"/><circle cx="32" cy="24" r="7" fill="#B08D4F"/><text x="32" y="27" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M24 38 H40 M26 44 H38" stroke="#23262b" stroke-width="2.5"/><rect x="16" y="54" width="32" height="4" rx="1" fill="#22262b"/>`;
+    else if (k === 'brand_doormat') art = `<rect x="8" y="18" width="48" height="30" rx="2" fill="#26282c" stroke="#B08D4F" stroke-width="3"/><circle cx="24" cy="33" r="7" fill="#B08D4F"/><text x="24" y="36" font-size="7" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M36 29 H50 M36 35 H46" stroke="#f7f4ee" stroke-width="3"/>`;
+    else if (k === 'brand_sign_floor') art = `<circle cx="32" cy="24" r="16" fill="#fbfaf6" stroke="#B08D4F" stroke-width="3"/><circle cx="32" cy="24" r="9" fill="#B08D4F"/><text x="32" y="27" font-size="8" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M32 40 V52 M20 54 H44" stroke="#3c4045" stroke-width="4"/>`;
     else if (k === 'brand_desk_flag') art = `<path d="M27 52 H37 M32 52 V16" stroke="#aeb3b8" stroke-width="3"/><path d="M32 16 H49 V30 H32 Z" fill="${c}"/><text x="40" y="26" font-size="8" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text>`;
-    else if (k === 'brand_pen') art = `<path d="M14 48 L48 14 L52 18 L18 52 Z" fill="${c}"/><path d="M46 16 L50 20" stroke="#E9001C" stroke-width="4"/><path d="M14 48 L11 54 L17 51 Z" fill="#c3c7cb"/>`;
-    else if (k === 'brand_umbrella') art = `<rect x="24" y="14" width="16" height="36" rx="8" fill="${c}"/><path d="M32 14 V8 Q32 4 37 6" stroke="#22262b" stroke-width="3" fill="none"/><circle cx="32" cy="32" r="5" fill="#fff"/><text x="32" y="35" font-size="5" text-anchor="middle" fill="#E9001C" font-family="Arial" font-weight="bold">UM</text>`;
-    else art = `<rect x="14" y="12" width="36" height="44" rx="2" fill="${c}" stroke="#E9001C" stroke-width="2"/><circle cx="32" cy="28" r="8" fill="#fff"/><circle cx="32" cy="28" r="6" fill="#E9001C"/><text x="32" y="31" font-size="6" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M24 44 H40 M26 49 H38" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>`;
+    else if (k === 'brand_pen') art = `<path d="M14 48 L48 14 L52 18 L18 52 Z" fill="${c}"/><path d="M46 16 L50 20" stroke="#B08D4F" stroke-width="4"/><path d="M14 48 L11 54 L17 51 Z" fill="#c3c7cb"/>`;
+    else if (k === 'brand_umbrella') art = `<rect x="24" y="14" width="16" height="36" rx="8" fill="${c}"/><path d="M32 14 V8 Q32 4 37 6" stroke="#22262b" stroke-width="3" fill="none"/><circle cx="32" cy="32" r="5" fill="#fff"/><text x="32" y="35" font-size="5" text-anchor="middle" fill="#B08D4F" font-family="Arial" font-weight="bold">UM</text>`;
+    else art = `<rect x="14" y="12" width="36" height="44" rx="2" fill="${c}" stroke="#B08D4F" stroke-width="2"/><circle cx="32" cy="28" r="8" fill="#fff"/><circle cx="32" cy="28" r="6" fill="#B08D4F"/><text x="32" y="31" font-size="6" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">UM</text><path d="M24 44 H40 M26 49 H38" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>`;
   }
   else art = `<rect x="18" y="18" width="28" height="28" fill="${c}"/>`;
   return `<svg viewBox="0 0 64 64">${art}<rect x="1" y="1" width="62" height="62" fill="none" stroke="${stroke}"/></svg>`;
@@ -10163,7 +10163,7 @@ async function makePlanPDF() {
     const ctx = cv.getContext('2d');
     const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); };
     ctx.fillStyle = '#f6f3ec'; ctx.fillRect(0, 0, PAGE_W, PAGE_H);
-    ctx.fillStyle = '#E9001C'; ctx.fillRect(0, 0, PAGE_W, 9);
+    ctx.fillStyle = '#B08D4F'; ctx.fillRect(0, 0, PAGE_W, 9);
     if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(82, 65, 38, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = '#fff'; ctx.fillRect(40, 22, 84, 84); ctx.drawImage(logo, 42, 24, 80, 80); ctx.restore(); }
     ctx.fillStyle = '#1f1e1c'; ctx.font = '700 31px Arial, sans-serif'; ctx.fillText('ЮНИВЕРСАЛ МОТОРС', 136, 60);
     ctx.fillStyle = '#6d6559'; ctx.font = '16px Arial, sans-serif'; ctx.fillText('Планировщик пространства · план помещения (вид сверху)', 136, 88);
@@ -10175,8 +10175,8 @@ async function makePlanPDF() {
     if (imgH > availH) { imgH = availH; imgW = imgH * roomAspect; }
     const panelGap = 24; let panelW = availW - imgW - panelGap; if (panelW < 250) panelW = 0;
     const sidePanel = panelW > 0;
-    if (sidePanel) { ctx.textAlign = 'left'; ctx.fillStyle = '#E9001C'; ctx.font = '700 18px Arial, sans-serif'; ctx.fillText(`Площадь помещения: ${fmtRu(metrics.area, 1)} м² · Периметр: ${fmtRu(metrics.perimeter, 1)} м`, 136, 113); }
-    else { ctx.textAlign = 'right'; ctx.fillStyle = '#E9001C'; ctx.font = '700 18px Arial, sans-serif'; ctx.fillText(`Площадь помещения: ${fmtRu(metrics.area, 1)} м² · Периметр: ${fmtRu(metrics.perimeter, 1)} м`, PAGE_W - 40, 80); }
+    if (sidePanel) { ctx.textAlign = 'left'; ctx.fillStyle = '#B08D4F'; ctx.font = '700 18px Arial, sans-serif'; ctx.fillText(`Площадь помещения: ${fmtRu(metrics.area, 1)} м² · Периметр: ${fmtRu(metrics.perimeter, 1)} м`, 136, 113); }
+    else { ctx.textAlign = 'right'; ctx.fillStyle = '#B08D4F'; ctx.font = '700 18px Arial, sans-serif'; ctx.fillText(`Площадь помещения: ${fmtRu(metrics.area, 1)} м² · Периметр: ${fmtRu(metrics.perimeter, 1)} м`, PAGE_W - 40, 80); }
     ctx.textAlign = 'left';
     ctx.strokeStyle = '#ddd6cb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(40, 122); ctx.lineTo(PAGE_W - 40, 122); ctx.stroke();
     const imgX = availX, imgY = availY + (sidePanel ? 0 : Math.round((availH - imgH) / 2));
@@ -10186,10 +10186,10 @@ async function makePlanPDF() {
     if (sidePanel) {
       const sx = imgX + imgW + panelGap, sy = availY, sw = panelW, sh = availH;
       ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#ddd6cb'; ctx.lineWidth = 2; rr(sx, sy, sw, sh, 18); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#E9001C'; ctx.font = '700 13px Arial, sans-serif'; ctx.fillText('ПАСПОРТ ПОМЕЩЕНИЯ', sx + 24, sy + 40);
+      ctx.fillStyle = '#B08D4F'; ctx.font = '700 13px Arial, sans-serif'; ctx.fillText('ПАСПОРТ ПОМЕЩЕНИЯ', sx + 24, sy + 40);
       const card = (y, label, value, accent) => {
         ctx.fillStyle = '#9a9388'; ctx.font = '700 11px Arial, sans-serif'; ctx.fillText(label, sx + 24, y);
-        ctx.fillStyle = accent ? '#E9001C' : '#1f1e1c'; ctx.font = '700 34px Arial, sans-serif'; ctx.fillText(value, sx + 24, y + 40);
+        ctx.fillStyle = accent ? '#B08D4F' : '#1f1e1c'; ctx.font = '700 34px Arial, sans-serif'; ctx.fillText(value, sx + 24, y + 40);
       };
       card(sy + 84, 'ПЛОЩАДЬ ПОМЕЩЕНИЯ', `${fmtRu(metrics.area, 1)} м²`, true);
       ctx.strokeStyle = '#e9e3d9'; ctx.beginPath(); ctx.moveTo(sx + 24, sy + 142); ctx.lineTo(sx + sw - 24, sy + 142); ctx.stroke();
@@ -10231,7 +10231,7 @@ async function makePlanPDF() {
     ctx.fillStyle = '#1f1e1c'; ctx.font = '700 16px Arial, sans-serif';
     ctx.fillText(`Объектов: ${state.objects.length} · Проёмов: ${state.openings.length} · Стен: ${state.walls.length}`, 40, footY);
     ctx.textAlign = 'right'; ctx.fillStyle = '#6d6559'; ctx.font = '14px Arial, sans-serif';
-    ctx.fillText('Юниверсал Моторс · Планировщик пространства · universalmotors.ru', PAGE_W - 40, footY);
+    ctx.fillText('ПЛАНЕР 3Д · Планировщик пространства · universalmotors.ru', PAGE_W - 40, footY);
     ctx.textAlign = 'left';
     const pages = [{ bytes: canvasToJpegBytes(cv), w: PAGE_W, h: PAGE_H }];
     // ----- фасады: виды со всех четырёх сторон -----
@@ -10265,12 +10265,12 @@ async function makePlanPDF() {
       const cv2 = document.createElement('canvas'); cv2.width = PAGE_W; cv2.height = PAGE_H;
       const c2 = cv2.getContext('2d');
       c2.fillStyle = '#f6f3ec'; c2.fillRect(0, 0, PAGE_W, PAGE_H);
-      c2.fillStyle = '#E9001C'; c2.fillRect(0, 0, PAGE_W, 9);
+      c2.fillStyle = '#B08D4F'; c2.fillRect(0, 0, PAGE_W, 9);
       if (logo) { c2.save(); c2.beginPath(); c2.arc(82, 65, 38, 0, Math.PI * 2); c2.clip(); c2.fillStyle = '#fff'; c2.fillRect(40, 22, 84, 84); c2.drawImage(logo, 42, 24, 80, 80); c2.restore(); }
       c2.fillStyle = '#1f1e1c'; c2.font = '700 31px Arial, sans-serif'; c2.fillText('ЮНИВЕРСАЛ МОТОРС', 136, 60);
       c2.fillStyle = '#6d6559'; c2.font = '16px Arial, sans-serif'; c2.fillText('Планировщик пространства · фасад · ' + sv.label.toLowerCase(), 136, 88);
       c2.textAlign = 'right'; c2.fillStyle = '#6d6559'; c2.font = '14px Arial, sans-serif'; c2.fillText('Сформировано: ' + dateStr, PAGE_W - 40, 48); c2.textAlign = 'left';
-      c2.fillStyle = '#E9001C'; c2.font = '700 18px Arial, sans-serif';
+      c2.fillStyle = '#B08D4F'; c2.font = '700 18px Arial, sans-serif';
       c2.fillText(`${sv.label} (${sv.sub}) · габарит ${fmtRu(sv.span, 1)} × ${fmtRu(heightTop, 1)} м`, 136, 112);
       c2.strokeStyle = '#ddd6cb'; c2.lineWidth = 2; c2.beginPath(); c2.moveTo(40, 124); c2.lineTo(PAGE_W - 40, 124); c2.stroke();
       const availX = 40, availY = 142, availW = 1520, availH = 890;
@@ -10284,7 +10284,7 @@ async function makePlanPDF() {
       c2.fillStyle = '#1f1e1c'; c2.font = '700 16px Arial, sans-serif';
       c2.fillText(`Объектов: ${state.objects.length} · Проёмов: ${state.openings.length} · Стен: ${state.walls.length}`, 40, footY2);
       c2.textAlign = 'right'; c2.fillStyle = '#6d6559'; c2.font = '14px Arial, sans-serif';
-      c2.fillText('Юниверсал Моторс · Планировщик пространства · universalmotors.ru', PAGE_W - 40, footY2);
+      c2.fillText('ПЛАНЕР 3Д · Планировщик пространства · universalmotors.ru', PAGE_W - 40, footY2);
       c2.textAlign = 'left';
       pages.push({ bytes: canvasToJpegBytes(cv2), w: PAGE_W, h: PAGE_H });
     }
@@ -10513,7 +10513,7 @@ function exitPreview() {
   document.body.classList.remove('view-only');
   const badge = $('viewBadge'); if (badge) badge.hidden = true;
   const sub = $('brandSub'); if (sub) sub.textContent = 'Планировщик пространства · Build Mode';
-  document.title = 'Юниверсал Моторс — Планировщик пространства';
+  document.title = 'ПЛАНЕР 3Д — Планировщик пространства';
   const au = $('autosave'); if (au) { au.textContent = 'Автосохранение включено'; au.classList.remove('ok'); }
   if ($('btnProjects')) $('btnProjects').hidden = false;
   const ps = previewSaved || { activeLevel, displayAllLevels: false, cam: null, target: null, catOpen: true, inspOpen: false };
@@ -10537,7 +10537,7 @@ function applyViewModeUI() {
   updatePreviewButton();
   const badge = $('viewBadge'); if (badge) badge.hidden = false;
   const sub = $('brandSub'); if (sub) sub.textContent = 'Просмотр проекта · только чтение';
-  document.title = 'Юниверсал Моторс — Просмотр проекта';
+  document.title = 'ПЛАНЕР 3Д — Просмотр проекта';
   const au = $('autosave'); if (au) { au.textContent = 'Только просмотр'; au.classList.remove('ok'); }
   $('catalogPanel').classList.remove('open'); $('inspectorPanel').classList.remove('open');
   const rw = $('rotWheel'); if (rw) rw.hidden = true;
@@ -11938,8 +11938,8 @@ if (CARGO_MODE) {
     { kicker: 'Шаг 3 из 3', title: 'Проверка и сохранение', text: 'Выберите предмет на плане — справа появятся его размеры, вес и поворот. Следите за счётчиком «Паллетомест» и весом над сценой. «Сохранить» даёт ссылку на расстановку, «Экспорт» — PDF.', tips: ['«Очистить» — начать загрузку заново'] }
   );
   try {
-    const sb = document.querySelector('.wl-side-brand'); if (sb) sb.innerHTML = '<b>Юниверсал Моторс</b><br>3D-загрузка кузова';
-    const lg = document.querySelector('.wl-logo span'); if (lg) lg.textContent = 'Юниверсал Моторс · 3D планирование';
+    const sb = document.querySelector('.wl-side-brand'); if (sb) sb.innerHTML = '<b>ПЛАНЕР 3Д</b><br>3D-загрузка кузова';
+    const lg = document.querySelector('.wl-logo span'); if (lg) lg.textContent = 'ПЛАНЕР 3Д · 3D планирование';
     const bsub = document.querySelector('.brand-sub'); if (bsub) bsub.textContent = 'Логистика · 3D планирование';
   } catch (_) {}
 }
@@ -12430,10 +12430,10 @@ const PlanImport = (() => {
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(baseCv, 0, 0);
     ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#e9001c'; ctx.lineWidth = Math.max(2, Math.round(W / 420)); ctx.lineCap = 'round';
+    ctx.strokeStyle = '#B08D4F'; ctx.lineWidth = Math.max(2, Math.round(W / 420)); ctx.lineCap = 'round';
     ctx.beginPath(); for (const s of segs) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); } ctx.stroke();
     // маркеры концов
-    ctx.fillStyle = '#e9001c';
+    ctx.fillStyle = '#B08D4F';
     for (const s of segs) { for (const [x, y] of [[s.x1, s.y1], [s.x2, s.y2]]) { ctx.beginPath(); ctx.arc(x, y, Math.max(2.5, W / 330), 0, 6.283); ctx.fill(); } }
     if (editDrag && editDrag.type === 'add' && editDrag.moved) {
       ctx.strokeStyle = '#0a84ff'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
