@@ -12136,13 +12136,42 @@ const PlanImport = (() => {
     }
     return out;
   }
+  // морфологическое закрытие вдоль вертикали/горизонтали: склеивает двойные тонкие линии стен (контурные планы) в полосу
+  function closeDir(mask, W, H, vert, k) {
+    const out = new Uint8Array(W * H);
+    const n = vert ? W : H, len = vert ? H : W, win = 2 * k + 1;
+    const pre = new Int32Array(len + 1);
+    for (let a = 0; a < n; a++) {
+      // префиксные суммы по линии a
+      pre[0] = 0;
+      for (let b = 0; b < len; b++) {
+        const v = vert ? mask[b * W + a] : mask[a * W + b];
+        pre[b + 1] = pre[b] + v;
+      }
+      // дилатация: есть ли тёмное в окне ±k
+      const dil = new Uint8Array(len);
+      for (let b = 0; b < len; b++) { const l = Math.max(0, b - k), r = Math.min(len - 1, b + k); dil[b] = pre[r + 1] - pre[l] > 0 ? 1 : 0; }
+      // префикс дилатации для эрозии
+      const pd = new Int32Array(len + 1);
+      for (let b = 0; b < len; b++) pd[b + 1] = pd[b] + dil[b];
+      for (let b = 0; b < len; b++) {
+        const l = Math.max(0, b - k), r = Math.min(len - 1, b + k);
+        if (pd[r + 1] - pd[l] === r - l + 1) { if (vert) out[b * W + a] = 1; else out[a * W + b] = 1; }
+      }
+    }
+    return out;
+  }
   function detect(mask, W, H) {
     const minRun = Math.max(16, Math.round(W * 0.012));
     const maxThick = Math.max(12, Math.round(Math.min(W, H) * 0.085));
-    const hs = scanDir(mask, W, H, true, minRun, maxThick);
-    const vs = scanDir(mask, W, H, false, minRun, maxThick);
-    mergeCollinear(hs, true, minRun * 0.6);
-    mergeCollinear(vs, false, minRun * 0.6);
+    const k = Math.max(4, Math.round(Math.min(W, H) * 0.014));
+    const h1 = scanDir(mask, W, H, true, minRun, maxThick);
+    const v1 = scanDir(mask, W, H, false, minRun, maxThick);
+    // контурные (двойные) стены
+    const h2 = scanDir(closeDir(mask, W, H, true, k), W, H, true, minRun, maxThick);
+    const v2 = scanDir(closeDir(mask, W, H, false, k), W, H, false, minRun, maxThick);
+    const hs = mergeCollinear(h1.concat(h2), true, minRun * 0.6);
+    const vs = mergeCollinear(v1.concat(v2), false, minRun * 0.6);
     // убираем дубли: почти совпадающие параллельные полосы (стена, попавшая в две полосы)
     const dedupe = (list, horiz) => {
       const out = [];

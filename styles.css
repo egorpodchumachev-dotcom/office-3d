@@ -717,3 +717,7 @@ body.shift-all.shift-drag #viewport, body.shift-all.shift-drag #viewport canvas 
 body.walk-active.walk-touch .walk-stick{display:block}
 body.walk-active.walk-touch .walk-tip{bottom:160px}
 @media (pointer: coarse){ body.walk-active .walk-stick{display:block} body.walk-active .walk-tip{bottom:160px} }
+
+.plan-card{overscroll-behavior:contain}
+#planCanvas{max-height:40vh}
+#planActions{position:sticky;bottom:-6px;background:#faf8f3;padding:10px 0 2px;border-top:1px solid var(--line,#e4e0d8);z-index:2}

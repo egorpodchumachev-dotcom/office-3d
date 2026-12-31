@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261230-plan1">
+<link rel="stylesheet" href="styles.css?v=20261230-plan2">
 </head>
 <body class="topbar-collapsed">
 <div id="app">
@@ -338,7 +338,7 @@
       <input id="planScaleLen" type="number" min="1" max="200" step="0.1" value="10" style="width:90px;height:34px;border:1px solid var(--line,#ddd);border-radius:8px;padding:0 8px;font-weight:700;">
       <span id="planDetMeta" style="font-size:11px;color:var(--muted,#6b6b6b);"></span>
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;">
+    <div id="planActions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;">
       <button type="button" id="planCancel" style="height:38px;padding:0 16px;border:1px solid var(--line,#ddd);border-radius:10px;background:#fff;font-weight:700;cursor:pointer;">Закрыть</button>
       <button type="button" id="planBuild" hidden style="height:38px;padding:0 18px;border:0;border-radius:10px;background:#e9001c;color:#fff;font-weight:800;cursor:pointer;">Построить модель</button>
     </div>
@@ -569,6 +569,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261230-plan1"></script>
+<script type="module" src="app.js?v=20261230-plan2"></script>
 </body>
 </html>
