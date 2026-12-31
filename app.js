@@ -10677,6 +10677,7 @@ function enterWalk() {
   walkMode = true;
   renderer.shadowMap.autoUpdate = true; // в прогулке стены «проявляются» и меняют тени — пусть пересчитываются
   document.body.classList.add('walk-active');
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) { document.body.classList.add('walk-touch'); const wt = document.getElementById('walkTip'); if (wt) wt.innerHTML = '<b>Джойстик слева</b> — идти · <b>свайп по экрану</b> — смотреть'; }
   if ($('walkHud')) $('walkHud').hidden = false;
   if ($('btnWalk')) $('btnWalk').classList.add('active');
   controls.enabled = false;
@@ -10693,6 +10694,8 @@ function exitWalk() {
   walkMode = false; walkKeys = {}; walkDragging = false;
   renderer.shadowMap.autoUpdate = false; shadowDirty = true;
   document.body.classList.remove('walk-active');
+  document.body.classList.remove('walk-touch');
+  { const ep = document.getElementById('walkTip'); if (ep) ep.innerHTML = '<b>WASD</b> — идти · <b>Мышь</b> — смотреть · <b>Shift</b> — быстрее · <b>Esc</b> — выйти'; const kn = document.getElementById('walkStickKnob'); if (kn) kn.style.transform = ''; for (const k of ['w', 's', 'a', 'd', 'shift']) delete walkKeys[k]; }
   if ($('walkHud')) $('walkHud').hidden = true;
   if ($('btnWalk')) $('btnWalk').classList.remove('active');
   if (document.pointerLockElement === renderer.domElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
@@ -10754,6 +10757,37 @@ document.addEventListener('mousemove', (e) => {
 });
 window.addEventListener('keyup', (e) => { if (walkMode) { const k = e.key.toLowerCase(); delete walkKeys[k]; } });
 $('walkExit') && $('walkExit').addEventListener('click', exitWalk);
+/* ---- сенсорное управление прогулкой (мобильные): джойстик + свайп-обзор ---- */
+(() => {
+  const stick = document.getElementById('walkStick'), knob = document.getElementById('walkStickKnob');
+  let sid = null, cx = 0, cy = 0;
+  const key = (k, on) => { if (on) walkKeys[k] = true; else delete walkKeys[k]; };
+  const apply = (e) => {
+    const dx = e.clientX - cx, dy = e.clientY - cy, R = 46, l = Math.hypot(dx, dy) || 1, k = Math.min(1, l / R);
+    const ox = dx / l * k * R, oy = dy / l * k * R;
+    if (knob) knob.style.transform = 'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px)';
+    const nx = ox / R, ny = oy / R;
+    key('w', ny < -0.3); key('s', ny > 0.3); key('a', nx < -0.3); key('d', nx > 0.3); key('shift', k > 0.92 && ny < -0.5);
+  };
+  if (stick) {
+    stick.addEventListener('pointerdown', (e) => { if (!walkMode) return; sid = e.pointerId; const r = stick.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; try { stick.setPointerCapture(e.pointerId); } catch (_) {} apply(e); e.preventDefault(); e.stopPropagation(); });
+    stick.addEventListener('pointermove', (e) => { if (sid !== e.pointerId) return; apply(e); e.preventDefault(); e.stopPropagation(); });
+    const end = (e) => { if (sid !== e.pointerId) return; sid = null; if (knob) knob.style.transform = ''; for (const k of ['w', 's', 'a', 'd', 'shift']) delete walkKeys[k]; };
+    stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
+  }
+  // обзор свайпом (палец по сцене)
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    if (!walkMode || e.pointerType !== 'touch') return;
+    walkDragging = true; walkLastX = e.clientX; walkLastY = e.clientY;
+    document.body.classList.add('walk-touch');
+  });
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (!walkMode || e.pointerType !== 'touch' || !walkDragging) return;
+    const dx = e.clientX - walkLastX, dy = e.clientY - walkLastY; walkLastX = e.clientX; walkLastY = e.clientY;
+    walkYaw -= dx * 0.005; walkPitch = clamp(walkPitch - dy * 0.005, -1.15, 1.15);
+    e.preventDefault();
+  }, { passive: false });
+})();
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && previewMode && !walkMode) { e.preventDefault(); exitPreview(); } });
 
 function updateLevelButtons() {
@@ -11988,6 +12022,244 @@ updateWallsModeUi();
   if (!shared) { setCatalogVisible(true); initState(); maybeShowWelcome(); }
   animate();
 })();
+
+/* ================== ИМПОРТ ПЛАНА: загрузка чертежа → распознавание стен → индикатор готовности ================== */
+const PlanImport = (() => {
+  const el = id => document.getElementById(id);
+  let img = null, segs = [], maxLen = 1, busy = false;
+  const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));
+  function setProg(p, text) {
+    const w = el('planProgressWrap'); if (w) w.hidden = false;
+    const b = el('planBar'), pc = el('planPct'), st = el('planSteps');
+    if (b) b.style.width = Math.max(0, Math.min(100, p)) + '%';
+    if (pc) pc.textContent = Math.round(p) + '%';
+    if (st && text) st.textContent = text;
+  }
+  function open() {
+    const m = el('planModal'); if (!m) return; m.hidden = false;
+    if (activeLevel !== 0) { showToast('План строится на 1 этаже — переключил на 1 этаж', 'warn'); }
+    el('planProgressWrap').hidden = true; el('planCanvas').style.display = 'none';
+    el('planScaleRow').hidden = true; el('planBuild').hidden = true;
+    el('planFileName').textContent = ''; el('planFile').value = '';
+    img = null; segs = []; maxLen = 1;
+  }
+  function close() { const m = el('planModal'); if (m) m.hidden = true; }
+  function loadFile(file) {
+    if (!file) return;
+    el('planFileName').textContent = file.name || 'план';
+    setProg(2, 'Читаем файл…');
+    const fr = new FileReader();
+    fr.onload = () => {
+      const im = new Image();
+      im.onload = () => { img = im; analyze(); };
+      im.onerror = () => setProg(0, 'Не удалось прочитать изображение');
+      im.src = fr.result;
+    };
+    fr.onerror = () => setProg(0, 'Не удалось открыть файл');
+    fr.readAsDataURL(file);
+  }
+  function components(mark, W, H, horiz, maxThick, minRun) {
+    const seen = new Uint8Array(W * H), out = [], stack = [];
+    for (let i = 0; i < W * H; i++) {
+      if (!mark[i] || seen[i]) continue;
+      stack.length = 0; stack.push(i); seen[i] = 1;
+      let x0 = W, x1 = 0, y0 = H, y1 = 0, cnt = 0;
+      while (stack.length) {
+        const p = stack.pop(), px = p % W, py = (p - px) / W; cnt++;
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+        if (px > 0 && mark[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; stack.push(p - 1); }
+        if (px < W - 1 && mark[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; stack.push(p + 1); }
+        if (py > 0 && mark[p - W] && !seen[p - W]) { seen[p - W] = 1; stack.push(p - W); }
+        if (py < H - 1 && mark[p + W] && !seen[p + W]) { seen[p + W] = 1; stack.push(p + W); }
+      }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      const thickness = horiz ? bh : bw, length = horiz ? bw : bh;
+      if (thickness < 3 || thickness > maxThick) continue;
+      if (length < minRun) continue;
+      if (cnt / (bw * bh) < 0.5) continue;
+      if (horiz) out.push({ x1: x0, y1: (y0 + y1) / 2, x2: x1, y2: (y0 + y1) / 2, t: thickness });
+      else out.push({ x1: (x0 + x1) / 2, y1: y0, x2: (x0 + x1) / 2, y2: y1, t: thickness });
+    }
+    return out;
+  }
+  function mergeCollinear(list, horiz, gapMax) {
+    list.sort((a, b) => (horiz ? a.y1 - b.y1 : a.x1 - b.x1));
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const a = list[i], b = list[j];
+        const pa = horiz ? a.y1 : a.x1, pb = horiz ? b.y1 : b.x1;
+        if (Math.abs(pa - pb) > 8) continue;
+        const a0 = horiz ? a.x1 : a.y1, a1 = horiz ? a.x2 : a.y2, b0 = horiz ? b.x1 : b.y1, b1 = horiz ? b.x2 : b.y2;
+        const gap = Math.max(a0, b0) - Math.min(a1, b1);
+        if (gap > gapMax) continue;
+        const s = Math.min(a0, b0), e = Math.max(a1, b1), pos = (pa + pb) / 2;
+        list[i] = horiz ? { x1: s, y1: pos, x2: e, y2: pos, t: Math.max(a.t, b.t) } : { x1: pos, y1: s, x2: pos, y2: e, t: Math.max(a.t, b.t) };
+        list.splice(j, 1); changed = true; j = i;
+      }
+    }
+    return list;
+  }
+  function scanDir(mask, W, H, horiz, minRun, maxThick) {
+    const n = horiz ? H : W, len = horiz ? W : H;
+    let active = [], clusters = [];
+    for (let a = 0; a < n; a++) {
+      const runs = []; let st = -1;
+      for (let b = 0; b <= len; b++) {
+        const on = b < len && (horiz ? mask[a * W + b] : mask[b * W + a]);
+        if (on && st < 0) st = b;
+        else if (!on && st >= 0) { if (b - st >= minRun) runs.push([st, b - 1]); st = -1; }
+      }
+      const next = [], used = new Set();
+      for (const c of active) {
+        let best = -1, bestOv = 0;
+        for (let r = 0; r < runs.length; r++) {
+          if (used.has(r)) continue;
+          const ov = Math.min(c.a1, runs[r][1]) - Math.max(c.a0, runs[r][0]) + 1;
+          if (ov > bestOv) { bestOv = ov; best = r; }
+        }
+        if (best >= 0 && bestOv >= Math.min(minRun * 0.5, c.a1 - c.a0 + 1)) {
+          used.add(best); c.a0 = Math.min(c.a0, runs[best][0]); c.a1 = Math.max(c.a1, runs[best][1]); c.y1 = a; next.push(c);
+        }
+      }
+      for (let r = 0; r < runs.length; r++) if (!used.has(r)) { const c = { a0: runs[r][0], a1: runs[r][1], y0: a, y1: a }; clusters.push(c); next.push(c); }
+      active = next;
+    }
+    const out = [];
+    for (const c of clusters) {
+      const t = c.y1 - c.y0 + 1, L = c.a1 - c.a0 + 1;
+      if (t < 3 || t > maxThick || L < minRun) continue;
+      const pos = (c.y0 + c.y1) / 2;
+      if (horiz) out.push({ x1: c.a0, y1: pos, x2: c.a1, y2: pos, t });
+      else out.push({ x1: pos, y1: c.a0, x2: pos, y2: c.a1, t });
+    }
+    return out;
+  }
+  function detect(mask, W, H) {
+    const minRun = Math.max(16, Math.round(W * 0.012));
+    const maxThick = Math.max(12, Math.round(Math.min(W, H) * 0.085));
+    const hs = scanDir(mask, W, H, true, minRun, maxThick);
+    const vs = scanDir(mask, W, H, false, minRun, maxThick);
+    mergeCollinear(hs, true, minRun * 0.6);
+    mergeCollinear(vs, false, minRun * 0.6);
+    // убираем дубли: почти совпадающие параллельные полосы (стена, попавшая в две полосы)
+    const dedupe = (list, horiz) => {
+      const out = [];
+      for (const s of list) {
+        const dup = out.find(o => {
+          if (horiz) { return Math.abs(o.y1 - s.y1) < 10 && Math.abs(o.x1 - s.x1) < 25 && Math.abs(o.x2 - s.x2) < 25; }
+          return Math.abs(o.x1 - s.x1) < 10 && Math.abs(o.y1 - s.y1) < 25 && Math.abs(o.y2 - s.y2) < 25;
+        });
+        if (!dup) out.push(s);
+      }
+      return out;
+    };
+    const all = [...dedupe(hs, true), ...dedupe(vs, false)];
+    let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+    for (const s of all) { minx = Math.min(minx, s.x1, s.x2); maxx = Math.max(maxx, s.x1, s.x2); miny = Math.min(miny, s.y1, s.y2); maxy = Math.max(maxy, s.y1, s.y2); }
+    const ml = all.length ? Math.max(maxx - minx, maxy - miny, 1) : 1;
+    return { segs: all, maxLen: ml }; // maxLen = габарит плана на картинке (px) — по нему задаётся масштаб
+  }
+  async function analyze() {
+    if (!img || busy) return; busy = true;
+    try {
+      setProg(5, '1 из 5 · Загружаем план…'); await tick(40);
+      const MAXD = 1200, nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height;
+      if (!nw || !nh) { setProg(0, 'Изображение пустое'); return; }
+      const k = Math.min(1, MAXD / Math.max(nw, nh));
+      const W = Math.max(50, Math.round(nw * k)), H = Math.max(50, Math.round(nh * k));
+      const cv = el('planCanvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, W, H);
+      setProg(18, '2 из 5 · Анализируем изображение…'); await tick(40);
+      const data = ctx.getImageData(0, 0, W, H).data;
+      const lum = new Uint8Array(W * H), hist = new Uint32Array(256);
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        const g = data[i + 3] < 128 ? 255 : Math.round(data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114);
+        lum[p] = g; hist[g]++;
+      }
+      let total = W * H, sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+      let sumB = 0, wB = 0, best = -1, thr = 128;
+      for (let t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = total - wB; if (!wF) break; sumB += t * hist[t]; const mB = sumB / wB, mF = (sum - sumB) / wF; const v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; thr = t; } }
+      thr = Math.max(35, Math.min(175, thr));
+      const mask = new Uint8Array(W * H); for (let p = 0; p < W * H; p++) mask[p] = lum[p] < thr ? 1 : 0;
+      setProg(36, '3 из 5 · Ищем линии стен…'); await tick(50);
+      const res = detect(mask, W, H);
+      setProg(64, '4 из 5 · Собираем стены и проёмы…'); await tick(50);
+      segs = res.segs; maxLen = res.maxLen;
+      // превью: план + красные найденные стены
+      ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#e9001c'; ctx.lineWidth = Math.max(2, Math.round(W / 420)); ctx.lineCap = 'round';
+      ctx.beginPath(); for (const s of segs) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); } ctx.stroke();
+      cv.style.display = 'block';
+      el('planScaleRow').hidden = false; el('planBuild').hidden = false;
+      el('planDetMeta').textContent = 'найдено участков стен: ' + segs.length;
+      if (!segs.length) { setProg(100, 'Стены не найдены — попробуйте другой план (ч/б чертёж или обмерный)'); el('planBuild').hidden = true; return; }
+      setProg(100, '5 из 5 · Распознано ' + segs.length + ' стен. Проверьте превью, задайте масштаб и нажмите «Построить модель»');
+      await tick(20);
+    } catch (err) {
+      setProg(0, 'Ошибка распознавания: ' + (err && err.message ? err.message : err));
+    } finally { busy = false; }
+  }
+  async function build() {
+    if (busy || !segs.length) return;
+    if (readOnly) { close(); return; }
+    busy = true;
+    try {
+      const lenM = Math.max(1, parseFloat(el('planScaleLen').value) || 10);
+      const sc = lenM / Math.max(1, maxLen);
+      const conv = segs.map(s => ({ x1: s.x1 * sc, z1: s.y1 * sc, x2: s.x2 * sc, z2: s.y2 * sc }));
+      let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+      for (const c of conv) { minX = Math.min(minX, c.x1, c.x2); maxX = Math.max(maxX, c.x1, c.x2); minZ = Math.min(minZ, c.z1, c.z2); maxZ = Math.max(maxZ, c.z1, c.z2); }
+      const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+      const lvl = 0;
+      // очищаем стены 1 этажа и строим по одной — с индикатором «строительства»
+      state.walls = state.walls.filter(w => levelOf(w) !== lvl);
+      state.floors = state.floors.filter(f => levelOf(f) !== lvl);
+      rebuildWalls(); rebuildFloors && rebuildFloors();
+      const r2 = v => Math.round(v * 100) / 100;
+      const walls = [];
+      for (const c of conv) {
+        const w = { id: state.nextId++, level: lvl, x1: r2(c.x1 - cx), z1: r2(c.z1 - cz), x2: r2(c.x2 - cx), z2: r2(c.z2 - cz), color: '#e4dac8', finish: null, h: 2.7 };
+        if (Math.hypot(w.x2 - w.x1, w.z2 - w.z1) >= 0.3) walls.push(w);
+      }
+      const total = walls.length;
+      setProg(8, 'Строим стены… 0 из ' + total); await tick(40);
+      const chunk = Math.max(1, Math.ceil(total / 3));
+      for (let i = 0; i < total; i++) state.walls.push(walls[i]);
+      for (let done = 0; done < total; done += chunk) {
+        // «строительство»: показываем прогресс, стены появляются крупными партиями
+        const shown = Math.min(total, done + chunk);
+        state.walls = state.walls.filter(w => levelOf(w) !== lvl);
+        for (let k = 0; k < shown; k++) state.walls.push(walls[k]);
+        setProg(12 + Math.round(78 * shown / total), 'Строим стены… ' + shown + ' из ' + total);
+        await tick(60);
+        rebuildWalls();
+        await tick(120);
+      }
+      rebuildWalls();
+      try { resetCamera(); } catch (_) {}
+      record(); updateStats();
+      setProg(100, 'Готово: построено стен — ' + total); await tick(500);
+      close();
+      showToast('План распознан: построено стен ' + total + '. Стены можно двигать, ставить двери, окна и мебель.', 'ok');
+    } catch (err) {
+      setProg(0, 'Ошибка построения: ' + (err && err.message ? err.message : err));
+    } finally { busy = false; }
+  }
+  function bind() {
+    const b = el('btnPlanImport'); if (b) b.addEventListener('click', open);
+    const pick = el('planPick'); if (pick) pick.addEventListener('click', () => el('planFile').click());
+    const f = el('planFile'); if (f) f.addEventListener('change', () => loadFile(f.files && f.files[0]));
+    const cl = el('planClose'); if (cl) cl.addEventListener('click', close);
+    const ca = el('planCancel'); if (ca) ca.addEventListener('click', close);
+    const bd = el('planBuild'); if (bd) bd.addEventListener('click', build);
+    const drop = el('planDrop'); if (drop) drop.addEventListener('click', () => el('planFile').click());
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+  return { open, close, analyze, build, detect, loadFile, get segs() { return segs; } };
+})();
+window.__planImport = PlanImport;
 
 // debugging / test hook
 window.__build = {

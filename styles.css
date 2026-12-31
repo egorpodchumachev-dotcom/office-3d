@@ -704,3 +704,16 @@ body.shift-all.shift-drag #viewport, body.shift-all.shift-drag #viewport canvas 
   .toolbar-wrap .toolbar .toolbar-sep { width: auto; height: 1px; margin: 2px 0; flex: 0 0 1px; align-self: stretch; }
   .mobile-tabs button.mob-select { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 6px 18px rgba(233, 0, 28, 0.3); }
 }
+
+/* Импорт плана */
+.tool.plan-import-tool{background:#e9001c;color:#fff;border-color:#e9001c;font-weight:800}
+.tool.plan-import-tool:hover{background:#c80018}
+.tool.plan-import-tool .ico{background:rgba(255,255,255,.22)}
+.plan-bar{height:12px;border-radius:99px;background:#ece9e3;overflow:hidden}
+.plan-bar>i{display:block;height:100
+/* Сенсорная 3D-прогулка (мобильные) */
+.walk-stick{display:none;position:absolute;left:20px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.6);pointer-events:auto;touch-action:none;z-index:46}
+.walk-stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
+body.walk-active.walk-touch .walk-stick{display:block}
+body.walk-active.walk-touch .walk-tip{bottom:160px}
+@media (pointer: coarse){ body.walk-active .walk-stick{display:block} body.walk-active .walk-tip{bottom:160px} }
