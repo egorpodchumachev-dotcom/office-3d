@@ -10677,7 +10677,7 @@ function enterWalk() {
   walkMode = true;
   renderer.shadowMap.autoUpdate = true; // в прогулке стены «проявляются» и меняют тени — пусть пересчитываются
   document.body.classList.add('walk-active');
-  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) { document.body.classList.add('walk-touch'); const wt = document.getElementById('walkTip'); if (wt) wt.innerHTML = '<b>Джойстик слева</b> — идти · <b>свайп по экрану</b> — смотреть'; }
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) { document.body.classList.add('walk-touch'); const wt = document.getElementById('walkTip'); if (wt) wt.innerHTML = '<b>Джойстик слева</b> — идти · <b>свайп по экрану</b> — смотреть'; const ws = document.getElementById('walkStick'); if (ws) { ws.style.display = 'block'; ws.style.zIndex = '70'; } }
   if ($('walkHud')) $('walkHud').hidden = false;
   if ($('btnWalk')) $('btnWalk').classList.add('active');
   controls.enabled = false;
@@ -10695,7 +10695,7 @@ function exitWalk() {
   renderer.shadowMap.autoUpdate = false; shadowDirty = true;
   document.body.classList.remove('walk-active');
   document.body.classList.remove('walk-touch');
-  { const ep = document.getElementById('walkTip'); if (ep) ep.innerHTML = '<b>WASD</b> — идти · <b>Мышь</b> — смотреть · <b>Shift</b> — быстрее · <b>Esc</b> — выйти'; const kn = document.getElementById('walkStickKnob'); if (kn) kn.style.transform = ''; for (const k of ['w', 's', 'a', 'd', 'shift']) delete walkKeys[k]; }
+  { const ep = document.getElementById('walkTip'); if (ep) ep.innerHTML = '<b>WASD</b> — идти · <b>Мышь</b> — смотреть · <b>Shift</b> — быстрее · <b>Esc</b> — выйти'; const kn = document.getElementById('walkStickKnob'); if (kn) kn.style.transform = ''; const wsk = document.getElementById('walkStick'); if (wsk) { wsk.style.display = ''; wsk.style.zIndex = ''; } for (const k of ['w', 's', 'a', 'd', 'shift']) delete walkKeys[k]; }
   if ($('walkHud')) $('walkHud').hidden = true;
   if ($('btnWalk')) $('btnWalk').classList.remove('active');
   if (document.pointerLockElement === renderer.domElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
@@ -12507,6 +12507,30 @@ const PlanImport = (() => {
   return { open, close, analyze, build, detect, loadFile, get segs() { return segs; } };
 })();
 window.__planImport = PlanImport;
+/* ---- Фундамент по периметру конструкции (кнопка «Добавить фундамент») ---- */
+function addPerimeterFoundation(silent) {
+  if (readOnly) return false;
+  const lvl = activeLevel;
+  const ws = state.walls.filter(w => levelOf(w) === lvl && !w.hide);
+  if (!ws.length) { if (!silent) showToast('Сначала постройте стены или загрузите план', 'warn'); return false; }
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+  for (const w of ws) { x0 = Math.min(x0, w.x1, w.x2); x1 = Math.max(x1, w.x1, w.x2); z0 = Math.min(z0, w.z1, w.z2); z1 = Math.max(z1, w.z1, w.z2); }
+  const pad = 0.25;
+  const bx0 = Math.round((x0 - pad) * 100) / 100, bz0 = Math.round((z0 - pad) * 100) / 100, bx1 = Math.round((x1 + pad) * 100) / 100, bz1 = Math.round((z1 + pad) * 100) / 100;
+  state.foundations = Array.isArray(state.foundations) ? state.foundations : [];
+  const same = state.foundations.some(f => levelOf(f) === lvl && f.pts && f.pts.length >= 4 &&
+    Math.abs(Math.min(...f.pts.map(p => p[0])) - bx0) < 0.06 && Math.abs(Math.max(...f.pts.map(p => p[0])) - bx1) < 0.06 &&
+    Math.abs(Math.min(...f.pts.map(p => p[1])) - bz0) < 0.06 && Math.abs(Math.max(...f.pts.map(p => p[1])) - bz1) < 0.06);
+  if (same) { if (!silent) showToast('Фундамент по периметру уже есть', 'ok'); return false; }
+  state.foundations.push({ id: state.nextId++, level: lvl, pts: [[bx0, bz0], [bx1, bz0], [bx1, bz1], [bx0, bz1]], h: 0.5, color: '#9aa0a6' });
+  rebuildFoundations();
+  if (typeof rebuildWalls === 'function') rebuildWalls();
+  record(); if (typeof updateStats === 'function') updateStats();
+  if (!silent) showToast('Фундамент добавлен по периметру конструкции: ' + (bx1 - bx0).toFixed(1) + ' × ' + (bz1 - bz0).toFixed(1) + ' м', 'ok');
+  return true;
+}
+window.__addPerimeterFoundation = addPerimeterFoundation;
+(() => { const b = document.getElementById('btnAddFoundation'); if (b) b.addEventListener('click', () => addPerimeterFoundation(false)); })();
 
 // debugging / test hook
 window.__build = {

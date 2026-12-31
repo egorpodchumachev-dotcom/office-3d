@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ПЛАНЕР 3Д — Планировщик пространства</title>
-<link rel="icon" href="assets/logo-planer3d.png">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48x48.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="256x256" href="assets/logo-planer3d.png?v=1">
+
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=1">
 <meta name="theme-color" content="#B08D4F">
-<link rel="stylesheet" href="styles.css?v=20261231-brand1">
+<link rel="stylesheet" href="styles.css?v=20261231-brand2">
 </head>
 <body class="topbar-collapsed">
 <div id="app">
@@ -35,6 +37,7 @@
         <button type="button" class="tool calc-tool" id="btnCalc" title="Калькулятор материалов"><span class="ico">∑</span><span>Калькулятор</span></button>
         <button type="button" class="tool help-tool" id="btnHelp" title="Как пользоваться сайтом — обучение"><span class="ico">?</span><span>Помощь</span></button>
         <button type="button" class="tool plan-import-tool" id="btnPlanImport" title="Загрузить свой план — автоматически построим стены"><span class="ico">📐</span><span>Загрузить свой план</span></button>
+        <button type="button" class="tool" id="btnAddFoundation" title="Добавить фундамент по всему периметру конструкции"><span class="ico">🏗</span><span>Добавить фундамент</span></button>
         <span class="toolbar-sep"></span>
         <button type="button" class="tool select-tool active" data-tool="select" id="toolSelect" title="Выбор (H)"><span class="ico">↖</span><span>Выбор</span></button>
         <button type="button" class="tool" data-tool="wall" id="toolWall" title="Стена (B)"><span class="ico">▥</span><span>Стена</span></button>
@@ -564,6 +567,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261231-brand1"></script>
+<script type="module" src="app.js?v=20261231-brand2"></script>
 </body>
 </html>
