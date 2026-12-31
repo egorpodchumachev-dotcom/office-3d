@@ -5540,8 +5540,8 @@ function buildKitchenSet(g, kind, main, darkWood, metal, white, dark) {
   const idx = parseInt(kind.split('_').pop(), 10) || 1;
   const body = mat(main.color.getStyle(), 0.62), front = mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, idx === 7 ? -0.14 : 0.04).getStyle(), 0.58), darkM = mat('#25282c', 0.5, 0.2), steel = mat('#b9bec2', 0.32, 0.7), topM = idx === 7 ? woodify(mat('#7a5a3c', 0.65)) : mat('#d6d2c9', 0.34, 0.06), glassM = new THREE.MeshStandardMaterial({ color: 0xcfe2e6, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.3 });
   const hb = 0.86, dBase = 0.56, db = L * 0.5 - 0.05;
-  // стеновая панель за гарнитуром — к ней крепятся навесные шкафы (не «висят в воздухе»)
-  addBox(g, W * 0.94, H - 0.06, 0.04, mat(idx === 7 ? '#6d5b48' : '#e2ded4', 0.8), 0, (H - 0.06) / 2, -db - 0.27);
+  // стеновая панель за гарнитуром — к ней крепятся навесные шкафы (верх панели заподлицо с верхом шкафов)
+  addBox(g, W * 0.94, H - 0.08, 0.04, mat(idx === 7 ? '#6d5b48' : '#e2ded4', 0.8), 0, (H - 0.08) / 2, -db - 0.27);
   const drawRun = (x, z, w, d, alongX = true) => {
     addBox(g, alongX ? w : d, hb, alongX ? d : w, body, x, hb / 2, z);
     addBox(g, alongX ? w + 0.03 : d + 0.03, 0.055, alongX ? d + 0.03 : w + 0.03, topM, x, hb + 0.027, z);
@@ -5573,8 +5573,8 @@ function buildKitchenSet(g, kind, main, darkWood, metal, white, dark) {
     addBox(g, alongX ? w : d, 0.68, alongX ? d : w, body, x, y, z);
     const n = Math.max(2, Math.round((alongX ? w : d) / 0.5));
     for (let i = 0; i < n; i++) {
-      if (alongX) addBox(g, (w / n) * 0.9, 0.6, 0.025, i % 2 ? front : glassM, x - w / 2 + (w / n) * (i + 0.5), y, z + d / 2 + 0.012);
-      else addBox(g, 0.025, 0.6, (w / n) * 0.9, i % 2 ? front : glassM, x + d / 2 + 0.012, y, z - w / 2 + (w / n) * (i + 0.5));
+      if (alongX) addBox(g, (w / n) * 0.92, 0.62, 0.025, front, x - w / 2 + (w / n) * (i + 0.5), y, z + d / 2 + 0.012);
+      else addBox(g, 0.025, 0.62, (w / n) * 0.92, front, x + d / 2 + 0.012, y, z - w / 2 + (w / n) * (i + 0.5));
     }
   };
   if (idx === 1) {
@@ -5613,11 +5613,13 @@ function buildKitchenSet(g, kind, main, darkWood, metal, white, dark) {
     addBox(g, W * 0.9, 0.06, 0.3, body, 0, 0.98, 0.12);
     [-W * 0.3, 0, W * 0.3].forEach((x, i) => { addCyl(g, 0.18, 0.16, 0.06, front, x, 0.76, 0.28, 18); addCyl(g, 0.03, 0.03, 0.72, steel, x, 0.38, 0.28, 10); addCyl(g, 0.018, 0.018, 0.42, steel, x, 0.32, 0.28, 8).rotation.z = Math.PI / 2; addBox(g, 0.3, 0.05, 0.04, steel, x, 0.76, 0.42); });
   } else if (idx === 7) {
-    addBox(g, W * 0.94, 0.06, 0.62, topM, 0, 0.9, -db); addBox(g, W * 0.94, hb - 0.1, dBase, body, 0, hb / 2, -db);
-    addBox(g, W * 0.92, 0.035, 0.04, darkM, 0, H * 0.45, -db - 0.28); addBox(g, W * 0.92, 0.035, 0.04, darkM, 0, H * 0.76, -db - 0.28);
-    [-W * 0.47, 0, W * 0.47].forEach(x => { addBox(g, 0.045, H - 0.1, 0.045, darkM, x, H / 2, -db - 0.27); addBox(g, 0.045, H - 0.1, 0.04, darkM, x, H / 2, -db); });
-    for (let i = 0; i < 4; i++) addBox(g, W * 0.86, 0.03, 0.26, darkM, 0, 1.32 + i * 0.23, -db - 0.12);
-    for (let i = 0; i < 5; i++) addBox(g, W * 0.8, 0.12, 0.16, mat(['#c9a45b', '#6d7a6a', '#b46a57', '#6f7c89', '#d4c6ad'][i], 0.86), -W * 0.2 + i * W * 0.1, 1.2 + (i % 3) * 0.23, -db - 0.12);
+    // Лофт: тёмный корпус, деревянная столешница и опрятные открытые полки на боковинах (без торчащих стоек)
+    drawRun(0, -db, W * 0.94, dBase);
+    const sw = W * 0.62, sd = 0.3, sy0 = hb + 0.46, sy1 = H - 0.06;
+    [-1, 1].forEach(s => addBox(g, 0.035, sy1 - sy0, sd, body, s * (sw / 2 - 0.0175), (sy0 + sy1) / 2, -db - 0.1));
+    [0, 1, 2].forEach(i => addBox(g, sw, 0.035, sd, topM, 0, sy0 + (sy1 - sy0) * (i / 2), -db - 0.1));
+    addBox(g, sw * 0.3, 0.14, sd * 0.7, mat('#c9a45b', 0.86), -sw * 0.22, sy0 + (sy1 - sy0) * 0.5 + 0.09, -db - 0.1);
+    addBox(g, sw * 0.24, 0.12, sd * 0.7, mat('#6d7a6a', 0.86), sw * 0.16, sy0 + 0.065, -db - 0.1);
     stoveAt(W * 0.2, -db); sinkAt(-W * 0.22, -db);
   } else {
     addBox(g, W * 0.94, hb, dBase, body, 0, hb / 2, -db);
