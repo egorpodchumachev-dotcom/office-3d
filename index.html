@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#E9001C">
-<link rel="stylesheet" href="styles.css?v=20261228-cargo4">
+<link rel="stylesheet" href="styles.css?v=20261230-walls1">
 </head>
 <body class="topbar-collapsed">
 <div id="app">
@@ -59,6 +59,7 @@
         <button type="button" class="tool" data-action="camera" id="btnCamera" title="Сбросить камеру"><span class="ico">⌂</span><span>Камера</span></button>
         <button type="button" class="tool" data-action="top" id="btnTop" title="Вид сверху"><span class="ico">⬒</span><span>Сверху</span></button>
         <button type="button" class="tool" data-action="dims" id="btnDims" title="Показать/скрыть размеры на плане"><span class="ico">↔</span><span>Размеры</span></button>
+        <button type="button" class="tool walls-mode-tool" data-action="wallsMode" id="btnWallsMode" title="Видимость стен: авто (стена перед камерой прозрачна) → скрыть стены → все стены видны"><span class="ico">◫</span><span id="btnWallsModeLbl">Стены: авто</span></button>
         <button type="button" class="tool walk-tool" data-action="walk" id="btnWalk" title="Вид от первого лица — прогулка по объекту"><span class="ico">👁</span><span>3D-прогулка</span></button>
         <button type="button" class="tool" data-action="projects" id="btnProjects" title="Мои проекты"><span class="ico">🗂</span><span>Проекты</span></button>
         <button type="button" class="tool preview-tool" data-action="preview" id="btnPreview" title="Режим просмотра: все этажи, без редактирования"><span class="ico">▣</span><span>Просмотр</span></button>
@@ -525,6 +526,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261228-cargo4"></script>
+<script type="module" src="app.js?v=20261230-walls1"></script>
 </body>
 </html>

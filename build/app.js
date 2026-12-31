@@ -1154,6 +1154,15 @@ const dimsGroup = new THREE.Group(); scene.add(dimsGroup);
 const wallsGroup = new THREE.Group(); scene.add(wallsGroup);
 const openingsGroup = new THREE.Group(); scene.add(openingsGroup);
 let wallFadeItems = [], wallsCenter = { x: 0, z: 0 };
+/* режим видимости стен: 0 — авто (стена перед камерой прозрачная), 1 — стены скрыты, 2 — все стены непрозрачные */
+let wallViewMode = 0;
+function wallsModeLabel() { return ['Стены: авто', 'Стены: скрыты', 'Стены: видны'][wallViewMode] || 'Стены'; }
+function updateWallsModeUi() {
+  const lbl = document.getElementById('btnWallsModeLbl');
+  const btn = document.getElementById('btnWallsMode');
+  if (lbl) lbl.textContent = wallsModeLabel();
+  if (btn) { btn.classList.toggle('active', wallViewMode !== 0); btn.title = 'Видимость стен: ' + wallsModeLabel() + ' — нажмите, чтобы переключить'; }
+}
 const objectsGroup = new THREE.Group(); scene.add(objectsGroup);
 const roomShadowGroup = new THREE.Group(); scene.add(roomShadowGroup);
 const truckGroup = new THREE.Group(); scene.add(truckGroup);
@@ -8124,7 +8133,10 @@ function wallPointAtClient(e) {
 }
 function pickAny(e) {
   updateNdc(e);
-  const hits = raycaster.intersectObjects([objectsGroup, openingsGroup, wallsGroup, floorsGroup, foundationsGroup, terracesGroup], true);
+  const pickGroups = [objectsGroup, floorsGroup, foundationsGroup, terracesGroup];
+  if (wallsGroup.visible) pickGroups.push(wallsGroup);
+  if (openingsGroup.visible) pickGroups.push(openingsGroup);
+  const hits = raycaster.intersectObjects(pickGroups, true);
   for (const h of hits) {
     let o = h.object;
     while (o) {
@@ -10218,6 +10230,7 @@ $('toolbar').addEventListener('click', (e) => {
   else if (action === 'top') topView();
   else if (action === 'clear') clearPlot();
   else if (action === 'dims') { showDimensions = !showDimensions; rebuildDimensions(); updateLevelButtons(); showToast(showDimensions ? 'Размеры включены' : 'Размеры скрыты'); }
+  else if (action === 'wallsMode') { wallViewMode = (wallViewMode + 1) % 3; updateWallsModeUi(); updateWallTransparency(); showToast(wallViewMode === 0 ? 'Стены: авто — стена перед камерой прозрачная' : wallViewMode === 1 ? 'Стены скрыты — виден интерьер' : 'Стены: все непрозрачные', 'ok'); }
   else if (action === 'walk') { if (walkMode) exitWalk(); else enterWalk(); }
   else if (action === 'projects') openProjects();
   else if (action === 'preview') { if (previewMode) exitPreview(); else enterPreview(); }
@@ -10620,8 +10633,14 @@ function deleteAtClient(e, allowStructure = true) {
 }
 
 function updateWallTransparency() {
-  if (walkMode) {
-    for (const it of wallFadeItems) { it.wallMaterial.opacity = 1; it.trimMaterial.opacity = 1; it.wallMaterial.depthWrite = true; it.trimMaterial.depthWrite = true; it.group.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
+  const hidden = wallViewMode === 1 && !walkMode;
+  const solid = wallViewMode === 2 && !walkMode;
+  wallsGroup.visible = !hidden;
+  if (typeof openingsGroup !== 'undefined' && openingsGroup) openingsGroup.visible = !hidden;
+  if (typeof roomShadowGroup !== 'undefined' && roomShadowGroup) roomShadowGroup.visible = !hidden;
+  if (walkMode || solid || hidden) {
+    if (!hidden) { wallsGroup.visible = true; if (typeof openingsGroup !== 'undefined' && openingsGroup) openingsGroup.visible = true; if (typeof roomShadowGroup !== 'undefined' && roomShadowGroup) roomShadowGroup.visible = true; }
+    for (const it of wallFadeItems) { it.wallMaterial.opacity = 1; it.trimMaterial.opacity = 1; it.wallMaterial.depthWrite = true; it.trimMaterial.depthWrite = true; it.wallMaterial.transparent = false; it.trimMaterial.transparent = false; it.group.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
     return;
   }
   const camX = camera.position.x, camZ = camera.position.z;
@@ -11594,6 +11613,7 @@ $('btnHelp').addEventListener('click', () => openWelcome(0));
 
 /* ---------- start ---------- */
 renderCatalogMenu();
+updateWallsModeUi();
 (async () => {
   let shared = false;
   const payload = getSharePayloadFromHash();
