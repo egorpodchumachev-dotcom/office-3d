@@ -1069,23 +1069,51 @@ function buildGen3(g, kind, main, darkWood, metal, white, dark) {
   if (fam === 'san') {
     const t = mm.slice(2).join('_');
     const mixer = (x, y, z) => { addBox(g, 0.028, 0.2, 0.028, steel, x, y + 0.1, z); addBox(g, 0.14, 0.026, 0.026, steel, x + 0.055, y + 0.2, z); };
-    if (t === 'bath_rect') {
-      addBox(g, 1.7, 0.56, 0.75, main, 0, 0.28, 0); addBox(g, 1.56, 0.05, 0.61, white, 0, 0.545, 0);
-      const wat = new THREE.MeshStandardMaterial({ color: 0xcfe0e6, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.55 }); addBox(g, 1.5, 0.02, 0.55, wat, 0, 0.56, 0);
-      mixer(0, 0.6, -0.33);
-    } else if (t === 'bath_corner') {
-      addBox(g, 1.4, 0.56, 1.4, main, 0, 0.28, 0); addBox(g, 1.22, 0.05, 1.22, white, 0, 0.545, 0);
-      addBox(g, 1.1, 0.02, 1.1, new THREE.MeshStandardMaterial({ color: 0xcfe0e6, roughness: 0.1, transparent: true, opacity: 0.55 }), 0, 0.56, 0);
-      mixer(-0.6, 0.6, -0.6);
-    } else if (t === 'bath_oval') {
-      const r = addCyl(0.4, 0.36, 0.5, main, 0, 0.25, 0, 28); r.scale.set(2.05, 1, 0.95);
-      const r2 = addCyl(0.34, 0.32, 0.06, white, 0, 0.52, 0, 28); r2.scale.set(2.05, 1, 0.95);
-      mixer(0, 0.58, -0.34);
+    if (t === 'bath_rect' || t === 'bath_corner') {
+      const W = t === 'bath_corner' ? 1.4 : 1.7, D = t === 'bath_corner' ? 1.4 : 0.75, Hh = 0.56, r = 0.075;
+      const iw = W - r * 2, id = D - r * 2;
+      addBox(g, W, 0.1, D, main, 0, 0.05, 0);
+      addBox(g, W, Hh - 0.1, r, main, 0, 0.1 + (Hh - 0.1) / 2, D / 2 - r / 2);
+      addBox(g, W, Hh - 0.1, r, main, 0, 0.1 + (Hh - 0.1) / 2, -(D / 2 - r / 2));
+      addBox(g, r, Hh - 0.1, D - r * 2, main, W / 2 - r / 2, 0.1 + (Hh - 0.1) / 2, 0);
+      addBox(g, r, Hh - 0.1, D - r * 2, main, -(W / 2 - r / 2), 0.1 + (Hh - 0.1) / 2, 0);
+      // внутренняя чаша — белая, пол ниже бортов
+      addBox(g, iw, 0.02, id, white, 0, 0.11, 0);
+      addBox(g, iw, Hh - 0.14, 0.01, white, 0, 0.12 + (Hh - 0.14) / 2, id / 2 - 0.005);
+      addBox(g, iw, Hh - 0.14, 0.01, white, 0, 0.12 + (Hh - 0.14) / 2, -(id / 2 - 0.005));
+      addBox(g, 0.01, Hh - 0.14, id, white, iw / 2 - 0.005, 0.12 + (Hh - 0.14) / 2, 0);
+      addBox(g, 0.01, Hh - 0.14, id, white, -(iw / 2 - 0.005), 0.12 + (Hh - 0.14) / 2, 0);
+      const wat = new THREE.MeshStandardMaterial({ color: 0xbfe0ea, roughness: 0.06, metalness: 0.15, transparent: true, opacity: 0.5 });
+      addBox(g, iw - 0.02, 0.015, id - 0.02, wat, 0, 0.38, 0);
+      addCyl(0.035, 0.035, 0.012, steel, W / 2 - 0.3, 0.125, 0, 14);
+      mixer(0, Hh - 0.03, -D / 2 + 0.035);
     } else if (t === 'jacuzzi') {
-      addBox(g, 1.9, 0.64, 1.3, main, 0, 0.32, 0); addBox(g, 1.6, 0.1, 1.0, white, 0, 0.6, 0);
-      addBox(g, 1.5, 0.02, 0.9, new THREE.MeshStandardMaterial({ color: 0xbfe0ea, roughness: 0.08, transparent: true, opacity: 0.6 }), 0, 0.625, 0);
-      for (let i = 0; i < 6; i++) addCyl(0.028, 0.028, 0.02, steel, -0.6 + i * 0.24, 0.635, i % 2 ? 0.42 : -0.42, 12);
-      mixer(0.86, 0.64, -0.5); addBox(g, 0.3, 0.12, 0.03, dark, -0.7, 0.68, 0.63);
+      const W = 1.9, D = 1.3, Hh = 0.66, r = 0.13;
+      const iw = W - r * 2, id = D - r * 2;
+      addBox(g, W, 0.12, D, main, 0, 0.06, 0);
+      addBox(g, W, Hh - 0.12, r, main, 0, 0.12 + (Hh - 0.12) / 2, D / 2 - r / 2);
+      addBox(g, W, Hh - 0.12, r, main, 0, 0.12 + (Hh - 0.12) / 2, -(D / 2 - r / 2));
+      addBox(g, r, Hh - 0.12, D - r * 2, main, W / 2 - r / 2, 0.12 + (Hh - 0.12) / 2, 0);
+      addBox(g, r, Hh - 0.12, D - r * 2, main, -(W / 2 - r / 2), 0.12 + (Hh - 0.12) / 2, 0);
+      addBox(g, iw, 0.02, id, white, 0, 0.13, 0);
+      addBox(g, iw, Hh - 0.16, 0.01, white, 0, 0.14 + (Hh - 0.16) / 2, id / 2 - 0.005);
+      addBox(g, iw, Hh - 0.16, 0.01, white, 0, 0.14 + (Hh - 0.16) / 2, -(id / 2 - 0.005));
+      addBox(g, 0.01, Hh - 0.16, id, white, iw / 2 - 0.005, 0.14 + (Hh - 0.16) / 2, 0);
+      addBox(g, 0.01, Hh - 0.16, id, white, -(iw / 2 - 0.005), 0.14 + (Hh - 0.16) / 2, 0);
+      addBox(g, iw - 0.02, 0.015, id - 0.02, new THREE.MeshStandardMaterial({ color: 0xbfe0ea, roughness: 0.06, metalness: 0.15, transparent: true, opacity: 0.55 }), 0, 0.46, 0);
+      // форсунки по внутренним стенкам
+      for (let i = 0; i < 4; i++) { addCyl(0.022, 0.022, 0.02, steel, -iw / 2 + 0.08 + i * (iw - 0.16) / 3, 0.36, id / 2 - 0.02, 12).rotation.x = Math.PI / 2; addCyl(0.022, 0.022, 0.02, steel, -iw / 2 + 0.08 + i * (iw - 0.16) / 3, 0.36, -(id / 2 - 0.02), 12).rotation.x = Math.PI / 2; }
+      addCyl(0.035, 0.035, 0.012, steel, W / 2 - 0.33, 0.145, 0, 14);
+      mixer(0.8, Hh - 0.03, -D / 2 + 0.05);
+      addBox(g, 0.3, 0.1, 0.02, dark, -0.78, Hh + 0.04, D / 2 - 0.05);
+    } else if (t === 'bath_oval') {
+      const Hh = 0.56;
+      const r = addCyl(0.4, 0.37, Hh, main, 0, Hh / 2, 0, 30); r.scale.set(2.05, 1, 0.95);
+      const rimTop = addCyl(0.385, 0.385, 0.03, white, 0, Hh - 0.015, 0, 30); rimTop.scale.set(2.05, 1, 0.95);
+      const bowl = addCyl(0.33, 0.3, 0.03, white, 0, Hh - 0.035, 0, 30); bowl.scale.set(2.05, 0.12, 0.95);
+      const wat = addCyl(0.3, 0.28, 0.012, new THREE.MeshStandardMaterial({ color: 0xbfe0ea, roughness: 0.06, metalness: 0.15, transparent: true, opacity: 0.55 }), 0, Hh - 0.05, 0, 30); wat.scale.set(2.05, 1, 0.95);
+      addCyl(0.03, 0.03, 0.012, steel, 0.52, Hh - 0.022, 0, 14);
+      mixer(0, Hh - 0.03, -0.34);
     } else if (t === 'shower_box') {
       addBox(g, 0.9, 0.08, 0.9, white, 0, 0.04, 0);
       addBox(g, 0.02, 1.92, 0.9, glass, -0.44, 1.04, 0); addBox(g, 0.9, 1.92, 0.02, glass, 0, 1.04, 0.44);
