@@ -4620,7 +4620,7 @@ function buildNewItems(g, kind, main, darkWood, metal, white, dark) {
       bx(W * 0.28, H * 0.4, 0.02, mainDark, x, H * 0.27, L / 2 - 0.02);
       bx(0.16, 0.025, 0.025, chrome, x, H * 0.4, L / 2 + 0.01);
     }
-    [-1, 1].forEach(s => { bx(s * (W / 2 - 0.04), H - 0.08, 0.02, mainLight, s * (W / 2 - 0.04), H * 0.5, 0.0); });
+    [-1, 1].forEach(s => { bx(0.022, H - 0.1, L - 0.06, mainLight, s * (W / 2 - 0.011), H * 0.5, 0.0); });
   } else if (kind === 'kitchen_stove') {
     bx(W, H - 0.02, L, mat('#d9dcde', 0.36, 0.35), 0, (H - 0.02) / 2 + 0.02, 0);
     bx(W, 0.04, L, blackM, 0, H + 0.01, 0);
@@ -5540,6 +5540,8 @@ function buildKitchenSet(g, kind, main, darkWood, metal, white, dark) {
   const idx = parseInt(kind.split('_').pop(), 10) || 1;
   const body = mat(main.color.getStyle(), 0.62), front = mat(new THREE.Color(main.color.getStyle()).offsetHSL(0, 0, idx === 7 ? -0.14 : 0.04).getStyle(), 0.58), darkM = mat('#25282c', 0.5, 0.2), steel = mat('#b9bec2', 0.32, 0.7), topM = idx === 7 ? woodify(mat('#7a5a3c', 0.65)) : mat('#d6d2c9', 0.34, 0.06), glassM = new THREE.MeshStandardMaterial({ color: 0xcfe2e6, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.3 });
   const hb = 0.86, dBase = 0.56, db = L * 0.5 - 0.05;
+  // стеновая панель за гарнитуром — к ней крепятся навесные шкафы (не «висят в воздухе»)
+  addBox(g, W * 0.94, H - 0.06, 0.04, mat(idx === 7 ? '#6d5b48' : '#e2ded4', 0.8), 0, (H - 0.06) / 2, -db - 0.27);
   const drawRun = (x, z, w, d, alongX = true) => {
     addBox(g, alongX ? w : d, hb, alongX ? d : w, body, x, hb / 2, z);
     addBox(g, alongX ? w + 0.03 : d + 0.03, 0.055, alongX ? d + 0.03 : w + 0.03, topM, x, hb + 0.027, z);
