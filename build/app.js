@@ -1661,7 +1661,7 @@ function mat(color, roughness = 0.68, metalness = 0, tex = null) {
 }
 function addBox(g, w, h, d, material, x, y, z) {
   const r = Math.min(w, h, d) * 0.3;
-  const geo = r > 0.006 ? new RoundedBoxGeometry(w, h, d, 3, Math.min(r, Math.min(w, h, d) * 0.46)) : new THREE.BoxGeometry(w, h, d);
+  const geo = new THREE.BoxGeometry(w, h, d);
   const m = new THREE.Mesh(geo, material);
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
 }
