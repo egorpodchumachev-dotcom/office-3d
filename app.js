@@ -1024,6 +1024,8 @@ const ROOM_TEMPLATES = {
   }
 })();
 function buildGen3(g, kind, main, darkWood, metal, white, dark) {
+  // мебель и техника — строго прямоугольные формы (без скруглений): локально перекрываем addBox на гранёный
+  const addBox = (gg, w, h, d, material, x, y, z) => addBoxSharp(gg, w, h, d, material, x, y, z);
   const mm = kind.split('_'); const fam = mm[1];
   const glass = new THREE.MeshStandardMaterial({ color: 0xcfe3ea, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.32, depthWrite: false });
   const steel = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, roughness: 0.3, metalness: 0.8 });
