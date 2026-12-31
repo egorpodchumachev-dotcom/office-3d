@@ -12168,8 +12168,6 @@ const PlanImport = (() => {
     }
     return out;
   }
-  // Помещения: заливаем светлые области, замкнутые стенами; каждое крупное = комната → строим по её габариту 4 стены
-  // закрытие линии вдоль оси (дилатация+эрозия) — заделывает проёмы (двери/окна) в стенах для поиска комнат
   function closeGaps(mask, W, H, horiz, k) {
     const out = new Uint8Array(W * H);
     const n = horiz ? H : W, len = horiz ? W : H, pre = new Int32Array(len + 1);
@@ -12184,14 +12182,34 @@ const PlanImport = (() => {
     }
     return out;
   }
+  // Помещения: заделываем проёмы → заливаем замкнутые светлые области → комнаты (габариты) + найденные проёмы
   function detectRooms(mask, W, H) {
-    // заделываем проёмы, чтобы помещения стали замкнутыми
     const kGap = Math.max(12, Math.round(W * 0.05));
     const ch = closeGaps(mask, W, H, true, kGap), cv = closeGaps(mask, W, H, false, kGap);
-    const barrier = new Uint8Array(W * H);
-    for (let i = 0; i < W * H; i++) barrier[i] = (mask[i] || ch[i] || cv[i]) ? 1 : 0;
+    const barrier = new Uint8Array(W * H), added = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) { barrier[i] = (mask[i] || ch[i] || cv[i]) ? 1 : 0; if ((ch[i] || cv[i]) && !mask[i]) added[i] = 1; }
+    // проёмы = компоненты добавленных пикселей (заделанные разрывы)
+    const gaps = [];
+    { const seen = new Uint8Array(W * H), stack = new Int32Array(W * H);
+      for (let i = 0; i < W * H; i++) {
+        if (!added[i] || seen[i]) continue;
+        let top = 0; stack[top++] = i; seen[i] = 1;
+        let x0 = W, x1 = 0, y0 = H, y1 = 0, cnt = 0;
+        while (top) {
+          const p = stack[--top]; const x = p % W, y = (p - x) / W; cnt++;
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          if (x > 0 && added[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; stack[top++] = p - 1; }
+          if (x < W - 1 && added[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; stack[top++] = p + 1; }
+          if (y > 0 && added[p - W] && !seen[p - W]) { seen[p - W] = 1; stack[top++] = p - W; }
+          if (y < H - 1 && added[p + W] && !seen[p + W]) { seen[p + W] = 1; stack[top++] = p + W; }
+        }
+        const bw = x1 - x0 + 1, bh = y1 - y0 + 1, minW = W * 0.02, maxW = W * 0.22;
+        if (bw >= bh && bw >= minW && bw <= maxW && bh <= H * 0.08) gaps.push({ axis: 'h', pos: (y0 + y1) / 2, c: (x0 + x1) / 2, width: bw });
+        else if (bh > bw && bh >= minW && bh <= maxW && bw <= W * 0.08) gaps.push({ axis: 'v', pos: (x0 + x1) / 2, c: (y0 + y1) / 2, width: bh });
+      }
+    }
     const seen = new Uint8Array(W * H), stack = new Int32Array(W * H), rooms = [];
-    const minArea = W * H * 0.012;
+    const minArea = W * H * 0.010;
     for (let i = 0; i < W * H; i++) {
       if (barrier[i] || seen[i]) continue;
       let top = 0; stack[top++] = i; seen[i] = 1;
@@ -12211,124 +12229,63 @@ const PlanImport = (() => {
       if (cnt < minArea || rw < W * 0.04 || rh < H * 0.04) continue;
       rooms.push({ x0: minx, x1: maxx, y0: miny, y1: maxy });
     }
-    return rooms;
+    return { rooms, gaps };
   }
-  function roomsToSegs(rooms, W, H) {
-    const g = Math.max(4, Math.round(Math.min(W, H) * 0.008)); // половина толщины стены
-    let hs = [], vs = [];
-    for (const r of rooms) {
-      const x0 = Math.max(0, r.x0 - g), x1 = Math.min(W - 1, r.x1 + g), y0 = Math.max(0, r.y0 - g), y1 = Math.min(H - 1, r.y1 + g);
-      hs.push({ x1: x0, y1: y0, x2: x1, y2: y0, t: g * 2 }, { x1: x0, y1: y1, x2: x1, y2: y1, t: g * 2 });
-      vs.push({ x1: x0, y1: y0, x2: x0, y2: y1, t: g * 2 }, { x1: x1, y1: y0, x2: x1, y2: y1, t: g * 2 });
-    }
-    const mergeGap = g * 2 + 6;
-    hs = mergeCollinear(hs, true, mergeGap); vs = mergeCollinear(vs, false, mergeGap);
-    // убрать почти одинаковые
-    const dedup = (list, horiz) => {
-      const out = [];
-      for (const s of list) {
-        const dup = out.find(o => !horiz ? (Math.abs(o.x1 - s.x1) < g * 2 && Math.min(o.y2, s.y2) - Math.max(o.y1, s.y1) > -g * 3) : (Math.abs(o.y1 - s.y1) < g * 2 && Math.min(o.x2, s.x2) - Math.max(o.x1, s.x1) > -g * 3));
-        if (dup) {
-          if (horiz) { dup.x1 = Math.min(dup.x1, s.x1); dup.x2 = Math.max(dup.x2, s.x2); }
-          else { dup.y1 = Math.min(dup.y1, s.y1); dup.y2 = Math.max(dup.y2, s.y2); }
-        } else out.push({ x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, t: s.t });
+  // Комнаты → единая сетка стен: координаты граней выравниваются, общие стены комнат склеиваются в одну сплошную стену
+  function roomsToSegsGrid(rooms, W, H) {
+    const g = Math.max(4, Math.round(Math.min(W, H) * 0.008));
+    const cl = (arr, tol) => { arr.sort((a, b) => a - b); const out = []; for (const v of arr) { const c = out.find(o => Math.abs(o.s - v) <= tol); if (c) c.v.push(v); else out.push({ s: v, v: [v] }); } return out.map(c => ({ pos: c.v.reduce((p, q) => p + q, 0) / c.v.length, members: c.v })); };
+    const tol = Math.max(8, g * 2);
+    const snapAll = (vals) => { const cs = cl(vals.slice(), tol); return vals.map(v => { let best = cs[0].pos, bd = 1e9; for (const c of cs) { const d = Math.abs(c.pos - v); if (d < bd) { bd = d; best = c.pos; } } return best; }); };
+    const xsAll = [], ysAll = [];
+    for (const r of rooms) { xsAll.push(r.x0 - g, r.x1 + g); ysAll.push(r.y0 - g, r.y1 + g); }
+    const xs = snapAll(xsAll), ys = snapAll(ysAll);
+    const sm = rooms.map((r, i) => ({ x0: xs[i * 2], x1: xs[i * 2 + 1], y0: ys[i * 2], y1: ys[i * 2 + 1] }));
+    const lines = (edges, horiz) => {
+      const map = new Map();
+      for (const r of sm) {
+        const a = r.x0, b = r.x1;
+        if (horiz) { for (const y of [r.y0, r.y1]) { const k = Math.round(y * 2) / 2; if (!map.has(k)) map.set(k, []); map.get(k).push([a, b]); } }
+        else { for (const x of [r.x0, r.x1]) { const k = Math.round(x * 2) / 2; if (!map.has(k)) map.set(k, []); map.get(k).push([r.y0, r.y1]); } }
       }
-      return out;
+      const out = [];
+      for (const [k, iv] of map) {
+        iv.sort((p, q) => p[0] - q[0]);
+        let cur = null;
+        for (const [a, b] of iv) {
+          if (!cur) { cur = [a, b]; continue; }
+          if (a <= cur[1] + tol * 1.5) cur[1] = Math.max(cur[1], b);
+          else { out.push(cur); cur = [a, b]; }
+        }
+        if (cur) out.push(cur);
+        for (const [a, b] of out.slice(out.length - (cur ? 1 : 0))) { /* уже добавлено */ }
+        // перезапись: собрать заново
+      }
+      // аккуратно: собрать сегменты по карте
+      const segsOut = [];
+      for (const [k, iv2] of map) {
+        iv2.sort((p, q) => p[0] - q[0]);
+        let cur = null;
+        for (const [a, b] of iv2) { if (!cur) { cur = [a, b]; continue; } if (a <= cur[1] + tol * 1.5) cur[1] = Math.max(cur[1], b); else { segsOut.push([k, cur[0], cur[1]]); cur = [a, b]; } }
+        if (cur) segsOut.push([k, cur[0], cur[1]]);
+      }
+      return segsOut.map(([k, a, b]) => horiz ? { x1: a, y1: k, x2: b, y2: k, t: 1 } : { x1: k, y1: a, x2: k, y2: b, t: 1 });
     };
-    hs = dedup(hs, true); vs = dedup(vs, false);
+    const hs = lines(true, true), vs = lines(false, false);
     return [...hs, ...vs];
   }
   function detect(mask, W, H) {
-    const minRun = Math.max(20, Math.round(W * 0.018));
-    const maxThick = Math.max(12, Math.round(Math.min(W, H) * 0.085));
-    const k = Math.max(4, Math.round(Math.min(W, H) * 0.014));
-    const h1 = scanDir(mask, W, H, true, minRun, maxThick, 0.5);
-    const v1 = scanDir(mask, W, H, false, minRun, maxThick, 0.5);
-    const h2 = scanDir(closeDir(mask, W, H, true, k), W, H, true, minRun, maxThick, 0.22);
-    const v2 = scanDir(closeDir(mask, W, H, false, k), W, H, false, minRun, maxThick, 0.22);
-    const dedupe2 = (list, horiz) => {
-      const tol = Math.max(12, Math.round(minRun * 0.9));
-      list.sort((p, q) => (horiz ? p.y1 - q.y1 : p.x1 - q.x1));
-      const out = [];
-      for (const s of list) {
-        let merged = false;
-        for (const o of out) {
-          const pc = horiz ? Math.abs(o.y1 - s.y1) : Math.abs(o.x1 - s.x1);
-          if (pc > tol) continue;
-          const a0 = horiz ? s.x1 : s.y1, a1 = horiz ? s.x2 : s.y2;
-          const b0 = horiz ? o.x1 : o.y1, b1 = horiz ? o.x2 : o.y2;
-          const ov = Math.min(a1, b1) - Math.max(a0, b0);
-          if (ov > 0.5 * Math.min(a1 - a0, b1 - b0)) {
-            const u0 = Math.min(a0, b0), u1 = Math.max(a1, b1), pos = horiz ? (o.y1 + s.y1) / 2 : (o.x1 + s.x1) / 2;
-            if (horiz) { o.x1 = u0; o.x2 = u1; o.y1 = pos; o.y2 = pos; } else { o.y1 = u0; o.y2 = u1; o.x1 = pos; o.x2 = pos; }
-            merged = true; break;
-          }
-        }
-        if (!merged) out.push({ x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, t: s.t });
+    // 1) основной режим: единая конструкция из помещений (сетка стен по граням комнат)
+    const rr = detectRooms(mask, W, H);
+    if (rr.rooms.length >= 2) {
+      const segsR = roomsToSegsGrid(rr.rooms, W, H);
+      if (segsR.length) {
+        let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+        for (const s of segsR) { minx = Math.min(minx, s.x1, s.x2); maxx = Math.max(maxx, s.x1, s.x2); miny = Math.min(miny, s.y1, s.y2); maxy = Math.max(maxy, s.y1, s.y2); }
+        return { segs: segsR, maxLen: Math.max(maxx - minx, maxy - miny, 1), openings: rr.gaps, bbox: [minx, miny, maxx, maxy], rooms: rr.rooms.length };
       }
-      return out;
-    };
-    let hs = dedupe2(mergeCollinear(h1.concat(h2), true, minRun * 0.4), true);
-    let vs = dedupe2(mergeCollinear(v1.concat(v2), false, minRun * 0.4), false);
-    // Углы: дотягиваем концы стен до перпендикулярных стен (зазор в пределах толщины стены)
-    const tolC = Math.max(14, Math.round(minRun * 1.2));
-    const joinCorners = () => {
-      for (const h of hs) {
-        const y = h.y1;
-        for (const v of vs) {
-          const y0 = Math.min(v.y1, v.y2), y1b = Math.max(v.y1, v.y2);
-          if (y < y0 - tolC || y > y1b + tolC) continue;
-          if (Math.abs(v.x1 - h.x1) <= tolC) h.x1 = v.x1;
-          if (Math.abs(v.x1 - h.x2) <= tolC) h.x2 = v.x1;
-        }
-      }
-      for (const v of vs) {
-        const x = v.x1;
-        for (const h of hs) {
-          const x0 = Math.min(h.x1, h.x2), x1b = Math.max(h.x1, h.x2);
-          if (x < x0 - tolC || x > x1b + tolC) continue;
-          if (Math.abs(h.y1 - v.y1) <= tolC) v.y1 = h.y1;
-          if (Math.abs(h.y1 - v.y2) <= tolC) v.y2 = h.y1;
-        }
-      }
-    };
-    joinCorners();
-    // Проёмы: группируем коллинеарные участки; разрыв 0.5–2.6 м = окно/дверь; стена продолжается сплошной
-    const collect = (segs, horiz) => {
-      const tol = Math.max(6, Math.round(W * 0.0065));
-      const list = segs.map(s => horiz ? { pos: s.y1, a: Math.min(s.x1, s.x2), b: Math.max(s.x1, s.x2) } : { pos: s.x1, a: Math.min(s.y1, s.y2), b: Math.max(s.y1, s.y2) });
-      list.sort((p, q) => p.pos - q.pos);
-      const clusters = [];
-      for (const g of list) {
-        const cl = clusters.find(c => Math.abs(c.pos - g.pos) <= tol);
-        if (cl) { cl.items.push(g); cl.pos = (cl.pos * (cl.items.length - 1) + g.pos) / cl.items.length; } else clusters.push({ pos: g.pos, items: [g] });
-      }
-      const wallsOut = [], openings = [];
-      for (const cl of clusters) {
-        cl.items.sort((p, q) => p.a - q.a);
-        let cur = null;
-        for (const it of cl.items) {
-          if (!cur) { cur = { a: it.a, b: it.b }; continue; }
-          const gap = it.a - cur.b;
-          if (gap <= minRun * 0.4) { cur.b = Math.max(cur.b, it.b); continue; }
-          if (gap >= minRun * 1.0 && gap <= minRun * 7.5) { openings.push({ axis: horiz ? 'h' : 'v', pos: cl.pos, c: (cur.b + it.a) / 2, width: gap }); cur.b = Math.max(cur.b, it.b); }
-          else if (gap > minRun * 7.5) { wallsOut.push({ pos: cl.pos, a: cur.a, b: cur.b }); cur = { a: it.a, b: it.b }; }
-          else cur.b = Math.max(cur.b, it.b);
-        }
-        if (cur) wallsOut.push({ pos: cl.pos, a: cur.a, b: cur.b });
-      }
-      return { wallsOut, openings };
-    };
-    const rh = collect(hs, true), rv = collect(vs, false);
-    hs = rh.wallsOut.map(w => ({ x1: w.a, y1: w.pos, x2: w.b, y2: w.pos, t: 1 }));
-    vs = rv.wallsOut.map(w => ({ x1: w.pos, y1: w.a, x2: w.pos, y2: w.b, t: 1 }));
-    joinCorners();
-    const openings = rh.openings.concat(rv.openings);
-    const all = [...hs, ...vs];
-    let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
-    for (const s of all) { minx = Math.min(minx, s.x1, s.x2); maxx = Math.max(maxx, s.x1, s.x2); miny = Math.min(miny, s.y1, s.y2); maxy = Math.max(maxy, s.y1, s.y2); }
-    const ml = all.length ? Math.max(maxx - minx, maxy - miny, 1) : 1;
-    return { segs: all, maxLen: ml, openings, bbox: [minx, miny, maxx, maxy] };
+    }
+    return { segs: [], maxLen: 1, openings: [], bbox: [0, 0, 0, 0], rooms: 0 };
   }
   async function analyze() {
     if (!img || busy) return; busy = true;
