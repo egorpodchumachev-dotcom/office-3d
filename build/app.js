@@ -12026,7 +12026,7 @@ updateWallsModeUi();
 /* ================== ИМПОРТ ПЛАНА: загрузка чертежа → распознавание стен → индикатор готовности ================== */
 const PlanImport = (() => {
   const el = id => document.getElementById(id);
-  let img = null, segs = [], maxLen = 1, busy = false;
+  let img = null, segs = [], maxLen = 1, busy = false, baseCv = null, editDrag = null;
   const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));
   function setProg(p, text) {
     const w = el('planProgressWrap'); if (w) w.hidden = false;
@@ -12041,7 +12041,7 @@ const PlanImport = (() => {
     el('planProgressWrap').hidden = true; el('planCanvas').style.display = 'none';
     el('planScaleRow').hidden = true; el('planBuild').hidden = true;
     el('planFileName').textContent = ''; el('planFile').value = '';
-    img = null; segs = []; maxLen = 1;
+    img = null; segs = []; maxLen = 1; baseCv = null; editDrag = null;
   }
   function close() { const m = el('planModal'); if (m) m.hidden = true; }
   function loadFile(file) {
@@ -12216,15 +12216,14 @@ const PlanImport = (() => {
       const res = detect(mask, W, H);
       setProg(64, '4 из 5 · Собираем стены и проёмы…'); await tick(50);
       segs = res.segs; maxLen = res.maxLen;
-      // превью: план + красные найденные стены
-      ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = '#e9001c'; ctx.lineWidth = Math.max(2, Math.round(W / 420)); ctx.lineCap = 'round';
-      ctx.beginPath(); for (const s of segs) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); } ctx.stroke();
+      // снимок плана без разметки — по нему перерисовываем превью после правок
+      baseCv = document.createElement('canvas'); baseCv.width = W; baseCv.height = H;
+      baseCv.getContext('2d').drawImage(img, 0, 0, W, H);
+      redrawPreview();
       cv.style.display = 'block';
       el('planScaleRow').hidden = false; el('planBuild').hidden = false;
-      el('planDetMeta').textContent = 'найдено участков стен: ' + segs.length;
       if (!segs.length) { setProg(100, 'Стены не найдены — попробуйте другой план (ч/б чертёж или обмерный)'); el('planBuild').hidden = true; return; }
-      setProg(100, '5 из 5 · Распознано ' + segs.length + ' стен. Проверьте превью, задайте масштаб и нажмите «Построить модель»');
+      setProg(100, '5 из 5 · Распознано ' + segs.length + ' стен. Правьте превью (клик по линии — удалить, протяните по пустому месту — добавить), задайте масштаб и нажмите «Построить модель»');
       await tick(20);
     } catch (err) {
       setProg(0, 'Ошибка распознавания: ' + (err && err.message ? err.message : err));
@@ -12276,6 +12275,81 @@ const PlanImport = (() => {
       setProg(0, 'Ошибка построения: ' + (err && err.message ? err.message : err));
     } finally { busy = false; }
   }
+  function recomputeMaxLen() {
+    if (!segs.length) { maxLen = 1; return; }
+    let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+    for (const s of segs) { minx = Math.min(minx, s.x1, s.x2); maxx = Math.max(maxx, s.x1, s.x2); miny = Math.min(miny, s.y1, s.y2); maxy = Math.max(maxy, s.y1, s.y2); }
+    maxLen = Math.max(maxx - minx, maxy - miny, 1);
+  }
+  function redrawPreview() {
+    const cv = el('planCanvas'); if (!cv || !baseCv) return;
+    const W = cv.width, H = cv.height, ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(baseCv, 0, 0);
+    ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#e9001c'; ctx.lineWidth = Math.max(2, Math.round(W / 420)); ctx.lineCap = 'round';
+    ctx.beginPath(); for (const s of segs) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); } ctx.stroke();
+    // маркеры концов
+    ctx.fillStyle = '#e9001c';
+    for (const s of segs) { for (const [x, y] of [[s.x1, s.y1], [s.x2, s.y2]]) { ctx.beginPath(); ctx.arc(x, y, Math.max(2.5, W / 330), 0, 6.283); ctx.fill(); } }
+    if (editDrag && editDrag.type === 'add' && editDrag.moved) {
+      ctx.strokeStyle = '#0a84ff'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(editDrag.x0, editDrag.y0); ctx.lineTo(editDrag.x, editDrag.y); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const meta = el('planDetMeta');
+    if (meta) meta.textContent = 'Участков стен: ' + segs.length + ' · клик по красной линии — удалить · протяните по пустому месту — добавить стену · тяните за красную точку — поправить конец';
+  }
+  function distToSeg(px, py, s) {
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L2 = dx * dx + dy * dy || 1;
+    let t = ((px - s.x1) * dx + (py - s.y1) * dy) / L2; t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (s.x1 + dx * t), py - (s.y1 + dy * t));
+  }
+  function canvasPt(e) {
+    const cv = el('planCanvas'); const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
+  }
+  function bindEdit() {
+    const cv = el('planCanvas'); if (!cv) return;
+    cv.addEventListener('pointerdown', (e) => {
+      if (busy || !segs.length) return;
+      const p = canvasPt(e);
+      let bestEnd = null, bd = 14;
+      for (const s of segs) for (const [ex, ey, en] of [[s.x1, s.y1, 1], [s.x2, s.y2, 2]]) { const d = Math.hypot(ex - p.x, ey - p.y); if (d < bd) { bd = d; bestEnd = { s, en }; } }
+      if (bestEnd) { editDrag = { type: 'end', s: bestEnd.s, en: bestEnd.en, x0: p.x, y0: p.y, x: p.x, y: p.y, moved: false }; }
+      else {
+        let near = null, nd = 10;
+        for (const s of segs) { const d = distToSeg(p.x, p.y, s); if (d < nd) { nd = d; near = s; } }
+        editDrag = { type: near ? 'del' : 'add', s: near, x0: p.x, y0: p.y, x: p.x, y: p.y, moved: false };
+      }
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!editDrag) return;
+      const p = canvasPt(e); editDrag.x = p.x; editDrag.y = p.y;
+      if (Math.hypot(p.x - editDrag.x0, p.y - editDrag.y0) > 8) editDrag.moved = true;
+      if (editDrag.type === 'end' && editDrag.moved) {
+        const s = editDrag.s;
+        if (editDrag.en === 1) { s.x1 = p.x; s.y1 = p.y; } else { s.x2 = p.x; s.y2 = p.y; }
+        redrawPreview();
+      } else if (editDrag.type === 'add' && editDrag.moved) redrawPreview();
+      e.preventDefault();
+    });
+    const finish = (e) => {
+      if (!editDrag) return;
+      const d = editDrag; editDrag = null;
+      if (d.type === 'del' && !d.moved) { const i = segs.indexOf(d.s); if (i >= 0) segs.splice(i, 1); }
+      else if (d.type === 'add' && d.moved) {
+        let x1 = d.x0, y1 = d.y0, x2 = d.x, y2 = d.y;
+        if (Math.abs(x2 - x1) >= Math.abs(y2 - y1)) y2 = y1; else x2 = x1; // привязка к осям
+        if (Math.hypot(x2 - x1, y2 - y1) >= 16) segs.push({ x1, y1, x2, y2, t: 8 });
+      }
+      recomputeMaxLen(); redrawPreview();
+      if (e) e.preventDefault();
+    };
+    cv.addEventListener('pointerup', finish);
+    cv.addEventListener('pointercancel', finish);
+  }
   function bind() {
     const b = el('btnPlanImport'); if (b) b.addEventListener('click', open);
     const pick = el('planPick'); if (pick) pick.addEventListener('click', () => el('planFile').click());
@@ -12284,6 +12358,7 @@ const PlanImport = (() => {
     const ca = el('planCancel'); if (ca) ca.addEventListener('click', close);
     const bd = el('planBuild'); if (bd) bd.addEventListener('click', build);
     const drop = el('planDrop'); if (drop) drop.addEventListener('click', () => el('planFile').click());
+    bindEdit();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
   return { open, close, analyze, build, detect, loadFile, get segs() { return segs; } };
