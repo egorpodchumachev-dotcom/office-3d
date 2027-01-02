@@ -12026,7 +12026,7 @@ updateWallsModeUi();
 /* ================== ИМПОРТ ПЛАНА: загрузка чертежа → распознавание стен → индикатор готовности ================== */
 const PlanImport = (() => {
   const el = id => document.getElementById(id);
-  let img = null, segs = [], maxLen = 1, busy = false, baseCv = null, editDrag = null, detOpenings = [], detBBox = null;
+  let img = null, segs = [], maxLen = 1, busy = false, baseCv = null, editDrag = null, detOpenings = [], detBBox = null, manRooms = [], manOps = [], planTool = 'wall';
   const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));
   function setProg(p, text) {
     const w = el('planProgressWrap'); if (w) w.hidden = false;
@@ -12038,10 +12038,10 @@ const PlanImport = (() => {
   function open() {
     const m = el('planModal'); if (!m) return; m.hidden = false;
     if (activeLevel !== 0) { showToast('План строится на 1 этаже — переключил на 1 этаж', 'warn'); }
-    el('planProgressWrap').hidden = true; el('planCanvas').style.display = 'none';
+    el('planProgressWrap').hidden = true; el('planCanvas').style.display = 'none'; { const pt0 = el('planTools'); if (pt0) pt0.hidden = true; }
     el('planScaleRow').hidden = true; el('planBuild').hidden = true;
     el('planFileName').textContent = ''; el('planFile').value = '';
-    img = null; segs = []; maxLen = 1; baseCv = null; editDrag = null;
+    img = null; segs = []; maxLen = 1; baseCv = null; manRooms = []; manOps = []; planTool = 'wall'; editDrag = null;
   }
   function close() { const m = el('planModal'); if (m) m.hidden = true; }
   function loadFile(file) {
@@ -12333,6 +12333,7 @@ const PlanImport = (() => {
       baseCv.getContext('2d').drawImage(img, 0, 0, W, H);
       redrawPreview();
       cv.style.display = 'block';
+      { const pt = el('planTools'); if (pt) pt.hidden = false; setPlanTool('wall'); }
       el('planScaleRow').hidden = false; el('planBuild').hidden = false;
       if (!segs.length) { setProg(100, 'Стены не найдены — попробуйте другой план (ч/б чертёж или обмерный)'); el('planBuild').hidden = true; return; }
       setProg(100, '5 из 5 · Распознано ' + segs.length + ' стен. Правьте превью (клик по линии — удалить, протяните по пустому месту — добавить), задайте масштаб и нажмите «Построить модель»');
@@ -12382,9 +12383,9 @@ const PlanImport = (() => {
       try {
         const bb = detBBox || [0, 0, 0, 0]; const pcx = (bb[0] + bb[2]) / 2, pcy = (bb[1] + bb[3]) / 2;
         let nOp = 0;
-        for (const op of detOpenings) {
+        for (const op of (manOps.length ? manOps : detOpenings)) {
           const widthM = Math.min(2.6, Math.max(0.55, op.width * sc));
-          const kind = widthM <= 1.25 ? 'door' : 'window';
+          const kind = op.kind || (widthM <= 1.25 ? 'door' : 'window');
           const px = op.c * sc - pcx * sc, py = op.pos * sc - pcy * sc; // относительно центра (совпадает с cx,cz)
           let bestW = null, bestD = 1e9;
           for (let i = 0; i < walls.length; i++) {
@@ -12427,6 +12428,7 @@ const PlanImport = (() => {
     let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
     for (const s of segs) { minx = Math.min(minx, s.x1, s.x2); maxx = Math.max(maxx, s.x1, s.x2); miny = Math.min(miny, s.y1, s.y2); maxy = Math.max(maxy, s.y1, s.y2); }
     maxLen = Math.max(maxx - minx, maxy - miny, 1);
+    detBBox = [minx, miny, maxx, maxy];
   }
   function redrawPreview() {
     const cv = el('planCanvas'); if (!cv || !baseCv) return;
@@ -12439,12 +12441,23 @@ const PlanImport = (() => {
     // маркеры концов
     ctx.fillStyle = '#B08D4F';
     for (const s of segs) { for (const [x, y] of [[s.x1, s.y1], [s.x2, s.y2]]) { ctx.beginPath(); ctx.arc(x, y, Math.max(2.5, W / 330), 0, 6.283); ctx.fill(); } }
+    for (const r of manRooms) {
+      ctx.fillStyle = 'rgba(46,125,50,0.10)'; ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+      ctx.strokeStyle = '#2e7d32'; ctx.lineWidth = Math.max(2, Math.round(W / 460)); ctx.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+    }
+    for (const o of manOps) {
+      ctx.strokeStyle = o.kind === 'door' ? '#e07b00' : '#0a84ff'; ctx.lineWidth = Math.max(5, Math.round(W / 210));
+      ctx.beginPath();
+      if (o.axis === 'h') { ctx.moveTo(o.c - o.width / 2, o.pos); ctx.lineTo(o.c + o.width / 2, o.pos); }
+      else { ctx.moveTo(o.pos, o.c - o.width / 2); ctx.lineTo(o.pos, o.c + o.width / 2); }
+      ctx.stroke();
+    }
     if (editDrag && editDrag.type === 'add' && editDrag.moved) {
       ctx.strokeStyle = '#0a84ff'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
       ctx.beginPath(); ctx.moveTo(editDrag.x0, editDrag.y0); ctx.lineTo(editDrag.x, editDrag.y); ctx.stroke(); ctx.setLineDash([]);
     }
     const meta = el('planDetMeta');
-    if (meta) meta.textContent = 'Участков стен: ' + segs.length + ' · клик по красной линии — удалить · протяните по пустому месту — добавить стену · тяните за красную точку — поправить конец';
+    if (meta) meta.textContent = 'Стен: ' + segs.length + (manRooms.length ? ' · комнат вручную: ' + manRooms.length : '') + (manOps.length ? ' · проёмов вручную: ' + manOps.length : '') + ' · «Стены»: протяни по пустому — добавить стену, клик по линии — удалить, тяни за точку — поправить конец. «Комната»: протяни прямоугольник (стены пересоберутся). «Дверь»/«Окно»: протяни по стене. «Стёрка»: клик по объекту.';
   }
   function distToSeg(px, py, s) {
     const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L2 = dx * dx + dy * dy || 1;
@@ -12458,6 +12471,7 @@ const PlanImport = (() => {
   function bindEdit() {
     const cv = el('planCanvas'); if (!cv) return;
     cv.addEventListener('pointerdown', (e) => {
+      if (planTool !== 'wall') return;
       if (busy || !segs.length) return;
       const p = canvasPt(e);
       let bestEnd = null, bd = 14;
@@ -12505,7 +12519,80 @@ const PlanImport = (() => {
     const ca = el('planCancel'); if (ca) ca.addEventListener('click', close);
     const bd = el('planBuild'); if (bd) bd.addEventListener('click', build);
     const drop = el('planDrop'); if (drop) drop.addEventListener('click', () => el('planFile').click());
-    bindEdit();
+    bindEdit(); bindManualTools();
+  }
+  function setPlanTool(t) {
+    planTool = t;
+    for (const [id, key] of [['planToolWall', 'wall'], ['planToolRoom', 'room'], ['planToolDoor', 'door'], ['planToolWin', 'win'], ['planToolDel', 'del']]) {
+      const b = el(id); if (!b) continue;
+      const on = key === planTool;
+      b.style.background = on ? '#B08D4F' : '#fff'; b.style.color = on ? '#fff' : 'var(--ink)'; b.style.borderColor = on ? '#B08D4F' : 'var(--line,#ddd)';
+    }
+    redrawPreview();
+  }
+  function rebuildManual() {
+    if (!manRooms.length || !baseCv) return;
+    segs = roomsToSegsGrid(manRooms, baseCv.width, baseCv.height);
+    recomputeMaxLen(); redrawPreview();
+  }
+  function snapOp(o) {
+    if (!baseCv) return o;
+    const tol = Math.max(10, baseCv.width * 0.014);
+    let best = null, bd = 1e9;
+    for (const s of segs) {
+      if (o.axis === 'h' && Math.abs(s.y1 - s.y2) < 2 && Math.abs(s.y1 - o.pos) < tol) { const a = Math.min(s.x1, s.x2), b = Math.max(s.x1, s.x2); if (o.c >= a - tol && o.c <= b + tol) { const d = Math.abs(s.y1 - o.pos); if (d < bd) { bd = d; best = s; } } }
+      if (o.axis === 'v' && Math.abs(s.x1 - s.x2) < 2 && Math.abs(s.x1 - o.pos) < tol) { const a = Math.min(s.y1, s.y2), b = Math.max(s.y1, s.y2); if (o.c >= a - tol && o.c <= b + tol) { const d = Math.abs(s.x1 - o.pos); if (d < bd) { bd = d; best = s; } } }
+    }
+    if (best) o.pos = o.axis === 'h' ? best.y1 : best.x1;
+    return o;
+  }
+  function bindManualTools() {
+    for (const [id, key] of [['planToolWall', 'wall'], ['planToolRoom', 'room'], ['planToolDoor', 'door'], ['planToolWin', 'win'], ['planToolDel', 'del']]) {
+      const b = el(id); if (b) b.addEventListener('click', () => setPlanTool(key));
+    }
+    const cv = el('planCanvas'); if (!cv) return;
+    let mdrag = null;
+    cv.addEventListener('pointerdown', (e) => {
+      if (busy || !baseCv || planTool === 'wall') return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      const p = canvasPt(e);
+      if (planTool === 'del') {
+        for (let i = manOps.length - 1; i >= 0; i--) { const o = manOps[i]; const d = o.axis === 'h' ? Math.hypot(Math.max(0, Math.abs(p.x - o.c) - o.width / 2), p.y - o.pos) : Math.hypot(p.x - o.pos, Math.max(0, Math.abs(p.y - o.c) - o.width / 2)); if (d < 20) { manOps.splice(i, 1); redrawPreview(); return; } }
+        for (let i = manRooms.length - 1; i >= 0; i--) { const r = manRooms[i]; if (p.x >= r.x0 - 14 && p.x <= r.x1 + 14 && p.y >= r.y0 - 14 && p.y <= r.y1 + 14) { manRooms.splice(i, 1); if (manRooms.length) rebuildManual(); else { segs = []; recomputeMaxLen(); redrawPreview(); } return; } }
+        for (let i = segs.length - 1; i >= 0; i--) { if (distToSeg(p.x, p.y, segs[i]) < 14) { segs.splice(i, 1); recomputeMaxLen(); redrawPreview(); return; } }
+        return;
+      }
+      mdrag = { tool: planTool, x0: p.x, y0: p.y, x: p.x, y: p.y };
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    }, true);
+    cv.addEventListener('pointermove', (e) => {
+      if (!mdrag) return;
+      e.stopImmediatePropagation();
+      const p = canvasPt(e); mdrag.x = p.x; mdrag.y = p.y;
+      redrawPreview();
+      const ctx = cv.getContext('2d');
+      if (mdrag.tool === 'room') { ctx.strokeStyle = '#2e7d32'; ctx.lineWidth = 3; ctx.setLineDash([8, 5]); ctx.strokeRect(Math.min(mdrag.x0, mdrag.x), Math.min(mdrag.y0, mdrag.y), Math.abs(mdrag.x - mdrag.x0), Math.abs(mdrag.y - mdrag.y0)); ctx.setLineDash([]); }
+      else { ctx.strokeStyle = mdrag.tool === 'door' ? '#e07b00' : '#0a84ff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(mdrag.x0, mdrag.y0); ctx.lineTo(mdrag.x, mdrag.y); ctx.stroke(); }
+    }, true);
+    cv.addEventListener('pointerup', (e) => {
+      if (!mdrag) return;
+      e.stopImmediatePropagation();
+      const p = canvasPt(e); const d = mdrag; mdrag = null;
+      const dx = Math.abs(p.x - d.x0), dy = Math.abs(p.y - d.y0);
+      if (d.tool === 'room') {
+        if (dx > 25 && dy > 25) { manRooms.push({ x0: Math.min(d.x0, p.x), y0: Math.min(d.y0, p.y), x1: Math.max(d.x0, p.x), y1: Math.max(d.y0, p.y) }); rebuildManual(); }
+      } else {
+        if (Math.max(dx, dy) > 12) {
+          const axis = dx >= dy ? 'h' : 'v';
+          const kind = d.tool === 'door' ? 'door' : 'window';
+          const o = axis === 'h' ? { axis, pos: (d.y0 + p.y) / 2, c: (d.x0 + p.x) / 2, width: dx, kind } : { axis, pos: (d.x0 + p.x) / 2, c: (d.y0 + p.y) / 2, width: dy, kind };
+          manOps.push(snapOp(o));
+        }
+        redrawPreview();
+      }
+    }, true);
+    cv.addEventListener('pointercancel', () => { mdrag = null; }, true);
+    setPlanTool('wall');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
   return { open, close, analyze, build, detect, loadFile, get segs() { return segs; } };

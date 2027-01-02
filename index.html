@@ -10,7 +10,7 @@
 
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=1">
 <meta name="theme-color" content="#B08D4F">
-<link rel="stylesheet" href="styles.css?v=20261231-planfull3">
+<link rel="stylesheet" href="styles.css?v=20261231-planmanual3">
 </head>
 <body class="topbar-collapsed">
 <div id="app">
@@ -338,6 +338,14 @@
       <div class="plan-bar"><i id="planBar"></i></div>
       <div id="planPct" style="font-size:11px;font-weight:700;color:#B08D4F;margin-top:4px;">0%</div>
     </div>
+    <div id="planTools" hidden style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <span style="font-size:12px;font-weight:700;color:var(--ink);">Правка вручную:</span>
+      <button type="button" id="planToolWall" style="height:32px;padding:0 12px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">Стены</button>
+      <button type="button" id="planToolRoom" style="height:32px;padding:0 12px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">Комната</button>
+      <button type="button" id="planToolDoor" style="height:32px;padding:0 12px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">Дверь</button>
+      <button type="button" id="planToolWin" style="height:32px;padding:0 12px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">Окно</button>
+      <button type="button" id="planToolDel" style="height:32px;padding:0 12px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">Стёрка</button>
+    </div>
     <canvas id="planCanvas" style="display:none;max-width:100%;max-height:46vh;border-radius:10px;border:1px solid var(--line,#ddd);margin-top:10px;cursor:crosshair;touch-action:none;"></canvas>
     <div id="planDetMeta" style="font-size:11px;color:var(--muted,#6b6b6b);margin-top:6px;"></div>
   </div>
@@ -567,6 +575,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="app.js?v=20261231-planfull3"></script>
+<script type="module" src="app.js?v=20261231-planmanual3"></script>
 </body>
 </html>
